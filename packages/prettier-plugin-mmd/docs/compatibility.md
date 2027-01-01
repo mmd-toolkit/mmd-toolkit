@@ -25149,11 +25149,12 @@ text:
   `link`, `links`, `properties`, or `details` statement with no text, `wrap:`,
   or `nowrap:` after it, which 10.9.8 rejects; after the `end` of an ER
   subgraph, which 11.7.0, without subgraphs, reads with the character as one
-  name; on the header line of a timeline with a direction, which 10.9.8 and
-  11.7.0 read as periods; after a directive that follows the header keyword on
-  the header line of a mindmap whose root stays on that line, where a line break
-  is rejected (where the root moves to a line of its own, the directive touches
-  the keyword and the character is printed as a line break: see
+  name; on the header line of a timeline with a direction, also on the line that
+  closes a description block of it, which 10.9.8 and 11.7.0 read as periods;
+  after a directive that follows the header keyword on the header line of a
+  mindmap whose root stays on that line, where a line break is rejected (where
+  the root moves to a line of its own, the directive touches the keyword and the
+  character is printed as a line break: see
   [Root on header line](./mindmap.md#root-on-header-line)); and after a `style`,
   `classDef`, or `linkStyle` statement on its line that no `;` ends before the
   character, in an agentflow, block, class, or flowchart diagram, or after a
@@ -25236,41 +25237,44 @@ beside a separator: the header line of a timeline with a direction keeps it]
 [test: a comment beside a separator: a mindmap header with a directive over two
 lines keeps it] [test: a comment beside a separator: the header line of a
 timeline with a directive over two lines keeps it] [test: a comment beside a
-separator: the end of an ER subgraph before an ignored `;` keeps it] [test: a
-comment beside a separator: the end of an ER subgraph before a space and an
-ignored `;` keeps it] [test: a comment beside a separator: a message with an
-empty text before an ignored `;` keeps it] [test: a comment beside a separator:
-the header line of a timeline before an ignored `;` keeps it] [test: mindmap: a
-directive spaced from the header keyword before U+2028, a comment line, and a
-root with a node below it] [test: mindmap: a directive on the header line before
-U+2028, a comment line, and the root] [test: a comment beside a separator: a
-line with a backtick that nothing closes keeps it] [test: flowchart: a style,
-U+2028, a comment line, and a line of U+00A0 before a node: the U+2028 stays]
-[test: flowchart: a style, U+2028, a comment line, and a line of U+2028 before a
-node: the U+2028 stays] [test: class: a style, U+2028, a comment line, and a
-line of U+00A0 before a class statement: the U+2028 stays] [test: flowchart: a
-style, U+2028, a comment line, and a line of a space before a node: the U+2028
-stays] [test: flowchart: a class definition, U+2028, a comment line, and a line
-of a space before a node: the U+2028 stays] [test: flowchart: a link style,
+separator: a title on the line that closes a block of a timeline header line
+keeps it] [test: a comment beside a separator: a section on the line that closes
+a block of a timeline header line keeps it] [test: a comment beside a separator:
+the end of an ER subgraph before an ignored `;` keeps it] [test: a comment
+beside a separator: the end of an ER subgraph before a space and an ignored `;`
+keeps it] [test: a comment beside a separator: a message with an empty text
+before an ignored `;` keeps it] [test: a comment beside a separator: the header
+line of a timeline before an ignored `;` keeps it] [test: mindmap: a directive
+spaced from the header keyword before U+2028, a comment line, and a root with a
+node below it] [test: mindmap: a directive on the header line before U+2028, a
+comment line, and the root] [test: a comment beside a separator: a line with a
+backtick that nothing closes keeps it] [test: flowchart: a style, U+2028, a
+comment line, and a line of U+00A0 before a node: the U+2028 stays] [test:
+flowchart: a style, U+2028, a comment line, and a line of U+2028 before a node:
+the U+2028 stays] [test: class: a style, U+2028, a comment line, and a line of
+U+00A0 before a class statement: the U+2028 stays] [test: flowchart: a style,
 U+2028, a comment line, and a line of a space before a node: the U+2028 stays]
-[test: class: a style, U+2028, a comment line, and a line of a space before a
-class statement: the U+2028 stays] [test: class: a class definition, U+2028, a
-comment line, and a line of a space before a class statement: the U+2028 stays]
-[test: flowchart: a style, U+2028, a comment line, and a line of a tab before a
-node: the U+2028 stays] [test: flowchart: a class definition, U+2028, a comment
-line, and a line of a tab before a node: the U+2028 stays] [test: flowchart: a
-link style, U+2028, a comment line, and a line of a tab before a node: the
-U+2028 stays] [test: class: a style, U+2028, a comment line, and a line of a tab
-before a class statement: the U+2028 stays] [test: class: a class definition,
-U+2028, a comment line, and a line of a tab before a class statement: the U+2028
-stays] [test: flowchart: a subgraph header, U+2028, a comment line, and an empty
-line before its node: the U+2028 stays] [test: does not count a quote in a
-comment line after U+2028] [test: a comment beside a separator: one that would
-be rejected keeps them all, of an er diagram] [test: a comment beside a
-separator: a relation whose label would be rejected keeps them all, of a class
-diagram] [test: U+2028 after a comment inside a type tag, before its next part,
-of an eventmodeling diagram] [test: U+2029 after a comment inside a type tag,
-before its next part, of an eventmodeling diagram]
+[test: flowchart: a class definition, U+2028, a comment line, and a line of a
+space before a node: the U+2028 stays] [test: flowchart: a link style, U+2028, a
+comment line, and a line of a space before a node: the U+2028 stays] [test:
+class: a style, U+2028, a comment line, and a line of a space before a class
+statement: the U+2028 stays] [test: class: a class definition, U+2028, a comment
+line, and a line of a space before a class statement: the U+2028 stays] [test:
+flowchart: a style, U+2028, a comment line, and a line of a tab before a node:
+the U+2028 stays] [test: flowchart: a class definition, U+2028, a comment line,
+and a line of a tab before a node: the U+2028 stays] [test: flowchart: a link
+style, U+2028, a comment line, and a line of a tab before a node: the U+2028
+stays] [test: class: a style, U+2028, a comment line, and a line of a tab before
+a class statement: the U+2028 stays] [test: class: a class definition, U+2028, a
+comment line, and a line of a tab before a class statement: the U+2028 stays]
+[test: flowchart: a subgraph header, U+2028, a comment line, and an empty line
+before its node: the U+2028 stays] [test: does not count a quote in a comment
+line after U+2028] [test: a comment beside a separator: one that would be
+rejected keeps them all, of an er diagram] [test: a comment beside a separator:
+a relation whose label would be rejected keeps them all, of a class diagram]
+[test: U+2028 after a comment inside a type tag, before its next part, of an
+eventmodeling diagram] [test: U+2029 after a comment inside a type tag, before
+its next part, of an eventmodeling diagram]
 
 [test: a comment beside a separator: the line of a direction keeps it, of a
 requirement diagram] [test: a comment beside a separator: a note with an empty
@@ -25286,23 +25290,27 @@ a later line keeps it] [test: a comment beside a separator: a message whose text
 follows a nowrap mark on a later line keeps it] [test: a comment beside a
 separator: a note whose text is on a later line keeps it] [test: a comment
 beside a separator: a link statement whose text is on a later line keeps it]
-[test: a comment beside a separator: a message with a nowrap mark and no text
-keeps none] [test: a comment beside a separator: a title whose text is on a
-later line keeps it] [test: a comment beside a separator: a message whose text
-ends with `:` keeps none] [test: a comment beside a separator: an accessibility
-title with an empty text keeps none] [test: a comment beside a separator: an
-accessibility description with an empty text keeps none] [test: a comment beside
-a separator: an alias that ends with `:` keeps none] [test: a comment beside a
-separator: a loop line that ends with `:` keeps none] [test: a comment beside a
-separator: a style that a `;` ends keeps none] [test: a comment beside a
-separator: a class definition that a `;` ends keeps none] [test: a comment
-beside a separator: a link style that a `;` ends keeps none] [test: a comment
-beside a separator: a default link style that a `;` ends keeps none] [test: a
-comment beside a separator: a statement after a style that a `;` ends keeps
-none] [test: a comment beside a separator: a second style on the line of one
-that a `;` ends keeps it] [test: a comment beside a separator: a style with a
-`;` that the line rule ignores keeps it] [test: a comment beside a separator: a
-style of a block diagram reads a `;` and keeps it]
+[test: a comment beside a separator: a links statement whose text is on a later
+line keeps it] [test: a comment beside a separator: a properties statement whose
+text is on a later line keeps it] [test: a comment beside a separator: a details
+statement whose text is on a later line keeps it] [test: a comment beside a
+separator: a message with a nowrap mark and no text keeps none] [test: a comment
+beside a separator: a title whose text is on a later line keeps it] [test: a
+comment beside a separator: a message whose text ends with `:` keeps none]
+[test: a comment beside a separator: an accessibility title with an empty text
+keeps none] [test: a comment beside a separator: an accessibility description
+with an empty text keeps none] [test: a comment beside a separator: an alias
+that ends with `:` keeps none] [test: a comment beside a separator: a loop line
+that ends with `:` keeps none] [test: a comment beside a separator: a style that
+a `;` ends keeps none] [test: a comment beside a separator: a class definition
+that a `;` ends keeps none] [test: a comment beside a separator: a link style
+that a `;` ends keeps none] [test: a comment beside a separator: a default link
+style that a `;` ends keeps none] [test: a comment beside a separator: a
+statement after a style that a `;` ends keeps none] [test: a comment beside a
+separator: a second style on the line of one that a `;` ends keeps it] [test: a
+comment beside a separator: a style with a `;` that the line rule ignores keeps
+it] [test: a comment beside a separator: a style of a block diagram reads a `;`
+and keeps it]
 
 A line that mermaid.js reads this way runs over several lines of the source.
 Where the U+2028 or U+2029 before the comment line stays, no name or value holds
