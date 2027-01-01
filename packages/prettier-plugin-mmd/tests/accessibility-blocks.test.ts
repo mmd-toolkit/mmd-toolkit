@@ -859,6 +859,16 @@ const cases = [
     output: "swimlane-beta TB\n  accDescr {\u2028%% c\ny  \n}\n  A\n",
   },
   {
+    name: "accessibility blocks: treeview spaces-on-a-joined-line-left-out",
+    input: "treeView-beta\naccDescr {\u2028%% c\nx  \ny  \n}\na\n",
+    output: "treeView-beta\n  accDescr {\u2028%% c\nx  \ny\n}\n  a\n",
+  },
+  {
+    name: "accessibility blocks: treeview other-whitespace-on-a-joined-line-left-out",
+    input: "treeView-beta\naccDescr {\u2028%% c\ny\t\u2028\u00a0\u3000\n}\na\n",
+    output: "treeView-beta\n  accDescr {\u2028%% c\ny\u2028\n}\n  a\n",
+  },
+  {
     name: "accessibility blocks: flowchart line joined by a comment line keeps its spaces",
     input:
       "flowchart TB\naccDescr {\n A\u2028%% c\n   B  \n C\u2029%% d\n   D  \n E\n}\nA-->B\n",
@@ -1364,9 +1374,10 @@ const cases = [
   },
   {
     name: "accessibility blocks: flowchart direction-before-a-value-past-a-printed-semicolon-converted",
-    input: "flowchart TB\nsubgraph S\naccDescr {direction}\n;\nLR\nend\n",
+    input:
+      'flowchart TB\nsubgraph S\naccDescr {direction}\n;\nLR\nend\nsubgraph ";"\nend\n',
     output:
-      "flowchart TB\n  subgraph S\n    accDescr: direction\n    ;\n    LR\n  end\n",
+      'flowchart TB\n  subgraph S\n    accDescr: direction\n    ;\n    LR\n  end\n  subgraph ";"\n  end\n',
   },
   {
     name: "accessibility blocks: class direction-before-a-value-past-a-percent-line-converted",

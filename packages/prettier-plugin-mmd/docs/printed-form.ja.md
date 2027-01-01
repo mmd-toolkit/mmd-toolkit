@@ -1125,7 +1125,7 @@ Prettier も、`{ a: 1, a: 2 }` の 2 つのプロパティ、CSS の 1 つの�
 
 [fixture: radar/source-order/duplicate-zero-resolution]
 [fixture: usecase/multiline-values-and-order/repeated-order]
-[fixture: state/whitespace-between-tokens/direction-line-text-kept]
+[fixture: state/whitespace-between-tokens/direction-line-text-collapsed]
 [fixture: wardley/component-spacing/keyword-evolve]
 [fixture: journey/empty-description-blocks/touching-kept]
 [fixture: xychart/quotes/empty-strings-where-the-grammar-takes-them]
@@ -1194,7 +1194,9 @@ mermaid.js が HTML の属性の一部として読むときは足さない。
 
 - 文はそれぞれ自分の行に置く。
   `;` で区切って 1 行に書いた文は、行に分ける。
-- 文の終わりの `;` は取り除き、トップレベルでそれだけで置かれた `;` も取り除く。
+- 文の終わりの `;` は取り除き、トップレベルでそれだけで置かれた `;` と、
+  subgraph や flow の中でそれだけで置かれ、
+  mermaid.js が何も描かない `;` も取り除く。
 - Prettier の `printWidth` オプションにかかわらず、行を折り返さない。
 - Gantt 図では、`weekday`、`weekend`、`includes`、`excludes` の曜日名を、
   どれも小文字で印字する。
@@ -1637,9 +1639,15 @@ Db を変えても描くものを変えない整形は、例外とする。
   または `global` の本文のものと同じになったメンバーが載らないこと。
   [subgraph か flow の中の説明ブロック](./compatibility.ja.md#subgraph-か-flow-の中の説明ブロック)
   が定める。
+- flowchart、swimlane、agentflow の各図で、
+  subgraph か flow がメンバーに載せる `;`。
+  id が `;` の subgraph、flow、connector がないときは、取り除く。
+  [subgraph か flow の中のセミコロン](./compatibility.ja.md#subgraph-か-flow-の中のセミコロン)
+  が定める。
 - mermaid.js が取り除いて描く文章の中の、空白とタブの連なり。
   タイトル、アクセシビリティの説明、
-  ラベルを SVG の文字として描く図種のラベルである。
+  ラベルを SVG の文字として描く図種のラベルと、
+  説明を 2 つ以上持つ state 図の状態の説明である。
   図の CSS が `class` 属性を読める場合の、block 図のクラス名は、これに入らない。
   [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
   が定め、

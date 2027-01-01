@@ -61,7 +61,8 @@ CSS の規則の宣言と JavaScript のブロックの文を 1 段内側に印�
 [規則 1](./printed-form.ja.md#1-記号の横の空白)により、
 見出しの後の文は 1 段深く置きます。
 Prettier がブロックの中の行をそう印字するためです。
-保護区間の最初の行は本文の段に揃え、内部と後続行の列は保ちます。
+保護区間の最初の行は本文の段に揃えます。
+後続行は [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)に従います。
 
 [fixture: wardley/semicolons/style-label]
 
@@ -3398,7 +3399,10 @@ wardley-beta
 pipeline の開始記号と子文にも可視 LF を保ちます。
 可視 EOL 後の形は本文の項目です。
 複数後続部分と YAML の境界を保ち、保護テキストの中に段を足しません。
-読み飛ばす構文が見出し行を保つときは、pipeline の開きもその行に保ちます。
+読み飛ばす構文は `;` のない行をまとめて保たないので（詳しくは
+[隠れた形の置き場所](./compatibility.ja.md#隠れた形の置き場所) を参照）、
+ヘッダーの行でそうした形の後にある文と pipeline の開きは、
+ヘッダーの下の行に移ります。
 
 [fixture: wardley/hidden-boundaries/meeting-inline-directive-directive]
 
