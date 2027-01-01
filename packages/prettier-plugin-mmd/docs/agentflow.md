@@ -370,10 +370,9 @@ printer drops stands among them, since mermaid.js trims the whitespace there
 ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)):
 `connector I click F x ;%%{x}%%` is printed `connector I click F x %%{x}%%`, and
 `connector I click F x ;` is printed `connector I click F x`, each as it is
-without the `;`. At the end of a printed line, a name that ends with `end` or
-`global` keeps them, as said below, and a name that ends with a click id, or has
-no other text, keeps only what mermaid.js needs to read it: before `B` on the
-next line, `connector click F  ` keeps one of its two spaces. A name of
+without the `;`. At the end of a printed line, a name that ends with a click id,
+or has no other text, keeps only what mermaid.js needs to read it: before `B` on
+the next line, `connector click F  ` keeps one of its two spaces. A name of
 whitespace alone keeps all of it.
 
 [fixture: names-and-headings/name-heading-multi-part-semicolon-before-directive]
@@ -2747,16 +2746,17 @@ semicolons/line-rule-comment-at-the-start-of-the-text] [fixture:
 semicolons/line-rule-comment-after-open-directive-read] [fixture:
 semicolons/line-rule-comment-after-connector-end-read]
 
-The printer takes the spaces and tabs before a `;`, and those after a name of
-one part that ends with `end` or `global`. Where the line rule ignores a `;` of
-a comment on the line without them, that `;` keeps no statements together, and
-the line is printed as it is without it: `A-->B; connector style:end %%#x;` is
+The printer takes the spaces and tabs before a `;`, and those after a name that
+ends with the keyword `end` or `global`. Where the line rule ignores a `;` of a
+comment on the line without them, that `;` keeps no statements together, and the
+line is printed as it is without it: `A-->B; connector style:end %%#x;` is
 printed as two statements on lines of their own, and in
 `connector style:x ;%%#x;` the `;` before the comment is dropped. A name that
 keeps its space keeps the line, as `connector style:x %%#x;` does, and so does a
 space between two `;`, as in `connector style:x; ;%%#x;`.
 
 [fixture: semicolons/line-rule-comment-after-end-name-split] [fixture:
+semicolons/line-rule-comment-after-end-name-of-several-parts-split] [fixture:
 semicolons/line-rule-comment-after-spaced-semicolon-split] [fixture:
 semicolons/line-rule-comment-after-spaced-name-kept] [fixture:
 semicolons/line-rule-comment-after-two-spaced-semicolons-kept]

@@ -16341,7 +16341,7 @@ describe("a link label beside whitespace", () => {
     [
       "U+2028 before a comment line that joins the lines of a statement, in a swimlane",
       'swimlane-beta TB\nA[head]\u2028%% c\n-->B["style:"]-- "`#x`" -->C["#65;"]\n',
-      'swimlane-beta TB\n  A[head]\u2028%% c\n-->B["style:"]-- "`#x`" -->C["#65;"]\n',
+      'swimlane-beta TB\n  A[head]\u2028%% c\n    -->B["style:"]-- "`#x`" -->C["#65;"]\n',
     ],
     [
       "U+2028 after `end ;` of a subgraph on a kept line, then a directive, in a flowchart",
@@ -61325,13 +61325,13 @@ it("state: later lines of a statement kept for a ; after a line separator", asyn
 it.each([
   [
     "flowchart: later lines of a statement kept for a ; before U+2028",
-    'flowchart LR\nA -->\nB["style:#x;"];\u2028%%{init: {}}%%\n',
-    'flowchart LR\n  A -->\nB["style:#x;"];\u2028%%{init: {}}%%\n',
+    'flowchart LR\nA -->\nB["style:#x;"];\u2028%% c\n',
+    'flowchart LR\n  A -->\nB["style:#x;"];\u2028%% c\n',
   ],
   [
     "flowchart: later lines of a statement kept for a ; before U+2029",
-    'flowchart LR\nA -->\nB["style:#x;"];\u2029\n',
-    'flowchart LR\n  A -->\nB["style:#x;"];\u2029\n',
+    'flowchart LR\nA -->\nB["style:#x;"];\u2029%% c\n',
+    'flowchart LR\n  A -->\nB["style:#x;"];\u2029%% c\n',
   ],
 ])("%s", async (_name, input, expected) => {
   await expectKept(input, expected)
