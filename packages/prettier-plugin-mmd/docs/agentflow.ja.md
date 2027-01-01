@@ -407,8 +407,6 @@ mermaid.js もそこの空白を削ります。
 `connector I click F x ;%%{x}%%` は `connector I click F x %%{x}%%` と、
 `connector I click F x ;` は `connector I click F x` と印字し、
 どちらも `;` がないときと同じです。
-印字する行の終わりでは、`end` か `global` で終わる名前は、
-下に述べるとおり空白を残します。
 click の id で終わる名前と、ほかにテキストのない名前は、
 mermaid.js が読むのに要る分だけを残します。
 次の行が `B` のとき、
@@ -2958,7 +2956,7 @@ mermaid.js はそれを読みません。
 [fixture: semicolons/line-rule-comment-after-connector-end-read]
 
 整形ツールは、`;` の前の空白とタブと、
-`end` か `global` で終わる 1 部分の名前の後ろの空白とタブを取ります。
+キーワードの `end` か `global` で終わる名前の後ろの空白とタブを取ります。
 それらがない行で行の規則がコメントの中の `;` を無視する場合、
 その `;` は文を 1 行に残さず、行はその `;` がないときと同じように印字します。
 `A-->B; connector style:end %%#x;` は 2 つの文をそれぞれの行に印字し、
@@ -2967,8 +2965,10 @@ mermaid.js はそれを読みません。
 `connector style:x; ;%%#x;` のように 2 つの `;` の間にある空白も、行を残します。
 
 [fixture: semicolons/line-rule-comment-after-end-name-split]
+[fixture: semicolons/line-rule-comment-after-end-name-of-several-parts-split]
 [fixture: semicolons/line-rule-comment-after-spaced-semicolon-split]
 [fixture: semicolons/line-rule-comment-after-spaced-name-kept]
+[fixture: semicolons/line-rule-comment-after-directive-touching-end-name-kept]
 [fixture: semicolons/line-rule-comment-after-two-spaced-semicolons-kept]
 
 文が同じ行に残るとき、

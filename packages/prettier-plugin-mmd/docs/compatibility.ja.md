@@ -6572,8 +6572,7 @@ eventmodeling の図では、mermaid.js は `title`、`accTitle:`、`accDescr:`�
 
 ヘッダーの行にある文の後では、ほかの文と文の間と同じように空行を残します。
 eventmodeling の図の `title` と `accTitle:` の行の後でも残します。
-ヘッダー自体の後と、
-radar の図の `axis` のように次の文を同じ行に続けて印字できる文の後では、
+ヘッダー自体の後と、railroad の図のヘッダーの行に残る文の後では、
 空行を残しません。
 
 [fixture: pie/blank-lines/header-statement-hidden-then-semicolon]
