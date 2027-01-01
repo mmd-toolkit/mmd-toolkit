@@ -7367,6 +7367,71 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     "erDiagram\nsubgraph S\n  1a   B\nend 1b X \u00a0class A   a\n",
     "erDiagram\n  subgraph S\n  1a   B\nend 1b X \u00a0class A   a\n",
   ],
+  [
+    "a tilde accDescr block after an ER attribute block, U+2028 after the directive after its keyword",
+    "erDiagram\nA { List~int~ a } accDescr%%{x}%%\u2028{ x~ }\n",
+    "erDiagram\n  A {\n    List~int~ a\n  }\n  accDescr %%{x}%%: x~\n",
+  ],
+  [
+    "a tilde accDescr block after an ER attribute block, U+2029 after the directive after its keyword",
+    "erDiagram\nA { List~int~ a } accDescr%%{x}%%\u2029{ x~ }\n",
+    "erDiagram\n  A {\n    List~int~ a\n  }\n  accDescr %%{x}%%: x~\n",
+  ],
+  [
+    "a tilde accDescr block after an ER attribute block, U+2028 before its spaced brace",
+    "erDiagram\nA { List~int~ a } accDescr %%{x}%%\u2028 { x~ }\n",
+    "erDiagram\n  A {\n    List~int~ a\n  }\n  accDescr %%{x}%%: x~\n",
+  ],
+  [
+    "a tilde accDescr block after an ER attribute block, a directive before its text",
+    "erDiagram\nA { List~int~ a } accDescr\u2028{ %%{x}%% x~ }\n",
+    "erDiagram\n  A {\n    List~int~ a\n  }\n  accDescr: %%{x}%% x~\n",
+  ],
+  [
+    "a tilde accDescr block after an ER attribute block, a statement after it",
+    "erDiagram\nA { List~int~ a } accDescr%%{x}%%\u2028{ x~ } B\n",
+    "erDiagram\n  A {\n    List~int~ a\n  }\n  accDescr %%{x}%%: x~\n  B\n",
+  ],
+  [
+    "a tilde accDescr block after an ER attribute block, a directive and a statement after it",
+    "erDiagram\nA { List~int~ a } accDescr%%{x}%%\u2028{ x~ } %%{x}%% B\n",
+    "erDiagram\n  A {\n    List~int~ a\n  }\n  accDescr %%{x}%%: x~\n  %%{x}%% B\n",
+  ],
+  [
+    "a tilde accDescr block after an ER attribute block, a directive before it",
+    "erDiagram\nA { List~int~ a } %%{x}%% accDescr%%{x}%%\u2028{ x~ }\n",
+    "erDiagram\n  A {\n    List~int~ a\n  }\n  %%{x}%%\n  accDescr %%{x}%%: x~\n",
+  ],
+  [
+    "a tilde accDescr block after an ER attribute block, two directives before it, one touching",
+    "erDiagram\nA { List~int~ a } %%{x}%% %%{x}%%accDescr%%{x}%%\u2028{ x~ }\n",
+    "erDiagram\n  A {\n    List~int~ a\n  }\n  %%{x}%% %%{x}%%\n  accDescr %%{x}%%: x~\n",
+  ],
+  [
+    "a tilde accDescr block after an ER attribute block, a directive with a line break before it",
+    "erDiagram\nA { List~int~ a } %%{x\n}%% accDescr%%{x}%%\u2028{ x~ }\n",
+    "erDiagram\n  A {\n    List~int~ a\n  }\n  %%{x\n  }%%\n  accDescr %%{x}%%: x~\n",
+  ],
+  [
+    "a tilde accDescr block after an ER attribute block, a second such block after a directive",
+    "erDiagram\nA { List~int~ a } accDescr%%{x}%%\u2028{ x~ } %%{x}%% accDescr%%{x}%%\u2028{ y~ }\n",
+    "erDiagram\n  A {\n    List~int~ a\n  }\n  accDescr %%{x}%%: x~\n  %%{x}%% accDescr %%{x}%%: y~\n",
+  ],
+  [
+    "a tilde accDescr block after an ER attribute block, a number name on its line",
+    "erDiagram\nA { List~int~ a } accDescr%%{x}%%\u2028{ x~ } 1a B\n",
+    "erDiagram\n  A { List~int~ a } accDescr%%{x}%%\u2028{ x~ } 1a B\n",
+  ],
+  [
+    "a tilde accDescr block after an ER attribute block, an unclosed directive before it",
+    "erDiagram\nA { List~int~ a } %%{x a accDescr%%{x}%%\u2028{ x~ }\n",
+    "erDiagram\n  A {\n    List~int~ a\n  }\n  %%{x a accDescr %%{x}%%: x~\n",
+  ],
+  [
+    "a tilde accDescr block after an ER attribute block, an unclosed and a closed directive before it",
+    "erDiagram\nA { List~int~ a } %%{x a %%{x}%% accDescr%%{x}%%\u2028{ x~ }\n",
+    "erDiagram\n  A {\n    List~int~ a\n  }\n  %%{x a %%{x}%%\n  accDescr %%{x}%%: x~\n",
+  ],
 ]
 
 /**

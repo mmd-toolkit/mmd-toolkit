@@ -4754,6 +4754,19 @@ U+2028、U+2029 です（[行区切り文字](#行区切り文字)を参照）�
 [test: U+2029 inside an empty attribute block before a `~` on its closing line]
 [test: U+2029 in an ER attribute before a direction line that takes `~`]
 [test: U+2028 in an ER attribute before an accDescr block with braces on lines of their own that holds `~`]
+[test: a tilde accDescr block after an ER attribute block, U+2028 after the directive after its keyword]
+[test: a tilde accDescr block after an ER attribute block, U+2029 after the directive after its keyword]
+[test: a tilde accDescr block after an ER attribute block, U+2028 before its spaced brace]
+[test: a tilde accDescr block after an ER attribute block, a directive before its text]
+[test: a tilde accDescr block after an ER attribute block, a statement after it]
+[test: a tilde accDescr block after an ER attribute block, a directive and a statement after it]
+[test: a tilde accDescr block after an ER attribute block, a directive before it]
+[test: a tilde accDescr block after an ER attribute block, two directives before it, one touching]
+[test: a tilde accDescr block after an ER attribute block, a directive with a line break before it]
+[test: a tilde accDescr block after an ER attribute block, a second such block after a directive]
+[test: a tilde accDescr block after an ER attribute block, a number name on its line]
+[test: a tilde accDescr block after an ER attribute block, an unclosed directive before it]
+[test: a tilde accDescr block after an ER attribute block, an unclosed and a closed directive before it]
 
 コメント行か、行の始めのディレクティブがある文は改行を残し、
 構造の続きの行と間の注釈を 1 段深く置きます。
