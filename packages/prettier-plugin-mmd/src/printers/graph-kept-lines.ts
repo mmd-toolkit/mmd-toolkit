@@ -2034,9 +2034,16 @@ function findEditsOnLine(
       continue
     }
     const layout = layouts.get(statement)!
-    // A gap can also be inside an atom, as between two call arguments.
-    for (const atom of layout.atoms) {
-      for (const edit of atom.edits ?? []) {
+    const { atoms } = layout
+    // A gap can also be inside an atom, as between two call arguments. Only the
+    // atoms that reach the line can hold one of its gaps, so a statement of
+    // many lines is not walked whole for each of them.
+    for (
+      let index = findFirstIndex(atoms, (atom) => atom.end >= line);
+      index < atoms.length && atoms[index].start <= end;
+      index++
+    ) {
+      for (const edit of atoms[index].edits ?? []) {
         const [from, to] = edit.range
         if (from < line || to > end) continue
         if (isStyleStatement(statement)) styles.push(edit)
