@@ -1,3 +1,5 @@
+import { settingsDrawByHand } from "../src/printers/settings.ts"
+import { createSource } from "../src/printers/source.ts"
 import {
   arrowLengthDbForFormattingComparison,
   arrowLengthDiagramTypes,
@@ -330,7 +332,12 @@ function restoreByDiagramType(
   if (styleDiagramTypes.has(type))
     restored(
       "compatibility.md#styles-that-are-drawn-the-same",
-      styleDbForFormattingComparison(before, compared, type),
+      styleDbForFormattingComparison(
+        before,
+        compared,
+        type,
+        settingsDrawByHand(createSource(beforeSource, root)),
+      ),
     )
   if (type === "er")
     restored(

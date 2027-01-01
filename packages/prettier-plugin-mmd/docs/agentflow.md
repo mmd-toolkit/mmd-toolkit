@@ -1599,15 +1599,16 @@ Whitespace after that one character, before the first style of a `style`, a
 are left out: `style A  fill:red` is printed `style A fill: red` (see
 [Styles that are drawn the same](./compatibility.md#styles-that-are-drawn-the-same)).
 They stay before a `fill` that starts the first style of a `linkStyle` with link
-numbers, and before a `stroke:` that starts the first style of any `linkStyle`,
-since every version that counts draws `linkStyle 0  fill:red` differently with
-one space, and `linkStyle 0  stroke:red` where the text sets the look to
-`handDrawn` (see
+numbers, and, in a text that sets the look to `handDrawn`, before a `stroke:`
+that starts the first style of any `linkStyle`, since every version that counts
+draws `linkStyle 0  fill:red` differently with one space, and
+`linkStyle 0  stroke:red` with that look (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: single-space-gaps/style-first-spaces] [fixture:
 single-space-gaps/linkstyle-first-spaces] [fixture:
-single-space-gaps/link-style-space-before-first-fill-and-stroke-kept]
+single-space-gaps/link-style-space-before-first-fill-and-stroke] [fixture:
+single-space-gaps/link-style-space-before-first-fill-and-stroke-hand-drawn-kept]
 
 A directive before the first style has a space on each side, as in
 [flowchart](./flowchart.md#whitespace-between-tokens):
@@ -1780,12 +1781,17 @@ spaces and tabs.
 [fixture: single-space-gaps/link-style-fill-after-comma-kept] [fixture:
 single-space-gaps/link-style-fill-opacity-after-comma-kept]
 
-A `linkStyle`, with link numbers or `default`, keeps it for a style that starts
-with `stroke:` too, since adding a space before `stroke:` changes the SVG in
-every version that counts where the text sets the look to `handDrawn` (see
+In a text that sets the look to `handDrawn`, a `linkStyle`, with link numbers or
+`default`, keeps it for a style that starts with `stroke:` too, since adding a
+space before `stroke:` changes the SVG in every version that counts there (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A text of which the formatter may miss a setting (frontmatter that it cannot
+load, or a line that holds `%%}%%`) counts as one that sets it.
 
-[fixture: single-space-gaps/link-style-stroke-after-comma-kept]
+[fixture: single-space-gaps/link-style-stroke-after-comma-spaced] [fixture:
+single-space-gaps/link-style-stroke-after-comma-hand-drawn-kept] [fixture:
+single-space-gaps/link-style-stroke-after-comma-unloaded-frontmatter-kept]
+[fixture: single-space-gaps/link-style-stroke-after-comma-removed-line-kept]
 
 The other styles of such a statement, and `linkStyle default`, use the one form
 (see

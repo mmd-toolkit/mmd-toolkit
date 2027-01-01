@@ -92,6 +92,11 @@ interface StyleReading {
    */
   readonly readsLinkStyle: boolean
   /**
+   * The text sets the look to `handDrawn`, where the whitespace before a style
+   * of a link that starts with `stroke:` changes the figure.
+   */
+  readonly drawsByHand: boolean
+  /**
    * It joins the styles with `;` as they are: the styles of a link, of a block
    * of a block diagram, and of a class. A style that ends with a backslash
    * escapes the `;`, so whether whitespace stands after the backslash is no
@@ -157,6 +162,7 @@ function withoutStyleMargins(
   {
     readsStroke,
     readsLinkStyle,
+    drawsByHand,
     joinsStyles,
     splitsLabelStyles,
     collapsesWordGaps,
@@ -198,7 +204,7 @@ function withoutStyleMargins(
   const startsWithWhitespace = style !== trimCssWhitespaceStart(style)
   const start =
     startsWithWhitespace &&
-    ((readsLinkStyle && trimmed.startsWith("stroke:")) ||
+    ((readsLinkStyle && drawsByHand && trimmed.startsWith("stroke:")) ||
       (splitsLabelStyles &&
         (trimmed.startsWith("color:") || trimmed.startsWith("text-align:"))))
   const afterColon = trimmed.slice(colon + 1)
@@ -503,20 +509,21 @@ function joinsFormFeedsAt(path: DbPath, diagramType: string): boolean {
  * `stroke:` in the styles of the link to colour its arrowheads, so whether
  * whitespace stands before the `:` of a name that ends with `stroke` is no
  * margin there, and neither is the whitespace before a style of a link that
- * starts with `stroke:`, or the value of a `stroke` that is whitespace only,
- * and where mermaid.js joins the styles as they are, neither is the
- * whitespace after a backslash that ends a style, and in the diagram types of
- * `runCollapsingDiagramTypes` a run of spaces and tabs between the words of a
- * style is no margin, and where the printer prints a form feed before a comment
- * as one space, neither is a run with a form feed before a comment (see
- * `StyleReading`). The styles of a statement that holds a string over a `,`
- * are compared as one text, as those of a `classDef` that reads rules are (see
- * `holdsStringOverComma`).
+ * starts with `stroke:` with the `handDrawn` look, or the value of a `stroke`
+ * that is whitespace only, and where mermaid.js joins the styles as they are,
+ * neither is the whitespace after a backslash that ends a style, and in the
+ * diagram types of `runCollapsingDiagramTypes` a run of spaces and tabs between
+ * the words of a style is no margin, and where the printer prints a form feed
+ * before a comment as one space, neither is a run with a form feed before a
+ * comment (see `StyleReading`). The styles of a statement that holds a string
+ * over a `,` are compared as one text, as those of a `classDef` that reads
+ * rules are (see `holdsStringOverComma`).
  */
 export function styleDbForFormattingComparison(
   before: DbSummary | null,
   after: DbSummary | null,
   diagramType: string,
+  drawsByHand: boolean,
 ): DbSummary | null {
   if (before === null || after === null) return after
   const linksCanBeStyled = linkStyleDiagramTypes.has(diagramType)
@@ -533,6 +540,7 @@ export function styleDbForFormattingComparison(
       const reading: StyleReading = {
         readsStroke: linksCanBeStyled && reachesLink(path),
         readsLinkStyle: linksCanBeStyled && key === "style",
+        drawsByHand,
         joinsStyles: joinsStylesAt(path, diagramType, linksCanBeStyled),
         splitsLabelStyles:
           diagramType === "block" &&

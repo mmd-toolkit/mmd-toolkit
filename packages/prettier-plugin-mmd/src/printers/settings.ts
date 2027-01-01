@@ -565,6 +565,47 @@ export function settingsSelectDagre(source: Source, key: "agentflow"): boolean {
   )
 }
 
+/**
+ * The key of the settings under which mermaid.js reads the settings of a
+ * diagram type that has a look of its own.
+ */
+const lookKeys: Readonly<Partial<Record<string, string>>> = {
+  AgentflowDiagram: "agentflow",
+  BlockDiagram: "block",
+  ClassDiagram: "class",
+  ErDiagram: "er",
+  FlowchartDiagram: "flowchart",
+  RequirementDiagram: "requirement",
+  StateDiagram: "state",
+  UsecaseDiagram: "usecase",
+  VennDiagram: "venn",
+}
+
+/**
+ * The key of the section of the settings that mermaid.js reads for the diagram.
+ * A swimlane diagram, whose tree is that of a flowchart, has its own.
+ */
+function findSectionKey(source: Source): string | undefined {
+  const { diagramType, body } = source.root
+  return diagramType === "swimlane" ? diagramType : lookKeys[body.type]
+}
+
+/**
+ * Whether the settings set the look to `handDrawn`, at the top level or under
+ * the key of the diagram type, which 12.0.0 and later read first, or whether
+ * settings may be missed (see `mayMisreadSettings`)
+ * (docs/compatibility.md, Colors that are drawn the same).
+ */
+export function settingsDrawByHand(source: Source): boolean {
+  if (mayMisreadSettings(source)) return true
+  const configuration = findConfiguration(source)
+  const section = configuration[findSectionKey(source) ?? ""]
+  return (
+    configuration.look === "handDrawn" ||
+    (isMapping(section) && section.look === "handDrawn")
+  )
+}
+
 const swimlaneBySource = new WeakMap<Source, boolean>()
 
 /**
