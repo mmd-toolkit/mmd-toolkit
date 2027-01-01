@@ -346,6 +346,13 @@ appear indented under nothing (see
 [fixture: ishikawa/comments/comments-align] [fixture:
 ishikawa/comments/comment-on-separate-line]
 
+Where the nodes keep the whitespace written before them (see
+[Indentation](#indentation)), a comment line and a directive line align with the
+node too: they take the whitespace written before it, as mermaid.js reads it
+without a directive that starts its line, which can be less than one step.
+
+[fixture: ishikawa/comments/comments-beside-kept-nodes]
+
 A comment that touches what precedes it has one space before it too:
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space, as
 Prettier prints `x = 1;// c` as `x = 1; // c`.

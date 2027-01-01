@@ -16890,8 +16890,15 @@ with only whitespace and directives between them, is a character of the text:
 `accDescr { a   b style:#x  ;  %%{x}%%  ; }` is printed
 `accDescr: a b style:#x ; %%{x}%%;`.
 
-A block whose text holds another `;` that the line rule ignores, before the one
-that ends it, keeps its braces too: `accDescr {classDef:#x;style:#y;}`.
+A block whose text holds a `;` that the line rule ignores before other text is
+printed in the form with the colon too, since the line rule ignores the same `;`
+of the line written with the colon: `accDescr {style:#x;y}` is printed
+`accDescr: style:#x;y`, and `accDescr {classDef:#x;style:#y;}` is printed
+`accDescr: classDef:#x;style:#y;`. Like a block that ends with such a `;`, it
+keeps its braces in a flowchart, an agentflow, a sequence diagram, a quadrant
+chart, an XY chart, and a swimlane diagram where a statement or the header of
+the diagram stands before it on its line: `A; accDescr {style:#x;y}` in a
+flowchart stays so.
 
 The `;` does not end the text, and the block stays as written with the runs of
 the text and the whitespace before the `;`, where a U+2028 or U+2029 stands
@@ -17030,7 +17037,7 @@ er/accessibility-statements/block-ignored-semicolon-after-a-statement-converted]
 er/accessibility-statements/block-semicolon-before-a-style-statement-kept]
 [fixture:
 flowchart/accessibility-lines/block-ignored-semicolon-after-semicolon-and-hash-kept]
-[fixture: pie/description-blocks/block-two-ignored-semicolons-one-line-kept]
+[fixture: pie/description-blocks/block-two-ignored-semicolons-one-line]
 [fixture: c4/description-blocks/semicolon-in-a-directive-after-the-brace-padded]
 
 A block also stays a block where the form with the colon would drop a U+2028 or

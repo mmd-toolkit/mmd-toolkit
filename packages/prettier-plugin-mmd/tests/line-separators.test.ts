@@ -28449,7 +28449,17 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
   [
     "c4: ls-prefixed-boundary-with-kept-closing-line",
     'C4Context\naccDescr { style:#x };\u2028%% c\n  %%{x}%%\n  %%{y}%% Boundary(b,"B") {\nPerson(a,"A")\naccDescr {}}\n',
-    'C4Context\n  accDescr: style:#x\n  %% c\n  %%{x}%%\n  %%{y}%% Boundary(b, "B") {\n    Person(a, "A")\n    accDescr {}}\n',
+    'C4Context\n  accDescr: style:#x\n  %% c\n  %%{x}%%\n  %%{y}%% Boundary(b, "B") {\n    Person(a, "A")\n    accDescr {} }\n',
+  ],
+  [
+    "c4: ls-between-a-call-and-the-closer-on-its-line",
+    'C4Context\nBoundary(b,"B") {\nPerson(a,"x;")\u2028}',
+    'C4Context\n  Boundary(b, "B") {\n    Person(a, "x;") }\n',
+  ],
+  [
+    "c4: ps-between-a-call-and-the-closer-on-its-line",
+    'C4Context\nBoundary(b,"B") {\nPerson(a,"x;")\u2029}\n',
+    'C4Context\n  Boundary(b, "B") {\n    Person(a, "x;") }\n',
   ],
   [
     "c4: ls-directive-line-then-prefix-separated-by-ls",
@@ -48464,12 +48474,12 @@ describe("an ishikawa diagram with a node after a comment that ends at a line se
     [
       "a comment with a `{}` after the `%%`",
       "ishikawa\nR\n  A\n B\n  C\n%%{}%%\u2028 D\n",
-      "ishikawa\nR\n  A\n B\n  C\n    %%{}%%\n  D\n",
+      "ishikawa\nR\n  A\n B\n  C\n  %%{}%%\n  D\n",
     ],
     [
       "a plain comment",
       "ishikawa\nR\n  A\n B\n  C\n%% c\u2028 D\n",
-      "ishikawa\nR\n  A\n B\n  C\n    %% c\u2028 D\n",
+      "ishikawa\nR\n  A\n B\n  C\n  %% c\u2028 D\n",
     ],
   ])("keeps the written indentation: %s", async (_title, input, expected) => {
     const output = await format(input)

@@ -94,31 +94,36 @@ export function printIshikawa(
       // break (see `triviaLineBreak`). mermaid.js counts it as a character of
       // the indentation of the line, so a space stands for it where the written
       // indentation is kept.
+      const written =
+        keepsWrittenIndentation && line.indentation !== null
+          ? line.joinsSeparator
+            ? line.indentation
+            : " ".repeat(line.separatorWidth) +
+              line.indentation.slice(line.separatorWidth)
+          : undefined
+      if (line.leading === null) {
+        const indentation = written ?? character.repeat(width)
+        return [
+          line,
+          { indentation, head: "", column, gapIndentation: written },
+        ]
+      }
+      const placed = placeLeadingDirectives(
+        source,
+        line.leading,
+        keepsWrittenIndentation
+          ? line.column - (line.joinsSeparator ? 1 : 0)
+          : width,
+        character,
+      )
       return [
         line,
-        line.leading === null
-          ? {
-              indentation:
-                keepsWrittenIndentation && line.indentation !== null
-                  ? line.joinsSeparator
-                    ? line.indentation
-                    : " ".repeat(line.separatorWidth) +
-                      line.indentation.slice(line.separatorWidth)
-                  : character.repeat(width),
-              head: "",
-              column,
-            }
-          : {
-              ...placeLeadingDirectives(
-                source,
-                line.leading,
-                keepsWrittenIndentation
-                  ? line.column - (line.joinsSeparator ? 1 : 0)
-                  : width,
-                character,
-              ),
-              column,
-            },
+        {
+          ...placed,
+          column,
+          // The column of the node, not of the directive before it.
+          gapIndentation: keepsWrittenIndentation ? placed.column : undefined,
+        },
       ]
     }),
   )
@@ -128,6 +133,7 @@ export function printIshikawa(
     indentation: string
     head: Doc
     column: string
+    gapIndentation: string | undefined
   } {
     const placed = placements.get(line)
     if (placed === undefined)
@@ -188,6 +194,10 @@ export function printIshikawa(
     keepsTrailingWhitespaceInKeptTrivia: true,
     extraIndentationOf: (line) =>
       placement(line).column.slice(indentationOf(options, 1).length),
+    // Comments and directives align with the node that follows them, also
+    // where the nodes keep their written indentation (docs/ishikawa.md,
+    // Comments).
+    gapIndentationOf: (line) => placement(line).gapIndentation,
     writtenIndentationOf: (line) => placement(line).indentation,
     keptIndentationOf: (line) => placement(line).indentation,
     // Only actual diagram-comment endings cut kept stretches, never value

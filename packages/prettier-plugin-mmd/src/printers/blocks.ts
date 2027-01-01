@@ -498,6 +498,14 @@ export interface BlockRules<Statement extends Positioned> {
    */
   readonly extraIndentationOf?: (statement: Statement) => string
   /**
+   * The indentation of the lines of the comments and directives before a
+   * statement where it is whitespace written before a line, which can be
+   * narrower than a level of the block; those at the end of the block take
+   * that of its last statement. It takes the place of the level and of
+   * `extraIndentationOf` there (docs/ishikawa.md, Comments).
+   */
+  readonly gapIndentationOf?: (statement: Statement) => string | undefined
+  /**
    * The block indentation in diagrams where a line ending in `title` or
    * `title:` can take the next line as title text. With any extra indentation
    * of the unit, it decides what a line of directives leaves behind
@@ -814,7 +822,9 @@ export function printBlock<Statement extends Positioned>(
   let openingStretchAsWrittenEnd: number | undefined,
     // Where the last stretch printed as written with whitespace at its end
     // ends.
-    spacedWrittenEnd: number | undefined
+    spacedWrittenEnd: number | undefined,
+    // `BlockRules.gapIndentationOf` of the statement whose gap is being added.
+    gapIndentation: string | undefined
   let spaceLinePending = false
   let blankLinePending = false
   let keepsBlankBeforeClosing = false
@@ -1581,9 +1591,9 @@ export function printBlock<Statement extends Positioned>(
           ? { firstColumnAfterTitle: true }
           : {}),
         spaceLineBefore: keepsWhitespaceLines && line.whitespaceLineBefore,
-        ...(indentation === undefined
+        ...((indentation ?? gapIndentation) === undefined
           ? {}
-          : { writtenIndentation: indentation }),
+          : { writtenIndentation: indentation ?? gapIndentation }),
       })
     }
     endsAfterBareMarker = afterBareMarker
@@ -2481,6 +2491,7 @@ export function printBlock<Statement extends Positioned>(
       continue
     }
     extra = rules.extraIndentationOf?.(statement) ?? ""
+    gapIndentation = rules.gapIndentationOf?.(statement)
     // A kept line starts where its content starts, so that a `;` or a
     // directive before its first statement stays on it, unless the line of
     // the diagram starts later on the line of the source, or nothing keeps
@@ -2609,6 +2620,10 @@ export function printBlock<Statement extends Positioned>(
     lastStatement === undefined
       ? ""
       : (rules.extraIndentationOf?.(lastStatement) ?? "")
+  gapIndentation =
+    lastStatement === undefined
+      ? undefined
+      : rules.gapIndentationOf?.(lastStatement)
   const keptEnd = rules.keptGapEnd?.(offset, bounds.end, !bounds.isTopLevel)
   const keepsEnd = keptEnd !== undefined
   const gap = directivesAsLineAfterRejecting(
@@ -2765,7 +2780,7 @@ export function printBlock<Statement extends Positioned>(
     movesEndLeading: movesEndLeading(closingJoin),
     endLeadingIndentation: movedToFirstColumn.has(lines.length)
       ? ""
-      : endLeadingIndentation,
+      : (endLeadingIndentation ?? gapIndentation),
     endBlank,
     keepsBlankBeforeClosing,
     closingJoin,

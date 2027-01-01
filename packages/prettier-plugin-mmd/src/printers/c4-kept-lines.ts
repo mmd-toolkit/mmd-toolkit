@@ -48,12 +48,12 @@ export function c4BoundaryOpening(
   )
 }
 
-/** A closing brace stays attached on a joined line. */
+/** A closing brace stays on a joined line, one space after what precedes it. */
 export function c4StatementLines(
   source: Source,
   indents: boolean,
 ): Pick<BlockRules<C4Statement>, "kept" | "keptClosingJoin"> {
-  return { kept: findC4KeptLines(source, indents), keptClosingJoin: "" }
+  return { kept: findC4KeptLines(source, indents), keptClosingJoin: " " }
 }
 
 /**

@@ -342,9 +342,9 @@ function readBlockText(
 
   /**
    * Whether a token is a `;` that the line rule ignores in the block read
-   * alone. One that ends the text is one that the form with the `:` holds as a
-   * line does; one that the rule ignores for what stands before the block is
-   * read on a line of its own.
+   * alone. The form with the `:` holds such a `;` as a line does, wherever it
+   * stands in the text; one that the rule ignores for what stands before the
+   * block is read on a line of its own.
    */
   function isIgnoredInBlock(token: Token): boolean {
     return (
@@ -373,10 +373,10 @@ function readBlockText(
     textOf(source, close) !== "}" ||
     first === -1 ||
     inner.some(
-      (token, at) =>
+      (token) =>
         token.type !== "RawText" &&
         token.type !== "Directive" &&
-        !(at === last && isIgnoredInBlock(token)),
+        !isIgnoredInBlock(token),
     ) ||
     parts.slice(1, open).some((token) => token.type !== "Directive") ||
     inner[firstToken].range[0] !== value.range[0] ||

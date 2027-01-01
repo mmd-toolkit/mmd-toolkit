@@ -17078,9 +17078,15 @@ pie 図では、`accDescr {a%%{init: {}}%%b}` のアクセシブルな説明は�
 `accDescr { a   b style:#x  ;  %%{x}%%  ; }` は
 `accDescr: a b style:#x ; %%{x}%%;` と印字します。
 
-本文の末尾の `;` より前に、行の規則が無視する別の `;` があるブロックも、
-波括弧を残します。
-`accDescr {classDef:#x;style:#y;}` がその例です。
+行の規則が無視する `;` のあとにも本文があるブロックも、コロンの形で印字します。
+コロンで書いた行でも、行の規則は同じ `;` を無視するからです。
+`accDescr {style:#x;y}` は `accDescr: style:#x;y` と、
+`accDescr {classDef:#x;style:#y;}` は `accDescr: classDef:#x;style:#y;`
+と印字します。
+その `;` で終わるブロックと同じく、flowchart、agentflow、シーケンス図、
+quadrant chart、XY chart、swimlane 図では、
+同じ行の前に文か図のヘッダーがあれば波括弧を残します。
+flowchart の `A; accDescr {style:#x;y}` はそのままです。
 
 `;` と `}` の間に U+2028 か U+2029 があるブロックは、
 その `;` が本文を終わらせず、
@@ -17186,7 +17192,7 @@ quadrant/titles-and-accessibility-statements/block-ending-semicolon-after-a-head
 er/accessibility-statements/block-semicolon-before-a-style-statement-kept]
 [fixture:
 flowchart/accessibility-lines/block-ignored-semicolon-after-semicolon-and-hash-kept]
-[fixture: pie/description-blocks/block-two-ignored-semicolons-one-line-kept]
+[fixture: pie/description-blocks/block-two-ignored-semicolons-one-line]
 [fixture: c4/description-blocks/semicolon-in-a-directive-after-the-brace-padded]
 
 ブロックは、`:` を使う形が U+2028 か U+2029 を落とし、
