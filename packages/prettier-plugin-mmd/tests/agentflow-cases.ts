@@ -2601,4 +2601,29 @@ export const agentflowCases: readonly AgentflowCase[] = [
     input: "agentflow-beta TB\nconnector I click F x ;\u2029%%{x}%%\n",
     output: "agentflow-beta TB\n  connector I click F x %%{x}%%\n",
   },
+  {
+    name: "agentflow: spaces after a name of several parts at the end of the text",
+    input: "agentflow-beta TB\nconnector I click F x  ",
+    output: "agentflow-beta TB\n  connector I click F x\n",
+  },
+  {
+    name: "agentflow: spaces after a click id at the end of the text",
+    input: "agentflow-beta TB\nconnector click F  ",
+    output: "agentflow-beta TB\n  connector click F\n",
+  },
+  {
+    name: "agentflow: a no-break space and spaces after a name of several parts at the end of a line",
+    input: "agentflow-beta TB\nconnector I click F x \u00a0 \n",
+    output: "agentflow-beta TB\n  connector I click F x \u00a0\n",
+  },
+  {
+    name: "agentflow: U+2028 after spaces after a name of several parts",
+    input: "agentflow-beta TB\nconnector I click F x  \u2028  \n",
+    output: "agentflow-beta TB\n  connector I click F x  \u2028\n",
+  },
+  {
+    name: "agentflow: U+2029 after spaces after a name of several parts",
+    input: "agentflow-beta TB\nconnector I click F x  \u2029  \n",
+    output: "agentflow-beta TB\n  connector I click F x  \u2029\n",
+  },
 ]

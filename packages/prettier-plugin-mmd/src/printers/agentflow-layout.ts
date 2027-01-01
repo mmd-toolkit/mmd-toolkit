@@ -97,6 +97,7 @@ import {
   findStructuralToken,
   holdsRemoved,
   findTriviaBetween,
+  isAtLineEnd,
   isSpaceOrTab,
   isWhitespace,
   isWordCharacter,
@@ -784,6 +785,22 @@ export function needsSpaceAfterName(
   return needs.needsText || needs.endsInClick
 }
 
+/**
+ * Whether the spaces and tabs after the text of `name` are no part of it where
+ * it ends its line: not where it needs whitespace there, holds a directive, or
+ * ends with a keyword that takes them (docs/agentflow.md, Names and headings).
+ */
+function takesNoSpaceAtLineEnd(source: Source, name: AgentflowName): boolean {
+  const textEnd = findNameTextEnd(source, ...name.range)
+  const { needsText, endsInClick } = readNameNeeds(source, name, textEnd)
+  return (
+    !needsText &&
+    !endsInClick &&
+    findTriviaBetween(source, ...name.range).length === 0 &&
+    !endsWithSpaceTakingKeyword(source.text.slice(name.range[0], textEnd))
+  )
+}
+
 /** `findHeadingNameEnd` before the rule for a name of whitespace alone. */
 function findTrimmedNameEnd(
   source: Source,
@@ -797,13 +814,6 @@ function findTrimmedNameEnd(
   const end = trimReadSemicolons(source, name.range[0], printedEnd)
   const next = skipBlanks(source, end, source.text.length)
   if (keepsSemicolonAgainstKeyword(source, name, next)) return next + 1
-  // A `;` that is dropped leaves a directive after it the next thing printed.
-  // The line is read only then, so that many names on a line do not each read
-  // the rest of it.
-  const isBeforeDirective =
-    findTriviaBetween(source, next, next + 1).at(0)?.type === "Directive" ||
-    (source.text[next] === ";" &&
-      readNameGap(source, end)?.printedParts.at(0)?.item.type === "Directive")
   const textEnd = trimSpacesAndTabsBefore(source, name.range[0], end)
   // An ignored `;` that stays is printed against the name, and the whitespace
   // after it stands before the comment that follows, not in the name.
@@ -815,12 +825,28 @@ function findTrimmedNameEnd(
   )
     return textEnd
   const semicolon = skipDirectivesAt(source, next)
-  const isBesideDirective =
-    isBeforeDirective ||
+  // The line is read only at a `;`, so that many names on a line do not each
+  // read the rest of it.
+  const following =
+    source.text[next] === ";"
+      ? readNameGap(source, end)?.printedParts.at(0)?.item
+      : undefined
+  // Nothing is printed after the name on its line: the source line ends, or a
+  // `;` that is dropped leaves nothing of it there.
+  const endsLine =
+    isAtLineEnd(source, next) ||
+    (source.text[next] === ";" && following === undefined)
+  // The spaces and tabs after the text are left out beside a directive, also
+  // where a dropped `;` stands before it, and at the end of the line
+  // (docs/agentflow.md, Names and headings).
+  const isLeftOut =
+    findTriviaBetween(source, next, next + 1).at(0)?.type === "Directive" ||
+    following?.type === "Directive" ||
     findTriviaBetween(source, name.range[0], textEnd).at(-1)?.range[1] ===
-      textEnd
+      textEnd ||
+    (endsLine && takesNoSpaceAtLineEnd(source, name))
   if (
-    !isBesideDirective ||
+    !isLeftOut ||
     (keepsSeparatorAt(source, semicolon) && endsEntityName(source, textEnd))
   )
     return end
@@ -876,7 +902,13 @@ function findNeededNameEnd(
   const { needsText, endsInClick } = readNameNeeds(source, name, textEnd)
   if (!needsText && !endsInClick) return undefined
   const tailEnd = findNameTailEnd(source, textEnd)
-  if (source.text[tailEnd] !== ";" && !holdsRemoved(source, textEnd, tailEnd))
+  // Whitespace that nothing on the line follows is needed only as far as
+  // mermaid.js reads it. A name of whitespace alone is printed with all of it.
+  if (
+    source.text[tailEnd] !== ";" &&
+    !holdsRemoved(source, textEnd, tailEnd) &&
+    (!isAtLineEnd(source, tailEnd) || isBlankName(source, name))
+  )
     return undefined
   // As after the last `;` of a line (`findNeededEndAfterSemicolon`): the line
   // break ends the click context, and the indentation of an emptied line is
