@@ -6339,6 +6339,18 @@ A form ends a title of a railroad diagram, where a directive is part of it:
 [fixture: railroad/title/form-ends-title] [fixture:
 railroad/title/directive-within-title-kept]
 
+Where spaces or tabs stand between a directive at the end of such a title and
+the form, one space stands there too: `title t %%{x}%%   %%{!x}%%` is printed
+`title t %%{x}%% %%{!x}%%`. Where the form touches the directive, the two stay
+touching. An `accTitle:` line and an `accDescr:` line of a railroad diagram do
+the same.
+
+[fixture: railroad/title/form-after-directive-spaced] [fixture:
+railroad/title/ebnf-form-after-directive-spaced] [fixture:
+railroad/title/form-after-directive-only-title-spaced] [fixture:
+railroad/title/form-after-multi-line-directive-spaced] [fixture:
+railroad/title/form-touching-directive-kept]
+
 Every version that counts draws the broken lines as it draws the one line. A
 hidden form on a line that holds a `;` keeps that line together, as
 [Lines that hold a `;`](#lines-that-hold-a-) says of the line. A `;` inside a

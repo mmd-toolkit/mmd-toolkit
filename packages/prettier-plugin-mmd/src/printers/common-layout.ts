@@ -493,6 +493,11 @@ export function layoutCommonLine(
   } else if (endsInDirectives) {
     while (valueStart < valueEnd && source.text[valueStart].trim() === "")
       valueStart++
+    // The blanks after the last directive are the gap after the text, which
+    // keeps one before a form that follows on the line
+    // (docs/compatibility.md, Where a hidden form stands).
+    while (valueStart < valueEnd && isSpaceOrTab(source.text[valueEnd - 1]))
+      valueEnd--
   }
   const holdsTrivia = textHasTrivia && !endsInDirectives
   if (holdsTrivia) valueStart = delimiter.range[1]

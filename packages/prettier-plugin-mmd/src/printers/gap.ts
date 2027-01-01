@@ -551,7 +551,7 @@ export function readGap(
     whitespaceLineSeen = false
   }
   const leading = readLine(
-    spacesLeadingComment ? spacedAsLeadingComments(last) : last,
+    spacesLeadingComment ? spacedAsLeadingComments(source, last) : last,
   )
   const gap: Gap = {
     trailing,
@@ -1091,7 +1091,7 @@ function readSingleLine(
   const after = line.parts.slice(split)
   const afterLine = { ...line, parts: after }
   const spaced = spacesLeadingComment
-    ? spacedAsLeadingComments(afterLine)
+    ? spacedAsLeadingComments(source, afterLine)
     : afterLine
   const leading = toRun(source, spaced.parts, spaced.spaceAfter)
   return {
@@ -3842,21 +3842,33 @@ export function printAbsentItems(
  * block comment in it that a directive or the statement follows (see
  * `BlockRules.spacesLeadingComment`).
  */
-function spacedAsLeadingComments(line: ScannedLine): ScannedLine {
+function spacedAsLeadingComments(
+  source: Source,
+  line: ScannedLine,
+): ScannedLine {
   return {
     ...line,
     parts: line.parts.map((part, index) =>
-      part.item.type === "Directive" && isBlockComment(line.parts[index - 1])
+      part.item.type === "Directive" &&
+      takesSpaceAfter(source, line.parts[index - 1])
         ? { ...part, spaceBefore: true }
         : part,
     ),
-    spaceAfter: line.spaceAfter || isBlockComment(line.parts.at(-1)),
+    spaceAfter: line.spaceAfter || takesSpaceAfter(source, line.parts.at(-1)),
   }
 }
 
-/** Whether `part` is a block comment. */
-function isBlockComment(part: Part | undefined): boolean {
-  return part?.item.type === "Comment" && part.item.mark === "/*"
+/**
+ * Whether `part` is a block comment that a space can follow: one written there
+ * does not change which `;` the line rule of mermaid.js ignores.
+ */
+function takesSpaceAfter(source: Source, part: Part | undefined): boolean {
+  if (part?.item.type !== "Comment") return false
+  const { mark, range } = part.item
+  return (
+    (mark === "/*" || mark === "(*") &&
+    !keepsRuleStretchWhitespace(source, range[1], range[1], true)
+  )
 }
 
 /** Where the first node of the diagram starts, or infinity without one. */

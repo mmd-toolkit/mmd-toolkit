@@ -38,6 +38,9 @@ function printerWith(
     statement: (source, item) =>
       layoutRailroadStatement(source, item, asWritten.has(item)),
     needsNoLineEnd: () => true,
+    // A block comment before a statement on its line has one space after it,
+    // as Prettier prints it (docs/railroad.md, Comments).
+    spacesLeadingComment: true,
     // The arguments of a call of a rule of `railroad-beta` go to lines of
     // their own, also where the rule is written on one line (docs/railroad.md,
     // Long lines).

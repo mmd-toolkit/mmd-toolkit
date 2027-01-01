@@ -6389,6 +6389,18 @@ railroad の図では、形はタイトルを終わらせますが、
 [fixture: railroad/title/form-ends-title]
 [fixture: railroad/title/directive-within-title-kept]
 
+そのようなタイトルの終わりのディレクティブと形の間に空白やタブがある場合も、
+空白を 1 つ置きます。
+`title t %%{x}%%   %%{!x}%%` は `title t %%{x}%% %%{!x}%%` と印字します。
+形がディレクティブに接している場合は、接したままにします。
+railroad の図の `accTitle:` 行と `accDescr:` 行も同じです。
+
+[fixture: railroad/title/form-after-directive-spaced]
+[fixture: railroad/title/ebnf-form-after-directive-spaced]
+[fixture: railroad/title/form-after-directive-only-title-spaced]
+[fixture: railroad/title/form-after-multi-line-directive-spaced]
+[fixture: railroad/title/form-touching-directive-kept]
+
 行を分けた形は、対象のどの版も 1 行の形と同じに描きます。
 `;` を含む行にある隠れた形は、その行をまとめて残します。
 その行の扱いは [`;` を含む行](./compatibility.ja.md#-を含む行) にあります。
