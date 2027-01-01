@@ -55096,20 +55096,20 @@ describe("the whitespace after a directive that holds a semicolon at the start o
 describe("a no-break space after a directive at the start of a line", () => {
   it.each([
     [
-      "that is part of the text of a mindmap node",
+      "a no-break space after a directive at the start of a line that is part of the text of a mindmap node",
       "mindmap\n  root\n  %%{x}%%\u00a0A\n",
     ],
-    ["that is part of a treeView name", "treeView-beta\n  %%{x}%%\u00a0A\n"],
     [
-      "that is part of an entity name of an ER diagram",
+      "a no-break space after a directive at the start of a line that is part of a treeView name",
+      "treeView-beta\n  %%{x}%%\u00a0A\n",
+    ],
+    [
+      "a no-break space after a directive at the start of a line that is part of an entity name of an ER diagram",
       "erDiagram\n  %%{x}%%\u00a0A\n",
     ],
-  ])(
-    "a no-break space after a directive at the start of a line %s",
-    async (_name, text) => {
-      await expectKept(text, text)
-    },
-  )
+  ])("keeps %s", async (_name, text) => {
+    await expectKept(text, text)
+  })
 })
 
 describe("the whitespace after a directive at the start of a text", () => {
