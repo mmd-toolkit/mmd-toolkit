@@ -697,14 +697,17 @@ shapes/white-space-class-before-classdef-runs-kept] [fixture:
 shapes/white-space-class-case-runs-collapsed]
 
 A run at an end of the label of a shape stays as written in a diagram whose
-frontmatter or directives declare `white-space` and in the label that a
-`classDef` or a `style` reaches. Otherwise it is printed as one space: none of
-the versions that count draws the run there.
+frontmatter or directives declare `white-space`, in the label that a `classDef`
+or a `style` reaches, and where a tag keeps it: in a label that holds one of the
+tags above, and, unless `flowchart.htmlLabels` is false, where the value of an
+attribute of a tag reaches that end. Anywhere else it is printed as one space:
+none of the versions that count draws the run there.
 
 [fixture: shapes/html-labels-label-end-runs-collapsed] [fixture:
 shapes/html-labels-label-tabs] [fixture: shapes/escaped-frontmatter-runs-kept]
 [fixture: shapes/escaped-classdef-runs-kept] [fixture:
-shapes/escaped-style-runs-collapsed]
+shapes/escaped-style-runs-collapsed] [fixture: shapes/label-tag-end-runs-kept]
+[fixture: shapes/html-labels-label-value-end-runs-collapsed]
 
 A line break inside the quotes is a character of the label, not whitespace
 between words: a label with a line break between `a` and `b` is another label in

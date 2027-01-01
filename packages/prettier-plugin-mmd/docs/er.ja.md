@@ -372,8 +372,9 @@ subgraph の中の `A` と `1end` は、見出しより 1 段深く印字しま�
 [fixture: attribute-blocks/written-line-closing-brace-after-tildes-before-a-number-name-kept]
 [fixture: statements-one-per-line/number-name-before-end-with-unclosed-directive-kept]
 
-属性の各部分の間の空白を除き、そのような行に `}` があるブロックの属性と、
-そのような行に `end` がある subgraph は、書かれたまま残します。
+そのような行に `}` があるブロックの属性と、
+そのような行に `end` がある subgraph は、属性の各部分の間の空白も含めて、
+書かれたまま残します。
 
 閉じたディレクティブの外にあって残る `;` を含み、
 ほかに書かれたまま残る理由がない行は整形します。
@@ -455,6 +456,8 @@ mermaid.js はその行を拒否します。
 [test: an empty attribute block over several lines before a name that is a no-break space and a comment line]
 [test: an attribute block over several lines before a name that is a no-break space and a comment line]
 [test: an attribute block over several lines of an entity after a statement, before a name that is a no-break space and a comment line]
+[fixture: attribute-blocks/written-line-attribute-runs-kept]
+[fixture: subgraphs/written-line-end-attribute-runs-kept]
 
 波括弧と同じ行にディレクティブだけがある属性のないブロックは、
 ディレクティブをその行に残し、波括弧の中に空白を置きません。

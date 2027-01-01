@@ -425,9 +425,9 @@ attribute-blocks/written-line-closing-brace-after-tildes-before-a-number-name-ke
 [fixture:
 statements-one-per-line/number-name-before-end-with-unclosed-directive-kept]
 
-Apart from the spacing between the parts of an attribute, the attributes of a
-block whose `}` stands on such a line and a subgraph whose `end` stands on such
-a line are kept as written.
+The attributes of a block whose `}` stands on such a line, and a subgraph whose
+`end` stands on such a line, are kept as written, with the whitespace between
+the parts of each attribute.
 
 A line that holds a `;` outside closed directives that stays, and that no other
 rule keeps as written, is formatted, and so is the line of an `accTitle` or
@@ -514,7 +514,8 @@ attribute block over several lines before a name that is a no-break space and a
 comment line] [test: an attribute block over several lines before a name that is
 a no-break space and a comment line] [test: an attribute block over several
 lines of an entity after a statement, before a name that is a no-break space and
-a comment line]
+a comment line] [fixture: attribute-blocks/written-line-attribute-runs-kept]
+[fixture: subgraphs/written-line-end-attribute-runs-kept]
 
 A block without attributes that holds only directives on the line of its braces
 keeps them there, with no space inside the braces, as a description block on one

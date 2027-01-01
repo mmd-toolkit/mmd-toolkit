@@ -23782,7 +23782,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
     "title T %%{x}%%%%{x\u2028y}%%",
   ],
   [
-    "a U+2028 before two directives that touch, a value of directives only, in a title of an architecture diagram",
+    "two directives that touch, a value of directives only, in a title of an architecture diagram",
     "title %%{x}%%%%{y}%%",
     "title %%{x}%%%%{y}%%",
   ],
@@ -24112,7 +24112,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
     "title A\u2028B %%{x}%% %% c",
   ],
   [
-    "a U+2028 inside the text, spaces before the directive, a value of directives only, in a title of an architecture diagram",
+    "spaces before the directive, a value of directives only, in a title of an architecture diagram",
     "title %%{x}%%",
     "title %%{x}%%",
   ],
@@ -24582,7 +24582,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
     "title T\u00a0%%{x}%%\u00a0%%{y}%% %% c",
   ],
   [
-    "a U+2028 before two directives that a wide space separates, a comment after them, a value of directives only, in a title of an architecture diagram",
+    "two directives that a wide space separates, a comment after them, a value of directives only, in a title of an architecture diagram",
     "title %%{x}%%\u00a0%%{y}%%%% c",
     "title %%{x}%%\u00a0%%{y}%% %% c",
   ],
@@ -24597,7 +24597,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
     "title T\t%%{x}%%\u00a0%% c",
   ],
   [
-    "a U+2028 before a directive that a wide space and a comment follow, a value of directives only, in a title of an architecture diagram",
+    "a directive that a wide space and a comment follow, a value of directives only, in a title of an architecture diagram",
     "title %%{x}%%\u00a0%% c",
     "title %%{x}%%\u00a0%% c",
   ],
@@ -24672,7 +24672,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
     "title T\u2028%%{x}%%;",
   ],
   [
-    "a `;` after the last directive, a U+2028 before the directives, a comment after it, a value of directives only, in a title of an architecture diagram",
+    "a `;` after the last directive, a comment after it, a value of directives only, in a title of an architecture diagram",
     "title %%{x}%%;  %% c",
     "title %%{x}%%; %% c",
   ],
@@ -24752,7 +24752,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
     "title T\u2028%%{x}%%  ;  %%{y}%%",
   ],
   [
-    "a `;` between two directives, a U+2028 before the directives, a comment after them, a value of directives only, in a title of an architecture diagram",
+    "a `;` between two directives, a comment after them, a value of directives only, in a title of an architecture diagram",
     "title %%{x}%%  ;  %%{y}%%  %% c",
     "title %%{x}%%; %%{y}%% %% c",
   ],
@@ -33873,7 +33873,7 @@ const radarDirectiveEndExamples: readonly (readonly [
     "title T %%{x}%%%%{x\u2028y}%%",
   ],
   [
-    "a U+2028 before two directives that touch, a value of directives only, in a title of a radar chart",
+    "two directives that touch, a value of directives only, in a title of a radar chart",
     "title %%{x}%%%%{y}%%",
     "title %%{x}%%%%{y}%%",
   ],
@@ -34203,7 +34203,7 @@ const radarDirectiveEndExamples: readonly (readonly [
     "title A\u2028B %%{x}%% %% c",
   ],
   [
-    "a U+2028 inside the text, spaces before the directive, a value of directives only, in a title of a radar chart",
+    "spaces before the directive, a value of directives only, in a title of a radar chart",
     "title %%{x}%%",
     "title %%{x}%%",
   ],
@@ -34673,7 +34673,7 @@ const radarDirectiveEndExamples: readonly (readonly [
     "title T\u00a0%%{x}%%\u00a0%%{y}%% %% c",
   ],
   [
-    "a U+2028 before two directives that a wide space separates, a comment after them, a value of directives only, in a title of a radar chart",
+    "two directives that a wide space separates, a comment after them, a value of directives only, in a title of a radar chart",
     "title %%{x}%%\u00a0%%{y}%%%% c",
     "title %%{x}%%\u00a0%%{y}%% %% c",
   ],
@@ -34688,7 +34688,7 @@ const radarDirectiveEndExamples: readonly (readonly [
     "title T\t%%{x}%%\u00a0%% c",
   ],
   [
-    "a U+2028 before a directive that a wide space and a comment follow, a value of directives only, in a title of a radar chart",
+    "a directive that a wide space and a comment follow, a value of directives only, in a title of a radar chart",
     "title %%{x}%%\u00a0%% c",
     "title %%{x}%%\u00a0%% c",
   ],
@@ -34763,7 +34763,7 @@ const radarDirectiveEndExamples: readonly (readonly [
     "title T\u2028%%{x}%%;",
   ],
   [
-    "a `;` after the last directive, a U+2028 before the directives, a comment after it, a value of directives only, in a title of a radar chart",
+    "a `;` after the last directive, a comment after it, a value of directives only, in a title of a radar chart",
     "title %%{x}%%;  %% c",
     "title %%{x}%%; %% c",
   ],
@@ -34843,7 +34843,7 @@ const radarDirectiveEndExamples: readonly (readonly [
     "title T\u2028%%{x}%%  ;  %%{y}%%",
   ],
   [
-    "a `;` between two directives, a U+2028 before the directives, a comment after them, a value of directives only, in a title of a radar chart",
+    "a `;` between two directives, a comment after them, a value of directives only, in a title of a radar chart",
     "title %%{x}%%  ;  %%{y}%%  %% c",
     "title %%{x}%%; %%{y}%% %% c",
   ],
@@ -42787,7 +42787,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
     "title T %%{x}%%%%{x\u2028y}%%",
   ],
   [
-    "a U+2028 before two directives that touch, a value of directives only, in a title of a Wardley map",
+    "two directives that touch, a value of directives only, in a title of a Wardley map",
     "title %%{x}%%%%{y}%%",
     "title %%{x}%%%%{y}%%",
   ],
@@ -43117,7 +43117,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
     "title A\u2028B %%{x}%% %% c",
   ],
   [
-    "a U+2028 inside the text, spaces before the directive, a value of directives only, in a title of a Wardley map",
+    "spaces before the directive, a value of directives only, in a title of a Wardley map",
     "title %%{x}%%",
     "title %%{x}%%",
   ],
@@ -43727,7 +43727,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
     "title T\u00a0%%{x}%%\u00a0%%{y}%% %% c",
   ],
   [
-    "a U+2028 before two directives that a wide space separates, a comment after them, a value of directives only, in a title of a Wardley map",
+    "two directives that a wide space separates, a comment after them, a value of directives only, in a title of a Wardley map",
     "title %%{x}%%\u00a0%%{y}%%%% c",
     "title %%{x}%%\u00a0%%{y}%% %% c",
   ],
@@ -43742,7 +43742,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
     "title T\t%%{x}%%\u00a0%% c",
   ],
   [
-    "a U+2028 before a directive that a wide space and a comment follow, a value of directives only, in a title of a Wardley map",
+    "a directive that a wide space and a comment follow, a value of directives only, in a title of a Wardley map",
     "title %%{x}%%\u00a0%% c",
     "title %%{x}%%\u00a0%% c",
   ],
@@ -43867,7 +43867,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
     "title T\u2028%%{x}%%;",
   ],
   [
-    "a `;` after the last directive, a U+2028 before the directives, a comment after it, a value of directives only, in a title of a Wardley map",
+    "a `;` after the last directive, a comment after it, a value of directives only, in a title of a Wardley map",
     "title %%{x}%%;  %% c",
     "title %%{x}%%; %% c",
   ],
@@ -43947,7 +43947,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
     "title T\u2028%%{x}%%  ;  %%{y}%%",
   ],
   [
-    "a `;` between two directives, a U+2028 before the directives, a comment after them, a value of directives only, in a title of a Wardley map",
+    "a `;` between two directives, a comment after them, a value of directives only, in a title of a Wardley map",
     "title %%{x}%%  ;  %%{y}%%  %% c",
     "title %%{x}%%; %%{y}%% %% c",
   ],

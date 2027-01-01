@@ -1253,15 +1253,16 @@ in `pie showData %%{wrap}%% "A": 1`, `%%{wrap}%%` is printed on a line between
 a comment, moves with the following unit: its right boundary stays touching or
 separated, while its left contact is broken. A segment that holds a kept `;` is
 formatted as anywhere else, except where formatting could change which `;` the
-line rule ignores. The rule reads a segment from the first `:` after `style` or
-`classDef` to the last `#` before its last kept `;`, with no whitespace between
-the `:` and the `#` (see [Semicolons](./flowchart.md#semicolons)), so the gaps
-and the padding inside that stretch keep whether they hold whitespace, a run
-becoming one plain space so that a tab does not make the gap depend on the
-editor's tab setting, and the rest of the segment follows the ordinary rules of
-this diagram. Text that no part of the layout holds stays as written. For
-example, changing `accDescr {style:#x;y}` to `accDescr {style: #x;y}` changes
-the description text every version that counts draws (see
+line rule ignores. The rule applies where a `:` after `style` or `classDef`, the
+first one or a later one, reaches a `#` without crossing whitespace and a `;`
+follows the `#` (see [Semicolons](./flowchart.md#semicolons)). So from the first
+`:` after either word to the last `#` before the segment's last kept `;`, the
+gaps and the padding keep whether they hold whitespace, a run becoming one plain
+space so that a tab does not make the gap depend on the editor's tab setting,
+and the rest of the segment follows the ordinary rules of this diagram. Text
+that no part of the layout holds stays as written. For example, changing
+`accDescr {style:#x;y}` to `accDescr {style: #x;y}` changes the description text
+every version that counts draws (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A statement over several lines whose lines, joined with one space or with
 nothing, could change which `;` the line rule ignores keeps the text of each

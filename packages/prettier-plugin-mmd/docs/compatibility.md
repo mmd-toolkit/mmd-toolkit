@@ -10548,17 +10548,20 @@ These stay as written:
 
 - The runs that can stand in an attribute value of an HTML tag, in a text that
   mermaid.js draws as HTML: a block label, the icon text of an architecture
-  service, and, where it holds a `$$…$$` formula, the text of a message or a
-  note of a sequence diagram and the description after `as`. Such a value can be
-  the target of a link or the text of a tooltip, as in `<a href='/a   b'>`. In
-  such a text, the runs stay from after the first `"` or `'` that follows a `=`,
-  where a `<` and an ASCII letter stand before the `=`, to the last `"` or `'`
-  of the text, or to the end of the text where no other quote follows. The
-  quotes around a block label or an icon text are no part of the text. A `;`
-  between that `<` and the letter, or between the `=` and the quote, is passed
-  over, since the line rule of mermaid.js can remove it. The runs before and
-  after that stretch are printed as above:
-  `a   b <a href='/c   d'>long   text</a>` is printed
+  service, the label of a namespace of a class diagram, the title of a `flow` of
+  an agentflow diagram that mermaid.js does not wrap and that no declaration of
+  `white-space` reaches (the runs at the ends of such a title are printed as the
+  item on these titles below says), and, where it holds a `$$…$$` formula, the
+  text of a message or a note of a sequence diagram and the description after
+  `as`. Such a value can be the target of a link or the text of a tooltip, as in
+  `<a href='/a   b'>`. In such a text, the runs stay from after the first `"` or
+  `'` that follows a `=`, where a `<` and an ASCII letter stand before the `=`,
+  to the last `"` or `'` of the text, or to the end of the text where no other
+  quote follows. The quotes around a block label, an icon text, a namespace
+  label, or a flow title are no part of the text. A `;` between that `<` and the
+  letter, or between the `=` and the quote, is passed over, since the line rule
+  of mermaid.js can remove it. The runs before and after that stretch are
+  printed as above: `a   b <a href='/c   d'>long   text</a>` is printed
   `a b <a href='/c   d'>long text</a>`.
 
   [fixture: block/shapes/tag-attribute-runs] [fixture:
@@ -10568,7 +10571,9 @@ These stay as written:
   block/shapes/tag-attribute-runs-unclosed] [fixture:
   block/shapes/tag-attribute-runs-no-tag] [fixture:
   block/shapes/tag-attribute-runs-ignored-semicolon] [fixture:
-  block/shapes/block-arrow-tag-attribute-runs]
+  block/shapes/block-arrow-tag-attribute-runs] [fixture:
+  class/labels/namespace-label-tag-attribute-runs-kept] [fixture:
+  agentflow/containers/flow-title-attribute-value-runs-kept]
 
   The formatter does not tell the values apart: mermaid.js rewrites `="…"` in a
   tag to `='…'` before HTML reads the text
@@ -13070,11 +13075,11 @@ These stay as written:
   For an empty subgraph, some of the versions that count draw them in a long
   title with no setting and the dagre layout (see
   [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
-  A run at an end of a title, which every version that counts draws the same as
-  one space, also with that setting, is printed as one space, in a markdown
-  title, in the title of a subgraph with a data block, in every title of a
-  diagram that draws lanes, as defined below, and in every title of a diagram
-  whose frontmatter or directives declare
+  In a title that holds no tag that keeps its runs, a run at an end, which every
+  version that counts draws the same as one space, also with that setting, is
+  printed as one space, in a markdown title, in the title of a subgraph with a
+  data block, in every title of a diagram that draws lanes, as defined below,
+  and in every title of a diagram whose frontmatter or directives declare
   [`white-space`](#runs-of-whitespace-in-a-text-that-are-drawn-the-same), as in
   any other title; the runs between the words of those titles stay as written. A
   long markdown title, as the name of a subgraph or in the brackets after its
@@ -13129,6 +13134,7 @@ These stay as written:
   [fixture: flowchart/subgraph-header/markdown-name-end-runs-collapsed]
   [fixture: flowchart/subgraph-header/data-block-name-end-runs-collapsed]
   [fixture: flowchart/subgraph-header/swimlane-name-end-runs-collapsed]
+  [fixture: flowchart/subgraph-header/title-tag-end-runs-kept]
 
 - The runs between the words of the shape labels of a block diagram whose
   settings set `flowchart.htmlLabels` to false. The settings are read as defined
@@ -13153,9 +13159,12 @@ These stay as written:
   the frontmatter `config:`; `htmlLabels` at the top level and under `block`
   changed no result. A run at an end of such a label stays as written in a
   diagram whose frontmatter or directives declare
-  [`white-space`](#runs-of-whitespace-in-a-text-that-are-drawn-the-same), and in
-  the label of a shape that a `classDef` or a `style` reaches. Otherwise it is
-  printed as one space: none of the versions that count draws the run there.
+  [`white-space`](#runs-of-whitespace-in-a-text-that-are-drawn-the-same), in the
+  label of a shape that a `classDef` or a `style` reaches, and in a label that
+  holds a tag that keeps its runs, as
+  [above](#runs-of-whitespace-in-a-text-that-are-drawn-the-same). Anywhere else
+  it is printed as one space, also where the value of an attribute of a tag
+  reaches that end: none of the versions that count draws the run there.
 
   [fixture: block/shapes/html-labels-label-tabs] [fixture:
   block/shapes/html-labels-directive-then-map-runs-kept] [fixture:
@@ -13180,7 +13189,9 @@ These stay as written:
   block/shapes/html-labels-top-level-false-runs-collapsed] [fixture:
   block/shapes/html-labels-block-key-false-runs-collapsed] [fixture:
   class/member-lines/html-labels-string-false-mark-gap-kept] [fixture:
-  class/member-lines/html-labels-top-level-mark-gap-collapsed]
+  class/member-lines/html-labels-top-level-mark-gap-collapsed] [fixture:
+  block/shapes/label-tag-end-runs-kept] [fixture:
+  block/shapes/html-labels-label-value-end-runs-collapsed]
 
   A setting outside the diagram text is not read.
 
@@ -13225,10 +13236,14 @@ These stay as written:
   printed with one space, except for the runs between its words in a diagram
   whose frontmatter or directives declare
   [`white-space`](#runs-of-whitespace-in-a-text-that-are-drawn-the-same) and for
-  a flow that a `classDef` or a `style` reaches, where they stay as written. A
-  run at an end of a title of any kind, the three kinds above and the flow that
-  a declaration reaches included, was drawn the same as one space in every
-  version that counts, and is printed as one space (see
+  a flow that a `classDef` or a `style` reaches, where they stay as written. The
+  runs that the values of the attributes of tags keep, as the item on these
+  values above says, stay too. A run at an end of a title of any kind, the three
+  kinds above and the flow that a declaration reaches included, was drawn the
+  same as one space in every version that counts, and is printed as one space
+  where the title holds no tag that keeps its runs, save in the value of an
+  attribute of a tag in a title of any other kind that no declaration reaches
+  (see
   [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
   [fixture: agentflow/containers/escaped-swimlane-title-runs-kept] [fixture:
@@ -13249,6 +13264,8 @@ These stay as written:
   [fixture: agentflow/containers/swimlane-flow-title-end-runs-collapsed]
   [fixture:
   agentflow/containers/white-space-theme-css-flow-title-end-runs-collapsed]
+  [fixture: agentflow/containers/flow-title-tag-end-runs-kept] [fixture:
+  agentflow/containers/flow-title-attribute-value-runs-kept]
 
   A data block is not read for its keys: any block written for the id of the
   flow keeps its title. The id of a flow named by a string is the text between
@@ -14466,10 +14483,10 @@ the text of the node.
 
 The text of a node and the text of a shape stay as written, with the spaces and
 tabs at their ends and the whitespace around a directive that ends the text of a
-node without a shape. mermaid.js keeps them in the Db and draws them once the
-text reaches its maximum width: such a label is laid out with
-`white-space: break-spaces`, which draws the whitespace at its ends and the runs
-in it (see
+node without a shape. mermaid.js keeps them in the Db, and some of the versions
+that count draw them once the text reaches its maximum width: they lay such a
+label out with `white-space: break-spaces`, which draws the whitespace at its
+ends and the runs in it (see
 [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 Whether a text reaches that width depends on the font, which the formatter does
 not know, so it cannot tell from the text a text that is drawn the same without
@@ -16186,19 +16203,21 @@ a fraction, and a fraction alone, once its `,` are left out (a leaf with a sign
 or a `_` stays as written, and so does one where a `,` may be a slip for the
 decimal point, as in `1,00`; see [treemap Numbers](./treemap.md#numbers)); the
 `max`, `min`, `ticks`, and curve values of a radar chart; the value of a link of
-a sankey diagram, not a value in quotes or followed by text; the score of a task
-of a user journey; the size after the `:` of a Venn set, not the numbers of a
-`text` or of a style; and the two coordinates of a point of a quadrant chart and
-the number of its `radius` style, where only the zeros at the start are left
-out; and the counts of a railroad ABNF repeat, where only the zeros at the start
-are left out, and a lower bound of zero with them where the `*` follows it (see
-[Repeats](./railroad.md#repeats)). The Db holds a coordinate as text, so a
-change of its spelling changes the Db and not the drawing. Of the 309 numbers in
-these places in the examples, 306 are in this form and 3 (all in xychart:
-`49.0`, `103.0`, and `177.0`) have a zero at the end of the fraction. No number
-that the examples write in these places has a zero at the start of its integer
-part, is a negative zero, ends with a `.`, or has an exponent, so
-[rule 3](./printed-form.md#3-a-spelling) gives the form without them.
+a sankey diagram, also one written in quotes that are left out (see
+[sankey Values](./sankey.md#values)), not one that other text follows on its
+line; the score of a task of a user journey; the size after the `:` of a Venn
+set, not the numbers of a `text` or of a style; and the two coordinates of a
+point of a quadrant chart and the number of its `radius` style, where only the
+zeros at the start are left out; and the counts of a railroad ABNF repeat, where
+only the zeros at the start are left out, and a lower bound of zero with them
+where the `*` follows it (see [Repeats](./railroad.md#repeats)). The Db holds a
+coordinate as text, so a change of its spelling changes the Db and not the
+drawing. Of the 309 numbers in these places in the examples, 306 are in this
+form and 3 (all in xychart: `49.0`, `103.0`, and `177.0`) have a zero at the end
+of the fraction. No number that the examples write in these places has a zero at
+the start of its integer part, is a negative zero, ends with a `.`, or has an
+exponent, so [rule 3](./printed-form.md#3-a-spelling) gives the form without
+them.
 
 [fixture: pie/numbers/shortest-form] [fixture:
 xychart/numbers/range-numbers-one-form] [fixture:
@@ -16213,7 +16232,8 @@ treemap/numbers/leading-zeros] [fixture: treemap/numbers/trailing-dot-left-out]
 [fixture: pie/numbers/number-spellings] [fixture: sankey/values/forms-kept]
 [fixture: wardley/numbers/decimal-leading-zero] [fixture:
 railroad/repeats/abnf-zero] [fixture: railroad/repeats/abnf-spellings] [fixture:
-quadrant/styles/style-colon-padding]
+quadrant/styles/style-colon-padding] [fixture:
+sankey/quotes/values-in-quotes-without-quotes]
 
 These numbers were also drawn with the settings that write a number as text
 (`showData` of a pie chart, `showDataLabel` of an xychart, the value labels of a
@@ -27005,13 +27025,14 @@ is not repaired by moving comments. C4 keeps every semicolon but those that
 [Lines that hold a `;`](#lines-that-hold-a-) drops or leaves out. A segment that
 holds a kept `;` is formatted as anywhere else, except where formatting could
 change which `;` the line rule ignores and in a description block (see
-[Description blocks](./c4.md#description-blocks)). The rule reads a segment from
-the first `:` after `style` or `classDef` to the last `#` before its last kept
-`;`, with no whitespace between the `:` and the `#` (see
-[Semicolons](./flowchart.md#semicolons)), so the gaps and the padding inside
-that stretch keep whether they hold whitespace, a run becoming one space, and
-the rest of the segment follows the ordinary rules of this diagram. Indentation
-and exterior trailing whitespace remain printer whitespace.
+[Description blocks](./c4.md#description-blocks)). The rule applies where a `:`
+after `style` or `classDef`, the first one or a later one, reaches a `#` without
+crossing whitespace and a `;` follows the `#` (see
+[Semicolons](./flowchart.md#semicolons)). So from the first `:` after either
+word to the last `#` before the segment's last kept `;`, the gaps and the
+padding keep whether they hold whitespace, a run becoming one space, and the
+rest of the segment follows the ordinary rules of this diagram. Indentation and
+exterior trailing whitespace remain printer whitespace.
 
 [fixture: c4/indentation/zero-width-directive-after-header-comment] [fixture:
 c4/indentation/zero-width-directive-after-call-comment] [fixture:

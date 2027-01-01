@@ -305,6 +305,7 @@ function isDrawnAsHtml(
   return (
     (diagramType === "block" && path === "root.children.label") ||
     (diagramType === "architecture" && path === "nodes.iconText") ||
+    (diagramType === "classDiagram" && path === "namespaces.label") ||
     (diagramType === "sequence" &&
       (path === "messages.message" || path === "actors.description") &&
       text.includes("$$"))
@@ -314,8 +315,9 @@ function isDrawnAsHtml(
 /**
  * How the texts of the fixtures that are drawn as HTML and hold a `<` and a
  * quote are printed, by the text as the Db holds it as written. The runs in an
- * attribute value of a tag stay, and which runs those can be is written out
- * here, not found by the function that is checked.
+ * attribute value of a tag stay, but for a run at an end of a block label that
+ * `flowchart.htmlLabels: false` draws as text. Which runs those can be is
+ * written out here, not found by the function that is checked.
  */
 const printedHtmlTexts: ReadonlyMap<string, string> = new Map([
   ["<a href='/a   b'>c   d</a>", "<a href='/a   b'>c d</a>"],
@@ -329,6 +331,8 @@ const printedHtmlTexts: ReadonlyMap<string, string> = new Map([
   ],
   ["x='a   b' <a rel=y   z>c   d</a>", "x='a b' <a rel=y z>c d</a>"],
   ["<\u212a ='a   b'>c   d", "<\u212a ='a b'>c d"],
+  // A block label with `flowchart.htmlLabels: false`.
+  ["<a href='x>  ", "<a href='x> "],
   ["style:#x <a href='a   b'>t</a>   u", "style:#x <a href='a   b'>t</a> u"],
   ["<b>x</b>   y <a href='z   w", "<b>x</b> y <a href='z   w"],
   ["<a href='/a   b'>c   d</a>   $$x$$", "<a href='/a   b'>c d</a> $$x$$"],

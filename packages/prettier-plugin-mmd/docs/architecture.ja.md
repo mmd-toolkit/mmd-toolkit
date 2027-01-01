@@ -1580,7 +1580,7 @@ mermaid.js はテキストを読む前にディレクティブを除き、
 [test: a U+2028 before two directives that touch, the last directive holds a `;` inside, in a title of an architecture diagram]
 [test: a U+2028 before two directives that touch, the first directive holds a U+2028 inside, in a title of an architecture diagram]
 [test: a U+2028 before two directives that touch, the last directive holds a U+2028 inside, in a title of an architecture diagram]
-[test: a U+2028 before two directives that touch, a value of directives only, in a title of an architecture diagram]
+[test: two directives that touch, a value of directives only, in a title of an architecture diagram]
 [test: a U+2028 before a directive that spaces follow, in a title of an architecture diagram]
 [test: a U+2028 before a directive that spaces follow, one space before the first directive, in a title of an architecture diagram]
 [test: a U+2028 before a directive that spaces follow, a run of spaces before the first directive, in a title of an architecture diagram]
@@ -1642,7 +1642,7 @@ mermaid.js はテキストを読む前にディレクティブを除き、
 [test: a U+2028 inside the text, spaces before the directive, a second directive touching the first, in a title of an architecture diagram]
 [test: a U+2028 inside the text, spaces before the directive, a second directive after a space, in a title of an architecture diagram]
 [test: a U+2028 inside the text, spaces before the directive, a comment touching the last directive, in a title of an architecture diagram]
-[test: a U+2028 inside the text, spaces before the directive, a value of directives only, in a title of an architecture diagram]
+[test: spaces before the directive, a value of directives only, in a title of an architecture diagram]
 [test: a value of directives only, spaces after the directive, a tab before the first directive, in a title of an architecture diagram]
 [test: a value of directives only, spaces after the directive, one space after the last directive, in a title of an architecture diagram]
 [test: a value of directives only, spaces after the directive, a tab after the last directive, in a title of an architecture diagram]
@@ -1728,10 +1728,10 @@ mermaid.js はテキストを読む前にディレクティブを除き、
 [test: a U+2028 before two directives that a wide space separates, a comment after them, one space before the first directive, in a title of an architecture diagram]
 [test: a U+2028 before two directives that a wide space separates, a comment after them, a tab before the first directive, in a title of an architecture diagram]
 [test: a U+2028 before two directives that a wide space separates, a comment after them, a no-break space before the first directive, in a title of an architecture diagram]
-[test: a U+2028 before two directives that a wide space separates, a comment after them, a value of directives only, in a title of an architecture diagram]
+[test: two directives that a wide space separates, a comment after them, a value of directives only, in a title of an architecture diagram]
 [test: a U+2028 before a directive that a wide space and a comment follow, one space before the first directive, in a title of an architecture diagram]
 [test: a U+2028 before a directive that a wide space and a comment follow, a tab before the first directive, in a title of an architecture diagram]
-[test: a U+2028 before a directive that a wide space and a comment follow, a value of directives only, in a title of an architecture diagram]
+[test: a directive that a wide space and a comment follow, a value of directives only, in a title of an architecture diagram]
 [test: a `;` after the last directive, a U+2028 before the directives, a comment after it, in a title of an architecture diagram]
 [test: a `;` after the last directive, a U+2028 before the directives, a comment after it, one space before the first directive, in a title of an architecture diagram]
 [test: a `;` after the last directive, a U+2028 before the directives, a comment after it, a run of spaces before the first directive, in a title of an architecture diagram]
@@ -1744,7 +1744,7 @@ mermaid.js はテキストを読む前にディレクティブを除き、
 [test: a `;` after the last directive, a U+2028 before the directives, a comment after it, a second directive touching the first, in a title of an architecture diagram]
 [test: a `;` after the last directive, a U+2028 before the directives, a comment after it, a second directive after a space, in a title of an architecture diagram]
 [test: a `;` after the last directive, a U+2028 before the directives, a comment after it, no comment, in a title of an architecture diagram]
-[test: a `;` after the last directive, a U+2028 before the directives, a comment after it, a value of directives only, in a title of an architecture diagram]
+[test: a `;` after the last directive, a comment after it, a value of directives only, in a title of an architecture diagram]
 [test: a `;` between two directives, a U+2028 before the directives, a comment after them, in a title of an architecture diagram]
 [test: a `;` between two directives, a U+2028 before the directives, a comment after them, one space before the first directive, in a title of an architecture diagram]
 [test: a `;` between two directives, a U+2028 before the directives, a comment after them, a run of spaces before the first directive, in a title of an architecture diagram]
@@ -1758,7 +1758,7 @@ mermaid.js はテキストを読む前にディレクティブを除き、
 [test: a `;` between two directives, a U+2028 before the directives, a comment after them, the first directive holds a U+2028 inside, in a title of an architecture diagram]
 [test: a `;` between two directives, a U+2028 before the directives, a comment after them, the last directive holds a U+2028 inside, in a title of an architecture diagram]
 [test: a `;` between two directives, a U+2028 before the directives, a comment after them, no comment, in a title of an architecture diagram]
-[test: a `;` between two directives, a U+2028 before the directives, a comment after them, a value of directives only, in a title of an architecture diagram]
+[test: a `;` between two directives, a comment after them, a value of directives only, in a title of an architecture diagram]
 [test: a U+2028 after the last directive that spaces and a comment follow, one space after the last directive, in a title of an architecture diagram]
 [test: a U+2028 after the last directive that spaces and a comment follow, a tab after the last directive, in a title of an architecture diagram]
 [test: a U+2028 after the last directive that spaces and a comment follow, no comment, in a title of an architecture diagram]
@@ -3877,9 +3877,11 @@ architecture-beta
 すべて保ちます。
 保つ `;` を含む区間は、行の規則が無視する `;` が整形で変わる所を除き、
 ほかの場所と同じように整形します。
-この規則は、[セミコロン](./flowchart.ja.md#セミコロン)のとおり、
-`style` か `classDef` の後の最初の `:` から、
-最後の保つ `;` の前の最後の `#` までに空白がない並びを読みます。
+この規則は、`style` か `classDef` の後の `:` が、最初のものでも後のものでも、
+空白を挟まずに `#` に届き、その後に `;` があるときに働きます。
+詳しくは[セミコロン](./flowchart.ja.md#セミコロン)を参照してください。
+そのため、どちらかの語の後の最初の `:` から、
+区間の最後の保つ `;` の前の最後の `#` までを、1 つの範囲とします。
 その範囲の隙間と余白は空白の有無を保ち、空白の連続は空白 1 つにします。
 範囲の外は、この図種の通常の規則に従います（題とアクセシビリティの行は、
 引用の後の段落が述べるとおりです）。

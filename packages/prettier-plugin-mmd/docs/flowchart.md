@@ -3340,9 +3340,11 @@ or whose frontmatter or directives declare
 [`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
 where the runs between the words are drawn too (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A run at an end of a title, which every version that counts draws the same as
-one space in each of them, is printed as one space, and in a markdown string the
-ends are those inside its backquotes (see
+A title that holds a tag that keeps the runs, such as a `<pre>`, keeps those at
+its ends too. In every other title, of whichever of these kinds, a run at an
+end, which every version that counts draws the same as one space, is printed as
+one space, and in a markdown string the ends are those inside its backquotes
+(see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
 The `classDef`, `style`, `linkStyle`, and `linkStyle default` of the flowchart
 reach no title, whatever they spell.
@@ -3379,6 +3381,7 @@ subgraph-header/flowchart-key-layout-swimlane-title-end-runs-collapsed]
 subgraph-header/agentflow-key-layout-swimlane-title-end-runs-collapsed]
 [fixture: subgraph-header/uppercase-layout-swimlane-title-end-runs-collapsed]
 [fixture: subgraph-header/swimlane-word-in-comment-title-end-runs-collapsed]
+[fixture: subgraph-header/title-tag-end-runs-kept]
 
 In a `style`, `classDef`, or `linkStyle` statement, each style has no whitespace
 before the colon of its key and one space after it where the value is not empty.

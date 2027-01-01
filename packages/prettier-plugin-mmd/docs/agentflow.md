@@ -167,28 +167,41 @@ containers/global-flatten-unsafe] [fixture:
 containers/same-property-style-statements-in-flow] [fixture:
 containers/same-property-classdef-statements-in-flow]
 
-A run of spaces and tabs in the title of a flow is printed as one space, except
-between the words of a title that mermaid.js wraps: a markdown string, the title
-of a flow with a data block (`F@{ view: "collapsed" }`; the id of a flow named
-by a string is the text between the quotes, without the whitespace at its ends,
-and for a markdown string the text between its backquotes: `flow "F"` and
-`flow " F "` have the id `F`), and every title of a diagram that draws lanes
-(the setting `layout: swimlane`, in lower case, at the top level or under
-`agentflow`, or in the `config` of a directive that stands alone, which
-mermaid.js moves under `agentflow`). A diagram whose frontmatter or directives
-declare
-[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
-also keeps the runs between the words of every title, and so does a flow that a
-`classDef` naming `white-space` or `white-space-collapse`, or a `style` naming
-`white-space` in lowercase, reaches, by its class or by its id (see
+A flow title that holds a tag that keeps the runs, such as a `<pre>`, keeps
+them, those at its ends too.
+
+In any other title a run of spaces and tabs between the words is printed as one
+space, except where the values of the attributes of tags keep it (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
+in a title that mermaid.js wraps, and in a title that a declaration of
+`white-space` reaches. mermaid.js wraps a markdown string, the title of a flow
+with a data block (`F@{ view: "collapsed" }`), and every title of a diagram that
+draws lanes. A declaration reaches every title of a diagram whose frontmatter or
+directives declare
+[`white-space`](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
+and a flow that a `classDef` naming `white-space` or `white-space-collapse`, or
+a `style` naming `white-space` in lowercase, reaches, by its class or by its id
+(see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
 and
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
-A run at an end of a title is printed as one space in each of them, since every
-version that counts draws it as one space, and in a markdown string the ends are
-those inside its backquotes. A flow named by two words (`flow "F" G[…]`) has the
-id `F G`, and a data block written for `F` or for `G` reaches no flow, so its
-title is printed with one space.
+
+A diagram draws lanes with the setting `layout: swimlane`, in lower case, at the
+top level or under `agentflow`, or in the `config` of a directive that stands
+alone, which mermaid.js moves under `agentflow`.
+
+In a title without such a tag, a run at an end is printed as one space, since
+every version that counts draws it as one space. In a title that mermaid.js does
+not wrap and that no declaration reaches, a run at an end that is in the value
+of an attribute of a tag stays. In a markdown string the ends are those inside
+its backquotes.
+
+A data block is written for the id of a flow. The id of a flow named by a string
+is the text between the quotes, without the whitespace at its ends, and for a
+markdown string the text between its backquotes: `flow "F"` and `flow " F "`
+have the id `F`. A flow named by two words (`flow "F" G[…]`) has the id `F G`,
+and a data block written for `F` or for `G` reaches no flow, so its title is
+printed with one space.
 
 [fixture: containers/flow-title-runs-collapsed] [fixture:
 containers/flow-title-runs-outside-attribute-values-collapsed] [fixture:
@@ -238,7 +251,10 @@ containers/white-space-longer-property-classdef-flow-title-runs-collapsed]
 [fixture: containers/white-space-uppercase-style-flow-title-runs-collapsed]
 [fixture: containers/white-space-collapse-style-flow-title-runs-collapsed]
 [fixture: containers/white-space-normal-classdef-flow-title-runs-kept] [fixture:
-containers/white-space-normal-style-flow-title-runs-kept]
+containers/white-space-normal-style-flow-title-runs-kept] [fixture:
+containers/flow-title-tag-end-runs-kept] [fixture:
+containers/flow-title-tag-runs-kept] [fixture:
+containers/flow-title-attribute-value-runs-kept]
 
 Input (escaped): `"agentflow-beta TB\nglobal\t \nA\nend B"`.
 
