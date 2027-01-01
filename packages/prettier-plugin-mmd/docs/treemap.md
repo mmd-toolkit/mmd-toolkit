@@ -1933,14 +1933,23 @@ treemap
 ### Component newlines
 
 Join trivia-free leaf name/separator/number and selector component newlines into
-ordinary spacing. These component boundaries admit equivalent layouts. Keep gaps
-containing comments/directives and their required newlines. A selector after a
-native comment keeps the line feed in front of it because removing it changes
-the drawing. Separate selector markers and identifiers start at column one
-because spaces/tabs there reject; leaf separator/number continuations align with
-their statement unless an earlier native-comment gap already supplies an
-indentation run, when no second run is added. A comment line inside these
-component gaps stands at the column of its statement, as under
+ordinary spacing. These component boundaries admit equivalent layouts. The line
+break after a closed directive that ends the line of a leaf name or separator is
+joined too (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)):
+`"a": %%{x}%%` with `1` on the next line is printed `"a": %%{x}%% 1`. Keep the
+other gaps containing comments/directives and their required newlines: a comment
+runs to the end of its line, so the line after `"a": %% c` stays a line of its
+own, and so does the line after a directive that a comment line, an empty line,
+or a line of directives follows. A selector after a native comment keeps the
+line feed in front of it because removing it changes the drawing. Separate
+selector markers and identifiers start at column one because spaces/tabs there
+reject; leaf separator/number continuations align with their statement. Such a
+continuation stays at column one where the gap before it already holds an
+indentation run, since a second one rejects: a space or a tab before a comment
+that ends the line of the part before, or before a directive that does not start
+its line, which mermaid.js keeps when it removes the directive. A comment line
+inside these component gaps stands at the column of its statement, as under
 [Comments](#comments). A directive, a `%%` alone, and a `%%{` that is no
 directive on a line of their own there start at column one, except in the class
 style separator described in [Style gaps](#style-gaps): every version that
@@ -1965,6 +1974,28 @@ Comments between statements follow [Comments](#comments).
 [fixture: treemap/component-newlines/number-comment]
 
 [fixture: treemap/component-newlines/leaf-inline-space]
+
+[fixture: treemap/component-newlines/leaf-after-directive]
+
+[fixture: treemap/component-newlines/child-after-directive]
+
+[fixture: treemap/component-newlines/separator-after-directive]
+
+[fixture: treemap/component-newlines/comma-after-directive]
+
+[fixture: treemap/component-newlines/touching-directive]
+
+[fixture: treemap/component-newlines/empty-line-after-directive]
+
+[fixture: treemap/component-newlines/comment-line-after-directive]
+
+[fixture: treemap/component-newlines/directive-line-after-directive]
+
+[fixture: treemap/component-newlines/spaced-directive-lines]
+
+[fixture: treemap/component-newlines/directive-line]
+
+[fixture: treemap/component-newlines/touching-directive-before-empty-line]
 
 [fixture: treemap/comments/between-components] [fixture:
 treemap/comments/between-components-after-a-directive] [fixture:
