@@ -24,6 +24,7 @@ import {
   findFlowchartKeptLines,
   findSubgraphHeaderEnd,
   flowchartStretchRules,
+  joinsPercentStatement,
   keepsSubgraphOpeningLine,
 } from "./flowchart-kept-lines.ts"
 import {
@@ -233,6 +234,7 @@ function flowchartBlockRules(
     kept: flowchartLayouts.blockKeptLines(source),
     editsBefore: flowchartLayouts.editsBefore,
     lineEndStatementOf: (statement) => statement,
+    joinsPreviousLine: (statement) => joinsPercentStatement(source, statement),
     ...flowchartStretchRules(source, kept.headerBlocks),
     writtenIndentationOf: writtenIndentationRule(
       source,

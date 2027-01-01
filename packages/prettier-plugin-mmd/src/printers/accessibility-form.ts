@@ -597,19 +597,27 @@ function lineBreakSpaceEdits(source: Source, [from, to]: Range): TextEdit[] {
 /**
  * The text that follows `offset` on its line and starts with `%%`: the
  * direction statement that it is, `null` where it is none, such as a node
- * `%%a`, or `undefined` where no such text follows.
+ * `%%a`, or `undefined` where no such text follows. In a flowchart, the `;`
+ * before such a text stays with it (docs/flowchart.md, Statements one per
+ * line), so the text follows also after them.
  */
 function percentFollowerOf(
   source: Source,
   offset: number,
 ): Node | null | undefined {
+  const skipsSemicolons = source.root.body.type === "FlowchartDiagram"
   const next = findTokensBetween(
     source,
     offset,
     lineEndOf(source, offset),
-  ).find((token) => token.type !== "Directive")
-  const follower = textRead(source, offset, lineEndOf(source, offset)).trim()
-  if (next === undefined || !startsAsComment(follower)) return undefined
+  ).find(
+    (token) =>
+      token.type !== "Directive" && !(skipsSemicolons && token.value === ";"),
+  )
+  if (next === undefined) return undefined
+  const from = skipsSemicolons ? next.range[0] : offset
+  const follower = textRead(source, from, lineEndOf(source, offset)).trim()
+  if (!startsAsComment(follower)) return undefined
   return (
     nodesAt(source, next.range[0]).find((node) =>
       node.type.endsWith("DirectionStatement"),
@@ -738,6 +746,10 @@ export function printAccessibilityLine(
     (stretch?.keepsFollowing &&
       holdsStatementAfter(source, statement.range[1])) ||
     holdsKeptSemicolonAfter(source, statement.range[1]) ||
+    // A statement of a flowchart that starts with `%%` stays on the line of the
+    // block before it, and would be read as part of the text after the colon.
+    (source.root.body.type === "FlowchartDiagram" &&
+      isFollowedByBoundPercentText(source, statement.range[1])) ||
     !commentsAfterAllowed(source, statement.range[1])
   ) {
     return undefined

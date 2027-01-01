@@ -60289,3 +60289,10 @@ describe("a U+2028 in a comment on a line where a statement follows a descriptio
     await expectKept(input, expected)
   })
 })
+
+it("U+2028 in a style list on the last line of a header keeps the body and the `end` as written", async () => {
+  await expectKept(
+    'flowchart LR\nA-->B;subgraph "S"accDescr {\n};style B fill:#f00\u2028;B\nX\nend\n',
+    'flowchart LR\n  A-->B;subgraph "S"accDescr {\n};style B fill:#f00\u2028;B\nX\nend\n',
+  )
+})

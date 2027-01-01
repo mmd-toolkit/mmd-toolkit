@@ -601,7 +601,7 @@ subgraph の中で `A[style:#x];; accDescr {%%{b}%%d} B;` の上に
 subgraph のヘッダーも、説明ブロックが独立した行に移り、
 その後の `;` がメンバーになるときは、このような行に当たります。
 たとえば、`A`、`B`、`click`、`%%x` を前の subgraph がすでに持ち、
-`subgraph S[T]accDescr {`、改行、`};B;%%x` が続くとします。
+`subgraph S[T]accDescr {`、改行、`};%%x;B` が続くとします。
 その下の `subgraph S` にある
 `A["style:#x"]-->click;;accDescr %%{init: {}}%% {B} end;` は、
 分けると 2 つ目の `;` を失いますが、分けます。
@@ -1860,16 +1860,34 @@ flowchart LR
 `accDescr {y}%%z` など）は、前に空白があってもなくても、
 mermaid.js ではコメントを始めません。
 テキストの始まりで、頂点 `%%x` になります。
-単独の行に移すと、対象にするどの版でも図が変わるので、
-その行は書かれたとおりにトークンを保ち、文は単独の行に移しません。
+単独の行に移すと、対象にするどの版でも図が変わります。
+そのため、その文は、前のテキストの行に、間にあるもの（`;` を含む）と一緒に残し、
+行のほかの文はそれぞれ別の行に印字します。
+`A;;B;%%x` は `A` と `B;%%x` になり、subgraph の中の `A;%%x;end;B` は `A;%%x`、
+`end`、`B` になります。
+その前の説明ブロックは、ブロックのままにします。
+`accDescr:` の `:` の後のテキストは、`%%x` まで取り込むためです。
+説明ブロックがヘッダーの行を離れると、
+その前の `;` が subgraph のメンバーになるときは、ブロックをその行に残します。
+詳しくは [subgraph のヘッダー](#subgraph-のヘッダー) を参照してください。
+`;%%x;B` のように、行の中でその前に `;` とディレクティブしかないときは、
+隣に残すテキストがないので、その行は書かれたとおりにトークンを保ちます。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
+`%% direction` の文は、このようには移りません。
+その行は上で述べたとおりに決めます。
 
 [fixture: statements-one-per-line/glued-percent-after-label-kept]
 [fixture: statements-one-per-line/percent-token-after-whitespace-kept]
 [fixture: statements-one-per-line/percent-token-after-block-and-directive-kept]
 [fixture: statements-one-per-line/percent-token-in-subgraph-kept]
+[fixture: statements-one-per-line/split-before-a-percent-statement]
+[fixture: statements-one-per-line/split-after-a-percent-statement]
+[fixture: statements-one-per-line/percent-statement-after-a-directive-split]
+[fixture: statements-one-per-line/percent-statement-after-a-description-block-kept-braced]
+[fixture: statements-one-per-line/percent-statement-first-on-its-line-kept]
+[fixture: statements-one-per-line/percent-direction-after-a-description-block-kept]
 
 ラベルやリンクのテキストの中の `%%` は文を始めず、
 その行はほかと同じように整形します。
@@ -1894,7 +1912,7 @@ C --> D
 flowchart LR
   A;%%x
   B
-  accDescr {y}%%z
+  accDescr { y }%%z
   C --> D
 ```
 
@@ -2129,14 +2147,15 @@ semicolons/end-moved-after-a-member-semicolon-that-a-header-line-break-gives]
 [fixture: semicolons/end-moved-before-an-empty-block-and-a-block-with-an-ignored-semicolon]
 
 書かれたまま印字する部分は、行の終わりより前で終わることがあります。
-`%%` の文が、内側の subgraph の `end` までの行を保つときがその例です。
+`;%%` で始まる行が、内側の subgraph の `end` までの行を保つときがその例です。
 その位置で改行しても、その後ろの `;` を落としても、
 行の規則にとってはそこが行の終わりになります。
 そのため、そうすると subgraph のメンバーが欠ける所と、
 その部分で 2 つの文を区切る `;` を行の規則が無視するようになる所では、
 行の残りも一緒に残します。
-`subgraph O` と `A;%%x;subgraph I` の後の `B["style:#x"];;end end;` と
-`B["style:#x"];end;; end;` の行は、書かれたまま残り、
+`subgraph O`、`A`、
+`;%%x;subgraph I` の後の `B["style:#x"];;end end;` と `B["style:#x"];end;; end;`
+の行は、書かれたまま残り、
 次の行が `end` の `B["style:#x"];;end;` と `B["style:#x"];end;` も同じです。
 どちらも失われないときは、ほかの行と同じように分けます。
 `B;;end end;` のように、
@@ -2155,9 +2174,9 @@ subgraph の `end` の後の `;` は、ディレクティブを除いて、
 そのような部分が別のそのような部分の内側にあるときは、
 外側の部分がまとめて書かれたまま印字されるので、
 内側の部分の終わりで行を分けることはありません。
-`subgraph P` の中の、
-`A;%%outer;subgraph O` と `C;%%inner;subgraph I` の後の
-`B["style:#x"];;end; end end;` の行は、`subgraph O` の `end` の後で分けます。
+`subgraph P` の中の、`A`、`;%%outer;subgraph O`、`C`、
+`;%%inner;subgraph I` の後の `B["style:#x"];;end; end end;` の行は、
+`subgraph O` の `end` の後で分けます。
 
 [fixture: semicolons/end-kept-after-a-written-member]
 [fixture: semicolons/end-kept-after-a-written-member-in-swimlane]
@@ -2894,16 +2913,17 @@ swimlane 図の `end` も同じです。
 
 行に残る `end` の直前まで行が書かれたまま印字されるところでは、
 その `end` の前に書かれた空白をそのまま残し、空白を足しません。
-`subgraph P` と `A;%%outer;subgraph O;subgraph I` の後の
-`B["style:#x"];;end; end; subgraph Q` の行は、空白 1 つのままです。
+`subgraph P`、`A`、
+`;%%outer;subgraph O;subgraph I` の後の `B["style:#x"];;end; end; subgraph Q`
+の行は、空白 1 つのままです。
 そこに何も書かれていなくて、空白を足しても行が同じに読まれるときは、
 1 つ足します。
 `B["style:#x"];;end;end; subgraph Q` は `B["style:#x"];;end; end; subgraph Q`
 と印字します。
-`%%` で始まるテキストがある行には足しません。
+`;%%` で始まる行には足しません。
 その行は、
 トークンを書かれたまま保つためです（[1 行に 1 文](#1-行に-1-文)を参照）。
-`A;%%x;end;B` はそのまま残ります。
+`;%%x;end;B` はそのまま残ります。
 
 [fixture: semicolons/no-space-added-to-a-written-space-before-end]
 [fixture: semicolons/written-spaces-before-end-kept]
@@ -2917,7 +2937,8 @@ semicolons/no-space-added-after-a-written-directive-space-before-end]
 規則が無視する `;` の後では、その `end` の前の空白とタブを空白 1 つにします。
 `end` の前の書かれたままのテキストに、その `end` が閉じる subgraph の `style`、
 `classDef`、`linkStyle` の文がある場合です。
-`subgraph P` と `A;%%outer;subgraph O;style Z fill:red;subgraph I` の後の
+`subgraph P`、`A`、
+`;%%outer;subgraph O;style Z fill:red;subgraph I` の後の
 `B["style:#x"];;end;  end subgraph Q` の行は、
 `B["style:#x"];;end; end subgraph Q` と印字します。
 
@@ -7884,6 +7905,15 @@ mermaid.js が文を取る順は読みません。
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 
+swimlane 図では、
+最後のブロックの後の空白だけではヘッダーを書かれたまま残しません（上）が、
+ブロックの後の `;` を行の規則が無視するときは残します。
+前の style の空白を整えると mermaid.js がその `;` を読むようになり、
+その前の空白があるので、
+対象にするどの版でも id が `S` から `subGraph0` に変わります。
+
+[fixture: subgraph-header/ignored-semicolon-after-block-in-a-swimlane-kept]
+
 [fixture: subgraph-header/ignored-semicolon-after-block-description]
 [fixture: subgraph-header/ignored-semicolon-after-block-title]
 [fixture: subgraph-header/ignored-semicolon-after-block-click]
@@ -7941,16 +7971,23 @@ mermaid.js がその `;` を読むときは、`;` はヘッダーを終えるも
 ヘッダーを終える `;` が空の説明ブロックの末尾の行に残り、ブロックを移すと、
 `;` のメンバーのない図で、その `;` が subgraph のメンバーになるときは、
 ヘッダーとブロックを分けません。
-`subgraph "S"accDescr {` の次の行に `};B;%%x` があるとき、`%%x` は頂点なので、
-2 行目の文をまとめて残します。
+そのような `;` の 1 つは、`%%` で始まる文の前にある `;` です。
+その文は、前のテキストの行に残ります（[1 行に 1 文](#1-行に-1-文)を参照）。
+`subgraph "S"accDescr {` の次の行に `};%%x;B` があるときは、
+2 行目をまとめて残します。
 `accDescr` の前で改行すると、そこでヘッダーが終わり、
 `}` の後の `;` が subgraph のメンバーになります。
 対象にする版の一部は、この形を拒否します。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
+`};B;%%x` では `%%` の文の前に `;` がないので、ブロックを移します。
+行は `subgraph S`、`accDescr {}`、`B;%%x` になり、
+`}` の後の `;` は印字しません。
 
 [fixture: subgraph-header/multiline-block-before-kept-statement]
+[fixture: subgraph-header/one-line-block-before-a-percent-statement-kept]
+[fixture: subgraph-header/blocks-before-a-percent-statement]
 
 ブロックを移しても、どの subgraph のメンバーも変わらないときは、
 ブロックを独立した行に置きます。
@@ -7990,38 +8027,34 @@ mermaid.js は `;` を `T` ではなく `S` に載せるようになるためで
 [fixture: subgraph-header/multiline-title-after-statements-split]
 [fixture: subgraph-header/multiline-name-after-statements-split]
 [fixture: subgraph-header/nested-title-before-kept-block]
+[fixture: subgraph-header/multiline-title-after-kept-statement-kept]
+[fixture: subgraph-header/multiline-title-after-kept-statement-formatted]
 
 本文のほかの行と `end` は、通常どおり整形します。
 
 [fixture: subgraph-header/multiline-block-alone-before-kept-body]
+[fixture: subgraph-header/multiline-block-after-statement]
+[fixture: subgraph-header/multiline-blocks-after-statement]
 
 引用符の名前、タイトル、ブロックのどれかが行にまたがると、
 ヘッダーは複数行になります。
 そのようなヘッダーの 1 行目に `subgraph` の前の文が残り、
 ヘッダーの 2 行目以降が書かれたまま残るときは、
 本文と `end` も書かれたまま残します。
-`A-->click;subgraph S["a` の次の行が `b"]accDescr {};%%x` のときと、
-`A-->B;subgraph "S"accDescr {` の次の行が `};B;%%x` のときがこれに当たります。
+`A-->B;subgraph "S"accDescr {` の次の行に、`};style B fill:#f00`、U+2028、
+`;B` が続くときがこれに当たります。
 
-[fixture: subgraph-header/multiline-block-before-kept-body]
-[fixture: subgraph-header/multiline-blocks-before-kept-body]
-[fixture: subgraph-header/multiline-name-before-kept-block]
-[fixture: subgraph-header/multiline-title-before-kept-block]
-[fixture: subgraph-header/multiline-title-after-kept-statement-kept]
-[fixture: subgraph-header/multiline-title-after-kept-statement-formatted]
-[fixture: subgraph-header/multiline-name-description-kept]
-[fixture: subgraph-header/multiline-title-description-kept]
-[fixture: subgraph-header/multiline-name-swimlane-click-kept]
-[fixture: subgraph-header/multiline-title-swimlane-click-kept]
+[test: U+2028 in a style list on the last line of a header keeps the body and the
+`end` as written]
 
-`};;B;%%x` のように本文の最初のメンバーが `;` のときは、
+`};;%%x;B` のように本文の最初のメンバーが `;` のときは、
 ブロックを移してもメンバーは増えません。
 2 つの `;` は 1 つのメンバーなので、`X;Y;subgraph "S"accDescr {` は、`X`、`Y`、
 `subgraph S`、ブロックをそれぞれ別の行に印字します。
 `style`、`class`、`click`、
 空の説明ブロックのようにメンバーにならない文がその `;` の前にあっても、
 同じです。
-`};style B fill:red;;B;%%x` も `};accDescr {};B;%%x` も同じように行を分けます。
+`};style B fill:red;;%%x;B` も `};accDescr {};;%%x;B` も同じように行を分けます。
 
 [fixture: subgraph-header/multiline-block-before-empty-statement]
 [fixture: subgraph-header/multiline-blocks-before-empty-statement]
@@ -8152,7 +8185,7 @@ flowchart LR
 subgraph "P"accDescr {
 };subgraph S["first
 line"]accDescr {
-};B;%%x
+};%%x;B
 end
 end
 ```
@@ -8166,7 +8199,7 @@ flowchart LR
     accDescr {}
     subgraph S["first
 line"]accDescr {
-};B;%%x
+      };%%x;B
     end
   end
 ```
@@ -8440,8 +8473,10 @@ mermaid.js はどちらの形も同じ名前として読みます。
 （[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
 このようなブロックに接する名前は、その行を書かれたまま印字する所でも、
 引用符を保ちます。
-ブロックがその行に残るためで、
-`subgraph "S"accDescr {` の後に `};;B` と `end;%%z` が続く形がその例です。
+ブロックがその行に残るためです。
+`subgraph "S"accDescr {` の後に `};%%x;B` が続く形がその例です。
+その行が書かれたまま印字されるときも保ちます。
+`;%%x;subgraph "S"accDescr {` の後に `};;B` が続く形がその例です。
 先頭の部分が引用符の中にあり、その後に空白かタブがある名前は、
 その部分と後の語が上の名前の語であるか、
 後ろが `%%` で始まる場合に引用符を外します。
@@ -8458,8 +8493,7 @@ mermaid.js は引用符がなくても同じ名前を読むためで、
 `subgraph "f.g"%%{init: {}}%%` は書かれたままです。
 
 [fixture: subgraph-header/name-before-kept-block-line-quotes-kept]
-[fixture: subgraph-header/name-before-kept-end-line-quotes-kept]
-[fixture: subgraph-header/name-inside-kept-subgraph-quotes-kept]
+[fixture: subgraph-header/name-on-a-written-line-quotes-kept]
 [fixture: subgraph-header/name-before-joined-end-line-quotes-kept]
 [fixture: subgraph-header/name-before-joined-end-line-quotes-dropped]
 [fixture: subgraph-header/name-inside-header-only-subgraph-quotes-dropped]
