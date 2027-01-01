@@ -54423,6 +54423,21 @@ const directiveAtTheStartFormExamples: readonly (readonly [
     "mindmap\n  root\n    %%{x}%% A  b\n",
   ],
   [
+    "a no-break space after a directive before the root of a mindmap on the header line",
+    "mindmap %%{x}%%\u00a0A\n",
+    "mindmap\n %%{x}%% A\n",
+  ],
+  [
+    "a tab after a directive at the start of an icon line of a mindmap",
+    "mindmap\n  root\n    A\n    %%{x}%%\t::icon(a)\n",
+    "mindmap\n  root\n    A\n   %%{x}%% ::icon(a)\n",
+  ],
+  [
+    "a no-break space after a directive at the start of a class line of a mindmap",
+    "mindmap\n  root\n    A\n    %%{x}%%\u00a0:::c\n",
+    "mindmap\n  root\n    A\n   %%{x}%% :::c\n",
+  ],
+  [
     "a U+2028 after a directive at the start of the text of a mindmap node",
     "mindmap\n  root\n    %%{x}%%\u2028A  b\n",
     "mindmap\n  root\n    %%{x}%% A  b\n",

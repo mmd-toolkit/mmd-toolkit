@@ -100,11 +100,13 @@ default, one tab with `useTabs`. Every whitespace character before a node is one
 character of its indentation, a tab, a U+00A0, a U+3000, and a U+FEFF included
 (see [Whitespace characters](#whitespace-characters)), and the printer writes
 only the characters of the options, so the indentation of every line is of one
-kind of character.
+kind of character, save a space that is all that stands between two directives,
+as in a mindmap (see [Directives](./mindmap.md#directives)).
 
-[fixture: indentation/tab-width-4] [fixture: indentation/use-tabs] [test:
-kanban: tab-one-space] [test: kanban: indent-whitespace-kind] [test: kanban:
-ls-indent-one-space] [test: kanban: ps-indent-count]
+[fixture: indentation/tab-width-4] [fixture: indentation/use-tabs] [fixture:
+directives/touching-each-other-use-tabs-spaced] [test: kanban: tab-one-space]
+[test: kanban: indent-whitespace-kind] [test: kanban: ls-indent-one-space]
+[test: kanban: ps-indent-count]
 
 A line that is printed as written in part still takes its indentation from the
 printer. On a line with a directive before its text, the whitespace after the

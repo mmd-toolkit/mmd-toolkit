@@ -80,7 +80,8 @@ tab, a U+00A0, and a U+3000 included, and only their number counts. The printer
 writes the character of the options, a space, or a tab with `useTabs`, and a
 step that it keeps has the same number of characters: with `useTabs`, such a
 step of n characters is n tabs. This keeps the indentation of every line to one
-kind of character, the one that the options say.
+kind of character, the one that the options say, save a space that is all that
+stands between two directives (see [Directives](#directives)).
 
 [fixture: indentation/use-tabs] [fixture: indentation/characters-replaced]
 
@@ -1162,11 +1163,15 @@ between two comments.
 after a directive at the start of the text of a mindmap node] [test: a no-break
 space after a directive at the start of the text of a mindmap node] [test: a
 U+2028 after a directive at the start of the text of a mindmap node] [test: a
-U+2029 after a directive at the start of the text of a mindmap node] [test:
-no-break spaces after two directives at the start of the text of a mindmap node]
-[test: a no-break space after two touching directives at the start of the text
-of a mindmap node] [test: the other whitespace characters that are like a
-no-break space after a directive at the start of the text of a mindmap node]
+U+2029 after a directive at the start of the text of a mindmap node] [test: a
+no-break space after a directive before the root of a mindmap on the header
+line] [test: a tab after a directive at the start of an icon line of a mindmap]
+[test: a no-break space after a directive at the start of a class line of a
+mindmap] [test: no-break spaces after two directives at the start of the text of
+a mindmap node] [test: a no-break space after two touching directives at the
+start of the text of a mindmap node] [test: the other whitespace characters that
+are like a no-break space after a directive at the start of the text of a
+mindmap node]
 
 A root written after a directive on the line of the header is printed the same
 way: it goes to a line of its own (see

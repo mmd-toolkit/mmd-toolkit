@@ -89,6 +89,8 @@ level は変わりません。
 幅を保つ段では文字数も変えません。
 `useTabs` では、そのような n 文字の段は n 個のタブになります。
 これで、1 行の字下げが、オプションの指定する 1 種類の文字になります。
+2 つのディレクティブの間にそれだけで立つ空白 1
+つは別です（[ディレクティブ](#ディレクティブ)を参照）。
 
 [fixture: indentation/use-tabs] [fixture: indentation/characters-replaced]
 
@@ -1221,6 +1223,9 @@ mermaid.js はディレクティブを除いて行を読むので、テキスト
 [test: a no-break space after a directive at the start of the text of a mindmap node]
 [test: a U+2028 after a directive at the start of the text of a mindmap node]
 [test: a U+2029 after a directive at the start of the text of a mindmap node]
+[test: a no-break space after a directive before the root of a mindmap on the header line]
+[test: a tab after a directive at the start of an icon line of a mindmap]
+[test: a no-break space after a directive at the start of a class line of a mindmap]
 [test: no-break spaces after two directives at the start of the text of a mindmap node]
 [test: a no-break space after two touching directives at the start of the text of a mindmap node]
 [test: the other whitespace characters that are like a no-break space after a directive at the start of the text of a mindmap node]
