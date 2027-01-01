@@ -296,7 +296,7 @@ line break (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 One that ends a directive that is not closed stays, since mermaid.js removes
 directives before it reads anything else, and without the character such a
-directive runs on: `accDescr {%%{x: {A`, U+2028, and `B}` is kept.
+directive can run on: `accDescr {%%{x: {A`, U+2028, and `B}` is kept.
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
