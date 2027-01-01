@@ -734,14 +734,18 @@ since the chart does not show how many there are
 ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)). Where another
 character follows on the line, the line is printed as written, since the
 whitespace is read together with it. A task that ends a line which stays
-together because of a `;` keeps that character too.
+together because of a `;` keeps that character too. A closed directive that
+touches the colon, with only spaces, tabs, and directives after it on the line,
+is printed as one after a space: `a:%%{x}%%` with a space at its end is printed
+`a : %%{x}%%`, which every version that counts draws as `a: %%{x}%%`.
 
 [fixture: task-data/whitespace-only-data] [fixture:
 task-data/whitespace-only-data-then-directive] [fixture:
 task-data/whitespace-only-data-then-unclosed-directive-kept] [fixture:
 task-data/whitespace-only-data-run-then-directive] [fixture:
 task-data/whitespace-only-data-directive-then-semicolon-kept] [fixture:
-task-data/whitespace-only-data-on-kept-line]
+task-data/whitespace-only-data-on-kept-line] [fixture:
+task-data/whitespace-only-data-after-a-directive]
 
 A directive between the parts of a task stays where it is (see
 [Directives](#directives)).
@@ -943,7 +947,10 @@ line, which mermaid.js applies the same with or without the spaces and tabs at
 its ends, so they are left out, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts one space after
 the keyword and nothing at the end of a line. A value of spaces and tabs only
-stays as written.
+stays as written: without them, `todayMarker` takes the next line as its value,
+and before an empty line and at the end of the text every version that counts
+rejects it (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: settings/trailing-whitespace-by-setting] [fixture:
 settings/today-marker-other-value-blanks-dropped] [fixture:
@@ -952,9 +959,11 @@ settings/today-marker-unclosed-directive] [fixture:
 settings/today-marker-value-on-next-line] [fixture:
 settings/today-marker-before-comment-line] [fixture:
 settings/today-marker-at-end-of-text] [fixture:
+settings/today-marker-before-an-empty-line] [fixture:
 settings/today-marker-tab-before-value] [fixture:
 settings/today-marker-declared-white-space] [test: U+00A0 after the off of a
 today marker] [fixture: settings/today-marker-blank-value-directive-kept]
+[fixture: settings/today-marker-blank-value-at-end-kept]
 
 The value of `todayMarker` holds `#`, and every value holds `%%`, as characters
 of the text; the value of `todayMarker` ends at a `;`, and the value of
@@ -1242,7 +1251,8 @@ lists/mixed-separators-one-space] [fixture:
 lists/mixed-separators-beside-empty-items] [fixture:
 lists/mixed-separators-beside-a-directive] [fixture:
 lists/mixed-separators-touching-on-a-style-line-kept] [fixture:
-lists/mixed-separators-on-a-line-printed-as-written-kept] [fixture:
+lists/mixed-separators-on-a-line-printed-as-written-kept] [test: gantt: a list
+on a line printed as written for a no-break space after a colon] [fixture:
 lists/mixed-separators-on-a-line-with-a-semicolon-kept] [fixture:
 lists/mixed-separators-on-a-line-without-a-semicolon] [fixture:
 lists/mixed-separators-after-an-unclosed-directive-kept] [fixture:
@@ -2019,7 +2029,8 @@ the first start with `*` is the exception: the spaces at the start of those
 lines change, as [Directives](./flowchart.md#directives) says.
 
 [fixture: multi-line-statements/structural-trivia-continuations] [fixture:
-click-statements/trivia-continuation-under-section]
+click-statements/trivia-continuation-under-section] [fixture:
+click-statements/blank-before-a-comment-line-in-spaced-arguments-kept]
 
 The value of a `dateFormat` or an `axisFormat` statement that stands on a later
 line than its keyword and keeps its line breaks, as with a comment line between
@@ -2536,6 +2547,39 @@ The statement after such a statement stands on the next line.
 it, as [flowchart](./flowchart.md#statements-one-per-line) prints each statement
 on a line of its own.
 
+A directive that touches the header, `inclusiveEndDates`, a `weekday` or
+`weekend` statement, a `click` statement, or the `}` of a description block that
+keeps its braces stays touching it where a `%%{` that starts no directive
+follows it after whitespace, on its line or on a later line with only
+directives, comment lines, and empty lines between. No value takes a space after
+any of these, so mermaid.js would read the space together with the whitespace
+that follows, and it rejects the `%%{` after them. So `gantt%%{x}%% %%{!y}%%` is
+printed as written.
+
+[fixture: comments/percent-brace-apart-after-directive-on-header] [fixture:
+comments/percent-brace-apart-after-directive-on-keyword] [fixture:
+comments/percent-brace-apart-after-directive-on-weekday] [fixture:
+comments/percent-brace-apart-after-directive-on-weekend] [fixture:
+comments/percent-brace-apart-after-directive-on-click-href] [fixture:
+comments/percent-brace-apart-after-directive-on-click-call] [fixture:
+comments/percent-brace-apart-after-directive-on-empty-block] [fixture:
+comments/percent-brace-apart-after-directive-on-block-of-lines] [fixture:
+comments/percent-brace-apart-after-two-directives] [fixture:
+comments/percent-brace-on-line-after-header-directive] [fixture:
+comments/percent-brace-after-comment-line-after-header-directive] [fixture:
+comments/percent-brace-after-empty-line-after-header-directive]
+
+Anywhere else the directive takes the space as at the end of any line: after a
+value, which takes that space, as in `excludes weekends%%{x}%%`, and before a
+line of `%%` alone, which mermaid.js does not remove and which ends the
+whitespace. A line of `%%` and spaces is printed as such a line.
+
+[fixture: comments/percent-brace-spaced-after-directive-on-value] [fixture:
+comments/percent-brace-spaced-on-line-after-value] [fixture:
+comments/percent-brace-spaced-on-line-after-block-printed-as-line] [fixture:
+comments/percent-brace-spaced-before-bare-percents] [fixture:
+comments/percent-brace-spaced-before-percents-and-a-space]
+
 Inside a title, a section, a setting, task data, and an accessibility text, `%%`
 is a character of the text, not a comment, and is kept with it.
 
@@ -2650,6 +2694,15 @@ directives/touching-one-side] [fixture:
 directives/after-statement-at-end-of-line] [fixture:
 directives/statement-after-directive-line] [fixture:
 lists/blank-next-line-after-directive-line]
+
+The spaces and tabs between a directive and a `title` or a description block
+that stays on the line of the header are printed as one space, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the space
+before the directive.
+
+[fixture: directives/before-header-line-description-block-spaced] [fixture:
+directives/before-header-line-title-spaced] [fixture:
+directives/before-header-line-description-block-tab-spaced]
 
 A closed directive between the header or a statement and the next statement on
 one line stands on a line of its own, also where it touches the header or a `}`:

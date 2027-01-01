@@ -158,7 +158,7 @@ export function layoutCynefinStatement(
         `prettier-plugin-mmd: unknown cynefin item ${JSON.stringify(statement satisfies never)}`,
       )
   }
-  return protectHiddenGaps(
+  const protectedLayout = protectHiddenGaps(
     source,
     {
       ...layout,
@@ -166,4 +166,10 @@ export function layoutCynefinStatement(
     },
     hidden,
   )
+  if (statement.type !== "CynefinTransitionStatement") return protectedLayout
+  // A hidden form of a transition has one space before it, as a closed
+  // directive there does (docs/cynefin.md, Arrow spacing and Label colon).
+  const rules = new Map(protectedLayout.rules)
+  for (const item of hidden) rules.set(item.range[0], "space")
+  return { ...protectedLayout, rules }
 }
