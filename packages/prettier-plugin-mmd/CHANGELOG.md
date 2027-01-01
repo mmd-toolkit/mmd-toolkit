@@ -1001,6 +1001,10 @@
   `state D %%{init: {}}%% {`. Earlier versions kept that line break like one after
   a `%%` comment, although a directive does not end its line.
 
+  > **NOTE:**\
+  > Overturned in the next release: the lines before and after the `:::` of a
+  > `treemap` are joined after a directive too, with no space.
+
 - [#648](https://github.com/mmd-toolkit/mmd-toolkit/pull/648) [`3da3068`](https://github.com/mmd-toolkit/mmd-toolkit/commit/3da3068ab4b29825799b6c7cf309c9913f95d749) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Join the lines of a `classDef` or `style` statement of a state, ER, or block
   diagram also where it ends with a `;`: `classDef c`, a line break, and
   `fill:red,stroke:#ABC;` becomes `classDef c fill: red, stroke: #ABC;`. Earlier
