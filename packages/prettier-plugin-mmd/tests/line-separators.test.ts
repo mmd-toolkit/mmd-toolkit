@@ -28376,14 +28376,14 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
     'C4Context\n  Boundary(b1, "B") {\n    Person(b, "B")  %% c\n\n  }\n',
   ],
   [
-    "c4: ls-indentation-after-comment-and-comment-line-kept",
+    "c4: ls-indentation-after-comment-and-comment-line-indented",
     'C4Context\nPerson(a,"A")  %% c\n%% d\n\u2028Person(b,"B")\n',
-    'C4Context\n  Person(a, "A")  %% c\n%% d\n  Person(b, "B")\n',
+    'C4Context\n  Person(a, "A") %% c\n  %% d\n  Person(b, "B")\n',
   ],
   [
-    "c4: comment-line-after-comment-before-closer-kept",
+    "c4: comment-line-after-comment-before-closer-indented",
     'C4Context\nBoundary(b1,"B") {\nPerson(b,"B")  %% c\n%% d\n }\n',
-    'C4Context\n  Boundary(b1, "B") {\n    Person(b, "B")  %% c\n%% d\n  }\n',
+    'C4Context\n  Boundary(b1, "B") {\n    Person(b, "B") %% c\n    %% d\n  }\n',
   ],
   [
     "c4: ls-in-description-block-kept",
@@ -28413,32 +28413,32 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
   [
     "c4: ls-indentation-before-comment-line-after-comment",
     'C4Context\nPerson(a,"A")  %% c\n\u2028  %% d\nPerson(b,"B")\n',
-    'C4Context\n  Person(a, "A")  %% c\n\u2028  %% d\n  Person(b, "B")\n',
+    'C4Context\n  Person(a, "A") %% c\n  %% d\n  Person(b, "B")\n',
   ],
   [
     "c4: ps-before-percent-of-comment-line-after-comment",
     'C4Context\nPerson(a,"A")  %% c\n  \u2029%% d\nPerson(b,"B")\n',
-    'C4Context\n  Person(a, "A")  %% c\n  \u2029%% d\n  Person(b, "B")\n',
+    'C4Context\n  Person(a, "A") %% c\n  %% d\n  Person(b, "B")\n',
   ],
   [
     "c4: ls-indentation-before-comment-line-after-comment-opener",
     'C4Context\nBoundary(b,"B") {  %% c\n\u2028  %% d\n  Person(a,"A")\n}\n',
-    'C4Context\n  Boundary(b, "B") {  %% c\n\u2028  %% d\n    Person(a, "A")\n  }\n',
+    'C4Context\n  Boundary(b, "B") { %% c\n    %% d\n    Person(a, "A")\n  }\n',
   ],
   [
     "c4: ls-indentation-before-comment-line-after-comment-closer",
     'C4Context\nBoundary(b,"B") {\n  Person(a,"A")\n}  %% c\n\u2028  %% d\nPerson(b,"B")\n',
-    'C4Context\n  Boundary(b, "B") {\n    Person(a, "A")\n  }  %% c\n\u2028  %% d\n  Person(b, "B")\n',
+    'C4Context\n  Boundary(b, "B") {\n    Person(a, "A")\n  } %% c\n  %% d\n  Person(b, "B")\n',
   ],
   [
     "c4: ls-indentation-before-comment-line-after-comment-header",
     'C4Context  %% c\n\u2028  %% d\nPerson(a,"A")\n',
-    'C4Context  %% c\n\u2028  %% d\n  Person(a, "A")\n',
+    'C4Context %% c\n  %% d\n  Person(a, "A")\n',
   ],
   [
     "c4: ls-indentation-before-comment-line-after-comment-before-closer",
     'C4Context\nBoundary(b,"B") {\n  Person(a,"A")  %% c\n\u2028  %% d\n}\n',
-    'C4Context\n  Boundary(b, "B") {\n    Person(a, "A")  %% c\n\u2028  %% d\n  }\n',
+    'C4Context\n  Boundary(b, "B") {\n    Person(a, "A") %% c\n    %% d\n  }\n',
   ],
   [
     "c4: ls-indentation-after-comment-after-closed-directive",
@@ -28456,9 +28456,9 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
     'C4Context\n  Person(a,"A")  %% style classDef:#x;;\n  Person(b, "B")\n',
   ],
   [
-    "c4: ls-indentation-after-two-comment-lines-kept",
+    "c4: ls-indentation-after-two-comment-lines-indented",
     'C4Context\nPerson(a,"A")  %% c\n%% d\n%% e\n\u2028Person(b,"B")\n',
-    'C4Context\n  Person(a, "A")  %% c\n%% d\n%% e\n  Person(b, "B")\n',
+    'C4Context\n  Person(a, "A") %% c\n  %% d\n  %% e\n  Person(b, "B")\n',
   ],
   [
     "c4: ls-indentation-after-comment-and-whitespace-line-kept",
@@ -28563,7 +28563,7 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
   [
     "c4: ls-prefixed-boundary-with-kept-closing-line",
     'C4Context\naccDescr { style:#x };\u2028%% c\n  %%{x}%%\n  %%{y}%% Boundary(b,"B") {\nPerson(a,"A")\naccDescr {}}\n',
-    'C4Context\n  accDescr: style:#x\n  %% c\n  %%{x}%%\n  %%{y}%% Boundary(b, "B") {\n    Person(a, "A")\n    accDescr {}}\n',
+    'C4Context\n  accDescr: style:#x\n  %% c\n  %%{x}%%\n  %%{y}%% Boundary(b, "B") {\n    Person(a, "A")\n    accDescr {} }\n',
   ],
   [
     "c4: ls-directive-line-then-prefix-separated-by-ls",
@@ -28768,7 +28768,7 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
   [
     "c4: ls-comment-lines-after-description-semicolon",
     'C4Context\naccDescr { style:#x };\u2028%% c\n%% d\nPerson(a,"A")\n',
-    'C4Context\n  accDescr { style:#x };\u2028%% c\n%% d\n  Person(a,"A")\n',
+    'C4Context\n  accDescr: style:#x\n  %% c\n  %% d\n  Person(a, "A")\n',
   ],
   [
     "c4: ls-percent-only-after-description-semicolon",
@@ -29058,7 +29058,7 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
   [
     "c4: ls-comment-before-separator-after-boundary-opener",
     'C4Context\nBoundary(b,"B")\n{ %% a\n\u2028%% b\nSystem(a,"A")\n}\n',
-    'C4Context\n  Boundary(b, "B")\n  { %% a\n\u2028%% b\n    System(a, "A")\n  }\n',
+    'C4Context\n  Boundary(b, "B")\n  { %% a\n    %% b\n    System(a, "A")\n  }\n',
   ],
   [
     "c4: ls-percent-only-after-boundary-opener",
