@@ -7111,6 +7111,10 @@ direction/header-tb-subgraph-id-attribute-quotes-kept] [fixture:
 direction/header-tb-subgraph-id-quotes-in-tag-from-comment-kept] [fixture:
 direction/header-tb-subgraph-id-quotes-in-tag-closed-by-arrow-kept] [fixture:
 direction/header-tb-subgraph-id-quotes-in-markdown-string-of-two-quotes-kept]
+[fixture:
+direction/header-tb-subgraph-id-quotes-in-string-cut-by-directive-kept]
+[fixture:
+direction/header-tb-subgraph-id-quotes-in-string-cut-by-comment-line-kept]
 [fixture: direction/header-tb-subgraph-id-quotes-outside-tag-kept] [fixture:
 direction/header-tb-subgraph-id-quotes-outside-tag-nested-kept] [fixture:
 direction/header-tb-subgraph-acc-title-of-vertex-id-kept] [fixture:

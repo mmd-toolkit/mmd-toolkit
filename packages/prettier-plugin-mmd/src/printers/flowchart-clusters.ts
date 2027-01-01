@@ -18,6 +18,7 @@ import { startsWithPercents } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import { asPlaceholders } from "./member-descriptions.ts"
 import {
+  findFirstIndex,
   findStructuralToken,
   findTriviaAt,
   isWhitespace,
@@ -310,8 +311,8 @@ function asComparedId(source: Source, node: Node, value: string): string {
 /**
  * The value of `node` with the quotes as mermaid.js reads them. The `"` of
  * the value are those of the node outside its comments and directives, in
- * order, without those that delimit the string that the node starts with: that
- * string is one token, with as many of them at its end as at its start.
+ * order, without those that delimit the string that the node starts with: as
+ * many of them stand at the end of the string as at its start.
  */
 function asQuotesAreRead(source: Source, node: Node, value: string): string {
   if (!value.includes('"')) return value
@@ -327,7 +328,7 @@ function asQuotesAreRead(source: Source, node: Node, value: string): string {
   const parts = value.split('"')
   const delimiters = written.length - (parts.length - 1)
   if (delimiters > 0) {
-    const [, stringEnd] = findStructuralToken(source, start)!.range
+    const stringEnd = findStringEnd(source, node)
     const inString = written.filter((offset) => offset < stringEnd).length
     written.splice(inString - delimiters / 2, delimiters / 2)
     written.splice(0, delimiters / 2)
@@ -337,6 +338,26 @@ function asQuotesAreRead(source: Source, node: Node, value: string): string {
     (read, part, index) =>
       `${read}${single.has(written[index - 1]) ? "'" : '"'}${part}`,
   )
+}
+
+/**
+ * The end of the string that `node` starts with. A directive, a comment line
+ * or an ignored `;` in the string cuts it into several tokens, so it ends where
+ * the last token of a string in the node ends.
+ */
+function findStringEnd(source: Source, node: Node): number {
+  const [start, end] = node.range
+  const { tokens } = source.root
+  let stringEnd = start
+  for (
+    let index = findFirstIndex(tokens, (token) => token.range[0] >= start);
+    index < tokens.length && tokens[index].range[0] < end;
+    index++
+  ) {
+    const { type, range } = tokens[index]
+    if (type === "String" || type === "StringFragment") stringEnd = range[1]
+  }
+  return stringEnd
 }
 
 /**
