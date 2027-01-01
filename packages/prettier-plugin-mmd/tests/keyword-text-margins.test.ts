@@ -140,6 +140,14 @@ const restored: readonly DbPair[] = [
     before: { states: [{ id: "A", description: ["x  "] }] },
     after: { states: [{ id: "A", description: ["x"] }] },
   },
+  {
+    name: "the whitespace at the end of an accessibility description of a C4 diagram under a declared white-space",
+    diagramType: "c4",
+    source:
+      "---\nconfig:\n  themeCSS: 'text { white-space: pre; }'\n---\nC4Context\n",
+    before: { accDescr: "D  " },
+    after: { accDescr: "D" },
+  },
 ]
 
 const kept: readonly DbPair[] = [
@@ -156,6 +164,21 @@ const kept: readonly DbPair[] = [
     source: "stateDiagram-v2\nstyle A White-Space:pre\n",
     before: { states: [{ id: "A", description: ["x  "] }] },
     after: { states: [{ id: "A", description: ["x"] }] },
+  },
+  {
+    name: "the whitespace at the end of a title under a declared white-space",
+    source:
+      "---\nconfig:\n  themeCSS: 'text { white-space: pre; }'\n---\ngantt\n",
+    before: { title: "X  " },
+    after: { title: "X" },
+  },
+  {
+    name: "the whitespace at the end of the name of a task of a user journey under a declared white-space",
+    diagramType: "journey",
+    source:
+      "---\nconfig:\n  themeCSS: 'text { white-space: pre; }'\n---\njourney\n",
+    before: { tasks: [{ task: "A  " }] },
+    after: { tasks: [{ task: "A" }] },
   },
   {
     name: "a changed title",
