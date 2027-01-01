@@ -800,7 +800,8 @@ export function styleListEdits(
   const styles = statement.styles.filter((style) => style !== null)
   const first = styles.at(0)
   const last = styles.at(-1)
-  // The U+2028 and U+2029 stay where the line rule needs them.
+  // The U+2028 and U+2029 stay where the line rule needs them, and the styles
+  // are formatted around them.
   const trimsSeparators =
     mayTrimSeparators &&
     !(
@@ -819,7 +820,7 @@ export function styleListEdits(
       formatsBesideDirectiveOrSemicolon,
       readsSeparators
         ? holdsSeparatorsBesideColonOnly
-        : trimsSeparators
+        : mayTrimSeparators
           ? holdsSeparatorsAtEndsOnly
           : undefined,
       ownLines,

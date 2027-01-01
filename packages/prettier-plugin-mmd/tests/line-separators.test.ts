@@ -11612,14 +11612,14 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  classDef c \n    %% c\n    fill:#F00\ufeff;\n",
   ],
   [
-    "U+2028 before a comma in a class definition that a line break joins stays where the line rule needs it, the color before it is printed in lower case",
+    "U+2028 before a comma in a class definition that a line break joins, the color before it is printed in lower case",
     "block-beta\na\nclassDef c \nfill:#F00\u2028,stroke:#ABC;\n",
-    "block-beta\n  a\n  classDef c fill:#f00\u2028,stroke:#ABC;\n",
+    "block-beta\n  a\n  classDef c fill: #f00, stroke: #ABC;\n",
   ],
   [
-    "U+2029 before a comma in a class definition that a line break joins stays where the line rule needs it, the color before it is printed in lower case",
+    "U+2029 before a comma in a class definition that a line break joins, the color before it is printed in lower case",
     "block-beta\na\nclassDef c \nfill:#F00\u2029,stroke:#ABC;\n",
-    "block-beta\n  a\n  classDef c fill:#f00\u2029,stroke:#ABC;\n",
+    "block-beta\n  a\n  classDef c fill: #f00, stroke: #ABC;\n",
   ],
   [
     "a color that a semicolon that the line rule keeps touches in a class definition of one line stays as written",
@@ -61057,12 +61057,12 @@ describe("a U+2028 outside a string on the line that a join would make", () => {
     [
       "block: U+2028 before the comma of a classDef value with two colons stays",
       "block-beta\nclassDef\nA x:v\u2028,b::#y;\n",
-      "block-beta\n  classDef A x:v\u2028,b::#y;\n",
+      "block-beta\n  classDef A x: v\u2028, b: :#y;\n",
     ],
     [
-      "block: the space after a colon of a classDef does not let the U+2028 before the comma go",
+      "block: the space after a colon of a classDef lets the U+2028 before the comma go",
       "block-beta\nclassDef\nA x:v\u2028,b:#y;z\n",
-      "block-beta\n  classDef A x:v\u2028,b:#y;z\n",
+      "block-beta\n  classDef A x: v, b: #y;z\n",
     ],
     [
       "sequence: U+2028 before a directive between two statements stays",
@@ -61080,9 +61080,9 @@ describe("a U+2028 outside a string on the line that a join would make", () => {
       'quadrantChart\n  x-axis style\u2028 --> R; quadrant-1 "a"\u2028; ":#x;": [0.2, 0.3]\n',
     ],
     [
-      "sequence: U+2028 stays where an added space would keep the `;`",
+      "sequence: U+2028 before a directive goes where the added space keeps the `;`",
       "sequenceDiagram\nparticipant style; \u2028%%{init: {}}%% A->>B:#x;\n",
-      "sequenceDiagram\n  participant style; \u2028%%{init: {}}%% A ->> B: #x;\n",
+      "sequenceDiagram\n  participant style; %%{init: {}}%% A ->> B: #x;\n",
     ],
     [
       "sequence: U+2028 stays before a text that ends with a `;` of its own",
@@ -61097,7 +61097,7 @@ describe("a U+2028 outside a string on the line that a join would make", () => {
     [
       "block: U+2028 before the comma of a classDef stays on a joined line",
       'block-beta\nclassDef\nA x:v\u2028,b:":#y;"\n',
-      'block-beta\n  classDef A x:v\u2028,b:":#y;"\n',
+      'block-beta\n  classDef A x: v\u2028, b: ":#y;"\n',
     ],
     [
       "radar: U+2028 after `accDescr:` stays on a style line",
@@ -61113,6 +61113,46 @@ describe("a U+2028 outside a string on the line that a join would make", () => {
       "block: U+2028 before a directive that ends a block",
       'block-beta\nblock:mystyle A \u2028%%{init: {}}%% end B[":#x;"]\n',
       'block-beta\n  block: mystyle A \u2028%%{init: {}}%% end B[":#x;"]\n',
+    ],
+    [
+      "radar: U+2028 before `accDescr:` on the next printed line goes",
+      "radar-beta\naxis style accDescr:\u2028:#x;\n",
+      "radar-beta\n  axis style\n  accDescr: :#x;\n",
+    ],
+    [
+      "cynefin: U+2028 before `accDescr:` on the next printed line goes",
+      'cynefin-beta\ncomplex\n"style" accDescr:\u2028:#x;\n',
+      'cynefin-beta\n  complex\n    "style"\n  accDescr: :#x;\n',
+    ],
+    [
+      "sequence: U+2028 before a `;` that ends a statement stays",
+      "sequenceDiagram\nparticipant style; participant D\u2028; A->>B::#x;\n",
+      "sequenceDiagram\n  participant style; participant D\u2028; A ->> B: :#x;\n",
+    ],
+    [
+      "xychart: U+2028 before a `;` that ends a statement stays",
+      'xychart-beta\ntitle style\u2028; x-axis ":#x;"\n',
+      'xychart-beta\n  title style\u2028; x-axis ":#x;"\n',
+    ],
+    [
+      "class: a line break inside call arguments parts the line, so the U+2028 goes",
+      'classDiagram\nclick mystyle\u2028.X call cb("a\n:#x;")\n',
+      'classDiagram\n  click mystyle.X call cb("a\n:#x;")\n',
+    ],
+    [
+      "sequence: a U+00A0 parts a `:` from a `#` as written, so the U+2028 goes",
+      "sequenceDiagram\nparticipant style;\u2028A->>B::a\u00a0#35;\n",
+      "sequenceDiagram\n  participant style; A ->> B: :a\u00a0#35;\n",
+    ],
+    [
+      "sequence: a part whose `;` the rule ignores keeps its colon as written, so the U+2028 stays",
+      "sequenceDiagram\nparticipant style; A->>B:#x;\u2028participant E;\n",
+      "sequenceDiagram\n  participant style; A ->> B:#x;\u2028participant E;\n",
+    ],
+    [
+      "block: the `:` of a selector of a classDef is read as written, so the U+2028 stays",
+      "block-beta\nclassDef\nA x:v\u2028,b:hover#y{fill:red;}\n",
+      "block-beta\n  classDef A x: v\u2028, b:hover#y{fill:red;}\n",
     ],
     [
       "sequence: U+2028 before a directive that ends a loop",

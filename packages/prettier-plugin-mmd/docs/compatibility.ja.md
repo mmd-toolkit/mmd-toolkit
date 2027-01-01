@@ -20545,28 +20545,31 @@ mermaid.js は、`style`、続いて空白をはさまずに `#` が後に続く
 [test: gantt: U+2028 before a line break after href keeps the lines]
 [test: class: U+2028 before a backquoted name leaves the line break of call arguments]
 
-整形は 1 行ごとに 1 度、
+整形は印字する 1 行ごとに 1 度、
 別の規則が残すものを除く U+2028 と U+2029 を全部落とすと、
 行の規則が別の `;` を無視しうるかを調べます。
 無視しうる場合は、その全部を残します。
-行をつながない所でも同じで、ディレクティブの前、2 つの文の間、`accDescr:` の後、
-`classDef` のコンマの横、quadrant chart のテキストと名前の端が当たります。
+行をつながない所でも同じで、ディレクティブの前、`;` の前、2 つの文の間、
+`accDescr:` の後、`classDef` のコンマの横、
+quadrant chart のテキストと名前の端が当たります。
 行のほかの部分は、いつもどおり整形します。
-空白とタブは数えません。
-整形は `:` と `#` の間にそれらを足したり詰めたりするためです。
-こうすると、書かれた行と印字した行で答えが同じになり、
-1 回目に残したものは 2 回目も残ります。
-そのため、整形が足す空白があれば `;` が残る所でも、U+2028 は残ります。
-`A->>B:#x;` の `:` の後に足す空白が、その例です。
+印字する 1 行は、整形が改行を残すか書く所で終わります。
+呼び出しの引用符付きの引数の中の改行は残ります。
+radar と cynefin は文を 1 つずつ別の行に置きますが、
+同じ行のディレクティブに続く文は別です。
 
 [test: class: U+2028 before the dot of a name stays on the joined line of call arguments]
 [test: class: U+2028 between a dot and a name that keeps its backquotes stays on the joined line of call arguments]
+[test: class: a line break inside call arguments parts the line, so the U+2028 goes]
 [test: quadrant: the U+2028 of two statements of a line stay]
 [test: quadrant: the U+2028 of a word end and of a gap stay]
-[test: sequence: U+2028 stays where an added space would keep the `;`]
 [test: sequence: U+2028 stays before a text that ends with a `;` of its own]
 [test: sequence: the U+2028 of two gaps stay]
+[test: sequence: U+2028 before a `;` that ends a statement stays]
+[test: xychart: U+2028 before a `;` that ends a statement stays]
 [test: radar: U+2028 after `accDescr:` stays on a style line]
+[test: radar: U+2028 before `accDescr:` on the next printed line goes]
+[test: cynefin: U+2028 before `accDescr:` on the next printed line goes]
 [test: er: U+2028 before a directive that ends an attribute block]
 [test: block: U+2028 before a directive that ends a block]
 [test: sequence: U+2028 before a directive that ends a loop]
@@ -20575,8 +20578,24 @@ mermaid.js は、`style`、続いて空白をはさまずに `#` が後に続く
 [test: quadrant: a U+2029 inside a word parts the line, so the U+2028 before the arrow goes]
 [test: radar: a U+2029 inside a value parts the line, so the U+2028 before it goes]
 [test: block: U+2028 before the comma of a classDef value with two colons stays]
-[test: block: the space after a colon of a classDef does not let the U+2028 before the comma go]
 [test: sequence: U+2028 before a directive between two statements stays]
+
+この問いでは、構文のコロンの後と、
+スタイルのキーのコロンの後の空白は整形が印字するとおりに読み、
+ほかの空白は書かれたとおりに読みます。
+セレクターの `:` の横の空白も同じです。
+規則が無視するものを変えるのは `:` と `#` の間の空白だけで、
+整形がそこに空白を足すか取るのは、これらのコロンの後だけだからです。
+行のうち規則がすでに `;` を無視している部分は、書かれたとおりに読みます。
+整形はそこの空白を保つためです。
+こうすると、書かれた行と印字した行で答えが同じになり、
+1 回目に残したものは 2 回目も残ります。
+
+[test: block: the `:` of a selector of a classDef is read as written, so the U+2028 stays]
+[test: sequence: U+2028 before a directive goes where the added space keeps the `;`]
+[test: block: the space after a colon of a classDef lets the U+2028 before the comma go]
+[test: sequence: a U+00A0 parts a `:` from a `#` as written, so the U+2028 goes]
+[test: sequence: a part whose `;` the rule ignores keeps its colon as written, so the U+2028 stays]
 
 そこで整形は、規則が読む行について 2 つを保ちます。
 `:` と `#` の間に空白があるかないか（数は変えることがあります）と、

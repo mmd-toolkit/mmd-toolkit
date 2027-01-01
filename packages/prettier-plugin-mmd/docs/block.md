@@ -966,10 +966,9 @@ a block classDef statement] [test: U+2028 before the comma in the parentheses of
 url( of a block classDef statement] [test: U+2028 after a color that ends a
 block classDef statement] [test: U+2028 after a color of a block classDef
 statement whose styles stay as written] [test: U+2028 before a comma in a class
-definition that a line break joins stays where the line rule needs it, the color
-before it is printed in lower case] [test: U+2029 before a comma in a class
-definition that a line break joins stays where the line rule needs it, the color
-before it is printed in lower case]
+definition that a line break joins, the color before it is printed in lower
+case] [test: U+2029 before a comma in a class definition that a line break
+joins, the color before it is printed in lower case]
 
 The colon of a key in a style is the first `:` that no backslash escapes and no
 string, comment, or `url(` holds: CSS reads `\:` as a character of a name, the

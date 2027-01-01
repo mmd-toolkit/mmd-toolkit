@@ -154,6 +154,7 @@ import {
   type Source,
 } from "./source.ts"
 import { styleListEdits } from "./statement-rules.ts"
+import { findStyleColon, readStyles } from "./style-text.ts"
 import { collapseRuns, isTextLine } from "./text-runs.ts"
 import { findUsecaseKeptLines } from "./usecase-kept-lines.ts"
 import { findVennKeptLines } from "./venn-kept-lines.ts"
@@ -9498,7 +9499,10 @@ const nodeRangesBySource = new WeakMap<Source, Map<string, readonly Range[]>>()
 function isInsideNodeOfType(
   source: Source,
   offset: number,
-  type: "ErAttribute" | "FlowchartAccDescrBlockStatement",
+  type:
+    | "ArchitectureEdgeStatement"
+    | "ErAttribute"
+    | "FlowchartAccDescrBlockStatement",
 ): boolean {
   let byType = nodeRangesBySource.get(source)
   if (byType === undefined) {
@@ -9512,7 +9516,7 @@ function isInsideNodeOfType(
     )
     byType.set(type, blocks)
   }
-  // Neither kind of node nests.
+  // No kind of these nodes nests.
   const next = findFirstIndex(blocks, ([start]) => start > offset)
   return next > 0 && offset < blocks[next - 1][1]
 }
@@ -9821,74 +9825,167 @@ function holdsDirectionIn(
   return false
 }
 
-const statementLinesBySource = new WeakMap<Source, readonly Range[]>()
-
-/** The last of `spans`, in source order, that starts before `offset`. */
-function lastStatementFrom(
-  spans: readonly Range[],
-  offset: number,
-): Range | undefined {
-  return spans[findFirstIndex(spans, ([from]) => from >= offset) - 1]
-}
+/**
+ * Where the text of a token starts and ends, without the whitespace at its
+ * ends. The formatter prints a line break between the two as written, as one of
+ * a quoted argument of a call.
+ */
+const tokenTextRanges = readOnce((token: Token): Range => {
+  const [start, end] = token.range
+  const text = token.value
+  return [end - text.trimStart().length, start + text.trimEnd().length]
+})
 
 /**
- * The line of `offset` as it is printed at its longest: the written line, with
- * the lines that a statement which holds no statement spans.
+ * Where a printed line ends and where the next one starts, as pairs in source
+ * order.
  */
-function writtenLineOf(
+const findPrintedLineBreaks = readOnce((source: Source) => {
+  const statements: Node[] = []
+  walk(source.root.body, (node) => {
+    if (node.type.endsWith("Statement")) statements.push(node)
+  })
+  statements.sort((a, b) => a.range[0] - b.range[0])
+  // The statements whose line breaks the formatter takes away: one that holds
+  // another, as a block does, joins no lines here, and the lines of a
+  // description block stay apart.
+  const joining = statements.flatMap(({ range, type }, index): Range[] => {
+    const next = statements[index + 1]
+    // The line break at the end is left out, so that the last character of
+    // the range stands on the last line of the statement.
+    const text = source.text.slice(...range).trimEnd()
+    return (next !== undefined && next.range[0] < range[1]) ||
+      type.endsWith("AccDescrBlockStatement") ||
+      !text.trim().includes("\n")
+      ? []
+      : [[range[0], range[0] + text.length]]
+  })
+  const breaks: Range[] = []
+  for (const at of lineBreaksOf(source).lineFeeds) {
+    const span = joining[findFirstIndex(joining, ([from]) => from >= at) - 1]
+    const token = findCoveringToken(source, at)
+    const text = token && tokenTextRanges(token)
+    const staysInText = text !== undefined && at > text[0] && at < text[1]
+    if (span === undefined || at >= span[1] || staysInText)
+      breaks.push([at, at + 1])
+  }
+  // A radar or a cynefin diagram prints each statement on a line of its own,
+  // but for one that a directive joins to the text before it.
+  const { body } = source.root
+  if (body.type === "RadarDiagram" || body.type === "CynefinDiagram") {
+    for (const start of findPrintedStatementStarts(body)) {
+      let before = start
+      while (before > 0 && source.text[before - 1].trim() === "") before--
+      if (!source.text.startsWith("}%%", before - 3))
+        breaks.push([start, start])
+    }
+  }
+  return breaks.sort((a, b) => a[1] - b[1])
+})
+
+/** The printed line of `offset`. */
+function printedLineAround(
   source: Source,
   offset: number,
 ): { readonly first: number; readonly end: number } {
-  let spans = statementLinesBySource.get(source)
-  if (spans === undefined) {
-    const statements: Node[] = []
-    walk(source.root.body, (node) => {
-      if (node.type.endsWith("Statement")) statements.push(node)
-    })
-    statements.sort((a, b) => a.range[0] - b.range[0])
-    spans = statements.flatMap(({ range }, index): Range[] => {
-      const next = statements[index + 1]
-      const text = source.text.slice(...range).trimEnd()
-      // A statement that holds another, as a block does, joins no lines here,
-      // and the lines of a description block stay apart.
-      // The line break at the end is left out, so that the last character of
-      // the range stands on the last line of the statement.
-      return (next !== undefined && next.range[0] < range[1]) ||
-        statements[index].type.endsWith("AccDescrBlockStatement") ||
-        !text.trim().includes("\n")
-        ? []
-        : [[range[0], range[0] + text.length]]
-    })
-    statementLinesBySource.set(source, spans)
+  const breaks = findPrintedLineBreaks(source)
+  const next = findFirstIndex(breaks, ([, start]) => start > offset)
+  return {
+    first: breaks[next - 1]?.[1] ?? 0,
+    end: breaks[next]?.[0] ?? source.text.length,
   }
-  let first = lineStartOf(source, offset)
-  let end = lineEndOf(source, offset)
-  for (;;) {
-    const before = lastStatementFrom(spans, first)
-    if (before === undefined || before[1] <= first) break
-    first = lineStartOf(source, before[0])
+}
+
+/** The statements whose styles can be a CSS rule (`StyleListUse.readsRules`). */
+const statementTypesThatReadRules = new Set([
+  "BlockClassDefStatement",
+  "ClassClassDefStatement",
+  "ClassStyleStatement",
+  "StateClassDefStatement",
+])
+
+/**
+ * The colons of the syntax, each with the whitespace that the formatter prints
+ * after it: one space, but none beside a side of an architecture edge
+ * (docs/printed-form.md, The whitespace beside a mark). The width of a block
+ * is left out, since mermaid.js reads no whitespace there.
+ */
+const findPrintedColonGaps = readOnce((source: Source) => {
+  const gaps = new Map<number, "" | " ">()
+  const { type } = source.root.body
+  for (const token of source.root.tokens) {
+    if (token.type !== "Punctuator" || token.value !== ":") continue
+    const [at] = token.range
+    if (type === "BlockDiagram") continue
+    gaps.set(
+      at,
+      isInsideNodeOfType(source, at, "ArchitectureEdgeStatement") ? "" : " ",
+    )
   }
-  for (;;) {
-    const within = lastStatementFrom(spans, end)
-    if (within === undefined || within[1] <= end) break
-    end = lineEndOf(source, within[1] - 1)
+  // The tree holds a style whole, with the colon of its key. Where the styles
+  // can be a rule, the whitespace after the `:` of a selector stays as written
+  // (see `readStyles`).
+  walk(source.root.body, (node) => {
+    if (!("styles" in node)) return
+    const styles = (node.styles as readonly (Node | null)[]).filter(
+      (style) => style !== null,
+    )
+    if (styles.length === 0) return
+    const colons = statementTypesThatReadRules.has(node.type)
+      ? readStyles(source, styles[0].range[0], styles.at(-1)!.range[1])
+          .filter((reading) => reading.role === "declaration")
+          .map((reading) => reading.colon)
+      : styles.map((style) => findStyleColon(source, ...style.range))
+    for (const colon of colons) if (colon !== -1) gaps.set(colon, " ")
+  })
+  return gaps
+})
+
+/**
+ * The segment with the whitespace after each colon of the syntax as the
+ * formatter prints it, since the line rule asks whether whitespace stands
+ * between a `:` and a `#`. A segment where the rule ignores a `;` now is read
+ * as written: the formatter keeps that whitespace there.
+ */
+function withPrintedColonGaps(
+  source: Source,
+  segment: ReadableSegment,
+): ReadableSegment {
+  if (segment.offsets.some((offset) => source.ignoredSemicolons.has(offset)))
+    return segment
+  const gaps = findPrintedColonGaps(source)
+  let text = ""
+  const offsets: number[] = []
+  for (let at = 0; at < segment.text.length; at++) {
+    text += segment.text[at]
+    offsets.push(segment.offsets[at])
+    const gap = gaps.get(segment.offsets[at])
+    if (gap === undefined) continue
+    let next = at + 1
+    while (next < segment.text.length && isWhitespace(segment.text[next]))
+      next++
+    // A comment or a directive keeps the whitespace before it.
+    if (segment.text.startsWith("%%", next)) continue
+    text += gap
+    if (gap !== "") offsets.push(-1)
+    at = next - 1
   }
-  return { first, end }
+  return { text, offsets, separator: segment.separator }
 }
 
 /**
  * Whether leaving out all the U+2028 and U+2029 of a line that no other rule
  * keeps can let the line rule ignore another `;` of it (common.md, The `style`
- * and `classDef` lines). Spaces and tabs are not counted, since the formatter
- * adds and removes them between a `:` and a `#`: the answer is then the same
- * for the written line and for the printed one.
+ * and `classDef` lines). The whitespace after a colon of the syntax is read as
+ * printed (`withPrintedColonGaps`), so that the answer is the same for the
+ * written line and for the printed one.
  */
 function leavingOutChangesLineRule(
   source: Source,
   segments: readonly ReadableSegment[],
 ): boolean {
   const alone = segments.map((segment) =>
-    withoutBlanks(source, withoutEndingSeparators(source, segment)),
+    withPrintedColonGaps(source, withoutEndingSeparators(source, segment)),
   )
   const runs: ReadableSegment[][] = []
   let isJoined = false
@@ -9955,32 +10052,6 @@ function withoutEndingSeparators(
 }
 
 /**
- * The segment without the whitespace that the formatter can add or take away:
- * all but that between two words and that inside a string.
- */
-function withoutBlanks(
-  source: Source,
-  { text, offsets, separator }: ReadableSegment,
-): ReadableSegment {
-  const dropped = new Set<number>()
-  for (let from = 0; from < text.length; from++) {
-    if (text[from].trim() !== "") continue
-    let to = from + 1
-    while (to < text.length && text[to].trim() === "") to++
-    if (
-      !isWordCharacter(text.charAt(from - 1)) ||
-      !isWordCharacter(text.charAt(to))
-    ) {
-      for (let at = from; at < to; at++)
-        if (offsets[at] >= 0 && !isInString(source, offsets[at]))
-          dropped.add(offsets[at])
-    }
-    from = to - 1
-  }
-  return withoutOffsets({ text, offsets, separator }, dropped)
-}
-
-/**
  * Whether some layout can leave out the U+2028 or U+2029 at `offset`: one at an
  * end of a token that is no string, or one of a gap that no rule but the line
  * rule keeps.
@@ -10001,6 +10072,9 @@ function canLeaveOut(source: Source, offset: number): boolean {
   while (to < source.text.length && isWhitespace(source.text[to])) to++
   return (
     findDirectiveRangesBetween(source, from, to + 1).length > 0 ||
+    // A gap before a `;` that ends a statement is printed as spaces are.
+    (isSeparatorToken(findCoveringToken(source, to)) &&
+      !isInsideStyleRuleStretch(source, from, to)) ||
     // The other rules of `printsSeparatorGapOnLine` read the kept lines, which
     // ask this question. Merging across a gap that they keep only keeps more.
     (isSeparatorGapReadAsSpaces(
@@ -10027,7 +10101,10 @@ function readsSegmentsForLineRule(
     isGraph || source.root.body.type === "AgentflowDiagram"
       ? printedLineOf(source, offset, rules, closings)
       : // A `;` that the printer drops is not one to keep.
-        { ...writtenLineOf(source, offset), semicolons: "separate" as const }
+        {
+          ...printedLineAround(source, offset),
+          semicolons: "separate" as const,
+        }
   const readsLineWhole =
     !isGraph ||
     isInsideNodeOfType(source, offset, "FlowchartAccDescrBlockStatement")

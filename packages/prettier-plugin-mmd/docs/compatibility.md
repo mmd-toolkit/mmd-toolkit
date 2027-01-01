@@ -20396,35 +20396,52 @@ transition arrow keeps the lines] [test: gantt: U+2028 before a line break after
 href keeps the lines] [test: class: U+2028 before a backquoted name leaves the
 line break of call arguments]
 
-The formatter asks once for each line whether leaving out all its U+2028 and
-U+2029, but for those that another rule keeps, can let the line rule ignore
+The formatter asks once for each printed line whether leaving out all its U+2028
+and U+2029, but for those that another rule keeps, can let the line rule ignore
 another `;`. Where it can, all of them stay, also where no lines are joined:
-before a directive, between two statements, after `accDescr:`, beside a comma of
-a `classDef`, and at the ends of the texts and names of a quadrant chart. The
-rest of the line is formatted as usual. Spaces and tabs are not counted, since
-the formatter adds and removes them between a `:` and a `#`: the answer is the
-same for the written line and the printed one, so a second formatting keeps what
-the first kept. A U+2028 therefore also stays where a space that the formatter
-adds would keep the `;`, as the one after the `:` in `A->>B:#x;`.
+before a directive, before a `;`, between two statements, after `accDescr:`,
+beside a comma of a `classDef`, and at the ends of the texts and names of a
+quadrant chart. The rest of the line is formatted as usual. A printed line ends
+where the formatter keeps or writes a line break: a line break inside a quoted
+argument of a call stays, and a radar or a cynefin diagram puts each statement
+on a line of its own, but for one that follows a directive on its line.
 
 [test: class: U+2028 before the dot of a name stays on the joined line of call
 arguments] [test: class: U+2028 between a dot and a name that keeps its
-backquotes stays on the joined line of call arguments] [test: quadrant: the
-U+2028 of two statements of a line stay] [test: quadrant: the U+2028 of a word
-end and of a gap stay] [test: sequence: U+2028 stays where an added space would
-keep the `;`] [test: sequence: U+2028 stays before a text that ends with a `;`
-of its own] [test: sequence: the U+2028 of two gaps stay] [test: radar: U+2028
-after `accDescr:` stays on a style line] [test: er: U+2028 before a directive
-that ends an attribute block] [test: block: U+2028 before a directive that ends
-a block] [test: sequence: U+2028 before a directive that ends a loop] [test:
-quadrant: U+2028 before a text that the line rule needs stays] [test: quadrant:
-the U+2028 at two ends of a statement that the line rule needs stay] [test:
-quadrant: a U+2029 inside a word parts the line, so the U+2028 before the arrow
-goes] [test: radar: a U+2029 inside a value parts the line, so the U+2028 before
-it goes] [test: block: U+2028 before the comma of a classDef value with two
-colons stays] [test: block: the space after a colon of a classDef does not let
-the U+2028 before the comma go] [test: sequence: U+2028 before a directive
-between two statements stays]
+backquotes stays on the joined line of call arguments] [test: class: a line
+break inside call arguments parts the line, so the U+2028 goes] [test: quadrant:
+the U+2028 of two statements of a line stay] [test: quadrant: the U+2028 of a
+word end and of a gap stay] [test: sequence: U+2028 stays before a text that
+ends with a `;` of its own] [test: sequence: the U+2028 of two gaps stay] [test:
+sequence: U+2028 before a `;` that ends a statement stays] [test: xychart:
+U+2028 before a `;` that ends a statement stays] [test: radar: U+2028 after
+`accDescr:` stays on a style line] [test: radar: U+2028 before `accDescr:` on
+the next printed line goes] [test: cynefin: U+2028 before `accDescr:` on the
+next printed line goes] [test: er: U+2028 before a directive that ends an
+attribute block] [test: block: U+2028 before a directive that ends a block]
+[test: sequence: U+2028 before a directive that ends a loop] [test: quadrant:
+U+2028 before a text that the line rule needs stays] [test: quadrant: the U+2028
+at two ends of a statement that the line rule needs stay] [test: quadrant: a
+U+2029 inside a word parts the line, so the U+2028 before the arrow goes] [test:
+radar: a U+2029 inside a value parts the line, so the U+2028 before it goes]
+[test: block: U+2028 before the comma of a classDef value with two colons stays]
+[test: sequence: U+2028 before a directive between two statements stays]
+
+For that question, the whitespace after a colon of the syntax, and after the
+colon of a key of a style, is read as the formatter prints it, and all other
+whitespace as written, also beside the `:` of a selector: only whitespace
+between a `:` and a `#` changes what the rule ignores, and the formatter adds or
+removes it only there. A part of a line whose `;` the rule ignores already is
+read as written, since the formatter keeps that whitespace there. The answer is
+then the same for the written line and the printed one, so a second formatting
+keeps what the first kept.
+
+[test: block: the `:` of a selector of a classDef is read as written, so the
+U+2028 stays] [test: sequence: U+2028 before a directive goes where the added
+space keeps the `;`] [test: block: the space after a colon of a classDef lets
+the U+2028 before the comma go] [test: sequence: a U+00A0 parts a `:` from a `#`
+as written, so the U+2028 goes] [test: sequence: a part whose `;` the rule
+ignores keeps its colon as written, so the U+2028 stays]
 
 Formatting therefore keeps two things of a line that the rule reads: whether
 whitespace stands between the `:` and the `#`, though not how much of it, and
