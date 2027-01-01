@@ -60851,11 +60851,9 @@ describe("a mindmap class line before a line separator and a directive", () => {
  * A state diagram keeps a line whose ignored `;` stands before a line separator
  * (docs/compatibility.md, A line that a `;` ends).
  */
-describe("a state line with a line separator after an ignored semicolon", () => {
-  it("stays as written", async () => {
-    await expectKept(
-      "stateDiagram-v2\nA   -->   B: style:#x;\u2028;C   -->   D\n",
-      "stateDiagram-v2\n  A   -->   B: style:#x;\u2028;C   -->   D\n",
-    )
-  })
+it("a state line with a line separator after an ignored semicolon stays as written", async () => {
+  await expectKept(
+    "stateDiagram-v2\nA   -->   B: style:#x;\u2028;C   -->   D\n",
+    "stateDiagram-v2\n  A   -->   B: style:#x;\u2028;C   -->   D\n",
+  )
 })
