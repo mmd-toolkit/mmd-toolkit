@@ -43,8 +43,7 @@ import {
   findTriviaBetween,
   textReadBeforeLineRule,
 } from "./source.ts"
-import { mergeRespelledAtoms, writtenWithRespellings } from "./spelling.ts"
-import { removeQuoteMarks } from "./tag-attributes.ts"
+import { mergeRespelledAtoms, printedFirstCharacter } from "./spelling.ts"
 import { collapseTextAtoms } from "./text-runs.ts"
 
 const { indent } = builders
@@ -1064,10 +1063,7 @@ export function keepsSeparatorGap(
           from,
           atom.start,
           atom.doc === undefined
-            ? removeQuoteMarks(
-                writtenWithRespellings(source, atom.start, atom.end),
-                source.quoteMarks,
-              ).charAt(0)
+            ? printedFirstCharacter(source, atom.start, atom.end)
             : source.text.charAt(atom.start),
         )))
   )

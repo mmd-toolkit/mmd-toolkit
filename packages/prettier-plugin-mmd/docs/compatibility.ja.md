@@ -20519,6 +20519,8 @@ mermaid.js は、`style`、続いて空白をはさまずに `#` が後に続く
 [test: usecase: U+2028 that stays before the closer of a stereotype keeps the lines]
 [test: er: U+2028 that the line rule keeps between two statements keeps the lines]
 [test: er: U+2028 that ends a `~` word before a joined block keeps the lines]
+[test: class: U+2028 before the dot of a name leaves the line break of call arguments]
+[test: class: U+2028 before a backquoted name leaves the line break of call arguments]
 
 そこで整形は、規則が読む行について 2 つを保ちます。
 `:` と `#` の間に空白があるかないか（数は変えることがあります）と、
