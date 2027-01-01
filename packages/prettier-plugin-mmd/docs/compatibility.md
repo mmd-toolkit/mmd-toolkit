@@ -11392,17 +11392,14 @@ These stay as written:
   directive whose name ends with `init` or `initialize`, in lower case (`init`,
   `initialize`, `myinit`), holds JSON, which mermaid.js reads with each `'`
   written as `"`. Where the formatter cannot load the frontmatter, such as one
-  with a key `[x]`, which some versions of mermaid.js load, or where a line
-  holds `%%}%%` and a later line holds more than whitespace, since mermaid.js
-  then removes the text from there to the end of the line before it reads the
-  directives, mermaid.js may read settings that are not read here, and the runs
-  stay as written. A directive of another name gives no setting; when one of the
-  directives is no JSON, none of them gives a setting. A directive that is not
-  closed counts as one that is, since mermaid.js reads it
-  (`%%{init: {"themeCSS": "* { white-space: pre }"}` at the end of the text). A
-  comment or a title of the frontmatter is no part of a setting, so a `/*` in it
-  starts no comment of CSS, and the `fontFamily` of `themeVariables` is no style
-  sheet, so a `/*` in it starts none either.
+  with a key `[x]`, which some versions of mermaid.js load, mermaid.js may read
+  settings that are not read here, and the runs stay as written. A directive of
+  another name gives no setting; when one of the directives is no JSON, none of
+  them gives a setting. A directive that is not closed counts as one that is,
+  since mermaid.js reads it (`%%{init: {"themeCSS": "* { white-space: pre }"}`
+  at the end of the text). A comment or a title of the frontmatter is no part of
+  a setting, so a `/*` in it starts no comment of CSS, and the `fontFamily` of
+  `themeVariables` is no style sheet, so a `/*` in it starts none either.
 
   [fixture: block/shapes/white-space-indented-frontmatter-runs-kept] [fixture:
   block/shapes/white-space-html-attribute-frontmatter-runs-kept] [fixture:
@@ -11417,10 +11414,6 @@ These stay as written:
   block/shapes/white-space-other-directive-theme-css-runs-collapsed] [fixture:
   block/shapes/white-space-unreadable-frontmatter-runs-kept] [fixture:
   gantt/titles-and-sections/title-runs-under-frontmatter-not-read-here-kept]
-  [fixture:
-  gantt/titles-and-sections/title-runs-beside-a-line-with-a-removed-end-kept]
-  [fixture:
-  sequence/title/title-runs-beside-a-removed-mark-before-a-semicolon-kept]
   [fixture:
   block/shapes/white-space-unreadable-directive-theme-css-runs-collapsed]
 
@@ -11448,29 +11441,13 @@ These stay as written:
   A key `config` of a directive holds the settings of the type of the diagram.
   Where it is the only directive, mermaid.js moves the settings under the key of
   the type (`agentflow` for an agentflow diagram), and where there are several
-  directives it drops the key from each of them. Before it looks for directives,
-  mermaid.js takes each `%%}%%`, the rest of its line, and the line feed that
-  ends the line out of the text, where text other than whitespace follows that
-  line feed, so a directive in that rest of the line (`%%}%% x %%{init: …}%%`)
-  gives no setting. A carriage return ends the line as a line feed does, alone
-  or before a line feed. Nothing is taken out from a `%%}%%` on the last line of
-  the text or on a line that only whitespace follows, nor from one whose line
-  has a U+2028 or a U+2029 in the rest, which some of the versions that count
-  draw and the others reject (see
-  [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
+  directives it drops the key from each of them. A directive that mermaid.js may
+  skip is treated as
+  [Diagrams that hold a closing mark before a setting](#diagrams-that-hold-a-closing-mark-before-a-setting)
+  says.
 
-  [fixture: block/shapes/white-space-after-close-directive-theme-css-runs-kept]
+  [fixture: agentflow/containers/config-key-layout-swimlane-title-runs-kept]
   [fixture:
-  block/shapes/white-space-close-mark-on-last-line-theme-css-runs-collapsed]
-  [fixture:
-  block/shapes/white-space-close-mark-before-blank-line-theme-css-runs-collapsed]
-  [test: a line feed ends the line of a close mark that a directive follows]
-  [test: a carriage return and a line feed end the line of a close mark that a
-  directive follows] [test: a carriage return ends the line of a close mark that
-  a directive follows] [test: a U+2028 between a close mark and a directive that
-  follows it on the line] [test: a U+2029 between a close mark and a directive
-  that follows it on the line] [fixture:
-  agentflow/containers/config-key-layout-swimlane-title-runs-kept] [fixture:
   agentflow/containers/config-key-layout-swimlane-earlier-directive-title-runs-collapsed]
   [fixture:
   agentflow/containers/config-key-layout-swimlane-later-directive-title-runs-collapsed]
@@ -19165,9 +19142,7 @@ the versions that count put those settings under `state` for `stateDiagram` and
 under another key for `stateDiagram-v2`. A text whose settings the formatter may
 miss keeps its name as well: one whose frontmatter it cannot load, such as one
 with the key `[flowchart]`, which some of the versions that count read as
-`flowchart`, and one with a line that holds `%%}%%` before a line that holds
-more than whitespace, since mermaid.js removes the text from there to the end of
-the line before it reads the directives.
+`flowchart`.
 
 [fixture: flowchart/direction/header-graph-renamed] [fixture:
 flowchart/direction/header-graph-kept-with-renderer] [fixture:
@@ -20330,6 +20305,43 @@ er/multi-line-statements/style-comment-continuation] [fixture:
 er/multi-line-statements/classdef-tail-before-comment-line-kept] [fixture:
 requirement/styles-and-classes/style-unit-padding]
 
+## Diagrams that hold a closing mark before a setting
+
+A diagram is printed as written where it holds `%%}%%` and a directive whose
+name ends with `init` or `initialize`, or is `wrap`, ends after the first
+`%%}%%` starts, whether the directive is closed or not. Before it looks for
+directives, mermaid.js takes each `%%}%%`, the rest of its line, and the line
+feed that ends the line out of the text, where text other than whitespace
+follows that line feed. Formatting that adds or removes a line break can
+therefore change which directives mermaid.js reads. Line endings are still
+written as line feeds.
+
+[fixture:
+flowchart/directives/percent-brace-before-a-directive-with-a-later-line-kept]
+[fixture:
+flowchart/directives/percent-brace-before-a-directive-on-the-last-line-kept]
+[fixture:
+flowchart/directives/percent-brace-before-a-directive-later-on-the-line-kept]
+[fixture: flowchart/direction/header-graph-kept-with-removed-line] [fixture:
+block/shapes/white-space-after-close-directive-theme-css-runs-kept] [fixture:
+block/shapes/white-space-close-mark-on-last-line-theme-css-runs-kept] [fixture:
+block/shapes/white-space-close-mark-before-blank-line-theme-css-runs-kept]
+[fixture: pie/hidden-directives/hidden-global-trivia] [test: a line feed ends
+the line of a close mark that a directive follows] [test: a carriage return and
+a line feed end the line of a close mark that a directive follows] [test: a
+carriage return ends the line of a close mark that a directive follows] [test: a
+U+2028 between a close mark and a directive that follows it on the line] [test:
+a U+2029 between a close mark and a directive that follows it on the line]
+
+Where no such directive ends after it, formatting does not change what is read
+for the settings, and the diagram is formatted as any other.
+
+[fixture:
+flowchart/directives/percent-brace-with-no-settings-directive-formatted]
+[fixture:
+flowchart/directives/percent-brace-after-the-settings-directive-formatted]
+[fixture: railroad/comments/rule-end-after-a-percent-brace-formatted]
+
 ## Lines that hold a `;`
 
 mermaid.js ignores the last `;` of a line that contains `style`, then a `:`
@@ -21460,33 +21472,6 @@ block/semicolons-at-the-end-of-a-style-statement/classdef-text-terminators]
 [fixture: block/semicolons-at-the-end-of-a-style-statement/style-text-kept]
 [fixture:
 requirement/semicolons-at-the-end-of-a-style-statement/style-text-kept]
-
-A `;` among those that end the text stays, on a line after the body, where
-dropping them would leave a line that holds `%%}%%` with no line after it:
-mermaid.js removes such a line only where another line follows, so without the
-`;` it would read a directive that stands in it. The line is added only where
-the printed text would end with such a line without it. Where a `;` is printed
-there already, as the one that ends a railroad rule, one that a value or a
-directive that is not closed holds, or one that an `autonumber` line is printed
-with, no line is added.
-
-[fixture: sequence/comments/semicolon-line-after-a-removed-line-kept] [fixture:
-sequence/title/title-runs-beside-a-removed-mark-before-a-semicolon-kept]
-[fixture: state/comments/semicolons-read-as-a-state-after-a-removed-line-once]
-[fixture: sequence/comments/removed-line-in-a-block-that-is-not-closed-once]
-[fixture: railroad/comments/rule-end-after-a-removed-line-once-ebnf] [fixture:
-railroad/comments/rule-end-after-a-removed-line-once-abnf] [fixture:
-railroad/comments/rule-end-after-a-removed-line-once-peg] [fixture:
-railroad/comments/rule-end-after-a-removed-line-once] [fixture:
-sequence/comments/semicolon-of-an-unclosed-directive-after-a-removed-line-once]
-[fixture:
-flowchart/comments/semicolon-of-an-unclosed-directive-after-a-removed-line-once]
-[fixture:
-sequence/comments/semicolon-of-an-unclosed-init-directive-after-a-removed-line-once]
-[fixture:
-agentflow/comments/semicolon-of-an-unclosed-directive-after-a-removed-line-once]
-[fixture:
-sequence/comments/semicolon-of-an-autonumber-line-after-a-removed-line-once]
 
 ## A line that a `;` ends
 

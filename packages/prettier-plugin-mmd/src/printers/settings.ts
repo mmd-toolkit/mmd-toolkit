@@ -9,7 +9,7 @@
  * `embedded-data-opaque`), so the formatter reads them for itself, where the
  * printed form depends on them.
  */
-import type { Directive, Range } from "@mmd-toolkit/ast"
+import type { Directive } from "@mmd-toolkit/ast"
 import { CORE_SCHEMA, load } from "js-yaml"
 import {
   type CssStart,
@@ -110,52 +110,31 @@ function isInitDirective(directive: Directive): boolean {
   )
 }
 
-/** Whether the character ends the line that a `.` of a regular expression reads. */
-function isLineTerminator(character: string): boolean {
+/**
+ * Whether the directive makes mermaid.js wrap the texts of a sequence diagram:
+ * one whose name is `wrap`.
+ */
+function isWrapDirective(directive: Directive): boolean {
+  return directive.name === "wrap"
+}
+
+/**
+ * Whether formatting can change which directives mermaid.js reads settings
+ * from. Where a line follows, mermaid.js removes each `%%}%%` and the rest of
+ * its line before it looks for directives, so that a line break that is added
+ * or removed can make it skip or read one that ends after the first `%%}%%`.
+ * Such a diagram is printed as written (docs/compatibility.md, Lines that hold
+ * `%%}%%`).
+ */
+export function mayChangeDirectivesRead(source: Source): boolean {
+  const mark = source.text.indexOf("%%}%%")
   return (
-    character === "\n" ||
-    character === "\r" ||
-    character === "\u2028" ||
-    character === "\u2029"
-  )
-}
-
-/**
- * The ranges of the text that mermaid.js removes before it looks for the
- * directives of `init` and `initialize` (`detectDirective`): each `%%}%%` and
- * the rest of its line, with the line feed that ends it, where a line feed
- * stands before the end of the text without its trailing whitespace and no
- * U+2028 or U+2029 stands between. A directive that starts there is not read.
- */
-function findRemovedRanges(text: string): readonly Range[] {
-  const ranges: Range[] = []
-  const textEnd = text.trimEnd().length
-  let index = 0
-  for (;;) {
-    const start = text.indexOf("%%}%%", index)
-    if (start === -1) return ranges
-    let end = start + "%%}%%".length
-    while (end < text.length && !isLineTerminator(text.charAt(end))) end++
-    const character = text.charAt(end)
-    if ((character === "\n" || character === "\r") && end < textEnd) {
-      end += text.startsWith("\r\n", end) ? 2 : 1
-      ranges.push([start, end])
-      index = end
-    } else {
-      index = start + 1
-    }
-  }
-}
-
-/**
- * The directives that mermaid.js reads, in source order: those that start
- * outside the ranges that it removes first (see `findRemovedRanges`).
- */
-function findDirectivesRead(source: Source): readonly Directive[] {
-  const removed = findRemovedRanges(source.text)
-  return source.root.directives.filter(
-    ({ range: [start] }) =>
-      !removed.some(([from, to]) => start >= from && start < to),
+    mark !== -1 &&
+    source.root.directives.some(
+      (directive) =>
+        directive.range[1] > mark &&
+        (isInitDirective(directive) || isWrapDirective(directive)),
+    )
   )
 }
 
@@ -167,7 +146,7 @@ function findDirectivesRead(source: Source): readonly Directive[] {
  */
 function readDirectiveArguments(source: Source): readonly unknown[] {
   const values: unknown[] = []
-  for (const directive of findDirectivesRead(source)) {
+  for (const directive of source.root.directives) {
     if (!isInitDirective(directive)) continue
     const argument = readArgument(directive)
     if (argument === "" || isWordCharacter(argument.charAt(0))) {
@@ -503,40 +482,11 @@ function writesList(config: unknown, key: string): boolean {
 }
 
 /**
- * Whether a `;` stays on a line after the body. mermaid.js removes a line that
- * holds `%%}%%` before it reads the directives, but only where another line
- * follows, which can be a line of `;` alone. The line stays where the `;` that
- * end the text make mermaid.js remove a line, and the text as printed without
- * it ends with a line that would be removed if another one followed
- * (docs/compatibility.md, Lines that hold a `;`). `print` gives that text.
- */
-export function keepsRemovedLine(source: Source, print: () => string): boolean {
-  let end = source.text.length
-  while (end > 0) {
-    const character = source.text.charAt(end - 1)
-    if (character !== ";" && character.trim() !== "") break
-    end--
-  }
-  if (
-    findRemovedRanges(source.text).length ===
-    findRemovedRanges(source.text.slice(0, end)).length
-  )
-    return false
-  const printed = print().trimEnd()
-  return (
-    findRemovedRanges(`${printed}\n;`).length >
-    findRemovedRanges(printed).length
-  )
-}
-
-/**
  * Whether mermaid.js can read settings that are not read here: the frontmatter
  * cannot be loaded here, where some versions of mermaid.js load a key such as
- * `[flowchart]`, or a line holds `%%}%%`, which mermaid.js removes with the
- * rest of the line before it reads the arguments of the directives.
+ * `[flowchart]`.
  */
 function mayMisreadSettings(source: Source): boolean {
-  if (findRemovedRanges(source.text).length > 0) return true
   try {
     loadFrontmatter(source)
     return false
@@ -597,7 +547,7 @@ export function agentflowDrawsSwimlanes(source: Source): boolean {
  * Runs of whitespace in a text that are drawn the same).
  */
 function declaresWrapDirective(source: Source): boolean {
-  return findDirectivesRead(source).some(({ name }) => name === "wrap")
+  return source.root.directives.some(isWrapDirective)
 }
 
 const wrapBySource = new WeakMap<Source, boolean>()

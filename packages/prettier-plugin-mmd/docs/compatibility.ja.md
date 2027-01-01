@@ -11478,9 +11478,7 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   `initialize`、`myinit`）は、JSON を持ちます。
   mermaid.js は、その中の `'` を `"` に書き直してから読みます。
   整形器がフロントマターを読み込めない場合（一部の版の mermaid.js が読み込む、
-  キー `[x]` を持つものなど）と、
-  `%%}%%` のある行の後に空白以外を持つ行がある場合（mermaid.js
-  はディレクティブを読む前に、そこから行の終わりまでを取り除きます）は、
+  キー `[x]` を持つものなど）は、
   ここで読まない設定を mermaid.js が読むかもしれないので、
   連なりを書かれたままにします。
   ほかの名前のディレクティブは、設定を与えません。
@@ -11506,8 +11504,6 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: block/shapes/white-space-other-directive-theme-css-runs-collapsed]
   [fixture: block/shapes/white-space-unreadable-frontmatter-runs-kept]
   [fixture: gantt/titles-and-sections/title-runs-under-frontmatter-not-read-here-kept]
-  [fixture: gantt/titles-and-sections/title-runs-beside-a-line-with-a-removed-end-kept]
-  [fixture: sequence/title/title-runs-beside-a-removed-mark-before-a-semicolon-kept]
   [fixture: block/shapes/white-space-unreadable-directive-theme-css-runs-collapsed]
   [fixture: block/shapes/white-space-unclosed-directive-theme-css-runs-kept]
 
@@ -11533,27 +11529,9 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   ディレクティブがそれ 1 つだけのとき、mermaid.js は、
   その設定を図種のキー（agentflow 図では `agentflow`）の下へ移します。
   ディレクティブが複数あるときは、それぞれからこのキーを取り除きます。
-  mermaid.js は、ディレクティブを探す前に、`%%}%%` と、その行の残りと、
-  行を終える改行を、テキストから取り除きます。
-  ただし、その改行の後に空白以外のテキストがあるときだけです。
-  そのため、その行の残りにあるディレクティブ（`%%}%% x %%{init: …}%%`）は、
-  設定を与えません。
-  CR は、単独でも LF の前でも、LF と同じように行を終えます。
-  テキストの最後の行にある `%%}%%` と、
-  空白だけが後に続く行にある `%%}%%` からは、何も取り除きません。
-  行の残りに U+2028 か U+2029 がある行からも、取り除きません。
-  この形は、対象にする版の一部が描き、
-  ほかの版は拒否します（詳しくは
-  [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
+  mermaid.js が飛ばすことがあるディレクティブの扱いは、
+  [設定の前に閉じ記号がある図](#設定の前に閉じ記号がある図) のとおりです。
 
-  [fixture: block/shapes/white-space-after-close-directive-theme-css-runs-kept]
-  [fixture: block/shapes/white-space-close-mark-on-last-line-theme-css-runs-collapsed]
-  [fixture: block/shapes/white-space-close-mark-before-blank-line-theme-css-runs-collapsed]
-  [test: a line feed ends the line of a close mark that a directive follows]
-  [test: a carriage return and a line feed end the line of a close mark that a directive follows]
-  [test: a carriage return ends the line of a close mark that a directive follows]
-  [test: a U+2028 between a close mark and a directive that follows it on the line]
-  [test: a U+2029 between a close mark and a directive that follows it on the line]
   [fixture: agentflow/containers/config-key-layout-swimlane-title-runs-kept]
   [fixture: agentflow/containers/config-key-layout-swimlane-earlier-directive-title-runs-collapsed]
   [fixture: agentflow/containers/config-key-layout-swimlane-later-directive-title-runs-collapsed]
@@ -19247,9 +19225,7 @@ mermaid.js は配列の要素を設定に重ねて読むためです。
 `stateDiagram-v2` では別のキーの下に置くためです。
 整形ツールが設定を読み落とし得るテキストも、名前を保ちます。
 frontmatter を読み込めないもの（キー `[flowchart]` を持つものなどで、
-対象にする版の一部はこれを `flowchart` と読みます）と、
-`%%}%%` のある行の後に空白以外を持つ行があるもの（mermaid.js は、
-ディレクティブを読む前に、そこから行の終わりまでを取り除きます）です。
+対象にする版の一部はこれを `flowchart` と読みます）です。
 
 [fixture: flowchart/direction/header-graph-renamed]
 [fixture: flowchart/direction/header-graph-kept-with-renderer]
@@ -20482,6 +20458,40 @@ ER 図の `classDef` と `style` の文では、
 [fixture: er/multi-line-statements/classdef-tail-before-comment-line-kept]
 [fixture: requirement/styles-and-classes/style-unit-padding]
 
+## 設定の前に閉じ記号がある図
+
+図が `%%}%%` を持ち、名前が `init` か `initialize` で終わる、
+または `wrap` のディレクティブが、最初の `%%}%%` の始まりより後で終わるとき、
+その図は書かれたまま印字します。
+ディレクティブは、閉じていても閉じていなくても同じです。
+mermaid.js は、ディレクティブを探す前に、`%%}%%` と、その行の残りと、
+行を終える改行を、テキストから取り除きます。
+ただし、その改行の後に空白以外のテキストがあるときだけです。
+そのため、整形で改行を足したり消したりすると、
+mermaid.js が読むディレクティブが変わることがあります。
+行末は、この場合も LF で書きます。
+
+[fixture: flowchart/directives/percent-brace-before-a-directive-with-a-later-line-kept]
+[fixture: flowchart/directives/percent-brace-before-a-directive-on-the-last-line-kept]
+[fixture: flowchart/directives/percent-brace-before-a-directive-later-on-the-line-kept]
+[fixture: flowchart/direction/header-graph-kept-with-removed-line]
+[fixture: block/shapes/white-space-after-close-directive-theme-css-runs-kept]
+[fixture: block/shapes/white-space-close-mark-on-last-line-theme-css-runs-kept]
+[fixture: block/shapes/white-space-close-mark-before-blank-line-theme-css-runs-kept]
+[fixture: pie/hidden-directives/hidden-global-trivia]
+[test: a line feed ends the line of a close mark that a directive follows]
+[test: a carriage return and a line feed end the line of a close mark that a directive follows]
+[test: a carriage return ends the line of a close mark that a directive follows]
+[test: a U+2028 between a close mark and a directive that follows it on the line]
+[test: a U+2029 between a close mark and a directive that follows it on the line]
+
+そのようなディレクティブが後ろで終わらないときは、
+整形で設定の読み方は変わらないので、ほかの図と同じように整形します。
+
+[fixture: flowchart/directives/percent-brace-with-no-settings-directive-formatted]
+[fixture: flowchart/directives/percent-brace-after-the-settings-directive-formatted]
+[fixture: railroad/comments/rule-end-after-a-percent-brace-formatted]
+
 ## `;` を含む行
 
 mermaid.js は、`style`、続いて空白をはさまずに `#` が後に続く `:`、
@@ -21507,30 +21517,6 @@ style に接するディレクティブでも同じで、この場合、
 [fixture: block/semicolons-at-the-end-of-a-style-statement/classdef-text-terminators]
 [fixture: block/semicolons-at-the-end-of-a-style-statement/style-text-kept]
 [fixture: requirement/semicolons-at-the-end-of-a-style-statement/style-text-kept]
-
-テキストの末尾に並ぶ `;` は、
-それを消すと `%%}%%` のある行の後に行がなくなる場合は、
-本体の後の行に 1 つ残します。
-mermaid.js は、後に別の行があるときだけこの行を取り除くので、`;` がないと、
-その行にあるディレクティブを読みます。
-行を足すのは、足さずに印字するテキストが、そのような行で終わる場合だけです。
-そこに `;` がすでに印字される場合は、行を足しません。
-railroad の規則を終える `;`、値や閉じていないディレクティブが持つ `;`、
-`autonumber` の行と一緒に印字する `;` がこれにあたります。
-
-[fixture: sequence/comments/semicolon-line-after-a-removed-line-kept]
-[fixture: sequence/title/title-runs-beside-a-removed-mark-before-a-semicolon-kept]
-[fixture: state/comments/semicolons-read-as-a-state-after-a-removed-line-once]
-[fixture: sequence/comments/removed-line-in-a-block-that-is-not-closed-once]
-[fixture: railroad/comments/rule-end-after-a-removed-line-once-ebnf]
-[fixture: railroad/comments/rule-end-after-a-removed-line-once-abnf]
-[fixture: railroad/comments/rule-end-after-a-removed-line-once-peg]
-[fixture: railroad/comments/rule-end-after-a-removed-line-once]
-[fixture: sequence/comments/semicolon-of-an-unclosed-directive-after-a-removed-line-once]
-[fixture: flowchart/comments/semicolon-of-an-unclosed-directive-after-a-removed-line-once]
-[fixture: sequence/comments/semicolon-of-an-unclosed-init-directive-after-a-removed-line-once]
-[fixture: agentflow/comments/semicolon-of-an-unclosed-directive-after-a-removed-line-once]
-[fixture: sequence/comments/semicolon-of-an-autonumber-line-after-a-removed-line-once]
 
 ## `;` が終わらせる行
 

@@ -3460,13 +3460,12 @@ function isBeforeTimelineColon(source: Source, offset: number): boolean {
 /**
  * Whether the U+2028 or U+2029 of the gap at `offset` stays. In a flowchart, it
  * stays where mermaid.js may read otherwise without it: where the statement
- * holds what the line rule reads (see `holdsLineRuleText`) or, before the
- * character, a `%%}%%` (see `holdsPercentBrace`), or, where a line of the
- * statement is kept together for a `;` (see `findSemicolonLines`), where either
- * stands anywhere in the diagram, since what is printed on such a line depends
- * on other statements. A statement is read whole, also where the source writes it on
- * several lines, and one with a body up to the end of its header. Another
- * diagram type keeps the character on every line.
+ * holds what the line rule reads (see `holdsLineRuleText`), or, where a line of
+ * the statement is kept together for a `;` (see `findSemicolonLines`), where
+ * that stands anywhere in the diagram, since what is printed on such a line
+ * depends on other statements. A statement is read whole, also where the source
+ * writes it on several lines, and one with a body up to the end of its header.
+ * Another diagram type keeps the character on every line.
  * (docs/flowchart.md, Directives)
  */
 function keepsSeparatorOfLine(source: Source, offset: number): boolean {
@@ -3483,10 +3482,7 @@ function keepsSeparatorOfLine(source: Source, offset: number): boolean {
   ) {
     if (kept.has(line)) return diagramReadsBySegment(source)
   }
-  return (
-    holdsPercentBrace(source, from, offset) ||
-    holdsLineRuleText(source, from, end)
-  )
+  return holdsLineRuleText(source, from, end)
 }
 
 /**
@@ -3517,29 +3513,15 @@ function findOwnEnd(
 /** Whether the diagram of each source holds what is read by the segment. */
 const readBySegment = new WeakMap<Source, boolean>()
 
-/**
- * Whether the diagram holds a `%%}%%` or what the line rule reads, found once.
- */
+/** Whether the diagram holds what the line rule reads, found once. */
 function diagramReadsBySegment(source: Source): boolean {
   let holds = readBySegment.get(source)
   if (holds === undefined) {
     const [from] = source.root.body.range
-    const to = source.text.length
-    holds =
-      holdsPercentBrace(source, from, to) || holdsLineRuleText(source, from, to)
+    holds = holdsLineRuleText(source, from, source.text.length)
     readBySegment.set(source, holds)
   }
   return holds
-}
-
-/**
- * Whether a `%%}%%` stands in `[from, to)`. mermaid.js removes its `%%` with
- * the rest of the line before it reads the directives, up to a U+2028 or
- * U+2029, and only where a line with text follows. That line is not asked for,
- * since formatting drops a line of `;`.
- */
-function holdsPercentBrace(source: Source, from: number, to: number): boolean {
-  return source.text.slice(from, to).includes("%%}%%")
 }
 
 /**
