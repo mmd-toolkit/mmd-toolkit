@@ -20461,6 +20461,8 @@ eventmodeling/semicolons/gwt-comment-semicolon-after-style-kept] [fixture:
 eventmodeling/semicolons/gwt-comment-line-semicolon-with-style-kept] [fixture:
 cynefin/hidden-boundaries/semicolon-hidden-body-directive] [fixture:
 eventmodeling/semicolons/dropped-ignored-semicolon-after-inline-data-before-statement]
+[fixture:
+radar/statements-one-per-line/dropped-ignored-semicolon-after-a-curve-before-a-statement]
 
 A description block that a statement follows on its line is another exception. A
 flowchart, swimlane, or agentflow line is split as
@@ -20725,14 +20727,16 @@ quadrant/statements-one-per-line/semicolon-before-a-line-rule-line-stays-on-the-
 
 Flowchart, agentflow, sequence, quadrant, and xychart diagrams separate
 statements with `;`. In the other diagram types, an ignored `;` after a closing
-`}` or `end` is dropped where only spaces and tabs stand between the closing and
-it, and where, on the line as printed, it is the only `;` and only spaces and
-tabs follow it. A closing after the `;` that goes to a line of its own is not on
-that line, as the last `}` of `namespace N { class A["style:#x"] { x };}` is
-not. mermaid.js removes it before it reads the line, so both texts are read
-alike, and the line is printed as one without a `;`. The `;` after the `}` of an
-`accDescr` block whose text stands on an earlier line than the `}`, or after the
-`}}` of a hexagon shape, stays there.
+`}` or `end` is dropped where only whitespace stands between the closing and it,
+and where, on the line as printed, it is the only `;` and only whitespace other
+than U+2028 and U+2029 follows it. After the `}` of the attribute block of an ER
+entity, only spaces and tabs may stand between them (see
+[Statements one per line](./er.md#statements-one-per-line)). A closing after the
+`;` that goes to a line of its own is not on that line, as the last `}` of
+`namespace N { class A["style:#x"] { x };}` is not. mermaid.js removes it before
+it reads the line, so both texts are read alike, and the line is printed as one
+without a `;`. The `;` after the `}` of an `accDescr` block whose text stands on
+an earlier line than the `}`, or after the `}}` of a hexagon shape, stays there.
 
 [fixture: er/statements-one-per-line/semicolon-after-block-closing-dropped]
 [fixture:
@@ -20762,7 +20766,11 @@ er/statements-one-per-line/semicolon-after-block-closing-before-a-statement-kept
 radar/statements-one-per-line/ignored-semicolon-after-a-curve-before-a-comment-kept]
 [fixture:
 er/statements-one-per-line/ignored-semicolon-after-an-accdescr-block-kept]
-[fixture: mindmap/shapes/ignored-semicolon-after-a-hexagon-kept]
+[fixture: mindmap/shapes/ignored-semicolon-after-a-hexagon-kept] [test:
+eventmodeling: a no-break space between the data of a frame and an ignored `;`]
+[test: eventmodeling: a no-break space after an ignored `;` that follows the
+data of a frame] [test: ER: a no-break space between the block of an entity and
+an ignored `;`]
 
 An ignored `;` at the end of a `title`, `accTitle:`, or `accDescr:` line, or
 after the `}` of an `accDescr` block whose text stands on the line of that `}`,

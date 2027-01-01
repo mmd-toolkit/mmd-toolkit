@@ -18780,6 +18780,39 @@ describe("the whitespace beside a comment of an eventmodeling diagram", () => {
 })
 
 /**
+ * A no-break space beside a `;` that the line rule ignores after a closing and
+ * that ends its line: the `;` is dropped, except after the block of an ER
+ * entity (docs/compatibility.md, Lines that hold a `;`).
+ */
+const closingSemicolonGapExamples: readonly (readonly [
+  string,
+  string,
+  string,
+])[] = [
+  [
+    "eventmodeling: a no-break space between the data of a frame and an ignored `;`",
+    "eventmodeling\ntf 01 evt A {style:#x}\u00a0;\n",
+    "eventmodeling\ntf 01 evt A {style:#x}\n",
+  ],
+  [
+    "eventmodeling: a no-break space after an ignored `;` that follows the data of a frame",
+    "eventmodeling\ntf 01 evt A {style:#x};\u00a0\n",
+    "eventmodeling\ntf 01 evt A {style:#x}\n",
+  ],
+  [
+    "ER: a no-break space between the block of an entity and an ignored `;`",
+    'erDiagram\nA { string a "style:#x" }\u00a0;\n',
+    'erDiagram\n  A { string a "style:#x" }\u00a0;\n',
+  ],
+]
+
+describe("a no-break space beside an ignored `;` after a closing", () => {
+  it.each(closingSemicolonGapExamples)("%s", async (_name, input, expected) => {
+    await expectKept(input, expected)
+  })
+})
+
+/**
  * Whitespace other than a space or a tab before a `;` that the line rule
  * ignores and that a statement follows: the line is broken after the `;`, as
  * with a space there (docs/compatibility.md, Lines that hold a `;`).

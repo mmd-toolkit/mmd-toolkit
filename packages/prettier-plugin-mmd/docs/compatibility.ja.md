@@ -20622,6 +20622,8 @@ railroad、Wardley の図では、そうした行も、
 [fixture: eventmodeling/semicolons/gwt-comment-line-semicolon-with-style-kept]
 [fixture: cynefin/hidden-boundaries/semicolon-hidden-body-directive] [fixture:
 eventmodeling/semicolons/dropped-ignored-semicolon-after-inline-data-before-statement]
+[fixture:
+radar/statements-one-per-line/dropped-ignored-semicolon-after-a-curve-before-a-statement]
 
 行で文が後ろに続く説明ブロックも例外です。
 flowchart、swimlane、agentflow の行は、
@@ -20896,8 +20898,10 @@ quadrant/statements-one-per-line/semicolon-before-a-line-rule-line-stays-on-the-
 
 flowchart、agentflow、sequence、quadrant、xychart は、`;` で文を区切ります。
 ほかの図種では、閉じの `}` か `end` の後ろの、行の規則が無視する `;` は、
-閉じとの間に空白とタブしかなく、印字する行の中でただ 1 つの `;` で、
-その行の残りにも空白とタブしかなければ消します。
+閉じとの間に空白文字しかなく、印字する行の中でただ 1 つの `;` で、
+その行の残りにも U+2028 と U+2029 以外の空白文字しかなければ消します。
+ER の実体の属性ブロックの `}` の後ろでは、
+間に置けるのは空白とタブだけです（[1 行に 1 文](./er.ja.md#1-行に-1-文)）。
 `;` の後ろで自分の行に移る閉じは、その行に数えません。
 `namespace N { class A["style:#x"] { x };}` の最後の `}` がその例です。
 mermaid.js は行を読む前にこの `;` を取り除くので、2 つのテキストは同じに読まれ、
@@ -20922,6 +20926,9 @@ mermaid.js は行を読む前にこの `;` を取り除くので、2 つのテ�
 [fixture: radar/statements-one-per-line/ignored-semicolon-after-a-curve-before-a-comment-kept]
 [fixture: er/statements-one-per-line/ignored-semicolon-after-an-accdescr-block-kept]
 [fixture: mindmap/shapes/ignored-semicolon-after-a-hexagon-kept]
+[test: eventmodeling: a no-break space between the data of a frame and an ignored `;`]
+[test: eventmodeling: a no-break space after an ignored `;` that follows the data of a frame]
+[test: ER: a no-break space between the block of an entity and an ignored `;`]
 
 `title`、`accTitle:`、`accDescr:` の行の末尾と、
 テキストが `}` の行にある `accDescr` ブロックの `}` の後ろの、
