@@ -5268,9 +5268,10 @@ leaves out of a gap, as after the text of a label, keeps no lines apart.
 lines] [test: flowchart: U+2028 at the end of a label on its line joins the
 lines] [test: flowchart: U+2028 before a node joins the lines] [test: agentflow:
 U+2028 at the end of a label joins the lines] [test: swimlane: U+2028 at the end
-of a label joins the lines] [test: flowchart: U+2028 inside a string keeps the
-lines apart] [test: swimlane: U+2028 inside a link that is kept as written keeps
-the lines apart]
+of a label joins the lines] [test: flowchart: a dropped U+2028 before a line
+that the line rule keeps apart] [test: flowchart: U+2028 inside a string keeps
+the lines apart] [test: swimlane: U+2028 inside a link that is kept as written
+keeps the lines apart]
 
 In a `click` statement, a line that stays after its ids, as after a comment
 line, starts at the first column, since mermaid.js rejects whitespace there:

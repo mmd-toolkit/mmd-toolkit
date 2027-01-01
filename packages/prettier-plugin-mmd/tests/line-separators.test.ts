@@ -15990,6 +15990,11 @@ describe("a U+2028 that a joined statement does not print", () => {
       'swimlane-beta LR\n  A["style:#y"] --> B["a;"] --> C[x] --> D["style:#z;"]\n',
     ],
     [
+      "flowchart: a dropped U+2028 before a line that the line rule keeps apart",
+      'flowchart LR\nA["style:#x"] -->\u2028\nX["q;"] --> B\n',
+      'flowchart LR\n  A["style:#x"] -->\n    X["q;"] --> B\n',
+    ],
+    [
       "flowchart: U+2028 inside a string keeps the lines apart",
       'flowchart LR\nA["style:#y"]-->\nB["a;"]-->C["x\u2028"]-->\nD["style:#z;"]\n',
       'flowchart LR\n  A["style:#y"] -->\n    B["a;"] --> C["x\u2028"] --> D["style:#z;"]\n',

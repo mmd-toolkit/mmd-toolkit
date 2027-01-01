@@ -5392,6 +5392,7 @@ multi-line-statements/direction-line-split-title-kept]
 [test: flowchart: U+2028 before a node joins the lines]
 [test: agentflow: U+2028 at the end of a label joins the lines]
 [test: swimlane: U+2028 at the end of a label joins the lines]
+[test: flowchart: a dropped U+2028 before a line that the line rule keeps apart]
 [test: flowchart: U+2028 inside a string keeps the lines apart]
 [test: swimlane: U+2028 inside a link that is kept as written keeps the lines apart]
 
