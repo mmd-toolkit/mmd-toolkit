@@ -4150,7 +4150,8 @@ semicolons-at-the-end-of-a-style-statement/touching-directive-and-comment-line-b
 [fixture: semicolons-at-the-end-of-a-style-statement/empty-description-block]
 
 文に `#` がない場合は、文を終える `;` の単位も、最初の空白、タブ、垂直タブ、
-改ページのどれかから `;` までの空白と一緒に削除します。
+改ページのどれかから `;` までの空白や、
+`;` のすぐ前の U+2028 か U+2029 と一緒に削除します。
 ただし、
 最後のスタイルに接するほかの種類の空白（たとえばノーブレークスペース）は、
 `;` が終えない文と同じく残します。
@@ -4162,6 +4163,7 @@ semicolons-at-the-end-of-a-style-statement/touching-directive-and-comment-line-b
 [test: ER: keeps a no-break space that touches the last style before the dropped `;`]
 [test: ER: keeps U+3000 that touches the last style before the dropped `;`]
 [test: ER: drops a no-break space after a space before the dropped `;`]
+[test: ER: drops U+2028 between a style and the dropped `;`]
 
 最後のスタイルとその単位の間のディレクティブが、
 スタイルと互いに接しているときは、ディレクティブはそのまま残し、
@@ -4176,7 +4178,7 @@ semicolons-at-the-end-of-a-style-statement/touching-directive-and-comment-line-b
 [fixture:
 semicolons-at-the-end-of-a-style-statement/directive-then-whitespace-before-unit]
 
-そのディレクティブのうち最後のものの後も、同じです。
+そのディレクティブのうち最後のものの後も、U+2028 と U+2029 を除いて同じです。
 それに接するノーブレークスペースは残し、最初の空白、タブ、垂直タブ、
 改ページのどれかから `;` までの空白を、`;` と一緒に削除します。
 
@@ -4188,9 +4190,9 @@ semicolons-at-the-end-of-a-style-statement/directive-then-whitespace-before-unit
 [test: ER: drops a vertical tab after a directive with the `;`]
 [test: ER: drops U+2028 after a blank after a directive with the `;`]
 
-そのディレクティブのうち最後のものか、
-それに接するノーブレークスペースに U+2028 か U+2029 が接し、
-`;` が同じ行にあるときは、`;` とスタイルを書かれたまま残します。
+そのディレクティブのうち最後のものの後に、空白、タブ、垂直タブ、
+改ページを挟まずに U+2028 か U+2029 が続き、`;` が同じ行にあるときは、
+`;` とスタイルを書かれたまま残します。
 
 [test: ER: keeps U+2028 after a directive and the `;` of a style on the same line]
 [test: ER: keeps U+2029 after a no-break space after a directive and the `;` of a style]

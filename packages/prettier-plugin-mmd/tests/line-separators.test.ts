@@ -59020,6 +59020,11 @@ describe("whitespace before the `;` that ends an ER style", () => {
       "erDiagram\n  style A fill: red\u3000\n  A\n",
     ],
     [
+      "ER: drops U+2028 between a style and the dropped `;`",
+      "erDiagram\nA\nstyle A fill:red\u2028;\nB\n",
+      "erDiagram\n  A\n  style A fill: red\n  B\n",
+    ],
+    [
       "ER: drops a no-break space after a space before the dropped `;`",
       "erDiagram\nstyle A fill:red \u00a0;\nA\n",
       "erDiagram\n  style A fill: red\n  A\n",
