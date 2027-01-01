@@ -123,25 +123,27 @@ export const cynefinCases: readonly CynefinCase[] = [
   {
     name: "cynefin/hidden-boundaries/meeting-ls-in-form-directive",
     input: 'cynefin-beta complex "A" %%{!L\u2028R}%%\n',
-    output: 'cynefin-beta complex "A" %%{!L\u2028R}%%\n',
+    output: 'cynefin-beta\n  complex\n    "A" %%{!L\u2028R}%%\n',
     options: {},
   },
   {
     name: "cynefin/hidden-boundaries/meeting-ls-in-form-yaml",
     input: 'cynefin-beta complex "A" ---\nL\u2028R\n---\n\nclear "B"',
-    output: 'cynefin-beta complex "A" ---\nL\u2028R\n---\n\n  clear\n    "B"\n',
+    output:
+      'cynefin-beta\n  complex\n    "A" ---\nL\u2028R\n---\n\n  clear\n    "B"\n',
     options: {},
   },
   {
     name: "cynefin/hidden-boundaries/meeting-ps-in-form-directive",
     input: 'cynefin-beta complex "A" %%{!L\u2029R}%%\n',
-    output: 'cynefin-beta complex "A" %%{!L\u2029R}%%\n',
+    output: 'cynefin-beta\n  complex\n    "A" %%{!L\u2029R}%%\n',
     options: {},
   },
   {
     name: "cynefin/hidden-boundaries/meeting-ps-in-form-yaml",
     input: 'cynefin-beta complex "A" ---\nL\u2029R\n---\n\nclear "B"',
-    output: 'cynefin-beta complex "A" ---\nL\u2029R\n---\n\n  clear\n    "B"\n',
+    output:
+      'cynefin-beta\n  complex\n    "A" ---\nL\u2029R\n---\n\n  clear\n    "B"\n',
     options: {},
   },
 ]

@@ -764,6 +764,11 @@ mermaid.js は、コロンの後に文字のないタスクを拒否するので
 行の続きにほかの文字があるときは、空白がそれらと一緒に読まれるので、
 行を書かれたまま印字します。
 `;` によって分割せずに残す行の末尾にあるタスクも、その空白 1 文字を残します。
+閉じたディレクティブがコロンに接し、行の後ろに空白、タブ、
+ディレクティブしかないときは、
+空白の後ろにディレクティブがある場合と同じに印字します。
+行末に空白のある `a:%%{x}%%` は `a : %%{x}%%` と印字し、
+数える版はすべて `a: %%{x}%%` と同じに描きます。
 
 [fixture: task-data/whitespace-only-data]
 [fixture: task-data/whitespace-only-data-then-directive] [fixture:
@@ -771,6 +776,7 @@ task-data/whitespace-only-data-then-unclosed-directive-kept] [fixture:
 task-data/whitespace-only-data-run-then-directive] [fixture:
 task-data/whitespace-only-data-directive-then-semicolon-kept]
 [fixture: task-data/whitespace-only-data-on-kept-line]
+[fixture: task-data/whitespace-only-data-after-a-directive]
 
 タスクの部分の間のディレクティブは、
 その位置に残します（[ディレクティブ](#ディレクティブ) を参照）。
@@ -980,6 +986,10 @@ mermaid.js は両端の空白とタブがあってもなくても同じに適用
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 キーワードの後に空白 1 つを置き、行の終わりには何も置かないからです。
 空白とタブだけの値は、書かれたままです。
+空白とタブを除くと `todayMarker` が次の行を値として読み、
+空行の前とテキストの末尾では対象の全版が拒否するためです（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
 
 [fixture: settings/trailing-whitespace-by-setting]
 [fixture: settings/today-marker-other-value-blanks-dropped]
@@ -988,10 +998,12 @@ mermaid.js は両端の空白とタブがあってもなくても同じに適用
 [fixture: settings/today-marker-value-on-next-line]
 [fixture: settings/today-marker-before-comment-line]
 [fixture: settings/today-marker-at-end-of-text]
+[fixture: settings/today-marker-before-an-empty-line]
 [fixture: settings/today-marker-tab-before-value]
 [fixture: settings/today-marker-declared-white-space]
 [test: U+00A0 after the off of a today marker]
 [fixture: settings/today-marker-blank-value-directive-kept]
+[fixture: settings/today-marker-blank-value-at-end-kept]
 
 `todayMarker` の値は `#` を含み、どの値も `%%` をテキストの文字として含みます。
 `todayMarker` の値は `;` で終わり、`dateFormat`、`axisFormat`、
@@ -1102,11 +1114,6 @@ Prettier は `return  x;` と空白 3 つを `return x;` と印字します。
 `section` の下で、コメント行の後に名前を書いた行も、そのまま残します。
 その行で名前の前にある空白は名前の一部なので、
 1 段下げると別のセクションの名前になるからです。
-名前と同じ字下げ（字下げなしを含む）で名前の前に書いたコメント行は、
-そこに残します。
-[決め方 1](./printed-form.ja.md#1-記号の横の空白) は、
-そのコメント行を直後の行と同じ段に置きます。
-Prettier が YAML のキーと値の間のコメント行を、値の段に印字するのと同じです。
 半角空白とタブだけのタイトルは、書かれたままにします。
 後ろに何もない `title` は、対象にする版のどれもが拒否します。
 詳しくは
@@ -1157,7 +1164,8 @@ Prettier が YAML のキーと値の間のコメント行を、値の段に印�
 [文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 
 キーワードと値の間にコメント行があれば、文は改行を保ち、
-書かれたまま印字します（詳しくは[複数行の文](#複数行の文)を参照）。
+コメント行だけを値の列に移して、
+ほかは書かれたまま印字します（詳しくは[複数行の文](#複数行の文)を参照）。
 ただし、
 [コメントやディレクティブの前後の構造の継続行](./compatibility.ja.md#コメントやディレクティブの前後の構造の継続行)
 が字下げする title は、コメント行と本文を `title` より 1 段深く置きます。
@@ -1256,7 +1264,9 @@ Prettier が `f(a,b)` を `f(a, b);` と印字するのと同じで、
 [fixture: lists/mixed-separators-beside-empty-items]
 [fixture: lists/mixed-separators-beside-a-directive] [fixture:
 lists/mixed-separators-touching-on-a-style-line-kept] [fixture:
-lists/mixed-separators-on-a-line-printed-as-written-kept] [fixture:
+lists/mixed-separators-on-a-line-printed-as-written-kept]
+[test: gantt: a list on a line printed as written for a no-break space after a colon]
+[fixture:
 lists/mixed-separators-on-a-line-with-a-semicolon-kept] [fixture:
 lists/mixed-separators-on-a-line-without-a-semicolon]
 [fixture: lists/mixed-separators-after-an-unclosed-directive-kept]
@@ -2074,10 +2084,11 @@ click、weekday/weekend、includes/excludes、アクセシビリティの行の�
 
 [fixture: multi-line-statements/structural-trivia-continuations]
 [fixture: click-statements/trivia-continuation-under-section]
+[fixture: click-statements/blank-before-a-comment-line-in-spaced-arguments-kept]
 
 title、section、設定、タスクでは、複数行の注釈類を含む配置を元のまま保ちます。
-ただし、本文が後の行にある title は、
-列が変わることがあります（詳しくは [タイトルとセクション](#タイトルとセクション)
+ただし、下に述べるコメント行の列と、本文が後の行にある title の列は、
+変わることがあります（詳しくは [タイトルとセクション](#タイトルとセクション)
 を参照）。
 click 文などの注釈類行を整形する文では、改行を空白 1 つか何も挟まずにつなぐと、
 行の規則が無視する `;` が変わりうる場合と、最後の行を `;` が終える場合は、
@@ -2109,16 +2120,34 @@ click 文では、この改行がリンク先を保ちます。
 [fixture: multi-line-statements/directive-inside-kept]
 [test: gantt keeps a comment region before a description opener]
 
+行を保つ文の中で、コメントとディレクティブだけの行は、ほかのものを持つ次の行か、
+文の最後の行と同じ列に置きます。
+`;` のために書かれたまま残る文でも同じです。
+ディレクティブの 2 行目からは、
+[ディレクティブ](#ディレクティブ)のとおりに印字します。
+その最後の行でディレクティブの後に値が続くときは、
+ディレクティブが始まる行の桁を変えません。
+その行頭の空白は値の一部だからです。
+mermaid.js はそのような行を前の空白ごと取り除きますが、
+値の前の空白は値の一部として残るので、値の列は変えず、
+[規則 1](./printed-form.ja.md#1-記号の横の空白) がその行を次の行の段に置きます。
+Prettier が YAML のキーと値の間のコメント行を、値の段に印字するのと同じです。
+
+[fixture: multi-line-statements/comment-line-at-value-column]
+[fixture: multi-line-statements/comment-after-a-directive-at-value-column]
+[fixture: multi-line-statements/directive-line-between-comment-lines-at-value-column]
+[fixture: multi-line-statements/comment-line-before-a-directive-with-a-semicolon-at-its-column]
+[fixture: multi-line-statements/directive-over-lines-before-a-value-at-its-column]
+[fixture: multi-line-statements/directive-over-lines-before-a-value-on-its-last-line-at-its-column]
+[fixture: multi-line-statements/comment-line-beside-a-kept-semicolon]
+[fixture: multi-line-statements/comment-lines-before-a-later-value]
+[test: gantt puts a comment line after a form feed at the column of the value]
+
 `tickInterval` の値がコメント行の後の行にあるときは、
 値の前の半角空白とタブを書かれたまま残します。
 `weekday` の値のように 1 段内側には置きません。
 `tickInterval` は全体で 1 つとして読まれ、1 段内側に置くと値の前に付く空白で、
 目盛りの線が既定のものになるからです（[設定](#設定)を参照）。
-値と同じ字下げ（字下げなしを含む）で値の前に書いたコメント行も、
-値と一緒にそこに残します。
-[決め方 1](./printed-form.ja.md#1-記号の横の空白) は、
-そのコメント行を直後の行と同じ段に置きます。
-Prettier が YAML のキーと値の間のコメント行を、値の段に印字するのと同じです。
 
 [fixture: multi-line-statements/tick-interval-comment-continuation-kept]
 [fixture: multi-line-statements/tick-interval-indented-comment-continuation-kept]
@@ -2565,6 +2594,41 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 [flowchart](./flowchart.ja.md#1-行に-1-文) が各文をそれぞれの行に印字するので、
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が、この形を与えます。
 
+ヘッダー、`inclusiveEndDates`、`weekday` と `weekend` の文、`click` の文、
+波括弧を残す説明ブロックの `}` に接したディレクティブは、
+ディレクティブでない `%%{` が空白をはさんで後に続く所では、接したままにします。
+`%%{` が同じ行にあっても、間にディレクティブ、コメント行、
+空行だけがある後の行にあっても同じです。
+これらの後では空白を受け取る値がないので、
+mermaid.js は置いた空白を後に続く空白とまとめて読み、
+その後の `%%{` を拒否します。
+そのため `gantt%%{x}%% %%{!y}%%` は書かれたまま印字します。
+
+[fixture: comments/percent-brace-apart-after-directive-on-header]
+[fixture: comments/percent-brace-apart-after-directive-on-keyword]
+[fixture: comments/percent-brace-apart-after-directive-on-weekday]
+[fixture: comments/percent-brace-apart-after-directive-on-weekend]
+[fixture: comments/percent-brace-apart-after-directive-on-click-href]
+[fixture: comments/percent-brace-apart-after-directive-on-click-call]
+[fixture: comments/percent-brace-apart-after-directive-on-empty-block]
+[fixture: comments/percent-brace-apart-after-directive-on-block-of-lines]
+[fixture: comments/percent-brace-apart-after-two-directives]
+[fixture: comments/percent-brace-on-line-after-header-directive]
+[fixture: comments/percent-brace-after-comment-line-after-header-directive]
+[fixture: comments/percent-brace-after-empty-line-after-header-directive]
+
+ほかの所では、どの行の終わりとも同じく、ディレクティブの前に空白を置きます。
+`excludes weekends%%{x}%%` のように値の後では、値がその空白を受け取ります。
+`%%` だけの行の前でも同じで、mermaid.js はこの行を取り除かないので、
+空白の並びがそこで切れます。
+`%%` と空白だけの行は、この行として印字します。
+
+[fixture: comments/percent-brace-spaced-after-directive-on-value]
+[fixture: comments/percent-brace-spaced-on-line-after-value]
+[fixture: comments/percent-brace-spaced-on-line-after-block-printed-as-line]
+[fixture: comments/percent-brace-spaced-before-bare-percents]
+[fixture: comments/percent-brace-spaced-before-percents-and-a-space]
+
 タイトル、セクション、設定、タスクのデータ、
 アクセシビリティのテキストの中の `%%` は、コメントではなくテキストの文字で、
 テキストと一緒に残します。
@@ -2687,6 +2751,15 @@ Prettier は、行の中でほかのものの後に続くブロックコメン�
 [fixture: directives/after-statement-at-end-of-line]
 [fixture: directives/statement-after-directive-line]
 [fixture: lists/blank-next-line-after-directive-line]
+
+ヘッダーの行に残る `title` や説明ブロックと、
+その前のディレクティブの間の空白とタブは、空白 1 つで印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+ディレクティブの前の空白と同じく後の空白も保つためです。
+
+[fixture: directives/before-header-line-description-block-spaced]
+[fixture: directives/before-header-line-title-spaced]
+[fixture: directives/before-header-line-description-block-tab-spaced]
 
 元は同じ行で、ヘッダーか文と次の文の間にある閉じたディレクティブは、
 ヘッダーや `}` に接していても、独立した行に置きます。
