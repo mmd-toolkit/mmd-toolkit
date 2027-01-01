@@ -330,9 +330,17 @@ mermaid.js がそこの空白を trim するからです。
 `flow F "" G [T]` は `flow F "" G["T"]` に、
 `flow F "" [T]` は `flow F ""["T"]` に、
 `connector I "" J @{ a: 1 }` は `connector I "" J@{ a: 1 }` になります。
-ディレクティブやコメントを持つ名前は、[ディレクティブ](#directives)のとおり、
-その空白を残します。
-ほかの名前では、その空白のうち、mermaid.js が名前を読むのに要るものを残します。
+mermaid.js はディレクティブを取り除いてから行を読むので、
+ディレクティブを持つ名前も同じに印字します。
+`connector I "" %%{a}%% J  [T]` は `connector I "" %%{a}%% J["T"]` になります。
+そういう名前の末尾のディレクティブは、
+[ディレクティブ](#directives)のとおりに置きます。
+`connector I "" J  %%{a}%%  @{ a: 1 }` は `connector I "" J %%{a}%% @{ a: 1 }`
+になります。
+ディレクティブを持つ名前で、
+`[` か `@{` の前に行の規則が無視する `;` があるものは、書かれたまま残します。
+書かれたまま残さない名前では、その空白のうち、
+mermaid.js が名前を読むのに要るものを残します。
 click の id を終わらせる文字と、
 名前にほかのテキストがないときの 1 文字です（名前にはテキストが要ります）。
 そのため `connector click F  [T]` は `connector click F ["T"]` に、
@@ -367,6 +375,8 @@ mermaid.js はディレクティブと行の規則が無視する `;` を読み�
 を参照）。
 
 [fixture: names-and-headings/name-heading-multi-part-suffix-touches]
+[fixture: names-and-headings/name-heading-directive-name-before-title]
+[fixture: names-and-headings/name-heading-directive-name-before-data]
 [fixture: names-and-headings/name-heading-multi-part-click-id-and-directive-apart]
 [fixture: names-and-headings/name-heading-title-multi-part-name-kept]
 [fixture: names-and-headings/name-heading-click-id-spaces]
