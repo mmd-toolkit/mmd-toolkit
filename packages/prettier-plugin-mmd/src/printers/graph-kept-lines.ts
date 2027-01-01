@@ -42,6 +42,7 @@ import {
   holdsIgnoredSemicolon,
   holdsKeptSemicolon,
   isDroppedBeforeSeparator,
+  writtenReadingOf,
   isIgnoredByLineRule,
   joinsNextLine,
   lineEndOf,
@@ -665,7 +666,11 @@ function holdsOtherSemicolon(
   line: string,
 ): boolean {
   let at = line.indexOf(";")
-  while (at >= 0 && isDroppedBeforeSeparator(source, start + at))
+  // The lines that are split follow from this one, so it is read as written.
+  while (
+    at >= 0 &&
+    isDroppedBeforeSeparator(source, start + at, writtenReadingOf(source))
+  )
     at = line.indexOf(";", at + 1)
   return at >= 0
 }

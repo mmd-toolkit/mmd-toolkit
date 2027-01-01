@@ -396,6 +396,12 @@ id が `;` の subgraph がある図の話です。
 閉じたディレクティブの中の `;` については、
 [`;` を含む行](./compatibility.ja.md#-を含む行)を参照してください。
 
+[fixture: statements-one-per-line/split-part-directive-after-ignored-semicolon]
+[fixture: statements-one-per-line/split-part-two-directives-after-ignored-semicolon]
+[fixture: statements-one-per-line/split-part-style-before-directive]
+[fixture: statements-one-per-line/split-part-subgraph-title-semicolon]
+[fixture: statements-one-per-line/split-part-after-end-before-directive]
+[fixture: statements-one-per-line/swimlane-split-part-directive-after-ignored-semicolon]
 [fixture: statements-one-per-line/split-line-that-holds-a-semicolon-keeps-quotes]
 [fixture:
 statements-one-per-line/line-with-ignored-semicolon-before-a-description-block-kept]
