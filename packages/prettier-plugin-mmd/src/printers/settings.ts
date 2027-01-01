@@ -504,9 +504,9 @@ function writesList(config: unknown, key: string): boolean {
 
 /**
  * Whether a `;` stays on a line after the body because dropping the `;` that end
- * the text would change what mermaid.js removes before it reads the directives: it removes a line that holds `%%}%%`
- * only where another line follows, which can be a line of `;` alone
- * (docs/compatibility.md, Lines that hold a `;`).
+ * the text would change what mermaid.js removes before it reads the directives:
+ * it removes a line that holds `%%}%%` only where another line follows, which can
+ * be a line of `;` alone (docs/compatibility.md, Lines that hold a `;`).
  */
 export function keepsRemovedLine(source: Source): boolean {
   let end = source.text.length
