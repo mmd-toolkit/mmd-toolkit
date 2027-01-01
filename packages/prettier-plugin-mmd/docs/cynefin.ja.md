@@ -112,8 +112,11 @@ mermaid.js がディレクティブを取り除いた後に `;` がヘッダー�
 [flowchart](./flowchart.ja.md#1-行に-1-文) と [ER 図](./er.ja.md#1-行に-1-文)
 も、見出しの行に書かれた文をそれぞれの行に印字します。
 
-大域的なディレクティブの接触、隠れた形の隣接、保護行は共有規則に従います。
-見出し行を保つときは、その行の領域と項目の開きも同じ行に保ちます。
+ヘッダーとその文の間の大域的なディレクティブと隠れた形は、
+[大域的なディレクティブ](#global-directives) と
+[隠れた形の置き場所](./compatibility.ja.md#隠れた形の置き場所)
+のとおりに置きます。
+保護行は共有規則に従い、その行の領域と項目の開きも同じ行に保ちます。
 ヘッダーの行に `;` があることだけでは、文はその行に残りません。
 文字列の中の `;` も同じです（詳しくは、
 [`;` を含む行](./compatibility.ja.md#-を含む行) を参照）。
@@ -243,7 +246,9 @@ Prettier がブロックの中の行を印字する形です。
 空文字列と重複項目の各出現は、除くと図が変わるので残します。
 空の項目や重複項目を削ると、図が変わります。
 項目間のコメント、ディレクティブ、空行、隠れた形は列を閉じません。
-保護区間と隠れた形の同一行の隣接を優先し、閉じ記号は補いません。
+そこの隠れた形は [隠れた形の置き場所](./compatibility.ja.md#隠れた形の置き場所)
+のとおりに置きます。
+保護する行を優先し、閉じ記号は補いません。
 Cynefin の文法には領域を囲む波括弧がなく、
 mermaid.js も領域の区切りにした波括弧を拒否するので、閉じ記号は補いません。
 
@@ -303,6 +308,9 @@ cynefin-beta
 同じ印字行の中の大域的なディレクティブは、
 [大域的なディレクティブ](#global-directives) のとおりに置きます。
 行に分ける所も同じです。
+`;` のない行では、領域と項目の間の隠れた形も、
+それだけの行に置きます（詳しくは
+[隠れた形の置き場所](./compatibility.ja.md#隠れた形の置き場所) を参照）。
 隠れた形の閉じ記号の余白は保護されたままにします。
 空白を入れると mermaid.js が無視していた `;` を読む場合は、
 [セミコロン](#semicolons)を参照してください。
@@ -323,7 +331,9 @@ cynefin-beta
 
 ```mmd
 cynefin-beta
-  complex%%{!domain-gap}%% "ContactHidden"
+  complex
+    %%{!domain-gap}%%
+    "ContactHidden"
 ```
 
 ### Statements one per line
@@ -384,8 +394,11 @@ cynefin-beta
 矢印は 2 つの領域名の間に立つ印なので、左右に空白を 1 つ置く形を、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、空白とタブに与えます。
 矢印は分割せず、部品の間を折り返しません。
-名前付きの隙間の隠れた形は元の境界を保ち、矢印の横のディレクティブは、
-[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
+矢印の横のディレクティブは、
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置き、
+その場所の隠れた形の前にも、ディレクティブと同じく空白を 1 つ置きます。
+`chaotic -->%%{!x}%% confusion` は `chaotic --> %%{!x}%% confusion`
+と印字します。
 隠れた形の後に続く空白とタブは、
 `chaotic --> %%{!x}%% confusion` のように空白 1 つにします。
 隠れた形の後の隙間は、形が後のものに接してしまう所で残します。
@@ -438,7 +451,11 @@ cynefin-beta
 を参照してください。
 空白だけの遷移ラベルは、その空白を除くと SVG が変わるので、残します。
 空のラベルと省略されたラベルは、書かれたまま残します。
-隠れた形の隙間を普通の空白より優先します。
+コロンの横の隠れた形の前には、その場所のディレクティブと同じく、
+空白を 1 つ置きます。
+形が領域名やコロンの一部に読まれないためです。
+`confusion%%{!x}%% : "x"` は `confusion %%{!x}%% : "x"` と、
+`confusion :%%{!x}%% "x"` は `confusion : %%{!x}%% "x"` と印字します。
 対象にするどの版も、`chaotic --> confusion %%{!x}%%: "x"` のように、
 コロンが前の隠れた形に接すると、ラベルを違う図に描き、
 `chaotic --> confusion : %%{!x}%%"x"` のように、
@@ -1065,8 +1082,8 @@ cynefin-beta
 その隠れた形の後の余白は除きます（詳しくは
 [隠れた形の後の空白とタブ](./compatibility.ja.md#隠れた形の後の空白とタブ)
 を参照）。
-普通の端の改行の例外は見出し自身の隠れた形にだけ適用し、
-見出し行の最初の文の後置部分はその文のものとして扱います。
+普通の端の改行の例外は見出し自身の隠れた形にだけ適用し、最初の文の後置部分は、
+文が見出し行に残るときも、その文のものとして扱います。
 複数の後置部分と可視 EOL 後の本文形も保ちます。
 
 [fixture: cynefin/hidden-boundaries/boundary-suffix-directive-space-comment-line]
@@ -1140,7 +1157,9 @@ cynefin-beta
 ([hidden-boundaries/header-inline-domain-item-directive-output.mmd](../tests/fixtures/cynefin/hidden-boundaries/header-inline-domain-item-directive-output.mmd)):
 
 ```mmd
-cynefin-beta complex "A" %%{{x}}%%
+cynefin-beta
+  complex
+    "A" %%{{x}}%%
 ```
 
 [fixture: cynefin/hidden-boundaries/boundary-suffix-directive-spare]
