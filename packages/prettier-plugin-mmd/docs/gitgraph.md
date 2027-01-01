@@ -737,9 +737,9 @@ space, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one
 space before a comment after something on its line. A U+2028 or a U+2029 does
 not end a line of the text, so one between parts of the text stays as written,
 with the spaces and tabs between it and the text before it on its line. A line
-of text that a comment line after U+2028 or U+2029 joins to the line before it
-keeps the spaces, tabs, and form feeds at its end, except where only whitespace
-follows up to a `}` on a line of its own (see
+of text that a comment line after a kept U+2028 or U+2029 joins to the line
+before it keeps the spaces, tabs, and form feeds at its end, except where only
+whitespace follows up to a `}` on a line of its own (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and

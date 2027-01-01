@@ -2179,36 +2179,42 @@ none of `_blank`, `_parent`, `_self`, `_top`, `accDescr`, `accTitle`, `call`,
 of its own where they stand as a name. A name of two words (`` `A B` ``) is the
 two words joined without the space, so it keeps its backquotes, as does a name
 with another character (`` `a-b` ``, `` `Animal Class!` ``, `` `é` ``) and a
-name on a line that holds a comment or a directive, except one that starts after
-a U+2028 or U+2029, which the printer puts on a line of its own
-(`` class `A_Car` ``, the character, and `%% c` is printed `class A_Car` and the
-comment on the next line), and so does the text of a body after its `{`, which
-the printer puts on lines of its own: ``class `Alpha` {Word %% c}`` is printed
-`class Alpha {` and `Word %% c` on the next lines, while a name inside the body
-keeps its backquotes on a line that holds `%%` text, as in ``+x(`B`) %% c``.
+name on a line that holds a `;`, such as ``note for `A` "a;b"``. A comment or a
+directive beside a name does not keep its backquotes, since mermaid.js reads the
+name the same there: `` `B` --> C %% note `` is printed `B --> C %% note`. A
+comment that touches the name does not keep them either: ``A --> `B`%% note`` is
+printed `A --> B %% note`. An unclosed directive that the name touches keeps
+them, since without them the name would be part of its argument. Backquotes in
+the text of a member are characters of that text and stay, as in ``+x(`B`)``.
 
 [fixture: quotes/name-before-a-body-with-a-comment-mark-unquoted] [fixture:
-quotes/name-in-a-body-line-with-a-comment-mark-as-written]
+quotes/name-in-a-body-line-with-a-comment-mark-as-written] [fixture:
+quotes/name-before-a-comment-on-its-line-unquoted] [fixture:
+quotes/names-beside-comments-unquoted] [fixture:
+quotes/names-beside-empty-comments-unquoted] [fixture:
+quotes/names-beside-directives-unquoted] [fixture:
+quotes/names-touching-unclosed-directives-kept] [fixture:
+quotes/names-beside-unclosed-directives-unquoted]
 
 A line here is a written one, cut where the printer starts another line. The
 printer keeps the statements of a written line together where it holds a `;` of
 its own, an empty description block, or a member that starts with `%%` after its
-`{`, and such a line is judged whole: ``accDescr %%{init: {}}%% {} class `A` ``
-keeps its backquotes. On another line, a name after the `{` of a body is judged
+`{`, and such a line is judged whole: ``namespace N[";"] { class `A` }`` keeps
+the backquotes of `A`. On another line, a name after the `{` of a body is judged
 from that `{`, and a name after directives that go on a line of their own (see
 [Directives between two statements](./compatibility.md#directives-between-two-statements))
-from its own line: ``namespace `A` { %%{init: {}}%% class `B` }`` is printed
-with `%%{init: {}}%%` and `class B` on two lines inside the namespace. A name
-before a `{` is judged up to that `{`: ``class `A` { %%{init: {}}%% }`` is
-printed `class A { %%{init: {}}%% }`. The directives between a name inside a
-body and the `}` of that body are printed on a line of their own, so that name
-keeps no backquotes for them. A `}` that closes no body, such as one of a type
-argument, ends no line: ``class `A`~}~ %%{init: {}}%%`` keeps its backquotes.
+from its own line: ``namespace `A` { %%{init: {"x": ";"}}%% class `B` }`` is
+printed with `%%{init: {"x": ";"}}%%` and `class B` on two lines inside the
+namespace. A name before a `{` is judged up to that `{`:
+``class `A` { %%{init: {"x": ";"}}%% }`` is printed
+`class A { %%{init: {"x": ";"}}%% }`. The directives between a name inside a
+body and the `}` of that body are printed on a line of their own, so a `;` in
+them does not keep the backquotes of that name.
 
-[fixture: quotes/name-before-a-body-with-a-member-of-a-comment-mark-kept]
+[fixture: quotes/name-before-a-body-with-a-member-of-a-comment-mark-unquoted]
 [fixture: quotes/name-after-a-namespace-brace-and-a-directive] [fixture:
 quotes/name-before-a-body-with-only-a-directive] [fixture:
-quotes/name-before-a-type-argument-brace-kept] [fixture:
+quotes/name-before-a-type-argument-brace-unquoted] [fixture:
 quotes/name-before-a-namespace-brace-with-a-directive] [fixture:
 quotes/name-after-a-namespace-brace-with-a-semicolon-kept] [fixture:
 quotes/name-after-an-empty-description-block-and-a-directive-kept] [fixture:
@@ -2223,10 +2229,10 @@ a line `TB --> C` keeps its backquotes.
 
 [fixture: quotes/names-without-quotes] [fixture: quotes/names-that-need-quotes]
 [fixture: quotes/names-next-to-a-direction-line] [fixture:
-quotes/names-on-a-kept-line-as-written] [test: U+2028 and a comment after a name
-in backquotes] [test: U+2028, a directive, and a comment after a name in
-backquotes] [test: U+2028, a directive, and a body with a comment after a name
-in backquotes]
+quotes/names-beside-comments-and-directives-unquoted] [test: U+2028 and a
+comment after a name in backquotes] [test: U+2028, a directive, and a comment
+after a name in backquotes] [test: U+2028, a directive, and a body with a
+comment after a name in backquotes]
 
 A name keeps its backquotes too where the `accDescr` of an empty description
 block or the `href` of a click statement touches it, since without them the word
@@ -2517,9 +2523,9 @@ space, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one
 space before a comment after something on its line. A U+2028 or a U+2029 does
 not end a line of the text, so one between parts of the text stays as written,
 with the spaces and tabs between it and the text before it on its line. A line
-of text that a comment line after U+2028 or U+2029 joins to the line before it
-keeps the spaces, tabs, and form feeds at its end, except where only whitespace
-follows up to a `}` on a line of its own (see
+of text that a comment line after a kept U+2028 or U+2029 joins to the line
+before it keeps the spaces, tabs, and form feeds at its end, except where only
+whitespace follows up to a `}` on a line of its own (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and

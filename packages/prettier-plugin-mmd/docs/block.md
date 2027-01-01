@@ -1766,19 +1766,14 @@ A comment region after U+2028 or U+2029 makes mermaid.js read the lines around
 it as one. How the formatter prints such a line, and the cases that it prints
 otherwise, are in
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029).
-A composite head on such a line that stays is one more case: where a name stands
-on the line of the colon, the gap between them is printed as on a plain head,
-`block:G`, U+2028, and `%% c` as `block: G`, U+2028, and `%% c`, and
-`block:   G` as `block: G`; where the comment region follows the colon at once,
-the head stays as written, also with spaces after the colon, as `block:`,
-U+2028, `%% keep`, a line break, and `group:2`, or `block:` with three spaces
-before the U+2028; and a space after the name stays (`block:G`, a space, U+2028,
-and `%% c`).
+A composite head before such a comment line is one more case: where a name
+stands on the line of the colon, the head is printed as a plain head, `block:G`,
+U+2028, and `%% c` as `block: G` before the comment line, and `block:   G` as
+`block: G`; where the comment region follows the colon at once, the head stays
+as written, also with spaces after the colon, as `block:`, U+2028, `%% keep`, a
+line break, and `group:2`, or `block:` with three spaces before the U+2028.
 
-[test: a comment beside a separator: a composite head that stays with the region
-after its colon, of a block diagram] [test: a comment beside a separator: a
-composite head that stays with a name on the line of its colon, of a block
-diagram] [test: block: ls-comment-in-composite-head] [test: block:
+[test: block: ls-comment-in-composite-head] [test: block:
 ps-comment-in-composite-head] [test: block:
 ls-comment-after-composite-head-name] [test: block:
 ps-comment-after-composite-head-name] [test: block:
