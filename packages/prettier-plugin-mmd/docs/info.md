@@ -89,8 +89,10 @@ this form, as a [flowchart](./flowchart.md#statements-one-per-line) and an
 [ER diagram](./er.md#statements-one-per-line) print each statement on a line of
 its own, also one written on the line of the header. Empty titles, accessibility
 lines and description blocks remain statements even though the public Db is
-empty. A keyword already consumed by a line value remains value text. Hidden
-boundaries and protected groups take precedence.
+empty. A keyword already consumed by a line value remains value text. A hidden
+form between statements stands as under
+[Where a hidden form stands](./compatibility.md#where-a-hidden-form-stands), and
+protected groups take precedence.
 
 [fixture: info/statements-one-per-line/first-title-inline]
 
@@ -792,9 +794,8 @@ LF meets the grammar. A directive whose lines after the first start with `*` is
 the exception: the spaces at the start of those lines change, as
 [Directives](./flowchart.md#directives) says.
 
-A hidden boundary or semicolon protection can keep a statement on the header's
-line; the gap after that statement's hidden suffix still lies between
-statements.
+Semicolon protection can keep a statement on the header's line; the gap after
+that statement's hidden suffix still lies between statements.
 
 [fixture: info/blank-lines/hidden-following-blanks]
 

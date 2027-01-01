@@ -9,6 +9,7 @@ import {
   readFrontmatterText,
   mayRewriteTextAfterFrontmatter,
 } from "./frontmatter-yaml.ts"
+import { isSpacesAndTabs } from "./hidden-forms.ts"
 import type { Line } from "./lines.ts"
 import {
   joinLines,
@@ -82,14 +83,19 @@ export function printRoot(
   // A detection-skipped prefix must not become leading frontmatter after
   // ordinary root blank/comment cleanup (docs/pie.md, Frontmatter yaml).
   if (keepsPrefix) {
+    // The `error` pseudo-diagram prints the lines before its word itself.
+    const bodyStart =
+      root.body.type === "ErrorDiagram"
+        ? root.body.range[0]
+        : findHeaderStart(source)
     return [
       frontmatterDoc ?? "",
-      printRetainedPrefix(source, offset, root.body.range[0]),
+      printRetainedPrefix(source, offset, bodyStart),
       placeDirectiveLines(
         printBody(),
         source,
         options,
-        root.body.range[0],
+        bodyStart,
         findHeaderStart(source),
       ),
     ]
@@ -177,9 +183,10 @@ function findHeaderStart(source: Source): number {
  * written, but with the lines around the hidden forms laid out as those around
  * any comment (docs/compatibility.md, Lines before a header with a hidden
  * form). A run of blank lines is one blank line, a comment stands at column
- * one, and no blank line starts the text unless the next line starts with
- * `---`, which would then be read as frontmatter. The lines of a hidden form
- * and of a directive stay as written.
+ * one, as does a header that only spaces and tabs stand before, and no blank
+ * line starts the text unless the next line starts with `---`, which would then
+ * be read as frontmatter. The lines of a hidden form and of a directive stay as
+ * written.
  */
 function printRetainedPrefix(source: Source, start: number, end: number): Doc {
   const { root, text } = source
@@ -207,8 +214,16 @@ function printRetainedPrefix(source: Source, start: number, end: number): Doc {
         let following = next
         while (following < end && isWhitespace(text[following])) following++
         const startsText = line === 0 && !text.startsWith("---", following)
+        // A blank line that stays is empty.
+        const terminator = text[next - 2] === "\r" ? next - 2 : next - 1
         if (startsText || previousIsBlank) leftOut.push([line, next])
-      } else if (content > line && commentStarts.has(content)) {
+        else if (isSpacesAndTabs(text.slice(line, terminator)))
+          leftOut.push([line, terminator])
+      } else if (
+        content > line &&
+        (commentStarts.has(content) ||
+          (content === end && isSpacesAndTabs(text.slice(line, content))))
+      ) {
         leftOut.push([line, content])
       }
       previousIsBlank = isBlank

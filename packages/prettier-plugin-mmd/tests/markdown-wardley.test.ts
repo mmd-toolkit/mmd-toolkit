@@ -78,11 +78,11 @@ const cases: readonly MarkdownCase[] = [
     input:
       "```mermaid\nwardley-beta component HostHidden[0.3,0.6]%%{!tail}%%\n\nsize[7,8]\n```\n",
     output:
-      "```mermaid\nwardley-beta component HostHidden [0.3, 0.6] %%{!tail}%%\n\n  size [7, 8]\n```\n",
+      "```mermaid\nwardley-beta\n  component HostHidden [0.3, 0.6] %%{!tail}%%\n\n  size [7, 8]\n```\n",
     payloadInput:
       "wardley-beta component HostHidden[0.3,0.6]%%{!tail}%%\n\nsize[7,8]",
     payloadOutput:
-      "wardley-beta component HostHidden [0.3, 0.6] %%{!tail}%%\n\n  size [7, 8]\n",
+      "wardley-beta\n  component HostHidden [0.3, 0.6] %%{!tail}%%\n\n  size [7, 8]\n",
     options: {},
   },
   {

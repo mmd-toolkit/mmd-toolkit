@@ -10,6 +10,7 @@ import {
 import { agentflowLayouts } from "./printers/agentflow.ts"
 import { breakC4DescriptionLines } from "./printers/c4.ts"
 import { flowchartLayouts } from "./printers/flowchart.ts"
+import { writesSemicolonMember } from "./printers/flowchart-clusters.ts"
 import {
   trimLineEndsAfterTitleSemicolons,
   trimSemicolonsAfterEmptyStyles,
@@ -163,8 +164,11 @@ function prepareDocument(
   )
   // A separator beside a line feed that is joined after a directive is printed
   // as a space, so the document is read again with it written so
-  // (docs/compatibility.md, Line breaks after a directive).
-  const spaced = readAgain(chained, spaceSeparatorsBeforeJoins(chained.source))
+  // (docs/compatibility.md, Line breaks after a directive). A `;` before such a
+  // separator then ends its line, so the description blocks are read once more.
+  const spaced = withoutLeftOutSemicolons(
+    readAgain(chained, spaceSeparatorsBeforeJoins(chained.source)),
+  )
   // Read the line ends that C4 prints before deciding which descriptions
   // end their line, including those rewritten before layout.
   const broken = readAgain(
@@ -192,9 +196,12 @@ function prepareDocument(
   return {
     ...prepared,
     keptQuotes: withBlockIndentation(
-      keepDescriptionLines(
-        parseText(source.text, true, source.keepsOpenYaml),
-        source.verbatimDescriptionLines,
+      carrySemicolonMember(
+        keepDescriptionLines(
+          parseText(source.text, true, source.keepsOpenYaml),
+          source.verbatimDescriptionLines,
+        ),
+        source.writesSemicolonMember,
       ),
       options,
     ),
@@ -264,6 +271,16 @@ function splitDescriptionLines(document: FormattedDocument): FormattedDocument {
   }
 }
 
+/** The document told of the `;` member of the text before it was rewritten. */
+function carrySemicolonMember(
+  document: FormattedDocument,
+  written: boolean | undefined,
+): FormattedDocument {
+  if (written === undefined) return document
+  const source = { ...document.source, writesSemicolonMember: written }
+  return { ...document, source }
+}
+
 /** The document with the starts of the description lines printed as written. */
 function keepDescriptionLines(
   document: FormattedDocument,
@@ -286,7 +303,11 @@ function readAgain(
 ): FormattedDocument {
   if (rewritten === undefined) return document
   try {
-    return parseText(rewritten, false, document.source.keepsOpenYaml)
+    return carrySemicolonMember(
+      parseText(rewritten, false, document.source.keepsOpenYaml),
+      document.source.writesSemicolonMember ??
+        writesSemicolonMember(document.source),
+    )
   } catch {
     return document
   }
