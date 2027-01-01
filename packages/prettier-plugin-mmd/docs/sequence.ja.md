@@ -1589,9 +1589,17 @@ sequenceDiagram
 
 [fixture: title/title-blank-kept]
 
-キーワードとその後の空白 1 文字の間のディレクティブは、
-キーワードに接したまま残します。
-`title%%{init: {}}%% U` と `title:%%{init: {}}%% V` は変えません。
+キーワードとその後の空白 1 文字の間のディレクティブは、前に空白 1 つを置きます。
+`title%%{init: {}}%% U` は `title %%{init: {}}%% U` と印字し、
+`title:%%{init: {}}%% V` は `title: %%{init: {}}%% V` と印字します。
+フロントマターかディレクティブが `white-space`
+をタイトルについて宣言する図では、代わりにその空白 1 文字を取り除き、
+`title%%{init: {}}%% U` を `title %%{init: {}}%%U` と印字します。
+そこでディレクティブがいくつか続いて接する場合、
+空白を置くのは最初のディレクティブの前だけです。
+ただし、その 1 文字が U+2028 か U+2029 のときは、どちらもせず、
+ディレクティブは接したまま、その文字も残します。
+ディレクティブと空白だけのタイトルは、書かれたまま残します。
 その 1 文字の後のディレクティブはテキストの一部で、
 テキストの先頭の空白とタブは、キーワードの後の空白 1 つに合わせ、
 ディレクティブとそれ以外のテキストの間の空白とタブは、空白 1 つで印字します。
@@ -1612,9 +1620,19 @@ sequenceDiagram
 [同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)
 を参照してください。
 
-[fixture: title/directive-after-keyword-kept]
+[fixture: title/directive-touching-keyword-space-added]
+[fixture: title/directives-touching-keyword-runs-collapsed]
+[fixture: title/directives-touching-keyword-line-break-spaced]
+[fixture: title/directive-touching-keyword-blank-title-kept]
+[fixture: title/title-white-space-directive-touching-keyword-space-moved]
+[fixture: title/title-white-space-directives-touching-keyword-one-space-moved]
+[fixture: title/title-white-space-directives-touching-keyword-line-break-one-space-moved]
 [fixture: title/title-white-space-directive-start-blanks-kept]
 [fixture: title/title-white-space-directive-touching-text-kept]
+[test: a sequence title with U+2028 after a directive that touches the keyword]
+[test: a sequence title with U+2029 after a directive that touches the keyword]
+[test: a title with U+2028 after a directive that touches the keyword, where white-space is declared]
+[test: a title with U+2029 after a directive that touches the keyword, where white-space is declared]
 
 mermaid.js はキーワードの後の空白 1 文字を読み、それは改行でもよく、
 その後のすべてを、先頭と末尾の空白も含めてタイトルに入れ、

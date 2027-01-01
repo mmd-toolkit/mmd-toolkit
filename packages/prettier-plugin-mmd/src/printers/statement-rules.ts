@@ -75,6 +75,7 @@ import {
   skipBlanks,
   standsAgainst,
   findClosedDirectiveRangeEndingAt,
+  findClosedDirectiveRangeStartingAt,
   textRead,
 } from "./source.ts"
 
@@ -1786,6 +1787,69 @@ export function trimmedTextDirectiveEdits(
     { range: [range[0], range[0]], replacement: " " },
     ...leadingBlankEdits(source, textStart, " "),
   ]
+}
+
+/**
+ * The edits for a text that starts with a closed directive that touches its
+ * keyword at `range[0]`, which more than directives and blanks follow on the
+ * line: one space is put before that directive, and each directive that starts
+ * the text is followed by one space. Where `drawsBlanks`, a declared
+ * `white-space` shows the blanks of the text, and the blank after the directive
+ * goes instead, so that mermaid.js reads the same text (docs/compatibility.md,
+ * Texts after a keyword that are drawn the same).
+ */
+export function keywordTouchingEdits(
+  source: Source,
+  range: Range,
+  drawsBlanks: boolean,
+  keepsSeparator: (separator: number) => boolean = () => false,
+): TextEdit[] {
+  const [from, to] = range
+  let separator = from
+  for (;;) {
+    const directive = findClosedDirectiveRangeStartingAt(source, separator)
+    if (directive === undefined) break
+    separator = directive[1]
+  }
+  if (separator === from) return []
+  const textStart = findTextStart(source, range, isSpaceOrTab)
+  // A text on a later line stays against the keyword, since its line break
+  // stays.
+  if (textStart.start >= to || "\r\n".includes(source.text[textStart.start]))
+    return []
+  const space: TextEdit = { range: [from, from], replacement: " " }
+  // Another whitespace character right after the directives is what mermaid.js
+  // reads as the separator, which the added space becomes.
+  const character = source.text.charAt(separator)
+  if (isWhitespace(character) && !" \t\r\n".includes(character)) {
+    // Where the separator has to stay, no space is put before the directives,
+    // which would make the separator a part of the text.
+    if (keepsSeparator(separator)) return []
+    if (drawsBlanks)
+      return [space, { range: [separator, separator + 1], replacement: "" }]
+    let end = separator + 1
+    while (isSpaceOrTab(source.text.charAt(end))) end++
+    // The directives on both sides of it start the printed text.
+    return [
+      space,
+      ...leadingBlankEdits(
+        source,
+        findTextStart(source, [from, separator], isSpaceOrTab),
+        " ",
+      ),
+      { range: [separator, end], replacement: " " },
+      ...leadingBlankEdits(
+        source,
+        findTextStart(source, [end, to], isSpaceOrTab),
+        " ",
+      ),
+    ]
+  }
+  if (!drawsBlanks) return [space, ...leadingBlankEdits(source, textStart, " ")]
+  const blank = textStart.blanks.at(0)
+  return blank === undefined
+    ? []
+    : [space, { range: [blank[0], blank[0] + 1], replacement: "" }]
 }
 
 /**

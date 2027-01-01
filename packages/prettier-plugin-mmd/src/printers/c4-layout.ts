@@ -57,6 +57,7 @@ import {
   indentsTitleLines,
   keptTextEdits,
   spaceDirectivesEndingText,
+  keywordTouchingEdits,
   trimmedTextDirectiveEdits,
   trimTextAfterKeyword,
 } from "./statement-rules.ts"
@@ -792,10 +793,22 @@ export function layoutC4Text(source: Source, statement: C4Text): AtomLayout {
           source,
           statement.range,
           [separator, value.range[1]],
-          (line) =>
-            showsBlanks
+          (line) => [
+            ...keywordTouchingEdits(
+              line,
+              [separator, value.range[1]],
+              showsBlanks,
+              // A space in place of a U+2028 or a U+2029 puts what follows it
+              // on the line of the keyword.
+              (offset) =>
+                c4DirectionInFirstLine(
+                  textRead(line, offset + 1, value.range[1]),
+                ),
+            ),
+            ...(showsBlanks
               ? []
-              : trimmedTextDirectiveEdits(line, [separator, value.range[1]]),
+              : trimmedTextDirectiveEdits(line, [separator, value.range[1]])),
+          ],
           showsBlanks,
         ),
       )
@@ -838,13 +851,20 @@ export function layoutC4Text(source: Source, statement: C4Text): AtomLayout {
   }
 }
 
+/** Whether a direction starts on the first line of `text` (`c4DirectionIn`). */
+function c4DirectionInFirstLine(text: string): boolean {
+  let end = 0
+  while (end < text.length && !"\n\u2028\u2029".includes(text[end])) end++
+  return c4DirectionIn(text, end)
+}
+
 /**
  * C4's lookahead uses exact case and no word boundaries, with whitespace
  * allowed before the direction (diagrams/c4.md, Direction rejection).
  */
-function c4DirectionIn(text: string): boolean {
+function c4DirectionIn(text: string, startsBefore = text.length): boolean {
   let from = text.indexOf("direction")
-  while (from !== -1) {
+  while (from !== -1 && from < startsBefore) {
     const after = from + "direction".length
     let next = after
     while (next < text.length && isWhitespace(text[next])) next++

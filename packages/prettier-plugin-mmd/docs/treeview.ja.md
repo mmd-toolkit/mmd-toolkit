@@ -2397,7 +2397,10 @@ mermaid.js はそれらを、空の title と、
 ディレクティブの前では、
 空白と U+2028 か U+2029 の組でも同じです（空白だけの title は、
 値のない `title` です）。
-キーワードとディレクティブの間に何も書かれていなければ、空白は置きません。
+キーワードに接するディレクティブの前にも空白を置きますが、
+同じ行にコメントが続くときは置きません。
+`title%%{init: {}}%%` は `title %%{init: {}}%%` と印字し、
+`title%%{x}%% %% c` は変えません。
 `title`、空白 1 つ、`%%{init: {}}%%` はそのまま印字し、`title`、空白 3 つ、
 `%%{init: {}}%%` も同じ形に印字します。
 次の行と合わせて読まれるコメントの前に U+2028 か U+2029 がある形（`title`、
@@ -2414,6 +2417,7 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 [fixture: title/bare-title-directive-spaces]
 [fixture: title/bare-title-directive-tab]
 [fixture: title/bare-title-directive-touching]
+[fixture: title/bare-title-directive-touching-comment-kept]
 [fixture: title/bare-title-comment-spaces]
 [fixture: title/bare-title-unclosed-directive-spaces]
 [test: treeview/title/bare-title-directive-space-and-line-separator]
