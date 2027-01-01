@@ -2193,13 +2193,15 @@ tf %%{wrap}%% 01 evt Alpha %%{wrap}%% ->> %%{wrap}%% 02
 空白にするとデータの一部である `;` を無視します。
 読む行は、単独で 1 行に印字される文です。
 そのため、書かれた行の別の文にある `style` は、何も残しません。
-文字は順に 1 つずつ判定するので、空白にできるものは空白として印字します。
-残す文字がありコメントも持つ隙間は、書かれたまま印字します。
+文字は順に 1 つずつ判定します。
+残す文字がある隙間は、その中に空白にできる文字があっても、
+書かれたまま印字します。
 
 [test: eventmodeling: U+2028 between a name and its data on one line stays]
 [test: eventmodeling: U+2029 inside a qualified name on one line stays]
 [test: eventmodeling: U+2028 after the style of another statement goes]
 [test: eventmodeling: U+2028 of each statement of one line is asked in that statement]
+[test: eventmodeling: a gap of two U+2028 where one stays is kept as written]
 [test: eventmodeling: U+2028 before a comment stays as written]
 [test: eventmodeling: U+2029 before a comment inside a qualified name stays as written]
 

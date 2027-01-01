@@ -9647,45 +9647,56 @@ function findLineRuleSeparators(
   return separators
 }
 
-/** `findLineRuleSeparators` on the segments of one statement. */
+/**
+ * `findLineRuleSeparators` on the segments of one statement. With a space in
+ * the place of a separator, the segment after it joins the line before it. The
+ * line rule can read the two differently only where that segment holds a `;`:
+ * without one, the last `;` of the joined line and what stands before it are
+ * those of the line before. So the line is joined only for such a segment, and
+ * a statement with many separators is not read once for each of them.
+ */
 function decidingSeparators(
   source: Source,
   segments: readonly ReadableSegment[],
 ): ReadonlySet<number> {
-  const spaced = new Set<number>()
   const deciding = new Set<number>()
-
-  /** The ignored `;` with `asked` and the ones in `spaced` read as `joint`. */
-  function ignoredWith(joint: "" | " ", asked?: number): string {
-    const lines: ReadableSegment[] = []
-    let parts: ReadableSegment[] = []
-    for (const segment of segments) {
-      parts.push(segment)
-      const { separator } = segment
-      if (
-        separator !== undefined &&
-        (separator === asked || spaced.has(separator))
-      )
-        continue
-      lines.push(joinSegments(parts, joint))
-      parts = []
-    }
-    if (parts.length > 0) lines.push(joinSegments(parts, joint))
-    return ignoredSemicolonsIn(lines).join(",")
-  }
-
-  for (const { separator } of segments) {
-    if (separator === undefined || !standsBetweenTokens(source, separator))
-      continue
-    if (
-      (["", " "] as const).some(
-        (joint) => ignoredWith(joint, separator) !== ignoredWith(joint),
-      )
-    )
+  // No joint lets the rule take a `;` that it cannot take with none.
+  const { text } = joinSegments(segments, "")
+  if (
+    !canTakeSemicolonByWord(text, "style") &&
+    !canTakeSemicolonByWord(text, "classDef")
+  )
+    return deciding
+  // The segments of the line that ends at the separator that is asked.
+  let line: ReadableSegment[] = []
+  for (const [index, segment] of segments.entries()) {
+    line.push(segment)
+    const { separator } = segment
+    if (separator !== undefined && standsBetweenTokens(source, separator)) {
+      const next = segments[index + 1]
+      if (!next?.text.includes(";")) continue
+      if (!joinsDifferently(line, next)) continue
       deciding.add(separator)
-    else spaced.add(separator)
+    }
+    line = []
   }
   return deciding
+}
+
+/**
+ * Whether the line rule ignores other `;` once `next` joins the line of
+ * `segments`, with a space or with nothing.
+ */
+function joinsDifferently(
+  segments: readonly ReadableSegment[],
+  next: ReadableSegment,
+): boolean {
+  return (["", " "] as const).some((joint) => {
+    const line = joinSegments(segments, joint)
+    const apart = ignoredSemicolonsIn([line, next])
+    const joined = ignoredSemicolonsIn([joinSegments([line, next], joint)])
+    return apart.join(",") !== joined.join(",")
+  })
 }
 
 /** The decisions made so far by the lines and statements of `rules`. */
