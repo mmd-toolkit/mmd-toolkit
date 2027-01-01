@@ -31,6 +31,7 @@ import {
 } from "./padded-text.ts"
 import type { Source } from "./source.ts"
 import {
+  findClosedDirectiveRangeStartingAt,
   findFirstIndex,
   findTokenStartingAt,
   findTriviaBetween,
@@ -214,7 +215,7 @@ function layoutKanbanText(
   line: KanbanLine,
   start: number,
 ): AtomLayout {
-  const wordEdits = collectKanbanWordEdits(source, line.node)
+  const wordEdits = collectKanbanWordEdits(source, line)
   const { cssClass } = line
   if (cssClass === null) {
     const printed = printKanbanText(source, line)
@@ -301,10 +302,14 @@ function collectCommentSpaces(
   return edits
 }
 
-/** The edits of the words of an icon or a class line that stays otherwise. */
+/**
+ * The edits of the words of an icon or a class line that stays otherwise. On a
+ * class line that no directive stands before, they also space the directives
+ * before the first word of the class.
+ */
 function collectKanbanWordEdits(
   source: Source,
-  node: KanbanLine["node"],
+  { node, leading }: KanbanLine,
 ): readonly TextEdit[] {
   if (node.type === "KanbanIconStatement")
     return collectIconWordEdits(source, node.icon.range)
@@ -312,9 +317,43 @@ function collectKanbanWordEdits(
     // A class of spaces and tabs only is one space here too (see
     // `layoutKanbanText`). With another character it stays as written, as that
     // character does after a directive (docs/kanban.md, Trailing whitespace).
-    return [...source.text.slice(...node.cssClass.range)].every(isSpaceOrTab)
-      ? [{ range: node.cssClass.range, replacement: " " }]
-      : collectDecorationWordEdits(source, node.cssClass.range)
+    if ([...source.text.slice(...node.cssClass.range)].every(isSpaceOrTab))
+      return [{ range: node.cssClass.range, replacement: " " }]
+    const words = collectDecorationWordEdits(source, node.cssClass.range)
+    return (leading?.directives.length ?? 0) === 0
+      ? [
+          ...collectSpacesBeforeLeadingDirectives(source, node.cssClass.range),
+          ...words,
+        ]
+      : words
+  }
+  return []
+}
+
+/**
+ * One space for the spaces and tabs before each directive that stands before
+ * the first word of the class at `[from, to)`, as on a mindmap class line
+ * (docs/kanban.md, Icons and classes). None where no word follows: the
+ * directives then end the line, which has a rule of its own.
+ */
+function collectSpacesBeforeLeadingDirectives(
+  source: Source,
+  [from, to]: Range,
+): readonly TextEdit[] {
+  const edits: TextEdit[] = []
+  let offset = from
+  while (offset < to) {
+    const directive = findClosedDirectiveRangeStartingAt(source, offset)
+    if (directive === undefined) {
+      if (!isWhitespace(source.text[offset])) return edits
+      offset++
+      continue
+    }
+    let start = offset
+    while (start > from && isSpaceOrTab(source.text[start - 1])) start--
+    if (start < offset && source.text.slice(start, offset) !== " ")
+      edits.push({ range: [start, offset], replacement: " " })
+    offset = directive[1]
   }
   return []
 }

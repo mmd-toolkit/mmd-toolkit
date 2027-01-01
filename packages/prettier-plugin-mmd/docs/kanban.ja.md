@@ -628,6 +628,19 @@ U+00A0 や U+3000 を含む空白文字だけのクラスは、
 クラスが空白文字だけでも書かれたままです。
 `%%{x}%%:::` と U+00A0 の行は変わりません。
 
+`:::` より前にディレクティブがないクラスの行では、
+class の最初の語より前にあるディレクティブの前の空白とタブも、
+空白 1 つにします。
+`:::  %%{x}%%hot` は `::: %%{x}%%hot` と印字し、
+ディレクティブと語の間にあるものは書かれたままです。
+数える版がどれも同じボードを描くので、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)により、
+[mindmap](./mindmap.ja.md#ディレクティブ) がそこに印字する空白 1 つを取ります。
+
+[fixture: icons-and-classes/class-directives-before-the-first-word-spaced]
+[fixture: icons-and-classes/class-directive-before-the-class-marker-kept]
+[test: kanban: class-spaces-then-no-break-space-and-a-directive]
+
 [fixture: icons-and-classes/class-padding-after-marker-dropped]
 [fixture: icons-and-classes/class-with-directive-kept]
 [fixture: icons-and-classes/class-directive-between-words-end-blanks-dropped]
@@ -1227,7 +1240,8 @@ mermaid.js はディレクティブをインデントとテキストを読む前
 行の 2 つの単位の間（`A  %%{init: {}}%%  B[x]`）、データブロックの間、id、
 アイコン、クラス、markdown ラベルの中のディレクティブ、
 閉じていないディレクティブと、それがつなぐ行は、書かれたまま残します。
-ただし、語の引数の後の行末の空白は落とします。
+ただし、語の引数の後の行末の空白は落とし、クラスの行の空白の連なりは、
+[アイコンとクラス](#アイコンとクラス)のとおりに 1 つにします。
 行を終えるディレクティブは、
 前に空白 1 つを置きます（詳しくは
 [行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)

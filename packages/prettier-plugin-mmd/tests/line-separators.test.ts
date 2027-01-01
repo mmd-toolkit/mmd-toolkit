@@ -17173,6 +17173,11 @@ const kanbanExamples: readonly (readonly [string, string, string, Options?])[] =
       "kanban\n  S\n    A\n    :::\u00a0hot\n",
     ],
     [
+      "kanban: class-spaces-then-no-break-space-and-a-directive",
+      "kanban\n S\n   A\n   :::  \u00a0%%{x}%%hot\n",
+      "kanban\n  S\n    A\n    :::  \u00a0%%{x}%%hot\n",
+    ],
+    [
       "kanban: class-padding-then-u2028",
       "kanban\n S\n   A\n   ::: hot\u2028",
       "kanban\n  S\n    A\n    :::hot\n",
