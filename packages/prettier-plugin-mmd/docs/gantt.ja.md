@@ -2691,6 +2691,15 @@ Prettier は、行の中でほかのものの後に続くブロックコメン�
 [fixture: directives/statement-after-directive-line]
 [fixture: lists/blank-next-line-after-directive-line]
 
+ヘッダーの行に残る `title` や説明ブロックと、
+その前のディレクティブの間の空白とタブは、空白 1 つで印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+ディレクティブの前の空白と同じく後の空白も保つためです。
+
+[fixture: directives/before-header-line-description-block-spaced]
+[fixture: directives/before-header-line-title-spaced]
+[fixture: directives/before-header-line-description-block-tab-spaced]
+
 元は同じ行で、ヘッダーか文と次の文の間にある閉じたディレクティブは、
 ヘッダーや `}` に接していても、独立した行に置きます。
 `gantt%%{wrap}%% dateFormat YYYY-MM-DD` は、`gantt`、`%%{wrap}%%`、

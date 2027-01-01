@@ -723,8 +723,8 @@ describe("style ends before directives", () => {
 const closingsAfterKeptStyleLines: readonly Case[] = [
   [
     "a subgraph whose line with a description block is printed as written",
-    'flowchart LR\nsubgraph P\nA-->click;\nend\nsubgraph S\nstyle A fill:red\u00a0accDescr {\n};A-->click;\nend\nsubgraph S\nA["style:#x"]-->click;; %%{init: {}}%% end;\n',
-    'flowchart LR\n  subgraph P\n    A --> click;\n  end\n  subgraph S\n    style A fill:red\u00a0accDescr {\n};A-->click;\n  end\n  subgraph S\n    A["style:#x"] --> click;; %%{init: {}}%% end;\n',
+    'flowchart LR\nsubgraph P\nA-->click;\nend\nsubgraph S\nstyle A fill:red\u00a0accDescr {\n};A-->click;\nend\nsubgraph S\nA["style:#x"]-->click;; %%{init: {}}%% end;\nsubgraph ";"\nend\n',
+    'flowchart LR\n  subgraph P\n    A --> click;\n  end\n  subgraph S\n    style A fill:red\u00a0accDescr {\n};A-->click;\n  end\n  subgraph S\n    A["style:#x"] --> click;; %%{init: {}}%% end;\n  subgraph ";"\n  end\n',
   ],
   [
     "a `;` that becomes a member on a line kept for a style",
@@ -738,18 +738,18 @@ const closingsAfterKeptStyleLines: readonly Case[] = [
   ],
   [
     "such a `;` in a `global` of an agentflow diagram",
-    "agentflow-beta TB\nglobal accDescr {\n};classDef c fill:red\u000b\nend\nflow S\naccDescr %%{x}%%{style:#x}accDescr {};end\n",
-    "agentflow-beta TB\n  global\n    accDescr {\n};classDef c fill:red\u000b\n  end\n  flow S\n    accDescr %%{x}%%: style:#x\n    accDescr {}\n    ;\n  end\n",
+    'agentflow-beta TB\nglobal accDescr {\n};classDef c fill:red\u000b\nend\nflow S\naccDescr %%{x}%%{style:#x}accDescr {};end\nflow ";"\nend\n',
+    'agentflow-beta TB\n  global\n    accDescr {\n};classDef c fill:red\u000b\n  end\n  flow S\n    accDescr %%{x}%%: style:#x\n    accDescr {}\n    ;\n  end\n  flow ";"\n  end\n',
   ],
   [
     "such a `;` of a `global` in a `flow` printed as written",
-    'agentflow-beta TB\nflow Outer["Outer"]\nglobal accDescr {\n};classDef c fill:red\u000b\nend\nend;Z[style:#z;];Y[w;]\nflow S\naccDescr %%{x}%%{style:#x}accDescr {};end\n',
-    'agentflow-beta TB\n  flow Outer["Outer"]\nglobal accDescr {\n};classDef c fill:red\u000b\nend\nend;Z[style:#z;];Y[w;]\n  flow S\naccDescr %%{x}%%{style:#x}accDescr {};end\n',
+    'agentflow-beta TB\nflow Outer["Outer"]\nglobal accDescr {\n};classDef c fill:red\u000b\nend\nend;Z[style:#z;];Y[w;]\nflow S\naccDescr %%{x}%%{style:#x}accDescr {};end\nflow ";"\nend\n',
+    'agentflow-beta TB\n  flow Outer["Outer"]\nglobal accDescr {\n};classDef c fill:red\u000b\nend\nend;Z[style:#z;];Y[w;]\n  flow S\naccDescr %%{x}%%{style:#x}accDescr {};end\n  flow ";"\n  end\n',
   ],
   [
     "a subgraph that follows a stretch printed as written on its last line",
-    'flowchart TB\nsubgraph S\nA["style:#x"]-->click;; %%{init: {}}%% end;\nsubgraph P\nstyle A fill:red\u00a0\nA-->click;B[";"];end;subgraph S\nA accDescr {\n};A-->click;C[";"];end\n',
-    'flowchart TB\n  subgraph S\n    A["style:#x"] --> click;; %%{init: {}}%% end;\n  subgraph P\nstyle A fill:red\u00a0\nA-->click;B[";"];end;subgraph S\nA accDescr {\n};A-->click;C[";"];end\n',
+    'flowchart TB\nsubgraph S\nA["style:#x"]-->click;; %%{init: {}}%% end;\nsubgraph P\nstyle A fill:red\u00a0\nA-->click;B[";"];end;subgraph S\nA accDescr {\n};A-->click;C[";"];end\nsubgraph ";"\nend\n',
+    'flowchart TB\n  subgraph S\n    A["style:#x"] --> click;; %%{init: {}}%% end;\n  subgraph P\nstyle A fill:red\u00a0\nA-->click;B[";"];end;subgraph S\nA accDescr {\n};A-->click;C[";"];end\n  subgraph ";"\n  end\n',
   ],
 ]
 
@@ -769,10 +769,10 @@ describe("a closing after a line kept for the end of a style", () => {
 
 it("a block whose move would give a member to another subgraph stays, with the closing that depends on it", async () => {
   const input =
-    'flowchart TB\nsubgraph S accDescr {};\nA accDescr {\n};A-->click;B[";"]\nstyle A fill:red\u00a0\nA-->click;C[";"];end\nsubgraph S\nD["style:#x"]-->click;; %%{init: {}}%% end;\n'
+    'flowchart TB\nsubgraph S accDescr {};\nA accDescr {\n};A-->click;B[";"]\nstyle A fill:red\u00a0\nA-->click;C[";"];end\nsubgraph S\nD["style:#x"]-->click;; %%{init: {}}%% end;\nsubgraph ";"\nend\n'
   const formatted = await formatMermaid(input)
   expect(formatted).toBe(
-    'flowchart TD\n  subgraph S accDescr {};\n    A accDescr {\n    };A --> click;B[";"]\n    style A fill:red\u00a0\n    A --> click;C[";"];\n  end\n  subgraph S\n    D["style:#x"] --> click;; %%{init: {}}%% end;\n',
+    'flowchart TD\n  subgraph S accDescr {};\n    A accDescr {\n    };A --> click;B[";"]\n    style A fill:red\u00a0\n    A --> click;C[";"];\n  end\n  subgraph S\n    D["style:#x"] --> click;; %%{init: {}}%% end;\n  subgraph ";"\n  end\n',
   )
   expect(await formatMermaid(formatted)).toBe(formatted)
   const embedded = defaultEmbedded()

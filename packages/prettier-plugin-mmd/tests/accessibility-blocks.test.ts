@@ -1351,9 +1351,10 @@ const cases = [
   },
   {
     name: "accessibility blocks: flowchart direction-before-a-value-past-a-printed-semicolon-converted",
-    input: "flowchart TB\nsubgraph S\naccDescr {direction}\n;\nLR\nend\n",
+    input:
+      'flowchart TB\nsubgraph S\naccDescr {direction}\n;\nLR\nend\nsubgraph ";"\nend\n',
     output:
-      "flowchart TB\n  subgraph S\n    accDescr: direction\n    ;\n    LR\n  end\n",
+      'flowchart TB\n  subgraph S\n    accDescr: direction\n    ;\n    LR\n  end\n  subgraph ";"\n  end\n',
   },
   {
     name: "accessibility blocks: class direction-before-a-value-past-a-percent-line-converted",
