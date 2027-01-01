@@ -694,11 +694,16 @@ export function readRunOnItsLine(
 
 /**
  * The end of the gap from `offset` to the end of its line, with the line
- * terminator; undefined where the line holds other text.
+ * terminator, or to `limit` where that comes first; undefined where other text
+ * stands there.
  */
-function findGapLineEnd(source: Source, offset: number): number | undefined {
+export function findGapLineEnd(
+  source: Source,
+  offset: number,
+  limit: number = source.text.length,
+): number | undefined {
   let end = offset
-  while (end < source.text.length) {
+  while (end < limit) {
     const element = readGapElement(source, end)
     if (element.element.kind === "text") return undefined
     end = element.end
@@ -2873,7 +2878,10 @@ function followsTreeDescriptionLine(source: Source, offset: number): boolean {
  * is printed as an `accDescr:` line (see `printAccessibilityLine`). A block
  * that keeps its braces is rejected with a space after the `}`.
  */
-function printsDescriptionLine(source: Source, statement: Node): boolean {
+export function printsDescriptionLine(
+  source: Source,
+  statement: Node,
+): boolean {
   if (!statement.type.endsWith("AccDescrBlockStatement")) return false
   const read =
     source.root.body.type === "TreeviewDiagram"
@@ -3247,13 +3255,51 @@ function findStatementHeldBefore(row: Node, offset: number): Node | undefined {
 }
 
 /**
+ * Whether the printer ends a line between a directive that is not closed, which
+ * ends at `from`, and `to`: a statement or an item of a Cynefin domain begins
+ * there, and the directive stays on the line before it, inside the unit before
+ * it, or on the line of the header, whose `:` stands after it. Any other such
+ * directive goes to the line of the unit (docs/radar.md, Comments). These
+ * diagrams have a `:` after their header.
+ */
+function endsPrintedLineBetween(
+  source: Source,
+  from: number,
+  to: number,
+): boolean {
+  const { body } = source.root
+  if (
+    body.type !== "CynefinDiagram" &&
+    body.type !== "GitgraphDiagram" &&
+    body.type !== "RadarDiagram"
+  )
+    return false
+  const lines = body.body.flatMap((statement): readonly Range[] => {
+    if (statement.type !== "CynefinDomainStatement") return [statement.range]
+    const [start] = statement.range
+    return [
+      [start, start + statement.name.length],
+      ...statement.items.map(({ range }) => range),
+    ]
+  })
+  return lines.some(
+    ([start], index) =>
+      start >= from &&
+      start < to &&
+      (index === 0
+        ? source.text.slice(from, start).includes(":")
+        : lines[index - 1][1] > from),
+  )
+}
+
+/**
  * Whether a comment that starts at `commentStart` belongs to a directive before
  * it: one that holds a U+2028 or a U+2029 and holds the comment or ends there,
- * or one that is not closed on the same line, with no closed directive between
- * the two. Such a comment stays as written, since it can be the closing mark of
- * the directive (`%%{init: {` U+2028 `}}%%`) or text of the shape that the
- * directive stands in. A colon that is left out before the comment does not part
- * the two in the printed text.
+ * or one that is not closed on the same printed line, with no closed directive
+ * between the two. Such a comment stays as written, since it can be the closing
+ * mark of the directive (`%%{init: {` U+2028 `}}%%`) or text of the shape that
+ * the directive stands in. A colon that is left out before the comment does not
+ * part the two in the printed text.
  */
 function belongsToDirective(source: Source, commentStart: number): boolean {
   const offset = isLeftOutColon(source, commentStart - 1)
@@ -3271,7 +3317,8 @@ function belongsToDirective(source: Source, commentStart: number): boolean {
   return (
     before !== undefined &&
     !before.closed &&
-    !source.text.slice(before.range[1], offset).includes("\n")
+    !source.text.slice(before.range[1], offset).includes("\n") &&
+    !endsPrintedLineBetween(source, before.range[1], offset)
   )
 }
 
@@ -3509,16 +3556,17 @@ function holdsLineRuleText(source: Source, from: number, to: number): boolean {
 }
 
 /**
- * Where the `accTitle:` and `accDescr:` statements of the diagram start, not
- * those with a `{ … }` block.
+ * Where the `title`, `accTitle`, and `accDescr` statements of the diagram
+ * start, the description blocks among them.
  */
-const findAccessibilityStatementStarts = readOnce((diagram) => {
+const findTitleAndAccessibilityStarts = readOnce((diagram) => {
   const starts = new Set<number>()
   traverseNodes(diagram, {
     enterNode(node) {
       if (
-        node.type.endsWith("AccTitleStatement") ||
-        node.type.endsWith("AccDescrStatement")
+        node.type.endsWith("TitleStatement") ||
+        node.type.endsWith("AccDescrStatement") ||
+        node.type.endsWith("AccDescrBlockStatement")
       )
         starts.add(node.range[0])
     },
@@ -3548,9 +3596,9 @@ const findAccessibilityStatementStarts = readOnce((diagram) => {
  * there is no directive, and the directives touch each other and what follows
  * them: the unit after the gap reads exactly one whitespace character, so a
  * space after the directive would leave two (docs/flowchart.md, Directives).
- * Where it has no rule and an accessibility line follows on the line, the space
- * written after the directives stays too (docs/er.md, Accessibility
- * statements).
+ * Where it has no rule and a title or an accessibility statement follows on the
+ * line, the space written after the directives stays too (docs/sequence.md,
+ * Directives; docs/er.md, Accessibility statements).
  * Where the rule is `none`, the items touch what is on both sides.
  *
  * The gap from `start` to `end` stays as written where the line rule may read
@@ -3742,15 +3790,15 @@ export function printAbsentItems(
   // against the directive, as it stands against the text (docs/compatibility.md,
   // Lines that hold a `;`).
   const textStart = place.textStart ?? end
-  // Before an accessibility line that stays on the line of the statement before
-  // it, the whitespace after the directives is kept, as before any other text of
-  // a line (docs/er.md and docs/requirement.md, Accessibility statements).
+  // Before a title or an accessibility statement that stays on the line of what
+  // is before it, the whitespace after the directives is kept, as before any
+  // other text of a line (docs/sequence.md, Directives; docs/er.md and
+  // docs/requirement.md, Accessibility statements).
   const staysSpaced =
     rule === undefined &&
     run.spaceAfter &&
     hasDirective &&
-    !items.some((item) => item.isSemicolon) &&
-    findAccessibilityStatementStarts(source.root).has(end)
+    findTitleAndAccessibilityStarts(source.root).has(end)
   if (
     !place.atLineEnd &&
     (beforeLeftOutColon
