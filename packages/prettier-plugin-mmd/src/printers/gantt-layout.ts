@@ -11,6 +11,7 @@ import type {
 } from "@mmd-toolkit/ast"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import type { MermaidAst } from "../parser.ts"
+import { findCommentLines } from "./comment-columns.ts"
 import { findGanttCompleteKeptLines } from "./gantt-kept-lines.ts"
 import { alignColon } from "./colon-columns.ts"
 import { findGanttKeptLines } from "./gantt-kept-lines.ts"
@@ -68,10 +69,7 @@ import {
   findClosedDirectiveRangeStartingAt,
   findTokenEndingBefore,
   findTokensBetween,
-  findTriviaAt,
   isAtLineEnd,
-  isCommentLine,
-  skipBlanks,
   skipBlanksAndDirectives,
   isInlineWhitespace,
   isLineSeparator,
@@ -428,42 +426,19 @@ export function endsWithNeededWhitespace(
 }
 
 /**
- * What puts each comment line of a statement kept in its lines, from `start` to
- * `end`, at the column of the next line that is neither empty nor a comment
- * line
- * (docs/gantt.md, Multi-line statements). mermaid.js removes a comment line
- * with the whitespace before it, but the whitespace before a value stays part
- * of the value, so the comment line moves and not the value.
+ * What puts each line of comments and directives of a statement kept in its
+ * lines, from `start` to `end`, at the column of the next line that holds a
+ * part of the statement (docs/gantt.md, Multi-line statements).
  */
 export function commentColumnEdits(
   source: Source,
   start: number,
   end: number,
 ): TextEdit[] {
-  const edits: TextEdit[] = []
-  let waiting: Range[] = []
-  for (
-    let line = source.text.indexOf("\n", start) + 1;
-    line > 0 && line < end;
-    line = source.text.indexOf("\n", line) + 1
-  ) {
-    // mermaid.js removes a comment line with any whitespace before it.
-    const first = skipBlanks(source, line, end, isInlineWhitespace)
-    const comment = findTriviaAt(source, first)
-    if (
-      comment?.type === "Comment" &&
-      comment.range[0] === first &&
-      isCommentLine(source.text, source.root, comment)
-    ) {
-      waiting.push([line, first])
-      continue
-    }
-    if (isAtLineEnd(source, first)) continue
-    const replacement = source.text.slice(line, skipBlanks(source, line, end))
-    for (const range of waiting) edits.push({ range, replacement })
-    waiting = []
-  }
-  return edits
+  return findCommentLines(source, start, end).map((line) => ({
+    range: [line.start, line.textStart],
+    replacement: line.column,
+  }))
 }
 
 /**

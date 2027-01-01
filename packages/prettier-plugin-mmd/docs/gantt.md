@@ -2080,19 +2080,24 @@ multi-line-statements/comment-line-inside-indented] [fixture:
 multi-line-statements/directive-inside-kept] [test: gantt keeps a comment region
 before a description opener]
 
-A comment line in a statement whose lines stay as written takes the column of
-the next line that is neither empty nor a comment line, also in a statement that
-a `;` keeps as written; a directive, and a comment after a directive on its
-line, stay where they are. mermaid.js removes the comment line with the
-whitespace before it, while the whitespace before a value stays part of the
+A line of comments and directives in a statement whose lines stay as written
+takes the column of the next line that holds anything else, or of the last line
+of the statement, also in a statement that a `;` keeps as written. The later
+lines of a directive stay where they are. mermaid.js removes such a line with
+the whitespace before it, while the whitespace before a value stays part of the
 value, so the value keeps its column, and
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the comment line
-at the level of the line after it, as Prettier prints a comment line between a
-key and its value in YAML at the level of the value.
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the line at the
+level of that next line, as Prettier prints a comment line between a key and its
+value in YAML at the level of the value.
 
 [fixture: multi-line-statements/comment-line-at-value-column] [fixture:
-multi-line-statements/comment-after-a-directive-kept] [fixture:
-multi-line-statements/comment-line-beside-a-kept-semicolon] [fixture:
+multi-line-statements/comment-after-a-directive-at-value-column] [fixture:
+multi-line-statements/directive-line-between-comment-lines-at-value-column]
+[fixture:
+multi-line-statements/comment-line-before-a-directive-with-a-semicolon-at-its-column]
+[fixture:
+multi-line-statements/directive-over-lines-before-a-value-at-its-column]
+[fixture: multi-line-statements/comment-line-beside-a-kept-semicolon] [fixture:
 multi-line-statements/comment-lines-before-a-later-value] [test: gantt puts a
 comment line after a form feed at the column of the value]
 

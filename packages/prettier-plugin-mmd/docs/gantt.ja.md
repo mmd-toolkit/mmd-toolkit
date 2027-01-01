@@ -2171,18 +2171,20 @@ click 文では、この改行がリンク先を保ちます。
 [fixture: multi-line-statements/directive-inside-kept]
 [test: gantt keeps a comment region before a description opener]
 
-行を書かれたままにする文の中のコメント行は、
-空でもコメント行でもない次の行と同じ列に置きます。
+書かれたままにする文の中で、コメントとディレクティブだけの行は、
+ほかのものを持つ次の行か、文の最後の行と同じ列に置きます。
 `;` のために書かれたまま残る文でも同じです。
-ディレクティブと、行のディレクティブの後にあるコメントは、そのままにします。
-mermaid.js はコメント行を前の空白ごと取り除きますが、
+ディレクティブの 2 行目からは、そのままにします。
+mermaid.js はそのような行を前の空白ごと取り除きますが、
 値の前の空白は値の一部として残るので、値の列は変えず、
-[規則 1](./printed-form.ja.md#1-記号の横の空白)
-がコメント行をその次の行の段に置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白) がその行を次の行の段に置きます。
 Prettier が YAML のキーと値の間のコメント行を、値の段に印字するのと同じです。
 
 [fixture: multi-line-statements/comment-line-at-value-column]
-[fixture: multi-line-statements/comment-after-a-directive-kept]
+[fixture: multi-line-statements/comment-after-a-directive-at-value-column]
+[fixture: multi-line-statements/directive-line-between-comment-lines-at-value-column]
+[fixture: multi-line-statements/comment-line-before-a-directive-with-a-semicolon-at-its-column]
+[fixture: multi-line-statements/directive-over-lines-before-a-value-at-its-column]
 [fixture: multi-line-statements/comment-line-beside-a-kept-semicolon]
 [fixture: multi-line-statements/comment-lines-before-a-later-value]
 [test: gantt puts a comment line after a form feed at the column of the value]
