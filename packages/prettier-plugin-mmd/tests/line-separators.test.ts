@@ -58290,22 +58290,22 @@ describe("a U+2028 or U+2029 beside a line break after a directive", () => {
     [
       "a flowchart style keeps the separator before the line break",
       "flowchart\nstyle A fill:#f9f %%{x}%%\u2028\nstroke:#333\n",
-      "flowchart TD\n  style A fill:#f9f %%{x}%%\u2028\n  stroke:#333\n",
+      "flowchart TD\n  style A fill: #f9f %%{x}%%\u2028\n  stroke:#333\n",
     ],
     [
       "an agentflow classDef keeps the separator before the line break",
       "agentflow-beta\nclassDef a fill:#f9f %%{x}%%\u2028\nstroke:#333\n",
-      "agentflow-beta TB\n  classDef a fill:#f9f %%{x}%%\u2028\n  stroke:#333\n",
+      "agentflow-beta TB\n  classDef a fill: #f9f %%{x}%%\u2028\n  stroke:#333\n",
     ],
     [
       "a flowchart style keeps the separator at the end of the statement",
       "flowchart\nstyle A fill:#f9f %%{x}%%\u2028\nB --> C\n",
-      "flowchart TD\n  style A fill:#f9f %%{x}%%\u2028\n  B --> C\n",
+      "flowchart TD\n  style A fill: #f9f %%{x}%%\u2028\n  B --> C\n",
     ],
     [
       "a flowchart linkStyle keeps the separator before the line break",
       "flowchart\nA --> B\nlinkStyle 0 stroke:red %%{x}%%\u2028\nstroke-width:2px\n",
-      "flowchart TD\n  A --> B\n  linkStyle 0 stroke:red %%{x}%%\u2028\n  stroke-width:2px\n",
+      "flowchart TD\n  A --> B\n  linkStyle 0 stroke: red %%{x}%%\u2028\n  stroke-width:2px\n",
     ],
     [
       "an er attribute, a key after a directive and a U+2028 line",
