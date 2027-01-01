@@ -1829,7 +1829,12 @@ function holdsSeparatorsOnlyAtItsEnd(
  *   one that the rule ignores;
  * - a `;` that the line rule ignores and, after it, a U+2028 or U+2029: the
  *   rule reads the text up to the character as the line, so the `;` that ends
- *   it is another one when the character is printed as a space.
+ *   it is another one when the character is printed as a space;
+ * - in a sequence diagram and an XY chart, a U+2028 or U+2029 before a `;`
+ *   that follows a description block or the title of an XY chart, with a
+ *   comment or a directive and no statement after it on its line, where the
+ *   rule ignores another `;` once the character is printed as other
+ *   whitespace.
  *
  * Whether the rule applies to a line also depends on the statements on it, so
  * the line keeps them together.
@@ -1855,6 +1860,8 @@ export function findLinesEndedBySemicolon(
   )
   for (const line of findLinesWithIgnoredSemicolonNextToSemicolon(source))
     lines.add(line)
+  for (const line of findLinesWithSeparatorBeforeSemicolon(source))
+    lines.add(line)
   // A line whose `;` the printer drops with its separators is printed as any.
   for (const line of lines) {
     const first = source.text.indexOf(";", line)
@@ -1866,6 +1873,90 @@ export function findLinesEndedBySemicolon(
       lines.delete(line)
   }
   return lines
+}
+
+/**
+ * The diagram types that print a U+2028 or U+2029 between such a statement and
+ * its `;` (see `canEndPrintedLine`) as other whitespace, on one line with both.
+ */
+const bodiesReplacingSeparatorsBeforeSemicolons = new Set<Node["type"]>([
+  "SequenceDiagram",
+  "XychartDiagram",
+])
+
+/**
+ * The lines of the last item of the list of `findLinesEndedBySemicolon`: those
+ * where the line rule ignores other `;` once the U+2028 and U+2029 that only
+ * whitespace parts from a `;` after a statement of `canEndPrintedLine`, and
+ * that no token holds, are read past. A `;` that a statement follows is
+ * dropped either way, with the line broken there.
+ */
+function findLinesWithSeparatorBeforeSemicolon(
+  source: Source,
+): ReadonlySet<number> {
+  const lines = new Set<number>()
+  if (!bodiesReplacingSeparatorsBeforeSemicolons.has(source.root.body.type))
+    return lines
+  const separators = new Set<number>()
+  walk(source.root.body, (node) => {
+    if (!canEndPrintedLine(source, node)) return
+    for (const offset of findSeparatorsBeforeSemicolonsAfter(source, node))
+      separators.add(offset)
+  })
+  // The separators of one line have one answer, so each line is read once.
+  const firsts = new Set(
+    [...separators].map((separator) => lineStartOf(source, separator)),
+  )
+  for (const first of firsts) {
+    const end = lineEndOf(source, first)
+    const written = ignoredSemicolonsIn(readSegments(source, first, end))
+    const replaced = ignoredSemicolonsIn(
+      readSegments(source, first, end, { omitted: separators }),
+    )
+    if (written.join() !== replaced.join()) lines.add(first)
+  }
+  return lines
+}
+
+/**
+ * The U+2028 and U+2029 that only whitespace parts from a `;` after `node`, and
+ * that no token holds, where a comment or a directive follows that `;` on its
+ * line and no statement follows `node` there.
+ */
+function findSeparatorsBeforeSemicolonsAfter(
+  source: Source,
+  node: Node,
+): number[] {
+  const end = lineEndOf(source, node.range[1])
+  const lastTrivia = findTriviaBetween(source, node.range[1], end).at(-1)
+  if (lastTrivia === undefined) return []
+  const { tokens } = source.root
+  const found: number[] = []
+  for (
+    let index = findFirstIndex(
+      tokens,
+      ({ range }) => range[0] >= node.range[1],
+    );
+    index < tokens.length && tokens[index].range[0] < end;
+    index++
+  ) {
+    const token = tokens[index]
+    if (token.type === "Directive") continue
+    if (token.value !== ";") return []
+    if (token.range[0] > lastTrivia.range[0]) continue
+    for (
+      let offset = token.range[0] - 1;
+      offset >= node.range[1] && isWhitespace(source.text[offset]);
+      offset--
+    ) {
+      if (
+        isLineSeparator(source.text[offset]) &&
+        findTokensBetween(source, offset, offset + 1).length === 0
+      )
+        found.push(offset)
+    }
+  }
+  return found
 }
 
 /**
@@ -3112,8 +3203,7 @@ export function findTextLineSemicolons(source: Source): ReadonlySet<number> {
       const isLine =
         isTextLine(node) ||
         node.type === "C4AccDescriptionStatement" ||
-        (node.type.endsWith("AccDescrBlockStatement") &&
-          endsOnTheLineOfItsText(source.text.slice(...node.range)))
+        canEndPrintedLine(source, node)
       if (!isLine) return
       const start = lineStartOf(source, node.range[1])
       const beforeColon = findSemicolonBeforeColon(source, node)
@@ -3147,12 +3237,7 @@ export function findTextLineSemicolons(source: Source): ReadonlySet<number> {
       // Closed directives, which mermaid.js removes before it applies the
       // rule, may follow the `;` on its line.
       let offset = findLast(source, end)
-      // A `;` ends the block, and the title of an xychart, which the printed
-      // line can end after.
-      if (
-        node.type.endsWith("AccDescrBlockStatement") ||
-        node.type === "XychartTitleStatement"
-      )
+      if (canEndPrintedLine(source, node))
         offset =
           findSeparatorBeforeDirectives(source, node, isLeftOut) ?? offset
       // The `;` ends this statement, not a later one of the line, and it does
@@ -3168,6 +3253,19 @@ export function findTextLineSemicolons(source: Source): ReadonlySet<number> {
     textLineSemicolonsBySource.set(source, found)
   }
   return found
+}
+
+/**
+ * Whether the printed line can end after the `;` that follows the statement,
+ * whatever stands after that `;`: the title of an xychart, and a description
+ * block that ends on the line of its text.
+ */
+function canEndPrintedLine(source: Source, node: Node): boolean {
+  return (
+    node.type === "XychartTitleStatement" ||
+    (node.type.endsWith("AccDescrBlockStatement") &&
+      endsOnTheLineOfItsText(source.text.slice(...node.range)))
+  )
 }
 
 /** Whether anything but directives stands before `offset` on its line. */
