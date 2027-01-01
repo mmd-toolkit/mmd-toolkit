@@ -578,12 +578,16 @@ so are they where the only `:` stands in a directive. Directives on the line
 change nothing otherwise, since mermaid.js removes them before it reads the
 text: `%%%{init: {}}%% a` is read as `% a`.
 
-Where the `{` of a composite state stands on the line of such a statement of the
-top level, those versions read the `{` as a part of the comment, and the lines
-of the body as lines of the top level, so a line of the body with such a
-statement stays as written too.
+Braces are an exception where the `{` of a composite state, or of an alias
+definition with a body, stands on the line of a `%` statement of the top level:
+those versions read the `{` as a part of the comment, and the lines of the body
+as lines of the top level, so a line of the body with a `%` statement stays as
+written too. The same holds for each body nested in it whose `{` stands on that
+line.
 
-[fixture: statements-one-per-line/percent-word-before-brace-kept]
+[fixture: statements-one-per-line/percent-word-before-brace-kept] [fixture:
+statements-one-per-line/percent-word-before-nested-brace-kept] [fixture:
+statements-one-per-line/percent-word-before-alias-brace-kept]
 
 [fixture: statements-one-per-line/percent-then-text-kept] [fixture:
 statements-one-per-line/percent-word-then-text-kept] [fixture:

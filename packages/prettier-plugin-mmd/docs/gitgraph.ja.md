@@ -1251,6 +1251,7 @@ Prettier は `//    spaced   text` を書かれたまま印字します。
 
 [fixture: comments/comment-on-value-line-kept]
 [fixture: comments/comment-spaced-on-value-line-kept]
+[fixture: comments/brace-comment-on-value-line-kept]
 
 入力（エスケープ表記）:
 `"  %% before\ngitGraph %% header\ncommit%% glued\ncommit  %% apart\n    %% last\n"`

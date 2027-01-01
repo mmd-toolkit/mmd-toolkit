@@ -11,6 +11,7 @@ import {
   createSource,
   findDirectiveRangeStartingAt,
   findTokensBetween,
+  findTriviaAt,
   isLineSeparator,
   isSpaceOrTab,
   isWhitespace,
@@ -131,8 +132,7 @@ export function findSpacedValueComment(
     else break
   }
   return offset > end &&
-    source.text.startsWith("%%", offset) &&
-    !source.text.startsWith("%%{", offset) &&
+    findTriviaAt(source, offset)?.type === "Comment" &&
     isOnAccValueLine(source, statement, offset)
     ? offset
     : undefined

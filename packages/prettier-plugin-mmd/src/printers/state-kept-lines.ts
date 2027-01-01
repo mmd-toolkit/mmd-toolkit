@@ -626,10 +626,14 @@ function findLinesReadAsCommentsByOlderVersions(
   source: Source,
   statements: readonly StateStatement[],
   topLevel = true,
+  swallowingLine?: number,
 ): number[] {
   const lines: number[] = []
-  /** The last line of the top level with a statement that starts with `%`. */
-  let percentLine: number | undefined
+  /**
+   * The last line of the top level with a statement that starts with `%`, at
+   * first the one that holds the `{` of the body that these statements are.
+   */
+  let percentLine = swallowingLine
   for (const [index, statement] of statements.entries()) {
     const line = lineStartOf(source, statement.range[0])
     if (topLevel && startsWithPercentWord(source, statement)) percentLine = line
@@ -661,12 +665,14 @@ function findLinesReadAsCommentsByOlderVersions(
         statement.type === "StateAliasDefinitionStatement") &&
       statement.body !== null
     ) {
+      const swallowed = opensOnLine(source, statement, percentLine)
       appendItems(
         lines,
         findLinesReadAsCommentsByOlderVersions(
           source,
           statement.body,
-          opensOnLine(source, statement, percentLine),
+          swallowed,
+          swallowed ? percentLine : undefined,
         ),
       )
     }

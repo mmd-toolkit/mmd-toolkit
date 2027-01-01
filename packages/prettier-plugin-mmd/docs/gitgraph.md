@@ -1194,7 +1194,8 @@ a part of the text that it draws (see
 a comment on that line keeps the spacing written before it too.
 
 [fixture: comments/comment-on-value-line-kept] [fixture:
-comments/comment-spaced-on-value-line-kept]
+comments/comment-spaced-on-value-line-kept] [fixture:
+comments/brace-comment-on-value-line-kept]
 
 Input (escaped):
 `"  %% before\ngitGraph %% header\ncommit%% glued\ncommit  %% apart\n    %% last\n"`.

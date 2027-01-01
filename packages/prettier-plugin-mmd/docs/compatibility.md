@@ -22133,7 +22133,9 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
 
   [fixture: gitgraph/comments/comment-on-value-line-kept] [fixture:
   gitgraph/comments/comment-spaced-on-value-line-kept] [fixture:
-  pie/accessibility-lines/comment-on-value-line-kept]
+  pie/accessibility-lines/comment-on-value-line-kept] [fixture:
+  gitgraph/comments/brace-comment-on-value-line-kept] [fixture:
+  pie/accessibility-lines/brace-comment-on-value-line-kept]
 
   A statement written over several lines is kept with the rest of the diagram,
   as said below. 10.9.8 removes the directives and the comment lines twice, and
@@ -24007,11 +24009,15 @@ Every version that counts reads both forms the same for a `%` inside a word
 (`%a`, `%a --> b`, `%a : x y`); the versions with that rule reject a `%` word
 that is the target of a transition (`a --> %b c`) in both forms (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
-The braces of a composite state are no such place where the `{` stands on the
-line of a `%` statement of the top level: those versions read the `{` as a part
-of the comment, and the lines of the body as lines of the top level.
+The braces of a composite state, or of an alias definition with a body, are no
+such place where the `{` stands on the line of a `%` statement of the top level:
+those versions read the `{` as a part of the comment, and the lines of the body,
+and of each body nested in it whose `{` stands on that line, as lines of the top
+level.
 
 [fixture: state/statements-one-per-line/percent-word-before-brace-kept]
+[fixture: state/statements-one-per-line/percent-word-before-nested-brace-kept]
+[fixture: state/statements-one-per-line/percent-word-before-alias-brace-kept]
 
 A `click` statement that holds a `:` stays on its line with a statement after
 it: moving the statement after the colon-containing `click` to a line of its own
