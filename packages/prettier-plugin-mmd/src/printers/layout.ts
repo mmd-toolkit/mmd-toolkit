@@ -211,6 +211,8 @@ export function spansLinesThatCannotJoin(
     readonly spaced?: ReadonlySet<number>
     // The offsets of the spaces and tabs that the joined line is read without.
     readonly unspaced?: ReadonlySet<number>
+    // The U+2028 and U+2029 that the caller's layout leaves out.
+    readonly dropped?: ReadonlySet<number>
   } = {},
 ): boolean {
   if (!spansLines(source, start, end)) return false
@@ -228,6 +230,8 @@ export function spansLinesThatCannotJoin(
       end,
       options.spaced,
       options.unspaced,
+      undefined,
+      options.dropped,
     )
   )
 }
@@ -2069,7 +2073,8 @@ export function readsIndentationAfterTitle(
  * Callers can exclude required grammatical terminators, which are separate
  * atoms rather than protected text (docs/railroad.md, Semicolons). A kept range
  * includes source indentation; later lines add none before it (docs/radar.md,
- * Multi-line statements and Semicolons).
+ * Multi-line statements and Semicolons). `dropped` are the U+2028 and U+2029
+ * that the caller's layout takes out (see `findDroppedSeparators`).
  */
 export function protectSemicolonPrefixes(
   source: Source,
@@ -2081,9 +2086,11 @@ export function protectSemicolonPrefixes(
   {
     keepsBreaksBesideTrivia = false,
     keepsLineBreaks = false,
+    dropped,
   }: {
     readonly keepsBreaksBesideTrivia?: boolean
     readonly keepsLineBreaks?: boolean
+    readonly dropped?: ReadonlySet<number>
   } = {},
 ): Atom[] {
   if (
@@ -2091,6 +2098,7 @@ export function protectSemicolonPrefixes(
     keepsLinesForLineRule(source, start, end, {
       spaced,
       keepsBreaksBesideTrivia,
+      dropped,
     })
   ) {
     return protectWholePrefixes(source, start, end, atoms, structuralSemicolons)
@@ -2130,14 +2138,24 @@ export function keepsLinesForLineRule(
   {
     spaced,
     keepsBreaksBesideTrivia = false,
+    dropped,
   }: {
     readonly spaced?: ReadonlySet<number>
     readonly keepsBreaksBesideTrivia?: boolean
+    readonly dropped?: ReadonlySet<number>
   } = {},
 ): boolean {
   return (
     (!keepsBreaksBesideTrivia || hasBreakThatCanJoin(source, start, end)) &&
-    joiningChangesIgnoredSemicolon(source, start, end, spaced)
+    joiningChangesIgnoredSemicolon(
+      source,
+      start,
+      end,
+      spaced,
+      undefined,
+      undefined,
+      dropped,
+    )
   )
 }
 

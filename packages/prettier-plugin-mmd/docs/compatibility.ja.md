@@ -20494,11 +20494,11 @@ mermaid.js は、`style`、続いて空白をはさまずに `#` が後に続く
 [corpus fixture: common/entity-style-label-semicolon-ignored]
 [fixture: sequence/comments/hash-after-colon-touching-comment-kept]
 
-整形が行をつなげるかを判定するとき、文字列の中の U+2028 と U+2029 は、
-印字した行と同じく、規則が読む範囲の終わりになります。
-それ以外のものが残るかは、それを持つ値や隙間によって違います。
-そのため、つないだ行を、残る場合と落ちる場合の両方で読み、
-どちらかで規則が無視する `;` が変わる場合は、行を残します。
+整形が行をつなげるかを判定するときは、つないだ行を印字する形で読みます。
+文字列やテキストの中のように残る U+2028 と U+2029 は、
+規則が読む範囲の終わりになります。
+ステレオタイプの余白や、空白として印字する隙間のように落ちるものは、
+終わりになりません。
 
 [test: requirement: U+2028 inside the text of an accDescr block stays]
 [test: er: U+2028 inside the text of an accDescr block stays]
@@ -20511,6 +20511,14 @@ mermaid.js は、`style`、続いて空白をはさまずに `#` が後に続く
 [test: usecase: U+2028 that parts classDef from a line that both words ignore a semicolon of]
 [test: er: U+2028 between the braces of an empty block on the line after a joined one]
 [test: an empty ER attribute block printed on one line where U+2028 in a string after it parts the rule]
+[test: usecase: U+2028 left out of the padding of a stereotype after a semicolon]
+[test: usecase: U+2028 left out of a stereotype on a line where both words ignore a semicolon]
+[test: er: U+2028 left out between the braces of an empty block where both words ignore a semicolon]
+[test: er: U+2028 left out of an accDescr block after a line where both words ignore a semicolon]
+[test: eventmodeling: U+2028 in a gap that joining would take out keeps the lines]
+[test: usecase: U+2028 that stays before the closer of a stereotype keeps the lines]
+[test: er: U+2028 that the line rule keeps between two statements keeps the lines]
+[test: er: U+2028 that ends a `~` word before a joined block keeps the lines]
 
 そこで整形は、規則が読む行について 2 つを保ちます。
 `:` と `#` の間に空白があるかないか（数は変えることがあります）と、

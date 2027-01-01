@@ -106,6 +106,7 @@ import {
   layoutStateStatement,
 } from "./state-layout.ts"
 import {
+  isInsideToken,
   findCommentEndingAt,
   findDirectiveEndingAt,
   findDirectiveStartingAt,
@@ -6170,6 +6171,9 @@ function readStatementLines(
  * are left out of the joined line. A line feed inside a string stays, and so
  * does one that `keeps` names, as one of `call` arguments that no edit
  * replaces: the rule reads the text on each side of it as lines of their own.
+ * So does a U+2028 or a U+2029 that the joined line holds
+ * (`printsLineSeparator`). `dropped` are those that the caller's layout takes
+ * out of a value or of a gap between its atoms (`findDroppedSeparators`).
  */
 export function joiningChangesIgnoredSemicolon(
   source: Source,
@@ -6178,6 +6182,7 @@ export function joiningChangesIgnoredSemicolon(
   spaced: ReadonlySet<number> = new Set(),
   unspaced: ReadonlySet<number> = new Set(),
   keeps: (lineFeed: number) => boolean = () => false,
+  dropped: ReadonlySet<number> = new Set(),
 ): boolean {
   if (!spansLines(source, start, end)) return false
   const segments: ReadableSegment[] = []
@@ -6207,89 +6212,76 @@ export function joiningChangesIgnoredSemicolon(
       spaced,
     ),
   )
-  // A U+2028 or a U+2029 inside a string stays where it is. Both it and such a
-  // line break still end what the rule reads.
   const parts: ReadableSegment[][] = [[]]
-  // The segments that end with another one. Whether that one stays is decided
-  // by the printer of each value and gap, so the text is read both ways.
-  const maybeEnding = new Set<ReadableSegment>()
   for (const [index, segment] of printed.entries()) {
     if (afterKeptBreaks.has(index)) parts.push([])
     parts[parts.length - 1].push(segment)
     const { separator } = segments[index]
-    if (separator === undefined) continue
-    if (isInString(source, separator)) parts.push([])
-    else maybeEnding.add(segment)
+    if (
+      separator !== undefined &&
+      !dropped.has(separator) &&
+      printsLineSeparator(source, separator)
+    )
+      parts.push([])
   }
   return (["", " "] as const).some((joint) => {
-    const joined = parts.map((part) => joinSegments(part, joint))
-    const together = ignoredSemicolonsIn(joined)
-    if (
+    const together = ignoredSemicolonsIn(
+      parts.map((part) => joinSegments(part, joint)),
+    )
+    return (
       together.length !== alone.length ||
       together.some((offset, index) => offset !== alone[index])
     )
-      return true
-    const ignoredAlone = new Set(alone)
-    return parts.some((part, index) => {
-      const ends: number[] = []
-      let length = -joint.length
-      for (const segment of part) {
-        length += joint.length + segment.text.length
-        if (maybeEnding.has(segment)) ends.push(length)
-      }
-      if (ends.length === 0) return false
-      // Where both words take a `;` of the joined text, a shorter one can hold
-      // only one of the words, which then takes a later `;` and leaves one that
-      // is ignored alone.
-      return (
-        ignoredSemicolonsIn([joined[index]]).length > 1 ||
-        ignoresAnotherAtAnEnd(joined[index], ends, ignoredAlone)
-      )
-    })
   })
 }
 
 /**
- * Whether the line rule would ignore a `;` that is not in `ignored` where the
- * segment ended at one of `ends`, lengths of its text in ascending order. A
- * text that ends later only adds to what the rule finds, so the segment from
- * its start stands for every one that ends there. The segment is read once.
+ * Whether the U+2028 or U+2029 at `offset` is printed where the caller's layout
+ * does not drop it: where it stands inside a token, as in a string or a text,
+ * or in a gap that the printer does not print as spaces
+ * (`printsSeparatorGapAsSpaces`). A gap with a line break that is joined is
+ * printed as the space between its two sides alone. The printer is asked on a
+ * copy of the source, on which this judgment does not ask it
+ * (`Source.dropsSpaceSeparators`).
  */
-function ignoresAnotherAtAnEnd(
-  { text, offsets }: ReadableSegment,
-  ends: readonly number[],
-  ignored: ReadonlySet<number>,
-): boolean {
-  // The `#` from which each word lets the rule ignore a `;`.
-  const hashes = ["style", "classDef"].map((word) => {
-    const first = text.indexOf(word)
-    return first === -1
-      ? undefined
-      : findColonAndHash(text, first + word.length, text.length)?.[1]
-  })
-  let last = -1
-  let previous = -1
-  let at = 0
-  return ends.some((end) => {
-    for (; at < end; at++) {
-      if (text[at] !== ";") continue
-      previous = last
-      last = at
-    }
-    // As `ignoredSemicolonsIn`: each word takes the last `;` that is left.
-    let semicolon = last
-    return hashes.some((hash) => {
-      if (hash === undefined || semicolon <= hash) return false
-      const another = !ignored.has(offsets[semicolon])
-      semicolon = previous
-      return another
-    })
-  })
+function printsLineSeparator(source: Source, offset: number): boolean {
+  if (isInsideToken(source, offset)) return true
+
+  /** Whether the character at `at` is whitespace of the gap. */
+  function isOfGap(at: number): boolean {
+    return (
+      at >= 0 &&
+      at < source.text.length &&
+      isWhitespace(source.text[at]) &&
+      !isInsideToken(source, at)
+    )
+  }
+
+  let from = offset
+  while (isOfGap(from - 1)) from--
+  let to = offset + 1
+  while (isOfGap(to)) to++
+  if (source.text.slice(from, to).includes("\n")) return false
+  return source.dropsSpaceSeparators === true
+    ? !isSeparatorGapReadAsSpaces(source, from, to)
+    : !printsSeparatorGapAsSpaces(droppingCopyOf(source), from, to)
+}
+
+const droppingCopies = new WeakMap<Source, Source>()
+
+/** The copy of `source` with `Source.dropsSpaceSeparators`, made once. */
+function droppingCopyOf(source: Source): Source {
+  let copy = droppingCopies.get(source)
+  if (copy === undefined) {
+    copy = { ...source, dropsSpaceSeparators: true }
+    droppingCopies.set(source, copy)
+  }
+  return copy
 }
 
 /**
- * Whether the character at `offset` is inside a string, whose line breaks and
- * line separators stay in the printed text.
+ * Whether the character at `offset` is inside a string, whose line breaks stay
+ * in the printed text.
  */
 function isInString(source: Source, offset: number): boolean {
   const type = findCoveringToken(source, offset)?.type

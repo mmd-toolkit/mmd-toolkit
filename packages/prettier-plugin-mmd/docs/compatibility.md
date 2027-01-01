@@ -20344,11 +20344,10 @@ another `;`, and change a label or an entity: `A[style:#x;];` has the label
 common/entity-style-label-semicolon-ignored] [fixture:
 sequence/comments/hash-after-colon-touching-comment-kept]
 
-Where the formatter asks whether lines can be joined, a U+2028 or U+2029 inside
-a string ends what the rule reads, as in the printed line. Whether another one
-stays depends on the value or the gap that holds it, so the joined line is read
-both with it and without it, and the lines stay where either reading would
-change which `;` the rule ignores.
+Where the formatter asks whether lines can be joined, it reads the joined line
+as it prints it: a U+2028 or U+2029 that stays, as inside a string or a text,
+ends what the rule reads, and one that is left out, as in the padding of a
+stereotype or in a gap that is printed as a space, does not.
 
 [test: requirement: U+2028 inside the text of an accDescr block stays] [test:
 er: U+2028 inside the text of an accDescr block stays] [test: gantt: U+2028
@@ -20360,7 +20359,16 @@ U+2028 at the ends of texts, which some values keep and others lose] [test:
 usecase: U+2028 that parts classDef from a line that both words ignore a
 semicolon of] [test: er: U+2028 between the braces of an empty block on the line
 after a joined one] [test: an empty ER attribute block printed on one line where
-U+2028 in a string after it parts the rule]
+U+2028 in a string after it parts the rule] [test: usecase: U+2028 left out of
+the padding of a stereotype after a semicolon] [test: usecase: U+2028 left out
+of a stereotype on a line where both words ignore a semicolon] [test: er: U+2028
+left out between the braces of an empty block where both words ignore a
+semicolon] [test: er: U+2028 left out of an accDescr block after a line where
+both words ignore a semicolon] [test: eventmodeling: U+2028 in a gap that
+joining would take out keeps the lines] [test: usecase: U+2028 that stays before
+the closer of a stereotype keeps the lines] [test: er: U+2028 that the line rule
+keeps between two statements keeps the lines] [test: er: U+2028 that ends a `~`
+word before a joined block keeps the lines]
 
 Formatting therefore keeps two things of a line that the rule reads: whether
 whitespace stands between the `:` and the `#`, though not how much of it, and

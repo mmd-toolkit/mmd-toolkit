@@ -12,7 +12,7 @@ import type {
 } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
 import type { Atom, AtomLayout, BlankLineLimit, GapRule } from "./atoms.ts"
-import { gapEditsOnLine } from "./atoms.ts"
+import { findDroppedSeparators, gapEditsOnLine } from "./atoms.ts"
 import { appendItems } from "./collections.ts"
 import {
   holdsLineSeparatorBesideItems,
@@ -397,17 +397,6 @@ export function layoutUsecaseStatement(
       ? [{ from, closing }]
       : []
   })
-  if (
-    joiningChangesIgnoredSemicolon(
-      source,
-      start,
-      end,
-      undefined,
-      undefined,
-      (at) => braces.every(({ from, closing }) => at < from || at >= closing),
-    )
-  )
-    for (const { closing } of braces) rules.set(closing, "none")
   // Protect the whole value before trimming it. A U+2028 or U+2029 after
   // an ignored `;` ends the segment that the line rule reads (common.md,
   // The `style` and `classDef` lines).
@@ -491,10 +480,27 @@ export function layoutUsecaseStatement(
     lineBreaks: "kept",
     keepsJoinedLinesFlush: true,
   }
-  if (stereotypes.length === 0) return layout
-  const writtenGapsBefore = keptStereotypeGaps(source, layout, semicolonEdits)
+  const writtenGapsBefore =
+    stereotypes.length === 0
+      ? new Set<number>()
+      : keptStereotypeGaps(source, layout, semicolonEdits)
   for (const { closer } of stereotypes)
     if (startsLineWithDirectives(source, closer)) writtenGapsBefore.add(closer)
+  // Asked after the gaps that stay as written are known: a U+2028 or U+2029 in
+  // one of them is printed.
+  if (
+    joiningChangesIgnoredSemicolon(
+      source,
+      start,
+      end,
+      undefined,
+      undefined,
+      (at) => braces.every(({ from, closing }) => at < from || at >= closing),
+      findDroppedSeparators(source, { ...layout, writtenGapsBefore }),
+    )
+  )
+    for (const { closing } of braces) rules.set(closing, "none")
+  if (stereotypes.length === 0) return layout
   // A kept gap leaves the group inside the value. Its preceding whitespace
   // then stays too. Comment spacing is invisible to the line rule.
   const edits = stereotypeCommentGapEdits(source, statement)
