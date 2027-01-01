@@ -575,8 +575,9 @@ So `connector "" ;%% c` is printed `connector "" ; %% c`, a line `  ;` after a
 line `flow click ""` is printed as written, and `connector ""` with a no-break
 space and `;%% c` loses its `;`. The comment follows past whitespace,
 directives, and more `;`, but not past a `;` that is printed as a statement of
-its own, as the second one of `connector "" ;;%% c` is in a `flow`: there the
-first `;` is dropped, and the whitespace before it stays.
+its own, as the second one of `connector "" ;;%% c` is in a `flow` of a diagram
+where a flow or a connector has the id `;`: there the first `;` is dropped, and
+the whitespace before it stays.
 
 [fixture: names-and-headings/name-heading-blank-kept-semicolon-comment]
 [fixture: names-and-headings/name-heading-blank-kept-semicolon-comment-in-flow]
@@ -849,12 +850,13 @@ standing as it does above. A name of several parts that holds the directive
 between its words is printed so too before a comment on its line:
 `connector I "" %%{x}%% fin  ;%% c` is printed
 `connector I "" %%{x}%% fin %% c`. A second `;` is a statement of its own in the
-body of a `flow` or a `global`, an empty statement, which stands on a line of
-its own with what follows it on its line (see [Semicolons](#semicolons)):
-`flow Front fin %%{init: {}}%% ; ;  %% c` is printed
-`flow Front fin %%{init: {}}%%`, and `; %% c` on the next line. At the top level
-the printer drops it, so `connector C fin %%{init: {}}%% ; ;  %% c` is printed
-`connector C fin %%{init: {}}%% %% c`. A top-level empty statement follows
+body of a `flow` or a `global`, an empty statement. Where a flow or a connector
+has the id `;`, it stands on a line of its own with what follows it on its line
+(see [Semicolons](#semicolons)): `flow Front fin %%{init: {}}%% ; ;  %% c` is
+printed `flow Front fin %%{init: {}}%%`, and `; %% c` on the next line. At the
+top level, and in the body of any other diagram, the printer drops it, so
+`connector C fin %%{init: {}}%% ; ;  %% c` is printed
+`connector C fin %%{init: {}}%% %% c`. A dropped empty statement follows
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have): the
 [Semicolons](./flowchart.md#semicolons) rule of flowchart drops it too.
 
@@ -873,6 +875,8 @@ names-and-headings/heading-end-keyword-directive-semicolon-comment-kept]
 [fixture:
 names-and-headings/heading-global-keyword-directive-semicolon-comment-kept]
 [test: agentflow: U+00A0 after click, a directive, a semicolon and a comment]
+[fixture:
+names-and-headings/directive-name-dropped-empty-statement-before-comment]
 
 On a [kept line](#kept-lines), the printer keeps an ignored `;` after a name,
 whatever the name ends with, if an earlier `;` that mermaid.js reads stays on
@@ -2499,21 +2503,51 @@ agentflow-beta TB
 
 ### Semicolons
 
-Reuse [Semicolons](./flowchart.md#semicolons): ordinary separators and top-level
-EmptyStatements add no meaning and are dropped.
-[Flowchart](./flowchart.md#semicolons) and [swimlane](./flowchart.md#semicolons)
-diagrams drop these separators and top-level EmptyStatements too;
+Reuse [Semicolons](./flowchart.md#semicolons): ordinary separators and
+EmptyStatements add no meaning and are dropped, at the top level and in `flow`
+and `global` bodies. [Flowchart](./flowchart.md#semicolons) and
+[swimlane](./flowchart.md#semicolons) diagrams drop them too, at the top level
+and in subgraphs;
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
-this form. Body EmptyStatements can be members and stay on their own lines.
+this form. mermaid.js lists an EmptyStatement of a body as a member, and draws
+nothing for it unless a flow or a connector has the id `;` (see
+[Semicolons inside a subgraph or a flow](./compatibility.md#semicolons-inside-a-subgraph-or-a-flow)).
+In a diagram that has one, as `flow ";"` or `connector ";"`, the EmptyStatements
+of the bodies stay on their own lines. What this document says of a `;` that is,
+or would become, a member of a `flow`, or that takes such a member out of one,
+is about such a diagram. In any other diagram, no line is kept as written and no
+spacing is kept for a `;` that formatting would take from the members. In a
+diagram where a `flow` or a `global` has a `;` member as written, none is kept
+for one that formatting would add either. In any other, a line is kept where its
+formatting would give a `flow` a `;`, as
+[in a flowchart](./flowchart.md#semicolons).
+
+[fixture: semicolons/spacing-kept-where-it-would-add-the-first-member-semicolon]
+
+As [in a flowchart](./flowchart.md#semicolons), they are dropped also where
+mermaid.js then gives the member to a `flow`, as where the `;` of a `global`,
+which takes `;` out of every `flow`, is dropped.
+
+[fixture: semicolons/dropped-in-global-where-spacing-gives-the-flow-the-member]
+[fixture:
+semicolons/dropped-in-global-where-spacing-gives-another-flow-the-member]
+[fixture: semicolons/dropped-after-a-split-end-where-the-member-moves]
+
+[fixture: semicolons/dropped-in-flow] [fixture: semicolons/dropped-in-global]
+[fixture: semicolons/dropped-after-a-nested-end] [fixture:
+semicolons/flow-block-before-semicolon-kept] [fixture:
+kept-lines/two-descriptions-after-classdef-kept] [fixture:
+semicolons/global-block-split-before-semicolon]
+
 Splitting statements separated by `;`, including a retained body EmptyStatement,
 follows
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have):
 [flowchart](./flowchart.md#statements-one-per-line) and
 [swimlane](./flowchart.md#statements-one-per-line) diagrams print each statement
-on a line of its own. Keep them in both flow and global bodies, including after
-nested end. Do not flatten global membership. Kept lines and style statements
-with a final empty style and following empty description blocks override
-separator deletion.
+on a line of its own. Retained ones stay in both flow and global bodies,
+including after nested end. Do not flatten global membership. Kept lines and
+style statements with a final empty style and following empty description blocks
+override separator deletion.
 
 A `;` that is dropped before a comment, with only `;` and whitespace that does
 not end the line between them, does not count when the line is read to decide
@@ -2647,14 +2681,16 @@ line.
 [fixture: semicolons/header-block-semicolon-no-flow-moved]
 
 After a click statement that holds an erased `click`, a line of only a `;` stays
-at the first column where mermaid.js would reject the line without it, and a `;`
-of a flow or of `global` stays as an element where whitespace, a comment, or a
-directive after a space ends the statement (see
-[Click statements](#click-statements)).
+at the first column where mermaid.js would reject the line without it, and, in a
+diagram where a flow or a connector has the id `;`, a `;` of a flow or of
+`global` stays as an element where whitespace, a comment, or a directive after a
+space ends the statement (see [Click statements](#click-statements)).
 
 [fixture: click-statements/erased-click-then-semicolon-line-then-statement]
 [fixture:
 click-statements/erased-click-in-flow-with-trailing-whitespace-then-semicolon-line-then-statement]
+[fixture:
+click-statements/erased-click-in-flow-with-trailing-whitespace-then-dropped-semicolon-line]
 
 The line rule reads the text of a `%%` comment in the middle of a line, which an
 agentflow accepts, but not a directive: `E[style:]-->F[f]%% #x;` keeps its arrow
@@ -3391,7 +3427,8 @@ In a `flow` or `global`, the line
 written. Splitting after `a` would put the second block on a line without
 `style`, where mermaid.js would read the `;` it ignores before `end`. In a
 `flow` this would add a member. The whole line also stays as written in a
-`global` with a `;` between the blocks.
+`global` with a `;` between the blocks. These lines stay so also where no flow
+or connector has the id `;`.
 
 [fixture: kept-lines/adjacent-descriptions-before-flow-end] [fixture:
 kept-lines/adjacent-descriptions-before-global-end] [fixture:
@@ -3430,11 +3467,11 @@ own, where it stays a member of the `flow`.
 As there, of the `;` that only spaces and tabs follow after the empty
 description blocks of a statement with a style text, the one that ends the
 statement is dropped. Each further `;` is an empty statement: in the body of a
-`flow` or a `global` it is printed on a line of its own, and a `flow` lists it
-as a member, and at the top level it is dropped (see [Semicolons](#semicolons)).
-A `;` stays where no style has a text, as in
-`linkStyle default interpolate basis accDescr {} ;`, since mermaid.js rejects
-the line without it.
+`flow` or a `global` of a diagram where a flow or a connector has the id `;` it
+is printed on a line of its own, and a `flow` lists it as a member; elsewhere it
+is dropped (see [Semicolons](#semicolons)). A `;` stays where no style has a
+text, as in `linkStyle default interpolate basis accDescr {} ;`, since
+mermaid.js rejects the line without it.
 
 [fixture: kept-lines/empty-style-description-semicolon-dropped] [fixture:
 kept-lines/empty-interpolate-description-semicolon-kept] [fixture:
@@ -3686,16 +3723,18 @@ each `end` on a line of its own, one level apart, and so are three flows. The
 closing lines follow [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark):
 Prettier prints the closing braces of `if (a) { if (b) { x(); } }` on separate
 lines, each at the level of the block it closes. A `;` that stands alone between
-them is a statement of the `flow` around it, so it is printed on a line of its
-own after the inner `end`, as on any line: `end ; end` is printed as `end`, `;`,
-and `end` on three lines. An `end` that a statement follows on a line that keeps
-its statements together stays with that statement, and with a closing that
-stands between them: in `flow F; flow G; A-->click;B; end end ; C` the closings
-stay. A closing that stands after the statement goes to a line of its own where
-nothing follows it: in `flow F; flow G; A-->click;B; end; C; end` only the last
-`end` does. U+2028 and U+2029 between or after the `end` are whitespace, as
-Agentflow's `end` takes only spaces and tabs and no line feed. The formatter
-drops them on a kept line as on any line.
+them is a statement of the `flow` around it, so where a flow or a connector has
+the id `;` it is printed on a line of its own after the inner `end`, as on any
+line: `end ; end` is printed as `end`, `;`, and `end` on three lines. In any
+other diagram it is dropped, and the two `end` stand on two lines. An `end` that
+a statement follows on a line that keeps its statements together stays with that
+statement, and with a closing that stands between them: in
+`flow F; flow G; A-->click;B; end end ; C` the closings stay. A closing that
+stands after the statement goes to a line of its own where nothing follows it:
+in `flow F; flow G; A-->click;B; end; C; end` only the last `end` does. U+2028
+and U+2029 between or after the `end` are whitespace, as Agentflow's `end` takes
+only spaces and tabs and no line feed. The formatter drops them on a kept line
+as on any line.
 
 [fixture: semicolons/nested-closings-after-kept-line] [fixture:
 semicolons/nested-closings-style-space-after-kept-line] [fixture:
@@ -3739,6 +3778,7 @@ semicolons/nested-closings-statement-between-closings-empty-line-after-last-end]
 [test: agentflow: U+2028 after the `;` after the inner `end` of nested flows,
 before a statement and the last `end`] [test: agentflow: U+2029 after the `;`
 after the inner `end` of nested flows, before a statement and the last `end`]
+[fixture: semicolons/dropped-between-nested-closings]
 
 Keep a separating semicolon after a statement or name ending in `accTitle`,
 `accDescr`, `click`, `call` or `href`, and, where a direction value (`TB`, `BT`,
@@ -3756,21 +3796,22 @@ After the digits of a number, `accTitle` and `accDescr` keep it only where the
 next statement starts with `:`: `A --> 1accDescr;:` stays on one line, and
 `A --> 1accDescr; B` is split. Inside an `accTitle:` or `accDescr:` value they
 do not count, since mermaid.js reads the value to the end of its line. In a
-`flow` or a `global`, the second `;` of `A --> 1accDescr;;:` is an empty
-statement, which stays printed, so the line is split there. Outside both,
-`A --> 1accDescr;%%{x}%%;:` is split too: the directive between the two `;`
-stays on the line of the word, and so does the `;` before it. A directive on a
-later line does not, so the first `;` that mermaid.js reads after the word
-stays, whatever stands before the directive on its line. A name that holds
-`click` reads the id after it whole, up to a space or a `,`, digits included:
-the line of `flow click 1click ;A` is split, and that of `flow click click ;A`
-is kept. Keep a style statement whose final style is empty together with
-following empty description blocks that start on its line. A `linkStyle`
-statement that names links by number and holds `interpolate` and no other style,
-as in `linkStyle 0 interpolate basis accDescr {} ;`, stays on one line for what
-is drawn: mermaid.js reads the space after the block as a style of whitespace
-only and adds `fill:none` to the link, and with the block on a line of its own
-the link takes the fill that `themeCSS` gives the links.
+`flow` or a `global` of a diagram where a flow or a connector has the id `;`,
+the second `;` of `A --> 1accDescr;;:` is an empty statement, which stays
+printed, so the line is split there. Outside both, `A --> 1accDescr;%%{x}%%;:`
+is split too: the directive between the two `;` stays on the line of the word,
+and so does the `;` before it. A directive on a later line does not, so the
+first `;` that mermaid.js reads after the word stays, whatever stands before the
+directive on its line. A name that holds `click` reads the id after it whole, up
+to a space or a `,`, digits included: the line of `flow click 1click ;A` is
+split, and that of `flow click click ;A` is kept. Keep a style statement whose
+final style is empty together with following empty description blocks that start
+on its line. A `linkStyle` statement that names links by number and holds
+`interpolate` and no other style, as in
+`linkStyle 0 interpolate basis accDescr {} ;`, stays on one line for what is
+drawn: mermaid.js reads the space after the block as a style of whitespace only
+and adds `fill:none` to the link, and with the block on a line of its own the
+link takes the fill that `themeCSS` gives the links.
 
 [fixture: kept-lines/word-separator-kept] [fixture:
 kept-lines/direction-before-other-text] [fixture:
@@ -3794,7 +3835,8 @@ kept-lines/separator-after-click-context-word-kept] [fixture:
 kept-lines/name-ending-in-a-word-split] [fixture:
 kept-lines/acc-descr-after-a-number-separator-split] [fixture:
 kept-lines/acc-descr-after-a-number-before-a-member-colon-split] [corpus
-fixture: agentflow/gram-empty-description-splits-interpolate-spaces]
+fixture: agentflow/gram-empty-description-splits-interpolate-spaces] [fixture:
+kept-lines/separator-before-dropped-empty-statement-and-colon-in-a-flow]
 
 Where a directive that is not closed, with one word after its name, stands alone
 on its line outside a `flow` and a `global`, the semicolon that follows it is
@@ -4942,10 +4984,13 @@ comment and mermaid.js reads the same name: `flow "C" %% note` and
 `flow "C"%% note` are printed `flow C %% note`.
 
 [fixture: quotes/names-without-quotes] [fixture: quotes/names-that-need-quotes]
-[fixture: quotes/connector-titles-in-quotes] [fixture:
-quotes/connector-titles-as-written] [fixture:
-quotes/names-and-titles-before-a-comment] [fixture:
-quotes/name-touching-comment] [fixture: quotes/title-equals-after-tag-kept]
+[fixture: quotes/names-with-letters-and-keyword-units] [fixture:
+quotes/names-with-runs-without-quotes] [fixture:
+quotes/link-labels-starting-with-underscore] [fixture:
+quotes/connector-titles-in-quotes] [fixture: quotes/connector-titles-as-written]
+[fixture: quotes/names-and-titles-before-a-comment] [fixture:
+quotes/name-before-an-empty-comment] [fixture: quotes/name-touching-comment]
+[fixture: quotes/title-equals-after-tag-kept]
 
 The title of a flow and the label of a shape are printed in quotes in the same
 way, as the examples write the 17 titles and the 47 labels, none without quotes:
@@ -5557,8 +5602,9 @@ click-statements/erased-click-in-global-then-directive-and-semicolon-and-unclose
 [fixture:
 click-statements/erased-click-then-directive-and-semicolon-and-directive-and-comment]
 
-In a flow or in `global`, a `;` after that whitespace is an element, so it
-stays, and the whitespace with it. Without the whitespace it is no element, and
+In a flow or in `global` of a diagram where a flow or a connector has the id
+`;`, a `;` after that whitespace is an element that can be drawn, so it stays,
+and the whitespace with it. Without the whitespace it is no element, and
 `;%%{wrap x` is printed without it. A line of only a `;` stays there (see
 [Semicolons](#semicolons)).
 
@@ -5675,15 +5721,16 @@ and the whitespace before it stays: `click A href click "/u" ;B` is printed
 This is the form of the whitespace that ends a click id before a `;` that
 becomes a line break (see [Names and headings](#names-and-headings)). A line of
 only a `;` after the whitespace is dropped at the top level too; in a flow or in
-`global` it is an element of the container, as in [Semicolons](#semicolons), and
-stays on a line of its own at the indentation of the statements, the first one
-as well as the later ones, whatever follows it. Where an empty line before a
-statement, a comment line, a line of only a directive, a line of only an empty
-description block, a line that stands at the first column because it starts with
-a `;` or has a `;` between directives (see below), or the end of the text
-follows, nothing needs the whitespace and none is printed: rule 1 removes spaces
-and tabs there. Where the statement ends with whitespace, an empty line before
-the `end` of a container is dropped, so the whitespace stays.
+`global` of a diagram with the id `;` it is an element of the container, as in
+[Semicolons](#semicolons), and stays on a line of its own at the indentation of
+the statements, the first one as well as the later ones, whatever follows it.
+Where an empty line before a statement, a comment line, a line of only a
+directive, a line of only an empty description block, a line that stands at the
+first column because it starts with a `;` or has a `;` between directives (see
+below), or the end of the text follows, nothing needs the whitespace and none is
+printed: rule 1 removes spaces and tabs there. Where the statement ends with
+whitespace, an empty line before the `end` of a container is dropped, so the
+whitespace stays.
 
 [fixture: click-statements/erased-click-with-trailing-whitespace-then-statement]
 [fixture:
@@ -5779,28 +5826,28 @@ statement ends without whitespace, the first `;` after it separates it from what
 follows, as a `;` between two statements does, and is no element of the
 container; where whitespace ends the statement, the first `;` is an element too
 (see below). Several lines of only a `;` are printed as one; in a flow or in
-`global`, each `;` after the first is a member of the container and stays on a
-line of its own, as in [Semicolons](#semicolons). A directive on the line of the
-`;`, after it, is printed with the statement, on the line after the `;` line:
-`;%%{init: {}}%%B` is printed `;` and, on the next line, `%%{init: {}}%%B`. A
-directive before the `;` stands on a line of its own at the first column, and
-the statement or the `end` stands on the next line: mermaid.js removes the
-directive and reads the line as starting with the `;`, so the line of the
-directive is an empty line for it, as a line of only a directive is, and the `;`
-is not needed. `%%{init: {}}%%;B` is printed `%%{init: {}}%%` and, on the next
-line, `B`, and the same holds where an empty description block follows the `;`,
-as in `%%{init: {}}%%;accDescr {}`, and where the `end` of a container does. It
-holds where directives follow the `;` too: `%%{init: {}}%%;%%{init: {}}%%` is
-printed `%%{init: {}}%%` and, on the next line, `%%{init: {}}%%` at the
-indentation of the statements, since the line `%%{init: {}}%% %%{init: {}}%%`
-that dropping the `;` would leave is a line of whitespace for mermaid.js, which
-rejects it there. Where the line starts with the `;`, as
-`;%%{init: {}}%% %%{init: {}}%%` does, a line of only a `;` stays at the first
-column, and the directives with whitespace between them stand on the next line,
-at the indentation of the statements, whether an empty line follows them or not.
-`;%%{init: {}}%%`, with nothing after the directive, is a line of directives
-that touch each other, and is printed `%%{init: {}}%%` at the first column. A
-line that stays as written because a `;` ends it (see
+`global` of a diagram where a flow or a connector has the id `;`, each `;` after
+the first stays on a line of its own, as in [Semicolons](#semicolons). A
+directive on the line of the `;`, after it, is printed with the statement, on
+the line after the `;` line: `;%%{init: {}}%%B` is printed `;` and, on the next
+line, `%%{init: {}}%%B`. A directive before the `;` stands on a line of its own
+at the first column, and the statement or the `end` stands on the next line:
+mermaid.js removes the directive and reads the line as starting with the `;`, so
+the line of the directive is an empty line for it, as a line of only a directive
+is, and the `;` is not needed. `%%{init: {}}%%;B` is printed `%%{init: {}}%%`
+and, on the next line, `B`, and the same holds where an empty description block
+follows the `;`, as in `%%{init: {}}%%;accDescr {}`, and where the `end` of a
+container does. It holds where directives follow the `;` too:
+`%%{init: {}}%%;%%{init: {}}%%` is printed `%%{init: {}}%%` and, on the next
+line, `%%{init: {}}%%` at the indentation of the statements, since the line
+`%%{init: {}}%% %%{init: {}}%%` that dropping the `;` would leave is a line of
+whitespace for mermaid.js, which rejects it there. Where the line starts with
+the `;`, as `;%%{init: {}}%% %%{init: {}}%%` does, a line of only a `;` stays at
+the first column, and the directives with whitespace between them stand on the
+next line, at the indentation of the statements, whether an empty line follows
+them or not. `;%%{init: {}}%%`, with nothing after the directive, is a line of
+directives that touch each other, and is printed `%%{init: {}}%%` at the first
+column. A line that stays as written because a `;` ends it (see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)) and starts
 with a `;` once mermaid.js removes the directives and the empty description
 blocks stands at the first column too, as `;;%% c;`, `%%{init: {}}%%;;%% c;`,
@@ -5817,17 +5864,18 @@ text follows a line of only a `;`, that line is dropped, and so is a `;` with a
 comment after it on its line, as in `;%% c`. At the top level it is dropped
 before a line with a `;` between directives too, where the directives before
 that `;` touch each other, as `%%{init: {}}%%;%%{init: {}}%%` does; in a flow or
-in `global` it stays there. Where they have whitespace between them, as in
-`%%{init: {}}%% %%{init: {}}%%;%%{init: {}}%%`, the line that dropping the `;`
-leaves is a line of whitespace for mermaid.js: it is printed as one line, at the
-indentation of the statements, and the `;` line or the whitespace that ends the
-statement stays before it. A statement after the `;`, as in
-`%%{init: {}}%% %%{init: {}}%%;B`, is printed on the next line.
+in `global` of a diagram with the id `;` it stays there. Where they have
+whitespace between them, as in `%%{init: {}}%% %%{init: {}}%%;%%{init: {}}%%`,
+the line that dropping the `;` leaves is a line of whitespace for mermaid.js: it
+is printed as one line, at the indentation of the statements, and the `;` line
+or the whitespace that ends the statement stays before it. A statement after the
+`;`, as in `%%{init: {}}%% %%{init: {}}%%;B`, is printed on the next line.
 
 Where a whitespace character ends the statement, at the end of its line or
 before a comment or a directive on its line, mermaid.js reads the next line
-without a `;` line, so none is needed. The `;` line is dropped at the top level.
-In a flow or in `global` it is an element of the container, as in
+without a `;` line, so none is needed. The `;` line is dropped at the top level,
+and in a flow or in `global` of a diagram without the id `;`. In a flow or in
+`global` of a diagram with the id `;` it is an element of the container, as in
 [Semicolons](#semicolons), and stays on a line of its own at the indentation of
 the statements.
 
@@ -6024,7 +6072,8 @@ statement after an erased click statement] [test: agentflow: U+2028 after a `;`
 on the line after an erased click statement, then a statement] [test: agentflow:
 a no-break space after a `;` on the line after an erased click statement, then a
 statement] [test: agentflow: a CRLF line of a `;` and the end of a flow after an
-erased click statement]
+erased click statement] [fixture:
+click-statements/erased-click-in-flow-with-trailing-whitespace-then-dropped-semicolon-line]
 
 Where the statement ends its line without whitespace, and an empty line stands
 before the `end` of a container, after the statement or after its line of only a

@@ -110,8 +110,9 @@ structural closer or terminator aligns with the statement.
 reason for the column of the continuation lines. Nested IR calls use their
 argument levels as described in [Long lines](#long-lines). Other written value
 columns, hidden interiors and the hidden forms of a retained prefix keep their
-own columns. Semicolon-protected segments start at one body step; their later
-lines keep their written columns because these belong to the protected text.
+own columns. Semicolon-protected segments start at one body step, and their
+later lines follow
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the first line
 that step, as Prettier prints the lines inside a block.
 
@@ -2091,8 +2092,10 @@ in `a = terminal("x"); %%{wrap}%% b = terminal("y");`, `%%{wrap}%%` is printed
 on a line between `a = terminal("x");` and `b = terminal("y");`. A directive
 that is not closed, or that stands with a comment, moves with the following
 unit: its right boundary stays touching or separated, while its left contact is
-broken. A protected line keeps its layout as written. Use one body step for
-ordinary standalone directives.
+broken. A protected line keeps its layout as written, but for the indentation of
+its later lines, which is that of
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends). Use one body
+step for ordinary standalone directives.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the depth of a
 standalone directive line inside the diagram body, as Prettier prints the lines
 inside a block. Do not format their contents as JSON or collect them before the
@@ -2188,8 +2191,9 @@ continues a statement after a comment at the end of a line
 not read this indentation. A form that follows the statement is not such a line.
 A line is indented so also where it starts with a directive or a comment; the
 lines inside one that holds a line break stay as written. A line inside a call
-is indented by the depth of the call, and a statement whose semicolons keep it
-as written also keeps the indentation of its lines.
+is indented by the depth of the call. The later lines of a statement that a `;`
+keeps as written are indented as
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends) says.
 
 [fixture: railroad/hidden-forms/continuation-directive-indented] [fixture:
 railroad/hidden-forms/continuation-block-comment-indented] [fixture:
@@ -2527,8 +2531,9 @@ without preventing structural call layout. Other semicolons protect their source
 segment through whole crossing values/trivia. Align each protected segment's
 first line to one body step, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for the lines
-inside a block; its later lines retain their written columns with no added
-indentation. Columns have no grammatical meaning on the first line.
+inside a block; its later lines follow
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends). Columns have
+no grammatical meaning on the first line.
 
 [fixture: railroad/long-lines/ir-semicolon-kept]
 
@@ -3116,7 +3121,7 @@ Output
 ```mmd
 railroad-abnf-beta
   r="first" ; content; protected
- "last";
+    "last";
 ```
 
 Input (escaped):
