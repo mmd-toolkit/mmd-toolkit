@@ -20347,7 +20347,18 @@ sequence/comments/hash-after-colon-touching-comment-kept]
 Where the formatter asks whether lines can be joined, it reads the joined line
 as it prints it: a U+2028 or U+2029 that stays, as inside a string or a text,
 ends what the rule reads, and one that is left out, as in the padding of a
-stereotype or in a gap that is printed as a space, does not.
+stereotype or in a gap that is printed as a space, does not. Where a document
+says that lines are joined with one space or with nothing, nothing is tried only
+where it does not make one word of two: the formatter writes a space between
+`sty` and `le` of two lines, so they never make `style`. A line break that
+stays, as beside a comment, inside a string or a label, after a `~` word, or
+before a `direction`, parts what is read.
+
+[test: er: words before U+2028 that only a space parts are joined] [test:
+xychart: words around U+2028 and a line break are joined] [fixture:
+er/multi-line-statements/type-and-name-joined] [fixture:
+er/multi-line-statements/break-after-a-tilde-word-kept] [fixture:
+flowchart/multi-line-statements/break-inside-a-label]
 
 [test: requirement: U+2028 inside the text of an accDescr block stays] [test:
 er: U+2028 inside the text of an accDescr block stays] [test: gantt: U+2028

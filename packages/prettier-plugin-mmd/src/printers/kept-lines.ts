@@ -23,7 +23,7 @@ import {
 } from "./agentflow-kept-lines.ts"
 import { agentflowLayouts } from "./agentflow.ts"
 import { agentflowStatements, keepsNameTerminator } from "./agentflow-layout.ts"
-import { keepsLineBreakBefore, type AtomLayout } from "./atoms.ts"
+import { keepsLineBreakBefore, type Atom, type AtomLayout } from "./atoms.ts"
 import { findBlockKeptLines } from "./block-kept-lines.ts"
 import { findContentStart, holdsVerbatimLine } from "./blocks.ts"
 import { c4StatementLines } from "./c4-kept-lines.ts"
@@ -6170,9 +6170,10 @@ function readStatementLines(
  * U+2028 or U+2029 ends, so a `;` can come to a line that matches the rule
  * while it did not on its own line, and the rule would ignore it, or the rule
  * can come to ignore another `;` of the line. The segments of the lines are
- * joined with one space and with nothing, whichever a layout prints between
- * them, and the `;` that the rule ignores in the joined line must be those
- * that it ignores in the segments on their own (see `readStatementLines`).
+ * joined with one space and with nothing (but see `jointBetween`), whichever a
+ * layout prints between them, and the `;` that the rule ignores in the joined
+ * line must be those that it ignores in the segments on their own (see
+ * `readStatementLines`).
  * This is the one decision about whether the line breaks of a statement can
  * go. `spaced` holds the offsets before which the printer prints a space that
  * the source does not hold, and `unspaced` those of the spaces and tabs that
@@ -6384,8 +6385,8 @@ export function findBreaksBesideTrivia(
  * - The line break before a line joins the lines before it only if the `;`
  *   that the line rule ignores in the joined line are those that it ignores in
  *   the lines on their own, with one space and with nothing between them (see
- *   `joiningChangesIgnoredSemicolon`). A line that does not join starts the
- *   next join.
+ *   `joiningChangesIgnoredSemicolon` and `jointBetween`). A line that does
+ *   not join starts the next join.
  * - The line break before the last line stays where a `;` decides the end of
  *   that line (see `findLinesEndedBySemicolon`).
  * - A line break stays next to a comment or a directive: only whitespace lies
@@ -6400,9 +6401,11 @@ export function findBreaksBesideTrivia(
  * The joined lines are read as they are printed: a U+2028 or U+2029 that the
  * printer leaves out (`printedSeparatorReader`), as one beside a joined line
  * break, ends no segment of them, and they hold the spaces that the printer
- * adds before the offsets of `spaced`. Lines on two sides of a line break that
- * stays for another reason, as one inside a string or beside a comment, are
- * never read as one line.
+ * adds before the offsets of `spaced`. `stayingBreaks` are those that another
+ * reason keeps (see `findKeptBreaks`): lines on two sides of one, of a line
+ * break inside a token, or of one beside a comment are never read as one line.
+ * The kept lines ask without them, since the breaks that a `~` word of an ER
+ * diagram keeps follow from the kept lines.
  *
  * These are the line breaks of `findKeptBreaks` without those that a `~` word
  * of an ER diagram keeps, which are decided after these.
@@ -6414,11 +6417,14 @@ function findKeptBreaksWithoutTildeWords(
   printsColonsSpaced = false,
   dropsEmptyLinesBefore?: ReadonlySet<number>,
   spaced?: ReadonlySet<number>,
+  stayingBreaks: readonly number[] = [],
+  printed?: readonly Atom[],
 ): Set<number> {
   if (!spansLines(source, start, end)) return new Set()
   // The breaks that stay whatever the `;` say are found first: lines on two
   // sides of one are never read as one line.
   const kept = findBreaksBesideTrivia(source, start, end, dropsEmptyLinesBefore)
+  for (const at of stayingBreaks) kept.add(at)
   const lines = readStatementLines(source, start, end, spaced)
   const last = lines.at(-1)!.breakBefore
   if (
@@ -6427,9 +6433,16 @@ function findKeptBreaksWithoutTildeWords(
       isBraceReadWithComment(source, end - 1))
   )
     kept.add(last)
+  // A line break inside a token stays in the printed text too, unless the
+  // printer writes something in its place, so no line is read across it.
   const separating = new Set(kept)
-  for (const { breakBefore } of lines.slice(1))
-    if (isInString(source, breakBefore!)) separating.add(breakBefore!)
+  for (const { breakBefore } of lines.slice(1)) {
+    if (
+      isInsideToken(source, breakBefore!) &&
+      (printed === undefined || isPrintedAsWritten(printed, breakBefore!))
+    )
+      separating.add(breakBefore!)
+  }
   // The line rule reads the printed line: with a space after every `:`, it
   // ignores no `;` of the joined line, so lines that hold none it ignores now
   // can be joined. So can lines that do not hold what the rule needs, in that
@@ -6502,18 +6515,31 @@ export function findKeptBreaks(
   printsColonsSpaced = false,
   dropsEmptyLinesBefore?: ReadonlySet<number>,
   spaced?: ReadonlySet<number>,
+  printed?: readonly Atom[],
 ): ReadonlySet<number> {
-  const kept = findKeptBreaksWithoutTildeWords(
+  return findKeptBreaksWithoutTildeWords(
     source,
     start,
     end,
     printsColonsSpaced,
     dropsEmptyLinesBefore,
     spaced,
+    [
+      ...findErTildeBreaks(source, start, end),
+      ...findDirectionTextBreaks(source, start, end),
+    ],
+    printed,
   )
-  for (const at of findErTildeBreaks(source, start, end)) kept.add(at)
-  for (const at of findDirectionTextBreaks(source, start, end)) kept.add(at)
-  return kept
+}
+
+/** Whether one of `atoms` prints the character at `offset` as written. */
+function isPrintedAsWritten(atoms: readonly Atom[], offset: number): boolean {
+  const atom = atoms[findFirstIndex(atoms, ({ end }) => end > offset)]
+  return (
+    atom !== undefined &&
+    atom.start <= offset &&
+    !atom.edits?.some(({ range }) => range[0] <= offset && offset < range[1])
+  )
 }
 
 /**
@@ -6917,9 +6943,26 @@ function copySegments(segments: readonly ReadableSegment[]): GrowingSegment[] {
 }
 
 /**
+ * What joins two texts that meet at a line break or at a left-out U+2028 or
+ * U+2029: `joint`, but a space where they meet in two characters of a word,
+ * since the printer never writes two words as one.
+ */
+function jointBetween(
+  before: string,
+  after: string,
+  joint: "" | " ",
+): "" | " " {
+  return joint === "" &&
+    isWordCharacter(before.at(-1)) &&
+    isWordCharacter(after[0])
+    ? " "
+    : joint
+}
+
+/**
  * Adds a line to `lines`: the last segment of `lines` and the first segment of
- * the line are joined by `joint`; an offset of -1 stands for the characters of
- * the joint, which the source does not hold.
+ * the line are joined by `joint` (see `jointBetween`); an offset of -1 stands
+ * for the characters of the joint, which the source does not hold.
  */
 function appendLine(
   lines: GrowingSegment[],
@@ -6932,9 +6975,10 @@ function appendLine(
     appendItems(lines, copySegments(line))
     return
   }
-  last.text += joint + next.text
+  const between = jointBetween(last.text, next.text, joint)
+  last.text += between + next.text
   last.separator = next.separator
-  if (joint === " ") last.offsets.push(-1)
+  if (between === " ") last.offsets.push(-1)
   appendItems(last.offsets, next.offsets)
   appendItems(lines, copySegments(line.slice(1)))
 }
@@ -7063,8 +7107,9 @@ function joinSegments(
   let text = ""
   const offsets: number[] = []
   for (const [index, segment] of segments.entries()) {
-    if (index > 0 && joint !== "") {
-      text += joint
+    const between = index === 0 ? "" : jointBetween(text, segment.text, joint)
+    if (between !== "") {
+      text += between
       offsets.push(-1)
     }
     text += segment.text

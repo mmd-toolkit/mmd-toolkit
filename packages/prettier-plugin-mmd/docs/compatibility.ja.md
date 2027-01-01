@@ -20499,6 +20499,17 @@ mermaid.js は、`style`、続いて空白をはさまずに `#` が後に続く
 規則が読む範囲の終わりになります。
 ステレオタイプの余白や、空白として印字する隙間のように落ちるものは、
 終わりになりません。
+行を空白 1 つか何も挟まずにつなぐ、と文書が述べる所で、
+何も挟まない形を調べるのは、2 つの語が 1 語にならない場合だけです。
+整形は別の行の `sty` と `le` の間に空白を置くので、`style` にはなりません。
+コメントの横、文字列やラベルの中、`~` の語の後、
+`direction` の前のように残る改行は、読む範囲を分けます。
+
+[test: er: words before U+2028 that only a space parts are joined]
+[test: xychart: words around U+2028 and a line break are joined]
+[fixture: er/multi-line-statements/type-and-name-joined]
+[fixture: er/multi-line-statements/break-after-a-tilde-word-kept]
+[fixture: flowchart/multi-line-statements/break-inside-a-label]
 
 [test: requirement: U+2028 inside the text of an accDescr block stays]
 [test: er: U+2028 inside the text of an accDescr block stays]
