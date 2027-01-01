@@ -6518,8 +6518,10 @@ pie/blank-lines/hidden-semicolon-before-final-paragraph-separator-comment]
 
 eventmodeling の図では、mermaid.js は `title`、`accTitle:`、`accDescr:`、
 `data`、`note` の行に次の文が続いても受け付けます。
-そのため、行の規則が無視する `;` やディレクティブの後の空白とタブは除きます。
-これらの文の形の直後の空白は残ります。
+そのため、これらの文も後の改行を必要としません。
+隠れた形、行の規則が無視する `;`、ディレクティブの後の空白とタブは、
+そこでは行末の空白であり、
+[規則 1](./printed-form.ja.md#1-記号の横の空白) が除きます。
 
 [fixture: eventmodeling/blank-lines/title-hidden-then-semicolon-and-space]
 [fixture: eventmodeling/blank-lines/data-hidden-then-semicolon-and-space]
@@ -6532,6 +6534,7 @@ eventmodeling の図では、mermaid.js は `title`、`accTitle:`、`accDescr:`�
 [fixture: eventmodeling/blank-lines/acc-descr-hidden-then-space]
 [fixture: eventmodeling/blank-lines/data-hidden-then-space]
 [fixture: eventmodeling/blank-lines/note-hidden-then-space]
+[fixture: eventmodeling/blank-lines/title-hidden-then-space-before-comment-line]
 
 ヘッダーの行にある文の後では、ほかの文と文の間と同じように空行を残します。
 eventmodeling の図の `title` と `accTitle:` の行の後でも残します。

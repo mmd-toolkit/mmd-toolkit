@@ -6473,9 +6473,10 @@ pie/blank-lines/hidden-semicolon-and-space-before-line-separator-comment] [test:
 pie/blank-lines/hidden-semicolon-and-space-before-paragraph-separator-comment]
 
 In an eventmodeling diagram, mermaid.js accepts the next statement on the line
-of a `title`, `accTitle:`, `accDescr:`, `data`, or `note` statement, so the
-spaces and tabs after an ignored `;` or directives are left out there. Those
-right after the form of such a statement stay.
+of a `title`, `accTitle:`, `accDescr:`, `data`, or `note` statement, so these
+need no line feed after them either. Spaces and tabs after a hidden form, an
+ignored `;`, or directives are whitespace at the end of a line there, which
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves out.
 
 [fixture: eventmodeling/blank-lines/title-hidden-then-semicolon-and-space]
 [fixture: eventmodeling/blank-lines/data-hidden-then-semicolon-and-space]
@@ -6487,7 +6488,8 @@ right after the form of such a statement stay.
 eventmodeling/blank-lines/acc-title-hidden-then-space] [fixture:
 eventmodeling/blank-lines/acc-descr-hidden-then-space] [fixture:
 eventmodeling/blank-lines/data-hidden-then-space] [fixture:
-eventmodeling/blank-lines/note-hidden-then-space]
+eventmodeling/blank-lines/note-hidden-then-space] [fixture:
+eventmodeling/blank-lines/title-hidden-then-space-before-comment-line]
 
 A blank line after a statement on the header line stays as it does between
 statements elsewhere, even after `title` and `accTitle:` in an eventmodeling
