@@ -21794,13 +21794,17 @@ space in place of the U+2029 it is rejected.
 
 [corpus fixture: sequence/ignored-semicolon-after-directive-5689c99a]
 
-After a `;` that the line rule ignores and a U+2028 or U+2029, the statements
-are formatted, and the gap that holds the character stays as written where a
-space in its place would change which `;` the rule ignores. At the end of a line
-the character is left out with the `;` beside it (see
+A line that holds a `;` that the line rule ignores and, after it, a U+2028 or
+U+2029 is printed as written: in a state diagram, `A   -->   B: style:#x;`,
+U+2028, and `;C   -->   D` keep their spaces. A sequence diagram formats the
+statements of such a line, and the gap that holds the character stays as written
+where a space in its place would change which `;` the rule ignores. At the end
+of a line the character is left out with the `;` beside it (see
 [Line separators](./sequence.md#line-separators)).
 
-[corpus fixture: sequence/ignored-semicolon-then-separator-line-1902f8c5]
+[test: a state line with a line separator after an ignored semicolon stays as
+written] [corpus fixture:
+sequence/ignored-semicolon-then-separator-line-1902f8c5]
 
 In an ER diagram, an entity on such a line that holds an attribute block over
 several lines is printed as a block, and the whitespace between the units of the
