@@ -203,6 +203,8 @@ and a data block written for `F` or for `G` reaches no flow, so its title is
 printed with one space.
 
 [fixture: containers/flow-title-runs-collapsed] [fixture:
+containers/flow-title-runs-outside-attribute-values-collapsed] [fixture:
+containers/flow-title-runs-generated-id-block-collapsed] [fixture:
 containers/flow-title-collapsed-runs-kept] [fixture:
 containers/flow-quoted-name-title-collapsed-runs-kept] [fixture:
 containers/flow-spaced-quoted-name-title-collapsed-runs-kept] [fixture:

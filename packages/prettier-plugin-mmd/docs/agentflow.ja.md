@@ -225,6 +225,8 @@ Markdown 文字列ではバッククォートの間の文字です。
 タイトルは空白 1 つで印字します。
 
 [fixture: containers/flow-title-runs-collapsed]
+[fixture: containers/flow-title-runs-outside-attribute-values-collapsed]
+[fixture: containers/flow-title-runs-generated-id-block-collapsed]
 [fixture: containers/flow-title-collapsed-runs-kept]
 [fixture: containers/flow-quoted-name-title-collapsed-runs-kept]
 [fixture: containers/flow-spaced-quoted-name-title-collapsed-runs-kept]
