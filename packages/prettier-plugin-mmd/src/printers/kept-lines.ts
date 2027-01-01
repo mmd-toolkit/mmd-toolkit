@@ -1881,20 +1881,25 @@ export function isAfterUnclosedDirective(
 }
 
 /**
- * Whether the U+2028 or U+2029 at `offset` can be what ends a directive that
- * is not closed, one in a comment or in a value included: mermaid.js removes
- * directives before it reads anything else, and one that is not closed runs
- * over line feeds up to such a character. A character that does must stay.
+ * Whether the U+2028 or U+2029 at `offset` ends a directive that is not
+ * closed, one in a comment or in a value included: the directive ends before
+ * it, with only other whitespace between them (common.md, Where a directive
+ * is). mermaid.js removes directives before it reads anything else, and without
+ * the character the directive runs on into what follows, so it must stay.
  */
 export function endsUnclosedDirective(source: Source, offset: number): boolean {
-  const opening = source.text.lastIndexOf("%%{", offset)
-  if (opening === -1) return false
-  const between = source.text.slice(opening, offset)
-  return (
-    !between.includes("}%%") &&
-    !between.includes("\u2028") &&
-    !between.includes("\u2029")
-  )
+  const { directives } = source.root
+  for (let position = offset; position > 0; position--) {
+    const directive =
+      directives[
+        findFirstIndex(directives, ({ range }) => range[1] >= position)
+      ]
+    if (directive?.range[1] === position) return !directive.closed
+    const character = source.text[position - 1]
+    // Another such character before this one ends the directive, or none does.
+    if (!isWhitespace(character) || isLineSeparator(character)) return false
+  }
+  return false
 }
 
 /**

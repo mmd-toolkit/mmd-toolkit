@@ -361,6 +361,7 @@ Prettier が関数本体の文を印字する形です。
 
 [test: info: a U+2028 that ends such a directive in a comment, in a description block]
 [test: info: a U+2028 that ends such a directive in the text of a description block]
+[test: info: a U+2028 after a `%%{` that starts no directive, in a description block]
 [test: accessibility blocks: info runs before an ignored semicolon that text follows]
 [test: accessibility blocks: info runs before an ignored semicolon in a text of two lines]
 [test: accessibility blocks: info runs before an ignored semicolon that only a directive follows]

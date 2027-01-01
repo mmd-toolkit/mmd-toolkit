@@ -9576,6 +9576,20 @@ describe("a line separator that ends a directive that is not closed", () => {
     )
   })
 
+  it("c4: a U+2028 that ends such a directive with one before its name", async () => {
+    await expectKept(
+      'C4Context\nPerson(a,"A") %% c\n%% d %%{\u2028x: {}\n\u2028%% e\n \nPerson(b,"B")\n',
+      'C4Context\n  Person(a, "A") %% c\n%% d %%{\u2028x: {}\n\u2028%% e\n \n  Person(b, "B")\n',
+    )
+  })
+
+  it("c4: a U+2028 that ends such a directive with one after its colon", async () => {
+    await expectKept(
+      'C4Context\nPerson(a,"A") %% c\n%% d %%{x:\u2028{}\n\u2028%% e\n \nPerson(b,"B")\n',
+      'C4Context\n  Person(a, "A") %% c\n%% d %%{x:\u2028{}\n\u2028%% e\n \n  Person(b, "B")\n',
+    )
+  })
+
   it("info: a U+2028 that ends such a directive in a comment, in a description block", async () => {
     await expectKept(
       "info\n%% d %%{x: {}\naccDescr {A\u2028B}\n",
@@ -9587,6 +9601,13 @@ describe("a line separator that ends a directive that is not closed", () => {
     await expectKept(
       "info\naccDescr {%%{x: {A\u2028B}\n",
       "info\n  accDescr {%%{x: {A\u2028B}\n",
+    )
+  })
+
+  it("info: a U+2028 after a `%%{` that starts no directive, in a description block", async () => {
+    await expectKept(
+      "info\n%% c %%{!x\naccDescr {A\u2028B}\n",
+      "info\n  %% c %%{!x\n  accDescr {\n    A\n    B\n  }\n",
     )
   })
 
