@@ -1998,9 +1998,9 @@ statements-one-per-line/end-comment-ignored-semicolon-trigger-in-other-statement
 statements-one-per-line/end-comment-own-trigger-trailing-whitespace-before-a-divider]
 
 This also holds when `%%{init: {}}%%` follows an entity-shaped end of a `#`
-comment, such as `end #12;`, or U+2028 follows it before an `and` divider;
-without an entity, `end #; %%{init: {}}%%` moves to its own line too, as
-`end # %%{init: {}}%%`. At the end of the text,
+comment, such as `end #12;`, or U+2028 follows it before an `and` divider.
+Without an entity, `end #; %%{init: {}}%%` moves to its own line too, with the
+`;` that the comment holds. At the end of the text,
 `accDescr {style:#x} end #12; %%{init: {}}%%` is printed `accDescr: style:#x`
 and `end #12 %%{init: {}}%%`.
 

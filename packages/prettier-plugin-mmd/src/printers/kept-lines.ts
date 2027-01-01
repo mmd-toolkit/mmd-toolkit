@@ -550,7 +550,7 @@ export function keepsLineTogether(source: Source, line: number): boolean {
  * give that reading: where a step before the line rule may read the line
  * otherwise without it (see `mayChangeEarlierSteps`), or where the line rule
  * would ignore a `;` of the lines so printed, as where `sty;le` becomes
- * `style`.
+ * `style`. A `;` of a `#` comment is not left out (see `staysWithHashComment`).
  */
 export function findSemicolonsToLeaveOutOnSplit(
   source: Source,
@@ -589,8 +589,9 @@ export function findSemicolonsToLeaveOutOnSplit(
     range: [from, to],
   } of edits)
     for (let offset = from; offset < to; offset++) edited.add(offset)
-  const leftOut = read.filter((offset) => !edited.has(offset))
-  if (leftOut.length === 0) return read
+  const dropped = read.filter((offset) => !staysWithHashComment(source, offset))
+  const leftOut = dropped.filter((offset) => !edited.has(offset))
+  if (leftOut.length === 0) return dropped
   const printed = findSemicolonsReadOtherwise(
     source,
     line,
@@ -609,7 +610,24 @@ export function findSemicolonsToLeaveOutOnSplit(
     printed.ignored.length > 0 ||
     printed.read.some((offset) => !expected.has(offset))
     ? undefined
-    : read
+    : dropped
+}
+
+/**
+ * Whether the `;` at `offset`, which the line rule reads once its line is
+ * broken, stays: it stands in a `#` comment or right after it, where it is a
+ * part of the comment on the broken line, unless it completes the start of the
+ * comment into an entity there (see `completesComment`).
+ */
+function staysWithHashComment(source: Source, offset: number): boolean {
+  const { comments } = source.root
+  const next = findFirstIndex(comments, ({ range }) => range[0] >= offset)
+  const comment = comments[next - 1]
+  return (
+    comment?.mark === "#" &&
+    offset <= comment.range[1] &&
+    !completesComment(source, offset)
+  )
 }
 
 /**
