@@ -124,10 +124,17 @@ function findStateJoinedLines(source: Source): ReadonlySet<number> {
   ])
 }
 
-/** The lines of a state diagram that are printed as written. */
-export function findStateVerbatimLines(source: Source): ReadonlySet<number> {
+/**
+ * The lines of a state diagram that are printed as written. A U+2028 or U+2029
+ * inside one of the `spaced` ranges, which is written as a space, keeps no
+ * line.
+ */
+export function findStateVerbatimLines(
+  source: Source,
+  spaced: readonly Range[] = [],
+): ReadonlySet<number> {
   return new Set([
-    ...findLineSeparatorLines(source),
+    ...findLineSeparatorLines(source, spaced),
     ...findLinesEndedBySemicolon(source),
     ...findLinesReadAsCommentsByOlderVersions(source, diagramOf(source).body),
   ])
@@ -173,7 +180,10 @@ export function findStatePercentDirectionLines(
  * whitespace follow is left out, and the comment line stands on a line of its
  * own (see `findSeparatorsBeforeLastComments`).
  */
-function findLineSeparatorLines(source: Source): ReadonlySet<number> {
+function findLineSeparatorLines(
+  source: Source,
+  spaced: readonly Range[] = [],
+): ReadonlySet<number> {
   const lines = new Set<number>()
   // The stretches of description blocks whose separators keep no line.
   const descriptionStretches: Range[] = []
@@ -210,7 +220,7 @@ function findLineSeparatorLines(source: Source): ReadonlySet<number> {
     if (opening !== undefined && closing !== undefined)
       descriptionStretches.push([opening.end, closing.start])
   })
-  const leftOut = findSeparatorsBeforeLastComments(source)
+  const leftOut = [...findSeparatorsBeforeLastComments(source), ...spaced]
   let reading: LineReading | undefined
   for (let offset = 0; offset < source.text.length; offset++) {
     const character = source.text[offset]

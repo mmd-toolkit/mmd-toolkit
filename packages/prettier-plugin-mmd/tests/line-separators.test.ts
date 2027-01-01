@@ -7126,7 +7126,7 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+2028 in a direction line after a directive and a line break before its value, in an ER diagram",
     "erDiagram\ndirection %%{x}%%\nLR\u2028[direction TB]\nA ||--o{ B : x\n",
-    "erDiagram\n  direction %%{x}%%\n    LR [direction TB]\n  A ||--o{ B : x\n",
+    "erDiagram\n  direction %%{x}%% LR\u2028[direction TB]\n  A ||--o{ B : x\n",
   ],
   [
     "U+2028 in a direction line after a U+2029, a directive, and a line break before its value, in an ER diagram",
@@ -7244,14 +7244,14 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     "erDiagram\n  direction LR [direction TB]\naccDescr { a } %% direction LR\n  A ||--o{ B : x\n",
   ],
   [
-    "ER: the line break after a directive and U+2028 in a %% direction statement",
+    "ER: a %% direction statement joined after a directive and U+2028",
     "erDiagram\naccDescr %%{b}%%\n{a} %% direction %%{c}%%\u2028\nTB\ndirection LR\n",
-    "erDiagram\n  accDescr %%{b}%%\n    { a } %% direction %%{c}%% \n    TB\n  direction LR\n",
+    "erDiagram\n  accDescr %%{b}%%: a\n  %% direction %%{c}%% TB\n  direction LR\n",
   ],
   [
-    "ER: a %% direction statement with a directive and U+2028 before its line break on the line of an empty attribute block",
+    "ER: a %% direction statement joined after a directive and U+2028 on the line of an empty attribute block",
     "erDiagram\nA {\n} %% direction %%{c}%%\u2028\nTB\n",
-    "erDiagram\n  A {\n  } %% direction %%{c}%% \n    TB\n",
+    "erDiagram\n  A {}\n  %% direction %%{c}%% TB\n",
   ],
   [
     "U+2028 between two attributes, before a `;` after the closing brace that a space would have the line rule ignore",
@@ -8549,7 +8549,7 @@ const requirementLineSeparatorExamples: readonly (readonly [
   [
     "requirement: U+2028 in a direction line after a directive and a line break before its value, in a requirement diagram",
     "requirementDiagram\ndirection %%{x}%%\nLR\u2028[direction TB]\nelement a {\n}\n",
-    "requirementDiagram\n  direction %%{x}%%\n    LR [direction TB]\n  element a {\n  }\n",
+    "requirementDiagram\n  direction %%{x}%% LR\u2028[direction TB]\n  element a {\n  }\n",
   ],
   [
     "requirement: U+2028 in a direction line after a U+2029, a directive, and a line break before its value, in a requirement diagram",
@@ -8592,9 +8592,9 @@ const requirementLineSeparatorExamples: readonly (readonly [
     "requirementDiagram\n  direction LR [direction TB]\naccDescr { a } %% direction LR\n  element a {\n  }\n",
   ],
   [
-    "requirement: the line break after a directive and U+2028 in a %% direction statement",
+    "requirement: a %% direction statement joined after a directive and U+2028",
     "requirementDiagram\naccDescr %%{b}%%\n{a} %% direction %%{c}%%\u2028\nTB\ndirection LR\n",
-    "requirementDiagram\n  accDescr %%{b}%%\n    { a } %% direction %%{c}%% \n    TB\n  direction LR\n",
+    "requirementDiagram\n  accDescr %%{b}%%: a\n  %% direction %%{c}%% TB\n  direction LR\n",
   ],
   [
     "U+2028 between an accessibility description that holds `direction` at the first column and a direction statement in a requirement diagram",
@@ -57790,9 +57790,9 @@ describe("a U+2028 or U+2029 beside a line break after a directive", () => {
       "requirementDiagram\n  requirement %%{x}%% r {\n    id: 1\n  }\n",
     ],
     [
-      "an er direction with the separator before the directive keeps its line break",
+      "an er direction with the separator before the directive joins the next line",
       "erDiagram\ndirection\u2029%%{x}%%\nLR\n",
-      "erDiagram\n  direction %%{x}%%\n    LR\n",
+      "erDiagram\n  direction %%{x}%% LR\n",
     ],
     [
       "an empty class body",
@@ -58107,17 +58107,27 @@ describe("a U+2028 or U+2029 beside a line break after a directive", () => {
     [
       "the class direction joins the line after a directive and a U+2028",
       "classDiagram\ndirection %%{x}%%\u2028\nTB\n",
-      "classDiagram\n  direction %%{x}%%\n    TB\n",
+      "classDiagram\n  direction %%{x}%%TB\n",
     ],
     [
       "the er direction joins the line after a directive and a U+2028",
       "erDiagram\ndirection %%{x}%%\u2028\nTB\n",
-      "erDiagram\n  direction %%{x}%% \n    TB\n",
+      "erDiagram\n  direction %%{x}%% TB\n",
     ],
     [
       "the state direction joins the line after a directive and a U+2028",
       "stateDiagram-v2\ndirection %%{x}%%\u2028\nTB\n",
-      "stateDiagram-v2\n  direction %%{x}%% \n    TB\n",
+      "stateDiagram-v2\n  direction %%{x}%%TB\n",
+    ],
+    [
+      "the state direction takes a space for a U+2028 before its directive",
+      "stateDiagram-v2\ndirection\u2028%%{x}%% LR\n",
+      "stateDiagram-v2\n  direction %%{x}%%LR\n",
+    ],
+    [
+      "the state direction takes a space for a U+2028 after its directive",
+      "stateDiagram-v2\ndirection %%{x}%%\u2028LR\n",
+      "stateDiagram-v2\n  direction %%{x}%%LR\n",
     ],
     [
       "a C4 accTitle joins the line after a directive and a U+2028",
@@ -58781,9 +58791,9 @@ describe("a direction line that starts with %% after another statement on its li
       "erDiagram\n  direction LR\u2028[direction TB] style a:#x;\n  accDescr {\n    a} %% direction TB\n  A ||--o{ B : x\n",
     ],
     [
-      "ER: keeps a direction line that starts with %% where the value of the line before stands on another line",
+      "ER: splits a direction line that starts with %% from its block once the value of the line before is joined",
       "erDiagram\ndirection %%{x}%%\nLR\u2028[direction TB]\naccDescr {\na} %% direction TB\nA ||--o{ B : x\n",
-      "erDiagram\n  direction %%{x}%%\n    LR [direction TB]\n  accDescr {\n    a} %% direction TB\n  A ||--o{ B : x\n",
+      "erDiagram\n  direction %%{x}%% LR [direction TB]\n  accDescr: a\n  %% direction TB\n  A ||--o{ B : x\n",
     ],
     [
       "ER: keeps a direction line that starts with %% where a space gives another value to the line before",
@@ -58791,9 +58801,9 @@ describe("a direction line that starts with %% after another statement on its li
       "erDiagram\n  direction LR [direction BT]\n  accDescr {\n    a} %% direction TB\n  A ||--o{ B : x\n",
     ],
     [
-      "ER: keeps a direction line that starts with %% that a line break beside a directive splits",
+      "ER: joins a direction line that starts with %% that a line break beside a directive splits",
       "erDiagram\ndirection LR\naccDescr {\na} %% direction %%{x}%%\nLR\nA ||--o{ B : x\n",
-      "erDiagram\n  direction LR\n  accDescr {\n    a} %% direction %%{x}%%\n    LR\n  A ||--o{ B : x\n",
+      "erDiagram\n  direction LR\n  accDescr: a\n  %% direction %%{x}%% LR\n  A ||--o{ B : x\n",
     ],
     [
       "ER: puts a direction line that starts with %% and holds a directive with a line break on a line of its own",
@@ -58801,9 +58811,9 @@ describe("a direction line that starts with %% after another statement on its li
       "erDiagram\n  direction LR\n  accDescr: a\n  %% direction %%{x\n  }%% LR\n  A ||--o{ B : x\n",
     ],
     [
-      "requirement: keeps a direction line that starts with %% that a line break beside a directive splits",
+      "requirement: joins a direction line that starts with %% that a line break beside a directive splits",
       "requirementDiagram\ndirection LR\naccDescr {\na} %% direction %%{x}%%\nLR\nelement a {\n}\n",
-      "requirementDiagram\n  direction LR\n  accDescr {\n    a} %% direction %%{x}%%\n    LR\n  element a {\n  }\n",
+      "requirementDiagram\n  direction LR\n  accDescr: a\n  %% direction %%{x}%% LR\n  element a {\n  }\n",
     ],
     [
       "requirement: puts a direction line that starts with %% and holds a directive with a line break on a line of its own",
@@ -59881,9 +59891,9 @@ const blockOpenings: readonly (readonly [string, string, string])[] = [
     "classDiagram\n  class A {\u2028%% c\n   +x\n  }\n",
   ],
   [
-    "state: the line break after a directive and U+2028 in a %% direction statement",
+    "state: a %% direction statement joined after a directive and U+2028",
     "stateDiagram-v2\naccDescr %%{b}%%\n{a} %% direction %%{c}%%\u2028\nTB\ndirection LR\n",
-    "stateDiagram-v2\n  accDescr %%{b}%%\n    { a } %% direction %%{c}%% \n    TB\n  direction LR\n",
+    "stateDiagram-v2\n  accDescr %%{b}%%: a\n  %% direction %%{c}%% TB\n  direction LR\n",
   ],
   [
     "state: keeps a %% direction statement over lines on a line with U+2028 after a description block",

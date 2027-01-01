@@ -1,10 +1,12 @@
-import type { Node, Token } from "@mmd-toolkit/ast"
+import type { Node, Range, Token } from "@mmd-toolkit/ast"
 import { forEachNode } from "./accessibility-form.ts"
 import { appendItems } from "./collections.ts"
 import { findTildeRun } from "./er-kept-lines.ts"
 import { asksSeparatorOfGap, keepsSeparatorOfLine } from "./gap.ts"
 import { isStyleStatement } from "./graph-kept-lines.ts"
 import {
+  directionValueGap,
+  findDirectionStatementOfValueGap,
   findLineFeedAfterDirective,
   isBlankBesideJoin,
   joinsWrittenDescriptionIntoDirectionLine,
@@ -18,7 +20,10 @@ import {
   isLineSeparator,
   isWhitespace,
 } from "./source.ts"
-import { findStateKeptLines } from "./state-kept-lines.ts"
+import {
+  findStateKeptLines,
+  findStateVerbatimLines,
+} from "./state-kept-lines.ts"
 import { findRewrittenBodyOpenings } from "./state-layout.ts"
 
 /**
@@ -116,7 +121,8 @@ function changesWrittenLine(source: Source, from: number, to: number): boolean {
  * indent the line after the line feed, and in a flowchart and an agentflow
  * diagram those before it too, outside the gaps that keep them
  * (docs/compatibility.md, Line breaks after a directive). A line of a state
- * diagram that is printed as written keeps all of its own.
+ * diagram that is printed as written keeps all of its own, where the
+ * separators of the value gaps of its direction statements keep no line.
  */
 function findSeparatorsBesideDirectives(source: Source): readonly number[] {
   const { type, range } = source.root.body
@@ -125,15 +131,27 @@ function findSeparatorsBesideDirectives(source: Source): readonly number[] {
     (token) => token.type !== "Directive",
   )
   // Found only for a flowchart or an agentflow diagram with such a gap.
-  let keptGaps: ReadonlySet<number> | undefined
+  let keptGaps: ReadonlySet<number> | undefined,
+    // The lines of a state diagram that are printed as written also with the
+    // value gaps of its direction lines written with spaces.
+    keptBesideDirections: ReadonlySet<number> | undefined
   const offsets: number[] = []
   for (let index = 1; index < tokens.length; index++) {
     const from = tokens[index - 1].range[1]
     const to = tokens[index].range[0]
     const trivia = findTriviaBetween(source, from, to)
     if (trivia.length === 0) continue
-    if (type === "StateDiagram" && holdsKeptLine(source, from, tokens[index]))
-      continue
+    if (type === "StateDiagram") {
+      let { verbatim } = findStateKeptLines(source)
+      if (findDirectionStatementOfValueGap(source, from, to) !== undefined) {
+        keptBesideDirections ??= findStateVerbatimLines(
+          source,
+          findDirectionValueGaps(source),
+        )
+        verbatim = keptBesideDirections
+      }
+      if (holdsKeptLine(source, verbatim, from, tokens[index])) continue
+    }
     if (
       type !== "FlowchartDiagram" &&
       asksSeparatorOfGap(source, from, to) &&
@@ -199,7 +217,12 @@ function readsSeparatorAsSpace(
       return (previous, next) =>
         opensBlock(previous, next)
           ? openings.has(next.range[0])
-          : !holdsKeptLine(source, previous.range[1], next)
+          : !holdsKeptLine(
+              source,
+              findStateKeptLines(source).verbatim,
+              previous.range[1],
+              next,
+            )
     case "ClassDeclaration":
     case "ErEntityStatement":
       return standsInEmptyBlock
@@ -233,12 +256,27 @@ function standsInEmptyBlock(previous: Token, next: Token): boolean {
   return previous.value === "{" && next.value === "}"
 }
 
+/** The value gaps of the direction statements of a state diagram. */
+function findDirectionValueGaps(source: Source): readonly Range[] {
+  const gaps: Range[] = []
+  forEachNode(source.root.body, (node) => {
+    if (node.type === "StateDirectionStatement")
+      gaps.push(directionValueGap(source, node))
+  })
+  return gaps
+}
+
 /**
- * Whether a line of a state diagram that is printed as written reaches into the
- * gap from `from` to the token `next`. The line of a `}` is never printed so.
+ * Whether one of the `verbatim` lines of a state diagram, those printed as
+ * written, reaches into the gap from `from` to the token `next`. The line of a
+ * `}` is never printed so.
  */
-function holdsKeptLine(source: Source, from: number, next: Token): boolean {
-  const { verbatim } = findStateKeptLines(source)
+function holdsKeptLine(
+  source: Source,
+  verbatim: ReadonlySet<number>,
+  from: number,
+  next: Token,
+): boolean {
   const lastLine = lineStartOf(source, next.range[0])
   let line =
     next.value === "}" && lastLine > from

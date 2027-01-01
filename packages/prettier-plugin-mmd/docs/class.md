@@ -2857,6 +2857,7 @@ usual continuation indentation, without spaces or tabs at their ends. So
 `direction LR direction TB` gives the direction `TB`, while `TB direction LR` on
 the later line is joined.
 
+[fixture: direction-lines/value-after-a-directive-before-an-earlier-value-kept]
 [fixture: multi-line-statements/direction-value-before-one-tried-first-kept]
 [fixture: multi-line-statements/direction-value-before-one-tried-later-joined]
 [fixture: multi-line-statements/direction-value-before-the-same-value-joined]
@@ -2961,7 +2962,7 @@ multi-line-statements/direction-value-before-a-split-one-before-a-whole-one-join
 [fixture: multi-line-statements/percent-direction-value-before-a-split-one-kept]
 
 A line break next to a comment or a directive stays, except a line break after a
-directive that ends a line, other than on a direction line (see
+directive that ends a line, where no direction line keeps it (see
 [Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)),
 while structural continuations and intervening trivia stand one level deeper.
 After a directive that is not closed, the line breaks and the indentation that

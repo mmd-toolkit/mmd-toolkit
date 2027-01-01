@@ -722,11 +722,11 @@ stateDiagram-v2
 そのような文は、次の 2 つのときに前の文の行に残し、
 その行の文はまとめて残します。
 1 つは文の中にコメント行があるときと、`direction` と値の間の改行が残るときで、
-そこにあるディレクティブのすぐ後か、空白とタブを挟んだ後の改行がその例です。
+行の規則が無視する `;` より後のディレクティブに続く改行がその例です。
 このとき 1 行目がコメントになると、後の文字が取り残されます。
 ディレクティブの中の改行は数えません。
 mermaid.js がディレクティブをコメント行より先に取り除くためです。
-残らない改行は、文を単独の行に移すときも、空白で印字し、
+残らない改行は、文を単独の行に移すときも、ほかの方向の行と同じようにつなぎ、
 そこにあるディレクティブは書かれたまま残します。
 もう 1 つは、図で最後の方向の文であり、それがないと方向が変わるときです。
 複合状態の本体にそのような文はありません。
@@ -742,18 +742,19 @@ mermaid.js は `%%{` で始まるコメント行を取り除きません。
 [fixture: statements-one-per-line/percent-direction-after-block-text-kept]
 [fixture: statements-one-per-line/percent-direction-after-note-kept]
 [fixture: statements-one-per-line/percent-direction-over-lines-kept]
-[fixture: statements-one-per-line/percent-direction-line-break-beside-a-directive-kept]
+[fixture: statements-one-per-line/percent-direction-line-break-beside-a-directive-joined]
 [fixture: statements-one-per-line/percent-direction-last-of-two-kept]
 [fixture: statements-one-per-line/percent-direction-already-given-split]
 [fixture: statements-one-per-line/percent-direction-default-split]
 [fixture: statements-one-per-line/percent-direction-before-later-direction-split]
 [fixture: statements-one-per-line/percent-direction-directive-over-lines-split]
 [fixture: statements-one-per-line/percent-direction-over-lines-after-a-description-block]
-[fixture: statements-one-per-line/percent-direction-with-a-directive-at-a-line-break-after-a-description-block-kept]
+[fixture:
+statements-one-per-line/percent-direction-with-an-ignored-semicolon-and-a-directive-at-a-line-break-kept]
+[fixture: statements-one-per-line/percent-direction-with-a-directive-at-a-line-break-after-a-description-block-joined]
 [fixture: statements-one-per-line/percent-brace-direction-split]
 [test: state: keeps a direction line that starts with %% on the line of an empty block with U+2028]
-[test: state: the line break after a directive and U+2028 in a %% direction
-statement]
+[test: state: a %% direction statement joined after a directive and U+2028]
 [test: state: keeps a %% direction statement over lines on a line with U+2028 after a description block]
 [fixture: statements-one-per-line/percent-direction-before-a-direction-after-an-empty-block-kept]
 [fixture: statements-one-per-line/percent-direction-before-a-direction-after-block-text-kept]
@@ -3329,6 +3330,8 @@ mermaid.js は `TB`、`BT`、`RL`、`LR` をこの順に、大文字と小文字
 `LR --> C` が方向の文のテキストとして取り込まれ、遷移が失われます。
 `TD` は state の方向ではないので、後の行が `LR direction TD` なら結合します。
 
+[fixture:
+multi-line-statements/direction-value-after-a-directive-before-an-earlier-value-kept]
 [fixture: multi-line-statements/direction-value-before-one-tried-first-kept]
 [fixture: multi-line-statements/direction-value-before-direction-bt-kept]
 [fixture: multi-line-statements/direction-value-before-direction-rl-kept]
@@ -3442,7 +3445,8 @@ mermaid.js が行を読む前にディレクティブを取り除くので、数
 
 コメントか、行の始めのディレクティブを含む文は改行を残し、
 構造の続きの行と間の注釈を 1 段深く置きます。
-行の終わりのディレクティブの後の改行は、方向の行を除いてつなぎます。
+行の終わりのディレクティブの後の改行は、
+上で述べた方向の行が残す所を除いてつなぎます。
 詳しくは
 [ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
 を参照してください。
@@ -3692,6 +3696,9 @@ U+2029 のどれも持たない `#` コメントのときと、
 その文字が `:`、`:::`、`[`、`"` の前にあるときは、行のほかの隙間を、
 ほかの行と同じに印字します。
 `A`、U+2028、`: b`、U+2028、`: c` は、`A: b`、U+2028、`: c` と印字します。
+`direction` と値の間の、閉じたディレクティブの横の U+2028 と U+2029 は、
+空白で印字します（詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)）。
 それ以外の所にあるときは、その文字を含む行を書かれたまま残します。
 ただし、その行の別名の 2 つ目の説明は、ほかの行と同じく、
 先頭の空白と行末の空白を除きます（[別名](#別名)を参照）。
@@ -3700,6 +3707,8 @@ U+2028 の後の空白 2 つを除いて印字します。
 U+2028 とその前の空白 2 つは残します。
 区切り文字を除くと、状態の説明が Db で変わり、状態の描画も変わります。
 
+[test: the state direction takes a space for a U+2028 before its directive]
+[test: the state direction takes a space for a U+2028 after its directive]
 [test: U+2028 before a colon of a state is a space, and one before a colon in the text after it stays]
 [test: U+2028 before a word in the text of a state keeps the U+2028 before its colon]
 [test: U+2028 before a colon in a comment after the text of a state stays]
@@ -4140,7 +4149,9 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
 - 空白でキーワードになる id に接した矢印と `:`。
 
 - U+2028 か U+2029 を含む行。
-  ただし、空白とタブと同じに印字する隙間、`{}` に詰める空の説明ブロックの中、
+  ただし、空白とタブと同じに印字する隙間、
+  `direction` と値の間のディレクティブの横の隙間、
+  `{}` に詰める空の説明ブロックの中、
   テキストを持つ閉じた `accDescr` のブロックの、
   `{` の前と波かっこの中は除きます。
   詳しくは[行区切り文字](#行区切り文字)を参照してください。

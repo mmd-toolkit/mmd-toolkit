@@ -682,25 +682,26 @@ A direction statement whose text before `direction` starts with `%%`, as the
 does, is a comment at the start of a line, which mermaid.js removes. Such a
 statement stays on the line of the statement before it, and that line keeps its
 statements together, in two cases: where a comment line stands in it, or a line
-break between `direction` and the value stays, as one that follows a directive
-there, directly or after spaces and tabs, since what follows would stay behind
-where the first line is a comment, and where it is the last direction statement
-of the diagram and the direction would change without it. A line break inside a
-directive does not count for the first case, since mermaid.js removes the
-directive before the comment line. A line break between `direction` and the
-value that does not stay is printed as a space, with the directives there as
-written, also where the statement goes to a line of its own. The body of a
-composite state holds no such statement, since mermaid.js reads `%%` there as
-the start of a comment. Elsewhere this rule keeps nothing, and a statement that
-no other rule keeps goes to a line of its own, which draws the same. mermaid.js
-removes no comment line that starts with `%%{`, so a text that still starts so
-once its directives are removed, as `%%{ }%%` does, keeps nothing together.
+break between `direction` and the value stays, as one does that follows a
+directive which stands after a `;` that the line rule ignores, since what
+follows would stay behind where the first line is a comment, and where it is the
+last direction statement of the diagram and the direction would change without
+it. A line break inside a directive does not count for the first case, since
+mermaid.js removes the directive before the comment line. A line break between
+`direction` and the value that does not stay is joined as on any direction line,
+with the directives there as written, also where the statement goes to a line of
+its own. The body of a composite state holds no such statement, since mermaid.js
+reads `%%` there as the start of a comment. Elsewhere this rule keeps nothing,
+and a statement that no other rule keeps goes to a line of its own, which draws
+the same. mermaid.js removes no comment line that starts with `%%{`, so a text
+that still starts so once its directives are removed, as `%%{ }%%` does, keeps
+nothing together.
 
 [fixture: statements-one-per-line/percent-direction-after-empty-block-kept]
 [fixture: statements-one-per-line/percent-direction-after-block-text-kept]
 [fixture: statements-one-per-line/percent-direction-after-note-kept] [fixture:
 statements-one-per-line/percent-direction-over-lines-kept] [fixture:
-statements-one-per-line/percent-direction-line-break-beside-a-directive-kept]
+statements-one-per-line/percent-direction-line-break-beside-a-directive-joined]
 [fixture: statements-one-per-line/percent-direction-last-of-two-kept] [fixture:
 statements-one-per-line/percent-direction-already-given-split] [fixture:
 statements-one-per-line/percent-direction-default-split] [fixture:
@@ -709,12 +710,14 @@ statements-one-per-line/percent-direction-before-later-direction-split]
 [fixture:
 statements-one-per-line/percent-direction-over-lines-after-a-description-block]
 [fixture:
-statements-one-per-line/percent-direction-with-a-directive-at-a-line-break-after-a-description-block-kept]
+statements-one-per-line/percent-direction-with-an-ignored-semicolon-and-a-directive-at-a-line-break-kept]
+[fixture:
+statements-one-per-line/percent-direction-with-a-directive-at-a-line-break-after-a-description-block-joined]
 [fixture: statements-one-per-line/percent-brace-direction-split] [test: state:
 keeps a direction line that starts with %% on the line of an empty block with
-U+2028] [test: state: the line break after a directive and U+2028 in a %%
-direction statement] [test: state: keeps a %% direction statement over lines on
-a line with U+2028 after a description block] [fixture:
+U+2028] [test: state: a %% direction statement joined after a directive and
+U+2028] [test: state: keeps a %% direction statement over lines on a line with
+U+2028 after a description block] [fixture:
 statements-one-per-line/percent-direction-before-a-direction-after-an-empty-block-kept]
 [fixture:
 statements-one-per-line/percent-direction-before-a-direction-after-block-text-kept]
@@ -3060,6 +3063,8 @@ is `LR --> C`, the joined line would take `LR --> C` as text of the direction
 statement, and the transition would be lost. `TD` is not a state direction, so
 `LR direction TD` on the later line is joined.
 
+[fixture:
+multi-line-statements/direction-value-after-a-directive-before-an-earlier-value-kept]
 [fixture: multi-line-statements/direction-value-before-one-tried-first-kept]
 [fixture: multi-line-statements/direction-value-before-direction-bt-kept]
 [fixture: multi-line-statements/direction-value-before-direction-rl-kept]
@@ -3197,7 +3202,7 @@ multi-line-statements/classdef-takes-next-line]
 
 A statement with a comment, or a directive that starts a line, keeps its line
 breaks, while a line break after a directive that ends a line is joined, except
-on a direction line (see
+where a direction line keeps it, as said above (see
 [Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive));
 structural continuations and intervening trivia stand one level deeper.
 [Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
@@ -3452,14 +3457,19 @@ comment line after it]
 A U+2028 or U+2029 inside a token, a comment, or a directive stays. Where it
 stands before a `:`, a `:::`, a `[`, or a `"`, the other gaps of its line are
 printed as on other lines: `A`, U+2028, `: b`, U+2028, and `: c` is printed
-`A: b`, U+2028, and `: c`. Elsewhere the line that holds it is kept as written,
-except that the second description of an alias on it loses the whitespace at its
-start and at the end of the line as on other lines (see [Aliases](#aliases)):
+`A: b`, U+2028, and `: c`. One beside a closed directive between `direction` and
+its value is printed as a space, as
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)
+says. Elsewhere the line that holds it is kept as written, except that the
+second description of an alias on it loses the whitespace at its start and at
+the end of the line as on other lines (see [Aliases](#aliases)):
 `state "d" as A : x`, two spaces, U+2028, and two spaces is printed without the
 two spaces after the U+2028. The U+2028 and the two spaces before it stay:
 removing the separator changes the description that the Db holds for the state,
 and the drawing of the state changes with it.
 
+[test: the state direction takes a space for a U+2028 before its directive]
+[test: the state direction takes a space for a U+2028 after its directive]
 [test: U+2028 before a colon of a state is a space, and one before a colon in
 the text after it stays] [test: U+2028 before a word in the text of a state
 keeps the U+2028 before its colon] [test: U+2028 before a colon in a comment
@@ -3860,9 +3870,10 @@ diagram or the input would be rejected:
 - an arrow and a `:` touching an id that a space would make a keyword;
 
 - a line that holds U+2028 or U+2029, but for the gaps that are printed as
-  spaces and tabs are, the inside of an empty description block that is printed
-  `{}`, and, in a closed `accDescr` block that holds a text, the gap before the
-  `{` and the inside of the braces (see [Line separators](#line-separators));
+  spaces and tabs are, the gap beside a directive between `direction` and its
+  value, the inside of an empty description block that is printed `{}`, and, in
+  a closed `accDescr` block that holds a text, the gap before the `{` and the
+  inside of the braces (see [Line separators](#line-separators));
 
 - a statement protected by a semicolon line or a joining comment region, apart
   from the part of a block's opening line that

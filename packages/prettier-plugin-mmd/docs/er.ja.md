@@ -1566,11 +1566,11 @@ mermaid.js が取り除きます。
 そのような文は、次の 2 つのときに前の文の行に残し、
 その行の文はまとめて残します。
 1 つは文の中にコメント行があるときと、`direction` と値の間の改行が残るときで、
-そこにあるディレクティブのすぐ後か、空白とタブを挟んだ後の改行がその例です。
+行の規則が無視する `;` より後のディレクティブに続く改行がその例です。
 このとき 1 行目がコメントになると、後の文字が取り残されます。
 ディレクティブの中の改行は数えません。
 mermaid.js がディレクティブをコメント行より先に取り除くためです。
-残らない改行は、文を単独の行に移すときも、空白で印字し、
+残らない改行は、文を単独の行に移すときも、ほかの方向の行と同じようにつなぎ、
 そこにあるディレクティブは書かれたまま残します。
 もう 1 つは図や subgraph の最後の方向の文で、それがないと方向が変わるときです。
 方向が変わらないのは、前にある文のうち文として残る最後の方向の文が、
@@ -1620,9 +1620,9 @@ mermaid.js は `%%{` で始まるコメント行を取り除きません。
 [test: ER: puts a direction line that starts with %% on a line of its own where a space gives its value to the line before whose value stands after a line break]
 [test: ER: keeps a direction line that starts with %% where a word follows the U+2028 of the line before]
 [test: ER: keeps a direction line that starts with %% where an ignored `;` keeps the U+2028 of the line before]
-[test: ER: keeps a direction line that starts with %% where the value of the line before stands on another line]
+[test: ER: splits a direction line that starts with %% from its block once the value of the line before is joined]
 [test: ER: keeps a direction line that starts with %% where a space gives another value to the line before]
-[test: ER: keeps a direction line that starts with %% that a line break beside a directive splits]
+[test: ER: joins a direction line that starts with %% that a line break beside a directive splits]
 [test: ER: puts a direction line that starts with %% and holds a directive with a line break on a line of its own]
 [test: ER: keeps a direction line that starts with %% where the line before is printed as written]
 [test: ER: keeps a direction line that starts with %% that a comment line after its value splits]
@@ -1641,12 +1641,12 @@ statements-one-per-line/percent-direction-over-lines-after-an-attribute-block-wi
 statements-one-per-line/percent-direction-over-lines-after-an-attribute-block-with-a-directive-before-an-empty-block]
 [test: ER: finds the direction lines where a description with U+2028 follows an empty block with a directive]
 [fixture: statements-one-per-line/percent-direction-over-lines-that-gives-the-direction-after-a-description-block-kept]
-[fixture: statements-one-per-line/percent-direction-with-a-directive-at-a-line-break-after-a-description-block-kept]
+[fixture:
+statements-one-per-line/percent-direction-with-an-ignored-semicolon-and-a-directive-at-a-line-break-kept]
+[fixture: statements-one-per-line/percent-direction-with-a-directive-at-a-line-break-after-a-description-block-joined]
 [fixture: statements-one-per-line/percent-direction-directive-between-its-words-after-a-description-block-split]
-[test: ER: the line break after a directive and U+2028 in a %% direction
-statement]
-[test: ER: a %% direction statement with a directive and U+2028 before its line
-break on the line of an empty attribute block]
+[test: ER: a %% direction statement joined after a directive and U+2028]
+[test: ER: a %% direction statement joined after a directive and U+2028 on the line of an empty attribute block]
 [fixture: statements-one-per-line/percent-direction-after-a-description-block-and-a-quoted-name-split]
 [fixture: statements-one-per-line/percent-direction-over-lines-in-a-diagram-with-a-tilde-word]
 [fixture: statements-one-per-line/percent-direction-over-lines-after-a-tilde-word-on-a-line-with-a-semicolon-kept]
@@ -2589,6 +2589,8 @@ mermaid.js は行を読む前にディレクティブを取り除くためです
 `direction LR direction TB` の向きが `TB` になるからです。
 後の行が `TB direction LR` なら 1 行につなぎます。
 
+[fixture:
+direction/directive-before-an-earlier-value-kept]
 [fixture: direction/value-before-one-tried-first-kept]
 [fixture: direction/value-before-one-tried-later-joined]
 [fixture: direction/values-before-ones-tried-first-in-subgraphs-kept]
@@ -2679,7 +2681,8 @@ mermaid.js が行の最後の `direction` を取るからです。
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)は、
 Prettier にない種類の隙間を、ほかの図がその隙間に印字する形にします。
 [sequence](./sequence.ja.md#複数行の文) が、その改行を残します。
-行の終わりのディレクティブの後の改行も残します。
+行の終わりのディレクティブの後の改行は、上の決まりが残さない所ではつなぎます。
+`direction %%{x}%%`、改行、`LR` は、`direction %%{x}%% LR` と印字します。
 詳しくは
 [ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
 を参照してください。
@@ -2690,7 +2693,7 @@ U+2028 か U+2029 の後のコメント行がつなぐ行は、書かれたま�
 
 [fixture: direction/directive-and-comment-line-kept]
 [fixture: direction/comment-and-empty-line-kept]
-[fixture: direction/directive-at-line-end-kept]
+[fixture: direction/directive-at-line-end-joined]
 [test: an empty line after a comment line after U+2028 after direction, and the rest of the statement on the next line]
 [test: an empty line after a comment line after U+2029 after direction, and the rest of the statement on the next line]
 
@@ -4762,7 +4765,7 @@ U+2028、U+2029 です（[行区切り文字](#行区切り文字)を参照）�
 
 コメント行か、行の始めのディレクティブがある文は改行を残し、
 構造の続きの行と間の注釈を 1 段深く置きます。
-行の終わりのディレクティブの後の改行は、方向の行と、
+行の終わりのディレクティブの後の改行は、方向の行が残す所と、
 上の `~` の語が越えて伸びる所を除いて、つなぎます。
 詳しくは [方向](#方向) と
 [ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)

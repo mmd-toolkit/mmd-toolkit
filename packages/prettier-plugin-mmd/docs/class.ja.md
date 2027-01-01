@@ -3103,6 +3103,8 @@ mermaid.js は `TB`、`BT`、`RL`、`LR` の順に大文字だけを試し、
 `direction LR direction TB` の向きが `TB` になるからです。
 後の行が `TB direction LR` なら 1 行につなぎます。
 
+[fixture:
+direction-lines/value-after-a-directive-before-an-earlier-value-kept]
 [fixture: multi-line-statements/direction-value-before-one-tried-first-kept]
 [fixture: multi-line-statements/direction-value-before-one-tried-later-joined]
 [fixture: multi-line-statements/direction-value-before-the-same-value-joined]
@@ -3178,7 +3180,8 @@ mermaid.js が行の最後の `direction` を取るからです。
 
 コメントかディレクティブの隣の改行は残し、
 構造の続きの行と間の注釈を 1 段深く置きます。
-ただし、行の終わりのディレクティブの後の改行は、方向の行を除いてつなぎます。
+ただし、行の終わりのディレクティブの後の改行は、
+方向の行が残す所を除いてつなぎます。
 詳しくは
 [ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
 を参照してください。

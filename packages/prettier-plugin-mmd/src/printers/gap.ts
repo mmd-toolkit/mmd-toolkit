@@ -3584,18 +3584,56 @@ export function keepsSeparatorOfLine(
     const next = findStatementBefore(body, end + 1)
     ownEnd = Math.max(ownEnd, findOwnEnd(source, next, body))
   }
-  const kept = findSemicolonLines(source)
-  for (
-    let line = lineStartOf(source, from);
-    line < ownEnd;
-    line = lineEndOf(source, line) + 1
-  ) {
-    if (kept.has(line)) return diagramReadsBySegment(source)
+  const read = readStatementText(source, from, ownEnd)
+  if (read.holdsKeptLine) return diagramReadsBySegment(source)
+  return holdsPercentBrace(source, from, offset) || read.holdsLineRuleText
+}
+
+/** What `keepsSeparatorOfLine` reads of the whole of a statement. */
+interface StatementText {
+  /** Whether a line of it is kept together for a `;`. */
+  readonly holdsKeptLine: boolean
+  /** Whether it holds what the line rule reads (see `holdsLineRuleText`). */
+  readonly holdsLineRuleText: boolean
+}
+
+/** What `readStatementText` read, by the ends of each statement of a source. */
+const statementTexts = new WeakMap<Source, Map<string, StatementText>>()
+
+/**
+ * Reads the statement from `from` to `to` once: it is asked for each gap of
+ * the statement, and reading it for each takes time in the square of their
+ * number.
+ */
+function readStatementText(
+  source: Source,
+  from: number,
+  to: number,
+): StatementText {
+  let texts = statementTexts.get(source)
+  if (texts === undefined) {
+    texts = new Map()
+    statementTexts.set(source, texts)
   }
-  return (
-    holdsPercentBrace(source, from, offset) ||
-    holdsLineRuleText(source, from, ownEnd)
-  )
+  const key = `${from} ${to}`
+  let read = texts.get(key)
+  if (read === undefined) {
+    const kept = findSemicolonLines(source)
+    let holdsKeptLine = false
+    for (
+      let line = lineStartOf(source, from);
+      line < to && !holdsKeptLine;
+      line = lineEndOf(source, line) + 1
+    ) {
+      holdsKeptLine = kept.has(line)
+    }
+    read = {
+      holdsKeptLine,
+      holdsLineRuleText: holdsLineRuleText(source, from, to),
+    }
+    texts.set(key, read)
+  }
+  return read
 }
 
 /**
@@ -3641,6 +3679,9 @@ function diagramReadsBySegment(source: Source): boolean {
   return holds
 }
 
+/** Where each `%%}%%` of a source starts, found once. */
+const percentBraceStarts = new WeakMap<Source, readonly number[]>()
+
 /**
  * Whether a `%%}%%` stands in `[from, to)`. mermaid.js removes its `%%` with
  * the rest of the line before it reads the directives, up to a U+2028 or
@@ -3648,7 +3689,21 @@ function diagramReadsBySegment(source: Source): boolean {
  * since formatting drops a line of `;`.
  */
 function holdsPercentBrace(source: Source, from: number, to: number): boolean {
-  return source.text.slice(from, to).includes("%%}%%")
+  let starts = percentBraceStarts.get(source)
+  if (starts === undefined) {
+    const found: number[] = []
+    for (
+      let at = source.text.indexOf("%%}%%");
+      at !== -1;
+      at = source.text.indexOf("%%}%%", at + 1)
+    ) {
+      found.push(at)
+    }
+    starts = found
+    percentBraceStarts.set(source, starts)
+  }
+  const index = findFirstIndex(starts, (at) => at >= from)
+  return index < starts.length && starts[index] + "%%}%%".length <= to
 }
 
 /**

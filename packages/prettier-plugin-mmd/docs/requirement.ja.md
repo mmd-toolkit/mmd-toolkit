@@ -1370,6 +1370,8 @@ Prettier は `return  x` を `return x;` と印字します。
 `direction LR direction TB` の向きが `TB` になるからです。
 後の行が `TB direction LR` なら 1 行につなぎます。
 
+[fixture:
+direction/directive-before-an-earlier-value-kept]
 [fixture: direction/value-before-one-tried-first-kept]
 [fixture: direction/value-before-one-tried-later-joined]
 [fixture: direction/value-before-one-tried-first-on-a-later-line-kept]
@@ -1457,7 +1459,8 @@ mermaid.js が行の最後の `direction` を取るからです。
 コメントか、
 `direction` の行より後の行の始めに立つディレクティブを含む方向の行は、
 改行を残し、構造の続きの行を 1 段深く置きます。
-行の終わりのディレクティブの後の改行も残します。
+行の終わりのディレクティブの後の改行は、上の決まりが残さない所ではつなぎます。
+`direction %%{x}%%`、改行、`LR` は、`direction %%{x}%% LR` と印字します。
 詳しくは
 [ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
 を参照してください。
@@ -1471,7 +1474,7 @@ U+2028 か U+2029 の後のコメント行がつなぐ行は、書かれたま�
 
 [fixture: direction/directive-and-comment-line-kept]
 [fixture: direction/value-on-next-line-after-directive-before-direction-joined]
-[fixture: direction/directive-at-line-end-kept]
+[fixture: direction/directive-at-line-end-joined]
 [fixture: direction/value-on-next-line-before-directive-joined]
 [fixture: direction/directive-at-the-start-of-the-value-line-kept]
 [test: U+2028 and a comment line between direction and its value]
@@ -1775,11 +1778,11 @@ mermaid.js が取り除きます。
 そのような文は、次の 2 つのときに前の文の行に残し、
 その行の文はまとめて残します。
 1 つは文の中にコメント行があるときと、`direction` と値の間の改行が残るときで、
-そこにあるディレクティブのすぐ後か、空白とタブを挟んだ後の改行がその例です。
+行の規則が無視する `;` より後のディレクティブに続く改行がその例です。
 このとき 1 行目がコメントになると、後の文字が取り残されます。
 ディレクティブの中の改行は数えません。
 mermaid.js がディレクティブをコメント行より先に取り除くためです。
-残らない改行は、文を単独の行に移すときも、空白で印字し、
+残らない改行は、文を単独の行に移すときも、ほかの方向の行と同じようにつなぎ、
 そこにあるディレクティブは書かれたまま残します。
 もう 1 つは図の最後の方向の文で、それがないと方向が変わるときです。
 方向が変わらないのは、前にある文のうち文として残る最後の方向の文が、
@@ -1829,18 +1832,19 @@ mermaid.js は `%%{` で始まるコメント行を取り除きません。
 [test: requirement: keeps the last direction line where an earlier one stays by a `;`]
 [test: requirement: puts a direction line on a line of its own where an earlier one that stays gives the same direction]
 [test: requirement: puts a direction line that starts with %% on a line of its own where a space gives its value to the line before]
-[test: requirement: keeps a direction line that starts with %% that a line break beside a directive splits]
+[test: requirement: joins a direction line that starts with %% that a line break beside a directive splits]
 [test: requirement: puts a direction line that starts with %% and holds a directive with a line break on a line of its own]
 [test: requirement: keeps a direction line that starts with %% where the line before is printed as written]
 [test: requirement: keeps a direction line that starts with %% that a comment line after its value splits]
 [test: requirement: keeps a direction line that starts with %% where a comment joins the line of the value before]
 [fixture: statements-one-per-line/percent-direction-directive-over-lines-split]
 [fixture: statements-one-per-line/percent-direction-over-lines-after-a-description-block]
-[fixture: statements-one-per-line/percent-direction-with-a-directive-at-a-line-break-after-a-description-block-kept]
+[fixture:
+statements-one-per-line/percent-direction-with-an-ignored-semicolon-and-a-directive-at-a-line-break-kept]
+[fixture: statements-one-per-line/percent-direction-with-a-directive-at-a-line-break-after-a-description-block-joined]
 [fixture:
 statements-one-per-line/percent-direction-after-a-description-block-on-the-line-where-a-class-statement-ends]
-[test: requirement: the line break after a directive and U+2028 in a %%
-direction statement]
+[test: requirement: a %% direction statement joined after a directive and U+2028]
 [fixture: statements-one-per-line/percent-direction-after-a-description-block-and-a-quoted-name-split]
 [fixture: direction/value-on-a-line-with-a-semicolon-before-a-percent-line-kept]
 [fixture: direction/value-on-a-line-with-a-semicolon-before-a-percent-line-with-its-value-kept]
@@ -2605,7 +2609,7 @@ style の文脈の改行の後で続きます。
 ただし、
 スタイルの後の文字列が始める文は除きます（詳しくは
 [1 行に 1 文](#1-行に-1-文)）。
-行の終わりのディレクティブの後の改行は、方向の行を除いてつなぎます。
+行の終わりのディレクティブの後の改行は、方向の行が残す所を除いてつなぎます。
 詳しくは [方向](#方向) と
 [ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
 を参照してください。

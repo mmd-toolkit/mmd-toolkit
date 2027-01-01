@@ -6469,10 +6469,37 @@ export function findLineFeedAfterDirective(
     position = item.range[1]
   }
   return lineFeed === undefined ||
-    joinsIntoDirectionLine(source, lineFeed, percentLines) ||
+    (joinsIntoDirectionLine(source, lineFeed, percentLines) &&
+      !joinsDirectionWithItsValue(source, from, to)) ||
     joinsTimelineComment(source, lineFeed)
     ? undefined
     : lineFeed
+}
+
+/**
+ * The direction statement of a class, an ER, a requirement, or a state diagram
+ * that holds the gap from `from` to `to` between its `direction` and its value.
+ */
+export function findDirectionStatementOfValueGap(
+  source: Source,
+  from: number,
+  to: number,
+):
+  | ClassDirectionStatement
+  | ErDirectionStatement
+  | RequirementDirectionStatement
+  | StateDirectionStatement
+  | undefined {
+  const statement = nodesAt(source, from).find(
+    (node) =>
+      node.type === "ClassDirectionStatement" ||
+      node.type === "ErDirectionStatement" ||
+      node.type === "RequirementDirectionStatement" ||
+      node.type === "StateDirectionStatement",
+  )
+  if (statement === undefined) return undefined
+  const [gapStart, gapEnd] = directionValueGap(source, statement)
+  return from < gapStart || to > gapEnd ? undefined : statement
 }
 
 /**
@@ -6492,16 +6519,8 @@ export function findLineFeedAfterDirectionSemicolon(
   const trivia = findTriviaBetween(source, from, to)
   const last = trivia.at(-1)
   if (last === undefined || !trivia.every(isClosedDirective)) return undefined
-  const statement = nodesAt(source, from).find(
-    (node) =>
-      node.type === "ClassDirectionStatement" ||
-      node.type === "ErDirectionStatement" ||
-      node.type === "RequirementDirectionStatement" ||
-      node.type === "StateDirectionStatement",
-  )
-  if (statement === undefined) return undefined
-  const [gapStart, gapEnd] = directionValueGap(source, statement)
-  if (from < gapStart || to > gapEnd) return undefined
+  if (findDirectionStatementOfValueGap(source, from, to) === undefined)
+    return undefined
   let lineFeed: number | undefined
   let ignored = false
   let position = from
@@ -7478,6 +7497,34 @@ function layoutDirectionStatement(
 export function directionValueGap(source: Source, statement: Node): Range {
   const [keyword, value] = keywordAndValueOf(source, statement)
   return [keyword.range[1], value.range[0]]
+}
+
+/**
+ * Whether the gap from `from` to `to` parts `direction` from the value of a
+ * direction statement, and joining it keeps the value that mermaid.js reads:
+ * the statement is a direction line over its line break too. A value that the
+ * lexer tries earlier, after that value on its line, would be read once the
+ * lines are one. A gap with a `;` that the line rule ignores is left to
+ * `findLineFeedAfterDirectionSemicolon`.
+ */
+function joinsDirectionWithItsValue(
+  source: Source,
+  from: number,
+  to: number,
+): boolean {
+  const statement = findDirectionStatementOfValueGap(source, from, to)
+  if (
+    statement === undefined ||
+    holdsIgnoredSemicolon(source, ...directionValueGap(source, statement))
+  )
+    return false
+  const { values } = directionLineRules.get(source.root.body.type)!
+  return !startsDirectionSegment(
+    source,
+    to,
+    lineEndOf(source, to),
+    values.slice(0, values.indexOf(statement.direction)),
+  )
 }
 
 /** The `direction` of a direction statement, and its value. */
@@ -8564,7 +8611,8 @@ function changesDirectionValue(
  * direction lines that it holds, so for a gap of the block only the printed
  * line counts. In a state diagram, that is so for a block that holds a text; a
  * line that keeps a U+2028 or U+2029 is printed as written, so for any other
- * gap every direction line of the line counts.
+ * gap every direction line of the line counts, save for the value gap of a
+ * direction statement, whose line is printed.
  */
 function holdsDirectionLineBeforeWord(
   source: Source,
@@ -8582,8 +8630,11 @@ function holdsDirectionLineBeforeWord(
     // not ask for the kept lines.
     (block.type === "StateAccDescrBlockStatement" && block.value === null)
   ) {
+    const everyLine =
+      type === "StateDiagram" &&
+      findDirectionStatementOfValueGap(source, from, to) === undefined
     return printedDirectionStretchesOf(source, to).some(
-      ([, direction]) => type === "StateDiagram" || direction >= to,
+      ([, direction]) => everyLine || direction >= to,
     )
   }
   return readSegments(source, ...findPrintedLine(source, block, to)).some(

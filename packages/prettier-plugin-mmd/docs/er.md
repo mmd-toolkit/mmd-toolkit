@@ -1663,35 +1663,36 @@ A direction statement whose text before `direction` starts with `%%`, as the
 line, which mermaid.js removes. Such a statement stays on the line of the
 statement before it, and that line keeps its statements together, in two cases:
 where a comment line stands in it, or a line break between `direction` and the
-value stays, as one that follows a directive there, directly or after spaces and
-tabs, since what follows would stay behind where the first line is a comment,
-and where it is the last direction statement of a diagram or a subgraph and the
-direction would change without it. A line break inside a directive does not
-count for the first case, since mermaid.js removes the directive before the
-comment line. A line break between `direction` and the value that does not stay
-is printed as a space, with the directives there as written, also where the
-statement goes to a line of its own. The direction does not change where the
-direction statement before it that stays a statement gives the same value as it
-is printed, or gives it once a U+2028 or U+2029 after its value is printed as a
-space, where the other rules print it so; in the second case the space is
-printed (see [Direction](#direction)). The line break between `direction` and
-the value of that statement counts as it is printed: it stays where another rule
-keeps it, as in text that is printed as written, for a `~` word, or beside a
-comment line (see [Multi-line statements](#multi-line-statements)), and where
-one line would take a later line or split its direction line (see
-[Direction](#direction)), and is joined in the other cases. Elsewhere this rule
-keeps nothing, and a statement that no other rule keeps goes to a line of its
-own, which draws the same. A direction statement on a line that a comment or a
-directive joins to another line stays there, and counts for that question. A
-direction statement that follows a description block that is printed with the
-`:` goes to a line of its own instead, and does not count for it. mermaid.js
-removes no comment line that starts with `%%{`, so a text that still starts so
-once its directives are removed, as `%%{ }%%` does, keeps nothing together. On a
-line that stays in this way, an empty `accDescr` block that holds a U+2028 or a
-U+2029 is printed as written where `{}` would join the line with a direction
-line (see [Line separators](./sequence.md#line-separators)). A block that is
-printed at the first column is printed `{}` there too, since mermaid.js reads it
-before any direction line.
+value stays, as one does that follows a directive which stands after a `;` that
+the line rule ignores, since what follows would stay behind where the first line
+is a comment, and where it is the last direction statement of a diagram or a
+subgraph and the direction would change without it. A line break inside a
+directive does not count for the first case, since mermaid.js removes the
+directive before the comment line. A line break between `direction` and the
+value that does not stay is joined as on any direction line, with the directives
+there as written, also where the statement goes to a line of its own. The
+direction does not change where the direction statement before it that stays a
+statement gives the same value as it is printed, or gives it once a U+2028 or
+U+2029 after its value is printed as a space, where the other rules print it so;
+in the second case the space is printed (see [Direction](#direction)). The line
+break between `direction` and the value of that statement counts as it is
+printed: it stays where another rule keeps it, as in text that is printed as
+written, for a `~` word, or beside a comment line (see
+[Multi-line statements](#multi-line-statements)), and where one line would take
+a later line or split its direction line (see [Direction](#direction)), and is
+joined in the other cases. Elsewhere this rule keeps nothing, and a statement
+that no other rule keeps goes to a line of its own, which draws the same. A
+direction statement on a line that a comment or a directive joins to another
+line stays there, and counts for that question. A direction statement that
+follows a description block that is printed with the `:` goes to a line of its
+own instead, and does not count for it. mermaid.js removes no comment line that
+starts with `%%{`, so a text that still starts so once its directives are
+removed, as `%%{ }%%` does, keeps nothing together. On a line that stays in this
+way, an empty `accDescr` block that holds a U+2028 or a U+2029 is printed as
+written where `{}` would join the line with a direction line (see
+[Line separators](./sequence.md#line-separators)). A block that is printed at
+the first column is printed `{}` there too, since mermaid.js reads it before any
+direction line.
 
 [test: ER: keeps the second of two direction lines where the first block is
 written with the `:`] [test: ER: puts a direction line that starts with %%{ on a
@@ -1722,9 +1723,9 @@ own where a space gives its value to the line before whose value stands after a
 line break] [test: ER: keeps a direction line that starts with %% where a word
 follows the U+2028 of the line before] [test: ER: keeps a direction line that
 starts with %% where an ignored `;` keeps the U+2028 of the line before] [test:
-ER: keeps a direction line that starts with %% where the value of the line
-before stands on another line] [test: ER: keeps a direction line that starts
-with %% where a space gives another value to the line before] [test: ER: keeps a
+ER: splits a direction line that starts with %% from its block once the value of
+the line before is joined] [test: ER: keeps a direction line that starts with %%
+where a space gives another value to the line before] [test: ER: joins a
 direction line that starts with %% that a line break beside a directive splits]
 [test: ER: puts a direction line that starts with %% and holds a directive with
 a line break on a line of its own] [test: ER: keeps a direction line that starts
@@ -1750,12 +1751,14 @@ statements-one-per-line/percent-direction-over-lines-after-an-attribute-block-wi
 empty block with a directive] [fixture:
 statements-one-per-line/percent-direction-over-lines-that-gives-the-direction-after-a-description-block-kept]
 [fixture:
-statements-one-per-line/percent-direction-with-a-directive-at-a-line-break-after-a-description-block-kept]
+statements-one-per-line/percent-direction-with-an-ignored-semicolon-and-a-directive-at-a-line-break-kept]
+[fixture:
+statements-one-per-line/percent-direction-with-a-directive-at-a-line-break-after-a-description-block-joined]
 [fixture:
 statements-one-per-line/percent-direction-directive-between-its-words-after-a-description-block-split]
-[test: ER: the line break after a directive and U+2028 in a %% direction
-statement] [test: ER: a %% direction statement with a directive and U+2028
-before its line break on the line of an empty attribute block] [fixture:
+[test: ER: a %% direction statement joined after a directive and U+2028] [test:
+ER: a %% direction statement joined after a directive and U+2028 on the line of
+an empty attribute block] [fixture:
 statements-one-per-line/percent-direction-after-a-description-block-and-a-quoted-name-split]
 [fixture:
 statements-one-per-line/percent-direction-over-lines-in-a-diagram-with-a-tilde-word]
@@ -2659,7 +2662,8 @@ without spaces or tabs at their ends. So `direction`, a line break, and
 `LR direction TB` is printed on two lines, since `direction LR direction TB`
 gives the direction `TB`, while `TB direction LR` on the later line is joined.
 
-[fixture: direction/value-before-one-tried-first-kept] [fixture:
+[fixture: direction/directive-before-an-earlier-value-kept] [fixture:
+direction/value-before-one-tried-first-kept] [fixture:
 direction/value-before-one-tried-later-joined] [fixture:
 direction/values-before-ones-tried-first-in-subgraphs-kept] [fixture:
 direction/values-before-ones-tried-later-in-subgraphs-joined] [fixture:
@@ -2756,17 +2760,19 @@ line breaks and indents structural continuations one level deeper, as
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 a gap of a kind that Prettier does not have the form that the other diagram
 types print for it: [sequence](./sequence.md#multi-line-statements) keeps such
-line breaks. A line break after a directive that ends a line stays too (see
-[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)).
+line breaks. A line break after a directive that ends a line is joined, where
+nothing above keeps it (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)):
+`direction %%{x}%%`, a line break, and `LR` is printed `direction %%{x}%% LR`.
 Lines that a comment line after U+2028 or U+2029 joins stay as written (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 
 [fixture: direction/directive-and-comment-line-kept] [fixture:
 direction/comment-and-empty-line-kept] [fixture:
-direction/directive-at-line-end-kept] [test: an empty line after a comment line
-after U+2028 after direction, and the rest of the statement on the next line]
-[test: an empty line after a comment line after U+2029 after direction, and the
-rest of the statement on the next line]
+direction/directive-at-line-end-joined] [test: an empty line after a comment
+line after U+2028 after direction, and the rest of the statement on the next
+line] [test: an empty line after a comment line after U+2029 after direction,
+and the rest of the statement on the next line]
 
 Input
 ([direction/text-kept-input.mmd](../tests/fixtures/er/direction/text-kept-input.mmd)):
@@ -4892,9 +4898,9 @@ U+2028 in an ER attribute before an accDescr block with braces on lines of their
 own that holds `~`]
 
 A statement with a comment, or a directive that starts a line, keeps its line
-breaks, and a line break after a directive that ends a line is joined, except on
-a direction line and where a `~` word would run on over it, as said above (see
-[Direction](#direction) and
+breaks, and a line break after a directive that ends a line is joined, except
+where a direction line keeps it and where a `~` word would run on over it, as
+said above (see [Direction](#direction) and
 [Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive));
 structural continuations and intervening trivia stand one level deeper. The
 whitespace before the first line break of each gap stays unchanged, and the
