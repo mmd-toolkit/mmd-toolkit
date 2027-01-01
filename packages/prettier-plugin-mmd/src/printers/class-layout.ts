@@ -671,9 +671,8 @@ function findGapAfterVisibility(
   if (
     member.type === "ClassMethod" &&
     gap.startsWith(" ") &&
-    source.text[end] === "(" &&
-    source.text.slice(start + 1, end) === gap &&
-    [...gap].every(isSpaceOrTab)
+    [...gap].every(isSpaceOrTab) &&
+    source.text.slice(start + 1, end) === member.name?.value
   ) {
     return { start, end, doc: `${mark} ` }
   }

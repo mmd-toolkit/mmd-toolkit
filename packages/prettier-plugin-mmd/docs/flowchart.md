@@ -2592,15 +2592,17 @@ they end the line (see
 `B --> C; %%{init: {}}%%` is printed `B --> C %%{init: {}}%%`. So is a run of
 `;` that only spaces and tabs part, where the line rule ignores its last one and
 no other `;` stands before it on the line: `A[style:#x];; %%{x}%%` is printed
-`A[style:#x] %%{x}%%`. It stays where the text without it is rejected or draws
-something else, since mermaid.js then reads the whitespace before the directive:
-after a `class`, `click`, or `linkStyle` statement, and at the end of the line
-of a `subgraph` with a title in brackets or with a name of one word and no
-title. A directive between the statement and that `;` does not change this, as
-in `class A c%%{x}%%; %%{init: {}}%%`. It also stays after a statement or name
-that ends in one of the words of
-[Statements one per line](#statements-one-per-line) after which a `;` keeps its
-line together, as in `A --> accDescr; %%{init: {}}%%`.
+`A[style:#x] %%{x}%%`. A `;` inside a directive is not counted beside such a
+run, since directives are removed before the line rule is applied. It stays
+where the text without it is rejected or draws something else, since mermaid.js
+then reads the whitespace before the directive: after a `class`, `click`, or
+`linkStyle` statement, and at the end of the line of a `subgraph` with a title
+in brackets or with a name of one word and no title. A directive between the
+statement and that `;` does not change this, as in
+`class A c%%{x}%%; %%{init: {}}%%`. It also stays after a statement or name that
+ends in one of the words of [Statements one per line](#statements-one-per-line)
+after which a `;` keeps its line together, as in
+`A --> accDescr; %%{init: {}}%%`.
 
 [fixture: semicolons/before-trailing-directive] [fixture:
 semicolons/touching-directive-dropped] [fixture:
@@ -2620,7 +2622,8 @@ semicolons/before-directive-after-description-block-dropped] [fixture:
 semicolons/closing-semicolons-before-directive-dropped] [fixture:
 semicolons/closing-semicolons-apart-before-directive-dropped] [fixture:
 semicolons/closing-semicolons-before-directive-after-click-kept] [fixture:
-semicolons/closing-semicolons-after-earlier-semicolon-kept]
+semicolons/closing-semicolons-after-earlier-semicolon-kept] [fixture:
+semicolons/closing-semicolons-before-directive-with-semicolon-dropped]
 
 Where a directive that is not closed, with one word after its name, stands alone
 on its line outside a subgraph, the `;` that follows it is dropped, as in

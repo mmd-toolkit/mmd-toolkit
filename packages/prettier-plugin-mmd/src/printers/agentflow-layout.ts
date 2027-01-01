@@ -362,16 +362,14 @@ export function layoutContainerHeader(
   // The blanks that `end` and `global` take into a name are no text of it, so
   // they go also where the name holds a directive or several parts
   // (docs/agentflow.md, Names and headings). An ignored `;` that the name holds
-  // after them stays against the keyword. A click id that ends with those
-  // letters is no keyword and keeps its blanks.
+  // after them stays against the keyword.
   if (endsHeading && endsOnItsLine && !isBlankName(source, name)) {
     const held = source.ignoredSemicolons.has(nameEnd - 1) ? nameEnd - 1 : null
     const limit = held ?? nameEnd
     const trimmed = trimSpacesAndTabsBefore(source, nameStart, limit)
     if (
       trimmed < limit &&
-      endsWithSpaceTakingKeyword(textRead(source, nameStart, trimmed)) &&
-      !readNameNeeds(source, name, trimmed).endsInClick
+      endsNameWithSpaceTakingKeyword(source, name, nameStart, trimmed)
     ) {
       nameEnd = trimmed
       if (held !== null) keptSemicolons.push({ start: held, end: held + 1 })
@@ -860,12 +858,11 @@ function keepsSemicolonAgainstKeyword(
       "Comment" &&
     isOnKeptLine(source, offset) &&
     keepsIgnoredSemicolon(source, offset) &&
-    endsWithSpaceTakingKeyword(
-      textRead(
-        source,
-        name.range[0],
-        findNameTextEnd(source, name.range[0], name.range[1]),
-      ),
+    endsNameWithSpaceTakingKeyword(
+      source,
+      name,
+      name.range[0],
+      findNameTextEnd(source, name.range[0], name.range[1]),
     )
   )
 }
@@ -1371,7 +1368,7 @@ function readNameBeforeDroppedSemicolon(
   const endingDirectives = findEndingDirectives(source, nameStart, end)
   const textEnd = findTextEndBefore(source, nameStart, end, endingDirectives)
   if (!ignoredAtEnd) {
-    if (endsWithSpaceTakingKeyword(source.text.slice(name.range[0], textEnd)))
+    if (endsNameWithSpaceTakingKeyword(source, name, name.range[0], textEnd))
       return undefined
     const run = readPrintedRunAfter(
       source,
@@ -1858,6 +1855,32 @@ export function endsWithSpaceTakingKeyword(text: string): boolean {
 }
 
 /**
+ * Whether the text of a name from `from` to `to` ends with the keyword `end` or
+ * `global` (see `endsWithSpaceTakingKeyword`). A click id is no keyword: a name
+ * that ends with one has none, and the text is read after the last click id,
+ * which can hold a `"` that no string starts with (diagrams/agentflow.md,
+ * Names, strings, and click text).
+ */
+export function endsNameWithSpaceTakingKeyword(
+  source: Source,
+  name: AgentflowName,
+  from: number,
+  to: number,
+): boolean {
+  const parts = name.parts.filter((part) => part.range[0] < to)
+  if (endsWithClickFragment(source, parts)) return false
+  let afterClickIds = from
+  for (const [index, part] of parts.entries()) {
+    if (
+      part.type === "AgentflowLabel" &&
+      endsWithClickFragment(source, parts.slice(0, index + 1))
+    )
+      afterClickIds = Math.max(from, part.range[1])
+  }
+  return endsWithSpaceTakingKeyword(textRead(source, afterClickIds, to))
+}
+
+/**
  * Where a name ends that a `;` follows which is dropped before a comment, for
  * the kinds of names that need it; undefined for any other. A name that ends
  * with `end` or `global` takes the whitespace after that keyword up to the
@@ -1875,7 +1898,8 @@ function findNameEndBeforeComment(
   const start = findHeadingNameStart(source, name)
   const end = name.range[1]
   const written = trimSpacesAndTabsBefore(source, start, end)
-  let text = source.text.slice(start, written)
+  let textStart = start
+  let textEnd = written
   const hasTrivia = findTriviaBetween(source, start, end).length > 0
   let endsInDirective = false
   if (hasTrivia) {
@@ -1885,17 +1909,20 @@ function findNameEndBeforeComment(
     if (ending.length > 0 && name.parts.length === 1) return undefined
     endsInDirective = ending.length > 0
     if (endsInDirective) {
-      const textEnd = findTextEndBefore(source, start, written, ending)
-      text = source.text.slice(start, textEnd)
+      textEnd = findTextEndBefore(source, start, written, ending)
     } else {
       // A directive can touch or split the final keyword. Read the last
       // part without it (diagrams/agentflow.md, Directives and ignored
       // semicolons inside units).
-      const last = name.parts[name.parts.length - 1]
-      text = textRead(source, last.range[0], written)
+      textStart = name.parts[name.parts.length - 1].range[0]
     }
   }
-  const takesSpace = endsWithSpaceTakingKeyword(text)
+  const takesSpace = endsNameWithSpaceTakingKeyword(
+    source,
+    name,
+    textStart,
+    textEnd,
+  )
   const isSinglePart = name.parts.length === 1
   if (takesSpace ? endsInDirective && !isSinglePart : isSinglePart)
     return undefined
@@ -1904,13 +1931,6 @@ function findNameEndBeforeComment(
   if (run === null || run.separators.length > 0) return undefined
   const first = findTriviaBetween(source, run.range[0], run.range[0] + 1).at(0)
   if (first?.type !== "Comment") return undefined
-  // A click id keeps the blanks before the `;`. Whitespace after the `;` is
-  // left to the gap before the comment.
-  if (takesSpace && readNameNeeds(source, name, written).endsInClick) {
-    for (let position = end; position < first.range[0]; position++) {
-      if (source.text[position] !== ";") return undefined
-    }
-  }
   return takesSpace ? first.range[0] : written
 }
 

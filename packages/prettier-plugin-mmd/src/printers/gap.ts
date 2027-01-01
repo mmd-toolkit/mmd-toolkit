@@ -44,6 +44,7 @@ import {
   findHeadingNameStart,
   isUnreadBeforeComment,
   keepsNameTerminator,
+  endsNameWithSpaceTakingKeyword,
   endsWithSpaceTakingKeyword,
   holdsErasedClick,
   needsSpaceAfterName,
@@ -3128,14 +3129,17 @@ function followsSpaceTakingName(source: Source, offset: number): boolean {
   // A directive in the gap before the name can touch its first word. Its
   // closing percent signs belong to no id run of the name.
   const statement = findStatementBefore(source.root.body, end)
-  const start =
+  if (
     (statement?.type === "AgentflowFlowStatement" ||
       statement?.type === "AgentflowConnectorStatement") &&
     statement.name !== null &&
     end <= statement.name.range[1]
-      ? findHeadingNameStart(source, statement.name)
-      : lineStartOf(source, offset)
-  const text = textRead(source, start, end).trimStart()
+  ) {
+    const { name } = statement
+    const start = findHeadingNameStart(source, name)
+    return endsNameWithSpaceTakingKeyword(source, name, start, end)
+  }
+  const text = textRead(source, lineStartOf(source, offset), end).trimStart()
   return endsWithSpaceTakingKeyword(text)
 }
 

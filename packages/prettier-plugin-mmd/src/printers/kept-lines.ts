@@ -2259,6 +2259,28 @@ function findSeparatorBeforeCommentTerminator(
   return followed || loses ? { separator, narrow, followed } : undefined
 }
 
+/**
+ * Whether a `;` stands from `from` to `to` outside the closed directives, which
+ * are removed before the line rule is applied.
+ */
+function holdsSemicolonOutsideDirectives(
+  source: Source,
+  from: number,
+  to: number,
+): boolean {
+  let at = from
+  while (at < to) {
+    const directive =
+      source.text[at] === "%"
+        ? findClosedDirectiveRangeStartingAt(source, at)
+        : undefined
+    if (directive !== undefined) at = directive[1]
+    else if (source.text[at] === ";") return true
+    else at++
+  }
+  return false
+}
+
 /** The first `;` of those that only spaces and tabs part from `offset`. */
 function findRunStart({ text }: Source, offset: number): number {
   let first = offset
@@ -2275,8 +2297,11 @@ function findRunStart({ text }: Source, offset: number): number {
  * lines): closed directives after nodes and links in a graph, and closed
  * directives or a `%%` comment after a `classDef` or `style` statement. The
  * `;` is the only one of its line but, in a graph, for a run right before it
- * that only spaces and tabs part, which goes with it. Not in an ER diagram,
- * where the style goes on over the next line without the `;` (docs/er.md).
+ * that only spaces and tabs part, which goes with it. A run is counted outside
+ * the directives, which are removed before the line rule is applied; beside a
+ * single `;`, one inside a directive keeps it (docs/compatibility.md, Lines that
+ * hold a `;`). Not in an ER diagram, where the style goes on over the next line
+ * without the `;` (docs/er.md).
  */
 function precedesOnlyHiddenText(source: Source, offset: number): boolean {
   const start = lineStartOf(source, offset)
@@ -2284,11 +2309,15 @@ function precedesOnlyHiddenText(source: Source, offset: number): boolean {
   const rest = source.text.slice(offset + 1, end).trim()
   // A run of `;` that only spaces and tabs part ends the statement as one.
   const first = findRunStart(source, offset)
+  const holdsSemicolon = (from: number, to: number): boolean =>
+    first < offset
+      ? holdsSemicolonOutsideDirectives(source, from, to)
+      : source.text.slice(from, to).includes(";")
   return (
     source.root.body.type !== "ErDiagram" &&
     rest.startsWith("%%") &&
-    !rest.includes(";") &&
-    !source.text.slice(start, first).includes(";") &&
+    !holdsSemicolon(offset + 1, end) &&
+    !holdsSemicolon(start, first) &&
     ((isGraphSource(source) &&
       endsVertexStatement(source, first) &&
       !followsWordReadWithLineBreaks(source, first) &&

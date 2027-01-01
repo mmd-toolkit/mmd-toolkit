@@ -779,8 +779,10 @@ spaces before it remain inside the name. Spaces and tabs after it stand before a
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes them: in
 `A-->click;connector F`, two spaces, U+2028, two spaces, and `;B`, the two
 spaces after U+2028 go. A name that holds a directive between its words stays as
-written up to the directives at its end. Those stand as directives after a unit
-do, as
+written up to the directives at its end, save the spaces and tabs after its last
+word where that is the keyword `end` or `global`, which are left out:
+`connector I %%{x}%% end  %% c` is printed `connector I %%{x}%% end%% c`. The
+directives at its end stand as directives after a unit do, as
 [Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
 says: with one space before the first, except after the name of a `connector`,
 where they keep touching where no whitespace was written, and the whitespace
@@ -820,7 +822,8 @@ names-and-headings/heading-with-directive-ignored-semicolon-after-whitespace-dro
 names-and-headings/connector-ignored-semicolon-after-whitespace-dropped]
 [fixture:
 names-and-headings/heading-with-directive-after-hash-ignored-semicolon-after-whitespace-dropped]
-[fixture:
+[fixture: names-and-headings/directive-name-end-keyword-at-line-end] [fixture:
+names-and-headings/directive-name-end-keyword-comment-touches] [fixture:
 names-and-headings/heading-with-comment-mark-and-directive-ignored-semicolon-after-whitespace-dropped]
 [fixture:
 names-and-headings/heading-with-comment-mark-and-directive-ignored-semicolon-after-tab-dropped]
@@ -1072,6 +1075,7 @@ names-and-headings/directive-name-end-keyword-comment-touches] [fixture:
 names-and-headings/directive-touching-end-keyword-comment-touches] [fixture:
 names-and-headings/multi-part-name-end-keyword-comment-touches] [fixture:
 names-and-headings/directive-name-end-keyword-at-line-end] [fixture:
+names-and-headings/end-keyword-after-quoted-click-id-at-line-end] [fixture:
 names-and-headings/click-id-ending-in-end-keeps-blanks] [fixture:
 names-and-headings/heading-end-keyword-comment-touches] [fixture:
 names-and-headings/heading-word-semicolon-comment-one-space] [fixture:
@@ -3483,15 +3487,18 @@ kept-lines/style-escaped-colon-before-hash]
 A `;` that only closed directives follow on its line is treated as in a
 flowchart (see [Semicolons](./flowchart.md#semicolons)). In a `flow` or
 `connector` line it also stays after a title in brackets, since mermaid.js
-rejects the line without it, and after a name that has no text but whitespace
-and click ids. After a name that ends with `end` or `global` it goes as after
-any other, with the spaces before it: `connector I %%{x}%% end ;%%{y}%%` is
-printed `connector I %%{x}%% end %%{y}%%`.
+rejects the line without it, after a name that ends with a click id, and after a
+name that has no text but whitespace. After a name that ends with the keyword
+`end` or `global` it goes as after any other, with the spaces before it:
+`connector I %%{x}%% end ;%%{y}%%` is printed `connector I %%{x}%% end %%{y}%%`.
+The letters `end` at the end of a click id are no such keyword:
+`connector J click end ;%%{y}%%` is not changed.
 
 [fixture: semicolons/touching-directive-dropped] [fixture:
 semicolons/before-directive-after-heading-title-kept] [fixture:
 semicolons/before-directive-after-heading-name-dropped] [fixture:
 semicolons/before-directive-after-end-name-dropped] [fixture:
+semicolons/before-directive-after-click-id-kept] [fixture:
 semicolons/before-directive-after-directive-kept]
 
 When the `end` of a `flow` or `global` moves to its own line, a `;` that stands

@@ -829,9 +829,11 @@ names-and-headings/title-after-spaced-ignored-semicolon-after-directive]
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が落とします。
 たとえば `A-->click;connector F`、空白 2 つ、U+2028、空白 2 つ、
 `;B` の順のテキストでは、U+2028 の後の空白 2 つを落とします。
-ディレクティブを含む名前は、末尾まで書かれたまま残しますが、
 単語の間にディレクティブを持つ名前は、
 末尾のディレクティブの手前まで書かれたまま残します。
+ただし、最後の単語がキーワードの `end` か `global` のときは、
+その後のスペースとタブを落とします。
+`connector I %%{x}%% end  %% c` は `connector I %%{x}%% end%% c` と印字します。
 末尾のディレクティブは、
 単位の後のディレクティブと同じように置きます（詳しくは
 [行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
@@ -877,6 +879,8 @@ names-and-headings/title-after-spaced-ignored-semicolon-after-directive]
 [fixture:
 names-and-headings/connector-ignored-semicolon-after-whitespace-dropped]
 [fixture: names-and-headings/heading-with-directive-after-hash-ignored-semicolon-after-whitespace-dropped]
+[fixture: names-and-headings/directive-name-end-keyword-at-line-end]
+[fixture: names-and-headings/directive-name-end-keyword-comment-touches]
 [fixture: names-and-headings/heading-with-comment-mark-and-directive-ignored-semicolon-after-whitespace-dropped]
 [fixture: names-and-headings/heading-with-comment-mark-and-directive-ignored-semicolon-after-tab-dropped]
 [fixture: names-and-headings/heading-with-comment-mark-and-directive-space-before-ignored-semicolon-dropped]
@@ -1156,6 +1160,7 @@ id の連なりの中（`Front-end`、`Front9end`、
 [fixture: names-and-headings/directive-touching-end-keyword-comment-touches]
 [fixture: names-and-headings/multi-part-name-end-keyword-comment-touches]
 [fixture: names-and-headings/directive-name-end-keyword-at-line-end]
+[fixture: names-and-headings/end-keyword-after-quoted-click-id-at-line-end]
 [fixture: names-and-headings/click-id-ending-in-end-keeps-blanks]
 [fixture: names-and-headings/heading-word-semicolon-comment-one-space]
 [fixture: names-and-headings/heading-id-run-end-semicolon-comment-one-space]
@@ -3724,16 +3729,20 @@ agentflow の `graph*click` は、ただの ID です。
 詳しくは [セミコロン](./flowchart.ja.md#セミコロン) を参照してください。
 `flow` や `connector` の行では、角括弧のタイトルの後でも残します。
 `;` がないと、mermaid.js がその行を拒否するからです。
-空白と click id のほかにテキストがない名前の後でも残します。
-`end` か `global` で終わる名前の後では、ほかの名前の後と同じに、
+クリックの ID で終わる名前の後と、
+空白のほかにテキストがない名前の後でも残します。
+`end` か `global` のキーワードで終わる名前の後では、ほかの名前の後と同じに、
 前のスペースと一緒に落とします。
 `connector I %%{x}%% end ;%%{y}%%` は `connector I %%{x}%% end %%{y}%%`
 と印字します。
+クリックの ID の末尾の `end` の字は、このキーワードではありません。
+`connector J click end ;%%{y}%%` は変えません。
 
 [fixture: semicolons/touching-directive-dropped]
 [fixture: semicolons/before-directive-after-heading-title-kept]
 [fixture: semicolons/before-directive-after-heading-name-dropped]
 [fixture: semicolons/before-directive-after-end-name-dropped]
+[fixture: semicolons/before-directive-after-click-id-kept]
 [fixture: semicolons/before-directive-after-directive-kept]
 
 `flow` や `global` の `end` を独立した行に移すときは、その後ろの、

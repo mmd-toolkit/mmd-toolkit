@@ -1596,6 +1596,7 @@ retain their complete source, as attributes with a directive do.
 [fixture: member-lines/method-padding] [fixture:
 member-lines/method-without-a-name-spaces-collapsed] [test: visibility marks: a
 space and a no-break space before a method without a name] [fixture:
+member-lines/method-parenthesis-in-name-after-blanks] [fixture:
 member-lines/method-values-and-classifiers-runs-kept] [fixture:
 member-lines/method-directive-formatted] [fixture:
 member-lines/method-directive-after-tab-formatted] [fixture:

@@ -2118,9 +2118,7 @@ export function printBlock<Statement extends Positioned>(
       }
       if (written.trimEnd() !== written) spacedWrittenEnd = stretch.end
       return {
-        doc: followsOpening
-          ? replaceEndOfLine(written)
-          : printWrittenStretch(source, written, stretch.start, covered),
+        doc: replaceEndOfLine(written),
         blankBefore: false,
         endsWithWhitespace: endsWithSpaceOrTab(written),
         endsAtTitleWord:
@@ -2821,44 +2819,6 @@ export function findDroppedDescriptionLineEnd(
   return written === separators
     ? []
     : [{ range: [start, lineEnd], text: separators }]
-}
-
-/**
- * A stretch that is printed as written, with the `}` of an empty description
- * block whose `{` stands on its first line at the level of that line
- * (docs/compatibility.md, Description block indentation).
- */
-function printWrittenStretch(
-  source: Source,
-  written: string,
-  start: number,
-  covered: readonly Positioned[],
-): Doc {
-  for (const statement of covered) {
-    if (!("type" in statement) || typeof statement.type !== "string") continue
-    if (!statement.type.endsWith("AccDescrBlockStatement")) continue
-    const text = source.text.slice(...statement.range)
-    const brace = text.indexOf("{")
-    const inside = text.slice(brace + 1, -1)
-    const lineFeed = inside.indexOf("\n")
-    const at = written.indexOf(text)
-    if (
-      at < 0 ||
-      !text.endsWith("}") ||
-      lineFeed < 0 ||
-      ![...inside].every((character) => " \t\n".includes(character)) ||
-      lineStartOf(source, statement.range[0] + brace) !==
-        lineStartOf(source, start)
-    )
-      continue
-    return [
-      replaceEndOfLine(written.slice(0, at + brace + 1)),
-      builders.hardline,
-      "}",
-      replaceEndOfLine(written.slice(at + text.length)),
-    ]
-  }
-  return replaceEndOfLine(written)
 }
 
 /** Whether a statement is a description block that no `}` closes. */
