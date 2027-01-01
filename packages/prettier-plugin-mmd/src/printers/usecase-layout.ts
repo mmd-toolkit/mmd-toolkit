@@ -22,6 +22,7 @@ import {
 import {
   editsChangeSemicolons,
   isInsideStyleRuleStretch,
+  joiningChangesIgnoredSemicolon,
   lineStartOf,
   semicolonSegmentEnd,
 } from "./kept-lines.ts"
@@ -386,19 +387,40 @@ export function layoutUsecaseStatement(
   const values = collectValueNodes(statement, usecaseValueNodeTypes).filter(
     (value) => value.range[1] <= end,
   )
+  const written = collectAtoms(source, start, end, values, kept)
+  // Braces that hold only directives are joined to one line. Where joining
+  // their lines could change which `;` the line rule ignores, they stay.
+  const braces = written.flatMap(({ start: closing }, index) => {
+    if (rules.get(closing) !== "braced-directives") return []
+    const from = written[index - 1].end
+    return source.text.slice(from, closing).includes("\n")
+      ? [{ from, closing }]
+      : []
+  })
+  if (
+    joiningChangesIgnoredSemicolon(
+      source,
+      start,
+      end,
+      undefined,
+      undefined,
+      (at) => braces.every(({ from, closing }) => at < from || at >= closing),
+    )
+  )
+    for (const { closing } of braces) rules.set(closing, "none")
   // Protect the whole value before trimming it. A U+2028 or U+2029 after
   // an ignored `;` ends the segment that the line rule reads (common.md,
   // The `style` and `classDef` lines).
-  // The line breaks that the layout keeps, as those of metadata over lines,
-  // stay ends of lines for the line rule.
+  // The layout joins no other line break, and those only where the line rule
+  // allows it, so no segment is kept for its lines.
   const atoms = protectSemicolonPrefixes(
     source,
     start,
     end,
-    collectAtoms(source, start, end, values, kept),
+    written,
     undefined,
     undefined,
-    { joinedBefore },
+    { keepsLineBreaks: true },
   )
   // The padding of a title that a protected `;` prefix holds is dropped there,
   // as a gap outside the prefix is by its rule (docs/usecase.md, System

@@ -2062,8 +2062,9 @@ export function readsIndentationAfterTitle(
  *
  * `spaced` are the offsets before which the caller prints a space that the
  * source does not hold, which the joined lines are read with. A layout that
- * keeps its line breaks passes `joinedBefore`, the starts of the atoms before
- * which it joins one: every other line break stays.
+ * joins a line break only where the rule reads the joined line as it reads the
+ * two lines passes `keepsLineBreaks`: no statement of it keeps a segment for
+ * its lines.
  *
  * Callers can exclude required grammatical terminators, which are separate
  * atoms rather than protected text (docs/railroad.md, Semicolons). A kept range
@@ -2079,24 +2080,17 @@ export function protectSemicolonPrefixes(
   spaced: ReadonlySet<number> = new Set(),
   {
     keepsBreaksBesideTrivia = false,
-    joinedBefore,
+    keepsLineBreaks = false,
   }: {
     readonly keepsBreaksBesideTrivia?: boolean
-    readonly joinedBefore?: ReadonlySet<number>
+    readonly keepsLineBreaks?: boolean
   } = {},
 ): Atom[] {
-  /** Whether the line feed is not in a gap that the layout joins. */
-  function keeps(lineFeed: number): boolean {
-    if (joinedBefore === undefined) return false
-    const next = atoms[findFirstIndex(atoms, (atom) => atom.end > lineFeed)]
-    return !(next?.start > lineFeed && joinedBefore.has(next.start))
-  }
-
   if (
+    !keepsLineBreaks &&
     keepsLinesForLineRule(source, start, end, {
       spaced,
       keepsBreaksBesideTrivia,
-      keeps,
     })
   ) {
     return protectWholePrefixes(source, start, end, atoms, structuralSemicolons)
@@ -2128,7 +2122,6 @@ export function protectSemicolonPrefixes(
  * rule: joining them, with a space at each offset of `spaced`, could change
  * which `;` the rule ignores. With `keepsBreaksBesideTrivia`, a statement
  * without a line break that can be joined is never joined, so it keeps nothing.
- * The line feeds that `keeps` names stay where they are.
  */
 export function keepsLinesForLineRule(
   source: Source,
@@ -2137,16 +2130,14 @@ export function keepsLinesForLineRule(
   {
     spaced,
     keepsBreaksBesideTrivia = false,
-    keeps,
   }: {
     readonly spaced?: ReadonlySet<number>
     readonly keepsBreaksBesideTrivia?: boolean
-    readonly keeps?: (lineFeed: number) => boolean
   } = {},
 ): boolean {
   return (
     (!keepsBreaksBesideTrivia || hasBreakThatCanJoin(source, start, end)) &&
-    joiningChangesIgnoredSemicolon(source, start, end, spaced, undefined, keeps)
+    joiningChangesIgnoredSemicolon(source, start, end, spaced)
   )
 }
 

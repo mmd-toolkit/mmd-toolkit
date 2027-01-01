@@ -937,6 +937,13 @@ export const usecaseCases: readonly UsecaseCase[] = [
     options: {},
   },
   {
+    name: "usecase: U+2028 removed from a stereotype after directive lines that stay",
+    id: "usecase/native-metadata/separator-in-padding-after-directive-lines",
+    input: 'usecase-beta\nactor A("style")@{%%{init: {}}%%\n} <<\u2028:#x;>>\n',
+    output: 'usecase-beta\n  actor A("style")@{ %%{init: {}}%%\n  } <<:#x;>>\n',
+    options: {},
+  },
+  {
     name: "usecase: stereotype closer at the start of the line after a comment",
     id: "usecase/stereotypes/comment-before-closer",
     input: "usecase-beta\nactor A << x\u2028%% c\n>>\n",

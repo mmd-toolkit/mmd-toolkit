@@ -148,9 +148,10 @@ usecase-beta
 複数行にわたるアクセシビリティの文は、
 行を空白 1 つか何も挟まずにつなぐと行の規則が無視する `;` が変わりうる場合、
 各区間の頭から最後の保つ `;` までを書かれたまま残します。
-それ以外の複数行の文は、文字列の中とメタデータの項目の間の改行を保つので、
-行の規則はそれらの行を別々に読みます。
-そのため、1 行の文と同じように整形します。
+それ以外の複数行の文は、文字列の中とメタデータの項目の間の改行と、
+[固有メタデータ](#native-metadata)が述べる場合は、
+ディレクティブだけを持つブロックの改行を保ちます。
+行の規則はそれらの行を別々に読み、文は 1 行の文と同じように整形します。
 
 [fixture: statements-and-semicolons/stretch-kept-rest-formatted]
 [fixture: statements-and-semicolons/no-stretch-formatted]
@@ -1342,7 +1343,8 @@ usecase-beta
 何も持たない波括弧の内側には空白を置きません（Prettier が `x = { }` を `x = {}`
 と印字するのと同じです）。
 そのため、半角空白とタブしか含まないブロックや何も含まないブロックは、
-`@{}` と印字し、ディレクティブだけを持つブロックも内側に空白を置きません。
+`@{}` と印字し、ディレクティブだけを持つブロックも、
+1 行で印字するときは内側に空白を置きません。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、空白とタブについて、
 値を持つプロパティの空白を与えます。
 キーのコロンの前は詰め、
@@ -1375,6 +1377,20 @@ native-metadata/directive-before-trailing-comma]
 [fixture: native-metadata/trailing-comma-in-padded-title-prefix]
 [fixture: native-metadata/metadata-key-multiline-directive]
 [fixture: native-metadata/metadata-scalar-multiline-directive]
+
+ディレクティブだけを持つブロックの改行はなくせます。
+`actor A("x")@{%%{init: {}}%%`、改行、`%%{init: {}}%%} << z >>` は、
+`actor A("x")@{%%{init: {}}%% %%{init: {}}%%} <<z>>` と印字します。
+1 つの文のこのようなブロックの行をつなぐと、
+行の規則が無視する `;` が変わりうる場合は、ブロックは行を保ちます。
+詳しくは [行の規則](../../spec/docs/common.ja.md#style-行と-classdef-行)
+を参照してください。
+
+[fixture: native-metadata/directive-lines-only-joined]
+[fixture: native-metadata/directive-lines-only-line-rule-kept]
+[fixture: native-metadata/directive-lines-between-directives-line-rule-kept]
+[fixture: native-metadata/directive-lines-in-two-blocks-line-rule-kept]
+[fixture: native-metadata/directive-lines-with-an-empty-line-line-rule-kept]
 
 YAML や flowchart、Agentflow の不透明なメタデータの整形は当てはまりません。
 

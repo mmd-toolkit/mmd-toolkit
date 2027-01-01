@@ -106,7 +106,6 @@ import {
   layoutStateStatement,
 } from "./state-layout.ts"
 import {
-  isInsideToken,
   findCommentEndingAt,
   findDirectiveEndingAt,
   findDirectiveStartingAt,
@@ -6169,9 +6168,8 @@ function readStatementLines(
  * go. `spaced` holds the offsets before which the printer prints a space that
  * the source does not hold, and `unspaced` those of the spaces and tabs that
  * are left out of the joined line. A line feed inside a string stays, and so
- * does one that `keeps` names: a caller that leaves some of the line breaks
- * where they are passes it, and the rule then reads the text on each side of
- * them as lines of their own.
+ * does one that `keeps` names, as one of `call` arguments that no edit
+ * replaces: the rule reads the text on each side of it as lines of their own.
  */
 export function joiningChangesIgnoredSemicolon(
   source: Source,
@@ -6209,14 +6207,15 @@ export function joiningChangesIgnoredSemicolon(
       spaced,
     ),
   )
-  // A U+2028 or a U+2029 inside any token stays where it is. Both it and such a
-  // line break still end what the rule reads.
+  // A U+2028 or a U+2029 inside a string stays where it is. Both it and such a
+  // line break still end what the rule reads. One elsewhere can go, as one in
+  // the padding of a stereotype.
   const parts: ReadableSegment[][] = [[]]
   for (const [index, segment] of printed.entries()) {
     if (afterKeptBreaks.has(index)) parts.push([])
     parts[parts.length - 1].push(segment)
     const { separator } = segments[index]
-    if (separator !== undefined && isInsideToken(source, separator)) {
+    if (separator !== undefined && isInString(source, separator)) {
       parts.push([])
     }
   }
@@ -6232,8 +6231,8 @@ export function joiningChangesIgnoredSemicolon(
 }
 
 /**
- * Whether the character at `offset` is inside a string, which every printer that
- * asks `joiningChangesIgnoredSemicolon` prints as written.
+ * Whether the character at `offset` is inside a string, whose line breaks and
+ * line separators stay in the printed text.
  */
 function isInString(source: Source, offset: number): boolean {
   const type = findCoveringToken(source, offset)?.type

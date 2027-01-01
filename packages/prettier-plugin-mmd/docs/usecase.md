@@ -133,9 +133,10 @@ diagram. Text that no part of the layout holds stays as written. An
 accessibility statement over several lines whose lines, joined with one space or
 with nothing, could change which `;` the line rule ignores keeps the text of
 each segment, up to its last kept `;`, as written. Every other statement over
-several lines keeps the line breaks inside its strings and between the
-properties of its metadata, so the line rule reads each of those lines on its
-own, and it is formatted like one on a single line.
+several lines keeps the line breaks inside its strings, between the properties
+of its metadata, and, where [Native metadata](#native-metadata) says so, in a
+block that holds only directives. The line rule reads each of those lines on its
+own, and the statement is formatted like one on a single line.
 
 [fixture: statements-and-semicolons/stretch-kept-rest-formatted] [fixture:
 statements-and-semicolons/no-stretch-formatted] [fixture:
@@ -1220,21 +1221,21 @@ one line and one space inside inline braces that hold a property.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no space inside
 braces that hold nothing, as Prettier prints `x = { }` as `x = {}`, so a block
 that holds nothing but spaces and tabs, or nothing, is printed `@{}`, and a
-block that holds only directives has no space inside its braces either.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, for spaces and
-tabs, the gaps of a property that has a value: none before the colon of a key
-and one space after it, as Prettier prints `x = {a : 1}` as `x = { a: 1 };`; one
-space after a comma and none before it, as it prints `f(a,b)` as `f(a, b);`; and
-one space inside braces that hold names with their values, as it prints
-`x = {a:1}` as `x = { a: 1 };`. Preserve integer-looking text, booleans, order,
-duplicates, separate updates and separators; the quotes of a key and of a scalar
-are printed as [Quotes](#quotes) says. Duplicates stay because they can change
-the final geometry or reject conflicts: reordering the repeated `icon` of
-`U@{icon:'x',icon:''}` to `icon: '', icon: 'x'` changes the final icon and so
-the drawing, and `business: "true"` is rejected where Mermaid requires a
-boolean. `@{` stays one touching opener because `@ {` is rejected, and no
-newline is inserted inside a key, colon and value, because a physical newline
-between the colon and the value is rejected.
+block that holds only directives, printed on one line, has no space inside its
+braces either. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives,
+for spaces and tabs, the gaps of a property that has a value: none before the
+colon of a key and one space after it, as Prettier prints `x = {a : 1}` as
+`x = { a: 1 };`; one space after a comma and none before it, as it prints
+`f(a,b)` as `f(a, b);`; and one space inside braces that hold names with their
+values, as it prints `x = {a:1}` as `x = { a: 1 };`. Preserve integer-looking
+text, booleans, order, duplicates, separate updates and separators; the quotes
+of a key and of a scalar are printed as [Quotes](#quotes) says. Duplicates stay
+because they can change the final geometry or reject conflicts: reordering the
+repeated `icon` of `U@{icon:'x',icon:''}` to `icon: '', icon: 'x'` changes the
+final icon and so the drawing, and `business: "true"` is rejected where Mermaid
+requires a boolean. `@{` stays one touching opener because `@ {` is rejected,
+and no newline is inserted inside a key, colon and value, because a physical
+newline between the colon and the value is rejected.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no comma after
 the last property of braces printed on one line, as Prettier prints `x = {a:1,}`
 as `x = { a: 1 };`, so `@{ icon: 'x', }` is printed `@{ icon: "x" }`; braces
@@ -1248,6 +1249,19 @@ native-metadata/trailing-comma-before-semicolon] [fixture:
 native-metadata/trailing-comma-in-padded-title-prefix] [fixture:
 native-metadata/metadata-key-multiline-directive] [fixture:
 native-metadata/metadata-scalar-multiline-directive]
+
+The line breaks of a block that holds only directives can go:
+`actor A("x")@{%%{init: {}}%%`, a line break, and `%%{init: {}}%%} << z >>` are
+printed `actor A("x")@{%%{init: {}}%% %%{init: {}}%%} <<z>>`. Where joining the
+lines of such blocks of a statement could change which `;` the
+[line rule](../../spec/docs/common.md#style-and-classdef-lines) ignores, the
+blocks keep their lines.
+
+[fixture: native-metadata/directive-lines-only-joined] [fixture:
+native-metadata/directive-lines-only-line-rule-kept] [fixture:
+native-metadata/directive-lines-between-directives-line-rule-kept] [fixture:
+native-metadata/directive-lines-in-two-blocks-line-rule-kept] [fixture:
+native-metadata/directive-lines-with-an-empty-line-line-rule-kept]
 
 Neither YAML nor opaque flowchart/Agentflow metadata supplies a formatting model
 here.
