@@ -41,6 +41,7 @@ import {
   keepsEmptyBlockLines,
   isEmptyAttributeBlock,
   touchesKeywordWithDash,
+  joinsAttribute,
   layoutAttribute,
   layoutBlockOpening,
   opensJoinedLine,
@@ -65,6 +66,7 @@ import { trimBlanksEnd, trimBlanksStart } from "./padded-text.ts"
 import { narrowPath } from "./paths.ts"
 import type { Source } from "./source.ts"
 import {
+  findFirstIndex,
   findStructuralTokenEndingBefore,
   findTokensBetween,
   findTokenStartingAt,
@@ -650,6 +652,19 @@ function attributeBlockRules(
     isDroppedAtTopLevel: () => false,
     keepsWhitespaceLineAfterComment: false,
     keepsDirectiveLinesUnindented: false,
+    // The lines after a character that a type or a name holds are formatted
+    // (see `joinsAttribute`); every other line that a comment line joins stays
+    // as written.
+    joiningRegionsPrintedAsWritten: true,
+    joiningRegionPrintedByLayout: (region) => {
+      const items = statement.attributes ?? []
+      const before = region.start - 1
+      const item =
+        items[findFirstIndex(items, ({ range }) => range[1] > before)]
+      return (
+        item?.type === "ErAttribute" && !joinsAttribute(source, item, region)
+      )
+    },
   }
 }
 

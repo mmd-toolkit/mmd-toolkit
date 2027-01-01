@@ -1,6 +1,7 @@
 import { appendItems } from "./collections.ts"
 import type {
   ErAccDescrBlockStatement,
+  ErAttribute,
   ErStatement,
   ErSubgraphStatement,
   Node,
@@ -231,10 +232,10 @@ function findOffsetFrom(
  * takes out unless a `~` word keeps them, sorted (see
  * `decideAttributeBreaks`).
  */
-function findJoinedGaps(source: Source, attribute: Range): Range[] {
+function findJoinedGaps(source: Source, attribute: ErAttribute): Range[] {
   const breaks = decideAttributeBreaks(source, attribute)
   if (breaks.asWritten) return []
-  const tokens = findTokensBetween(source, ...attribute).filter(
+  const tokens = findTokensBetween(source, ...attribute.range).filter(
     (token) => token.type !== "Directive",
   )
   return tokens
@@ -316,7 +317,7 @@ function findJoinableBreaks(source: Source, items: readonly Node[]): number[] {
 
   for (const node of items) {
     if (node.type === "ErAttribute") {
-      for (const gap of findJoinedGaps(source, node.range)) add(gap)
+      for (const gap of findJoinedGaps(source, node)) add(gap)
       continue
     }
     const classified = classifyErStatement(node)!
