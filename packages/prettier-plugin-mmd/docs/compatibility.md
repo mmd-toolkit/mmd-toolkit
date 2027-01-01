@@ -11483,8 +11483,8 @@ These stay as written:
   A list in `themeVariables`, or a string in a mapping there, as `textColor` of
   `cynefin`, can reach the style sheet without the check that mermaid.js makes
   of a string right in `themeVariables`, which drops one with a character other
-  than a letter, a digit, a space, and `"#%(),.;`. A `fontFamily` list at the
-  top level is copied into `themeVariables` and reaches it under a `theme`:
+  than an ASCII letter, a digit, a space, and `"#%(),.;`. A `fontFamily` list at
+  the top level is copied into `themeVariables` and reaches it under a `theme`:
   under `"theme": "forest"`, a `fontFamily` of `["arial; white-space: pre"]`
   draws the runs of a Gantt title in some versions that count. In some of them,
   the `theme` of one diagram type, as in `"gantt": {"theme": "forest"}`, does so
