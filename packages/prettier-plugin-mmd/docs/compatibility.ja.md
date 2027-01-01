@@ -739,6 +739,7 @@ railroad、swimlane、agentflow、use case。
 | [info](./info.ja.md#retained-prefix)                                                                                     | 本文が `x: [` の隠れた YAML ブロックの前の、テキストの先頭の改行                                                                                                                                                                                                                                                                 | その改行のないテキスト                                                             | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 12.0.0、12.3.0 がもう一方の形を拒否する                                                                                                                                | [fixture: info/retained-prefix/prefix-malformed-yaml-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | [info](./info.ja.md#retained-prefix)                                                                                     | `title: Hidden` を持つ隠れた YAML ブロックの前の、テキストの先頭の改行                                                                                                                                                                                                                                                           | その改行のないテキスト                                                             | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を違って描く                                                                                         | [fixture: info/retained-prefix/prefix-leading-lf-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | [gitGraph](./gitgraph.ja.md#hidden-directives)                                                                           | 次行に `commit` が続く `commit%%{}%% `                                                                                                                                                                                                                                                                                           | 同じ次行が続く `commit%%{}%%`                                                      | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 11.7.0、11.17.2、12.0.0、12.3.0 は末尾の空白のない行を拒否する                                                                                                         | [fixture: gitgraph/hidden-directives/commit-closing-padding]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| [pie, gitGraph](./compatibility.ja.md#隠れた形の置き場所)                                                                | `pie %%{}%% "a": 1` のように、隠れた形の後ろに同じ行で続く文                                                                                                                                                                                                                                                                     | 文をそれだけの行に置く形                                                           | [4](./printed-form.ja.md#規則-4-で決めた形)                                  | 10.9.8 は、同じ行で形の後ろに続く文を読まない                                                                                                                          | [fixture: pie/blank-lines/header-statement-hidden] [fixture: gitgraph/blank-lines/header-statement-hidden]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | [gitGraph](./compatibility.ja.md#改行かセミコロンを含むディレクティブ)                                                   | `accTitle: T`、空白 2 つ、`%%{init: {`、U+2028 か U+2029、`}}%%`                                                                                                                                                                                                                                                                 | ディレクティブの前を空白 1 つにした同じ形                                          | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 10.9.8 は、空白 2 つのとき題を `T  }}%%`、空白 1 つのとき `T }}%%` と描く                                                                                              | [test: the accTitle: of a gitGraph with a directive that holds a line break or a semicolon]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | [gitGraph](./compatibility.ja.md#行の終わりのディレクティブ)                                                             | `commit%%{x}%%`                                                                                                                                                                                                                                                                                                                  | `commit %%{x}%%`                                                                   | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 10.9.8 が、もう一方の形を拒否する                                                                                                                                      | [fixture: gitgraph/global-directives/line-end-touching-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | [gitGraph](./compatibility.ja.md#行の終わりのディレクティブ)                                                             | `commit` の行の前の `gitGraph%%{x}%%`                                                                                                                                                                                                                                                                                            | その行の前の `gitGraph %%{x}%%`                                                    | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 10.9.8 が、もう一方の形を拒否する                                                                                                                                      | [fixture: gitgraph/global-directives/header-touching-kept] [fixture: gitgraph/global-directives/header-colon-touching-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
@@ -5933,7 +5934,9 @@ mermaid.js の行の規則が、行の `:` とその後の `#` のために `;` 
 mermaid.js が読み飛ばす形があるとき、そのまわりの行は、
 ほかのコメントのまわりの行と同じく整えます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)のとおり、
-空行の連なりは 1 行にし、コメントは 1 列目に置き、テキストを空行で始めません。
+空行の連なりは 1 行にし（空白とタブだけの行は空にします）、
+コメントは 1 列目に置き、前に空白とタブしかないヘッダーも 1 列目に置き、
+テキストを空行で始めません。
 隠れた形とディレクティブの行は、書かれたまま残します。
 次の行が `---` で始まるときは、テキストの先頭に空行を 1 つ残します。
 残さないと、
@@ -5945,6 +5948,8 @@ mermaid.js が読み飛ばす形があるとき、そのまわりの行は、
 [fixture: packet/retained-prefix/prefix-leading-blank-runs-collapsed]
 [fixture: info/retained-prefix/prefix-comment-column-one]
 [fixture: gitgraph/frontmatter-yaml/prefix-retained]
+[fixture: radar/retained-prefix/header-and-comment-column-one]
+[fixture: cynefin/retained-prefix/prefix-passed-bare-ascii]
 
 ## ヘッダーより前のコメント行と指令の行
 
@@ -6352,6 +6357,66 @@ eventmodeling 図も表にありません。
 そのブロックの形は、
 行末も含めて [Description blocks](./eventmodeling.ja.md#description-blocks)
 がすべて定めます。
+
+## 隠れた形の置き場所
+
+隠れた `---` ブロックや、
+`%%{!x}%%` のように mermaid.js がディレクティブとして読まない形は、
+pie の図と gitGraph のほかでは、閉じたディレクティブと同じように配置します。
+mermaid.js が形とその行の後ろの文章をコメントとして読むところでは、
+行を分けません。
+`sequenceDiagram %%{!x}%% A->>B: x` は書いたまま印字します。
+
+[fixture: sequence/comments/form-on-header-line]
+[fixture: venn/comments/form-after-statement]
+
+ヘッダーと文の間や、2 つの文の間にある形は、それだけの行に置きます。
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形) が、
+その場所のディレクティブについて述べるとおりです。
+そのため、文はほかの場合と同じく別々の行に移ります。
+`cynefin-beta %%{!x}%% complex "a"` は、`cynefin-beta`、`%%{!x}%%`、`complex`、
+`"a"` をそれぞれの行に印字します。
+文の行の終わりにある形は、その文の後ろに残り、
+行の始めにあって後ろに文が続く形は、その行に残ります。
+隣り合う形と、1 行で書いた閉じたディレクティブは、1 行に並べます。
+`radar-beta %%{x}%% %%{!x}%% axis a` は、`%%{x}%% %%{!x}%%` を、
+`radar-beta` と `axis a` の間の 1 行に印字します。
+文の行の終わりで、形と、その前に離して書かれたディレクティブのうち、
+文の本文でないものとの間には、空白を 1 つ置きます。
+`axis a%%{x}%%   %%{!x}%%` は `axis a %%{x}%% %%{!x}%%` と印字します。
+
+[fixture: radar/hidden-boundaries/directives-beside-forms]
+[fixture: radar/hidden-boundaries/multi-line-directive-beside-form]
+[fixture: radar/hidden-boundaries/directives-around-form-moved]
+[fixture: radar/hidden-boundaries/directive-apart-before-form-ending-line]
+[fixture: radar/hidden-boundaries/directive-on-accessibility-line-before-form]
+
+railroad の図では、形はタイトルを終わらせますが、
+ディレクティブはタイトルの一部です。
+`title t %%{!x}%% accTitle: u` は 2 つの文で、それぞれの行に置き、
+`title t %%{y}%% accTitle: u` は 1 つのタイトルです。
+
+[fixture: railroad/title/form-ends-title]
+[fixture: railroad/title/directive-within-title-kept]
+
+行を分けた形は、対象のどの版も 1 行の形と同じに描きます。
+`;` を含む行にある隠れた形は、その行をまとめて残します。
+その行の扱いは [`;` を含む行](./compatibility.ja.md#-を含む行) にあります。
+ディレクティブの中の `;` は、何も残しません。
+mermaid.js は、行を読む前にディレクティブを取り除くためです。
+
+[fixture: cynefin/hidden-boundaries/semicolon-in-a-directive-splits]
+
+pie の図と gitGraph では、隠れた形は、
+行のどこにあってもその行をまとめて残します。
+10.9.8 は、そのような形の後ろに同じ行で続く文を読みません。
+そのため、文を別の行に移すと、書かれた行では描かれないものが描かれます。
+
+[fixture: pie/blank-lines/header-statement-hidden]
+[fixture: gitgraph/blank-lines/header-statement-hidden]
+
+形が直後の改行に何をするかは、
+[隠れた形の後の空白とタブ](#隠れた形の後の空白とタブ) にあります。
 
 ## 隠れた形の後の空白とタブ
 
@@ -16872,7 +16937,7 @@ with U+2028 in a gitGraph] [test: a header colon after a directive that is not
 closed, before a comment with U+2029 in a gitGraph]
 [fixture: gitgraph/header/header-colon-unclosed-directive-directive-line-kept]
 
-cynefin 図、gitGraph 図、radar 図で、隠れた形がヘッダーの行に残す最初の文は、
+cynefin 図、gitGraph 図、radar 図で、行の規則がヘッダーの行に残す最初の文は、
 その行に残ります。
 除いたコロンの前にディレクティブがなく、コロンが文に接していたか、
 間にディレクティブだけがあったときは、ヘッダーの語の後ろに空白を 1 つ置きます。
@@ -16880,10 +16945,17 @@ cynefin 図、gitGraph 図、radar 図で、隠れた形がヘッダーの行に
 キーワードとそれが取るものの間に与える空白です。
 置かないと文がヘッダーの語につながり、書かれた形を読む対象の版は、
 どれも拒否します。
-`radar-beta:title x%%{!x}%%` は `radar-beta title x %%{!x}%%` と、
+`%%{%%{wrap}%%style:#k}%% radar-beta:axis b["classDef:#x"];;` は
+`%%{%%{wrap}%%style:#k}%% radar-beta axis b["classDef:#x"];;` と印字します。
+gitGraph では、隠れた形も文をその行に残します。
 `gitGraph:%%{init: {}}%%commit%%{!x}%%` は
-`gitGraph %%{init: {}}%%commit%%{!x}%%` と書きます。
+`gitGraph %%{init: {}}%%commit%%{!x}%%` と印字します。
+ほかでは、`;` のないヘッダーの行にある隠れた形は、
+文をその行に残しません（詳しくは [隠れた形の置き場所](#隠れた形の置き場所)
+を参照してください）。
 
+[fixture: radar/header/semicolon-line-colon-before-statement-removed]
+[fixture: radar/header/semicolon-line-colon-after-unclosed-directive-removed]
 [fixture: gitgraph/header/header-colon-hidden-line]
 [fixture: gitgraph/header/header-colon-directive-hidden-line]
 [fixture: radar/header/colon-before-hidden-line-removed]
@@ -19161,10 +19233,14 @@ architecture 図、gitGraph、Wardley マップで、
 `gitGraph %%{init: {}}%% branch "a"` は、
 ディレクティブと文をそれぞれの行に印字し、ブランチは `branch a` と印字します。
 文の後ろに同じ行で続く `%%` のコメントがあると、引用符を残します。
-隠れた YAML ブロックの開きなど、ヘッダーの行にある隠れた形は、文をその行に残し、
-そのときは文の前の `;` や `%%` が引用符を残します。
+gitGraph では、隠れた YAML ブロックの開きなど、ヘッダーの行にある隠れた形は、
+文をその行に残し、そのときは文の前の `;` や `%%` が引用符を残します。
 `gitGraph %%{init: {}}%% branch "a" ---` のブランチは `branch "a"` のままで、
 `gitGraph branch "a" ---` のブランチは `branch a` と印字します。
+architecture の図と Wardley の図では、そのような形は文をその行に残さないため、
+ここでも引用符を残しません。
+`wardley-beta %%{init: {}}%% component "a" [0.1, 0.2] ---` の名前は `a`
+と印字します。
 
 [fixture: architecture/quotes/label-after-header-directive]
 [fixture: architecture/quotes/label-after-header-directive-over-lines]
@@ -19175,12 +19251,12 @@ architecture 図、gitGraph、Wardley マップで、
 [fixture: wardley/names-and-quotes/stage-names-after-header-directive]
 [fixture: gitgraph/quotes/reference-on-a-header-line-before-a-hidden-yaml-kept]
 [fixture: gitgraph/quotes/reference-on-a-header-line-before-a-hidden-yaml]
-[fixture: architecture/quotes/label-on-a-header-line-before-a-hidden-yaml-kept]
-[fixture: wardley/names-and-quotes/name-on-a-header-line-before-a-hidden-yaml-kept]
+[fixture: architecture/quotes/label-on-a-header-line-before-a-hidden-yaml]
+[fixture: wardley/names-and-quotes/name-on-a-header-line-before-a-hidden-yaml]
 [fixture:
-wardley/names-and-quotes/stage-names-on-a-header-line-before-a-hidden-yaml-kept]
+wardley/names-and-quotes/stage-names-on-a-header-line-before-a-hidden-yaml]
 [fixture:
-wardley/names-and-quotes/name-on-a-header-line-before-a-hidden-yaml-after-a-pipeline-brace-kept]
+wardley/names-and-quotes/name-on-a-header-line-before-a-hidden-yaml-after-a-pipeline-brace]
 
 各図種で数える適合性コーパスの入力は、mermaid.js が受理し、
 宣言された相違によって仕様と異なる読みにならず、
@@ -20906,8 +20982,9 @@ sequence 図と XY chart のヘッダーの行に書いた文も、
   ヘッダーの前のディレクティブから mermaid.js が取り残すものに `style` と `:#`
   がある場合がそうで、
   `%%{%%{wrap}%%style:#k}%% radar-beta axis b["classDef:#x"];;` は変えません。
-- 隠れた形がその行を保つ場合（詳しくは
-  [Hidden boundaries](./cynefin.ja.md#hidden-boundaries) を参照）。
+- 隠れた形が、pie の図や gitGraph の行と、
+  `;` を含む行を保つ場合（詳しくは [隠れた形の置き場所](#隠れた形の置き場所)
+  を参照）。
 - 改行すると、mermaid.js がディレクティブを取り除いた後に、
   ヘッダーの語が後ろの内容とつながる場合。
   `;` のない行でも文はヘッダーの行に残り、
@@ -21009,6 +21086,18 @@ U+2028, a comment that ends in a semicolon, and an empty line after an accDescr
 line whose text holds an ignored semicolon] [test: usecase: spaces, U+2028, a
 comment, and an empty line after an accTitle line whose text holds an ignored
 semicolon]
+
+キーワード `accTitle` か `accDescr` とその `:` の間の、無視される `;` も、
+それが行でただ 1 つの `;` なら省きます。
+`%%{! style:#x }%%` の後の `accTitle;: Access` は `accTitle: Access`
+と印字します。
+アクセシビリティの文章の一部ではなく、mermaid.js は行を読む前に取り除くので、
+そうした行の終わりの `;` と同じく落とします。
+この `;` がなくても、規則がほかの読み方をする `;` は残りません。
+
+[fixture: info/semicolons/semicolon-component-boundaries]
+[fixture: packet/semicolons/semicolons-component] [fixture:
+pie/comments/percent-line-spaces-dropped-after-acc-title-and-semicolon-before-colon]
 
 そのブロックの `}` の直後の `;` や、xychart のタイトルの後ろの `;` が、
 閉じたディレクティブだけを挟んで次の `;` に続くときも、
@@ -28579,7 +28668,7 @@ EBNF の `::=` にも同じ[判定](./railroad.ja.md#セミコロン)を使い�
 [fixture: railroad/semicolons/ebnf-after-description]
 [fixture: railroad/semicolons/abnf-after-description]
 [fixture: railroad/semicolons/peg-after-rule-name]
-[fixture: railroad/semicolons/ir-kept-description-hidden]
+[fixture: railroad/semicolons/ir-description-hidden]
 [fixture: railroad/semicolons/ebnf-comment-after-moved-rule]
 [fixture: railroad/semicolons/abnf-removed-directive-word]
 [fixture: railroad/semicolons/peg-directive-split-style]

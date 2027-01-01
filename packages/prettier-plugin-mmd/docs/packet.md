@@ -17,9 +17,11 @@ a [flowchart](./flowchart.md#statements-one-per-line) and an
 [ER diagram](./er.md#statements-one-per-line) print a statement written on the
 line of the header on a line of its own. A header at column one is easier to
 find than an indented one. Only `packet` requires a following boundary; removing
-it is rejected, so never create a glued spelling. Hidden boundaries and the
-lines that [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) keeps
-take precedence. Keep the authored synonym: some versions that count read
+it is rejected, so never create a glued spelling. A hidden form between the
+header and the statement stands as under
+[Where a hidden form stands](./compatibility.md#where-a-hidden-form-stands), and
+the lines that [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)
+keeps take precedence. Keep the authored synonym: some versions that count read
 `packet-beta` only (see
 [The names of a header](./compatibility.md#the-names-of-a-header) and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
@@ -1070,9 +1072,8 @@ whitespace-only lines. The spare LF meets the grammar. A directive whose lines
 after the first start with `*` is the exception: the spaces at the start of
 those lines change, as [Directives](./flowchart.md#directives) says.
 
-A hidden boundary or semicolon protection can keep a statement on the header's
-line; the gap after that statement's hidden suffix still lies between
-statements.
+Semicolon protection can keep a statement on the header's line; the gap after
+that statement's hidden suffix still lies between statements.
 
 [fixture: packet/blank-lines/hidden-following-blanks]
 

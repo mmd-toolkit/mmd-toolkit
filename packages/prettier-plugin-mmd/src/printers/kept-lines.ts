@@ -1385,6 +1385,75 @@ export function findSemicolonLines(
 }
 
 /**
+ * Whether a hidden form keeps its line wherever it stands on it: 10.9.8 reads
+ * what follows such a form on a line of a pie chart or a gitGraph as a comment
+ * (docs/compatibility.md, Where a hidden form stands).
+ */
+export function keepsHiddenFormLines(source: Source): boolean {
+  const { type } = source.root.body
+  return type === "PieDiagram" || type === "GitgraphDiagram"
+}
+
+/**
+ * Of the hidden forms, those that start their line, also behind other forms and
+ * closed directives: such a line stays together with what follows them on it,
+ * and a form that follows text holds nothing together.
+ */
+export function findFormsThatStartLines(
+  source: Source,
+  hidden: readonly Node[],
+): readonly Node[] {
+  const byEnd = new Map<number, Range>(
+    hidden.map((item) => [item.range[1], item.range]),
+  )
+  return hidden.filter((item) => {
+    let at = item.range[0]
+    for (;;) {
+      while (isSpaceOrTab(source.text[at - 1])) at--
+      if (at === lineStartOf(source, at)) return true
+      const directive = findDirectiveEndingAt(source, at)
+      const before =
+        byEnd.get(at) ??
+        (isClosedDirective(directive) ? directive?.range : undefined)
+      if (before === undefined) return false
+      at = before[0]
+    }
+  })
+}
+
+/**
+ * Of the hidden forms, those that keep their line together: all of them in a
+ * pie chart and a gitGraph (see `keepsHiddenFormLines`), and otherwise those
+ * that start it and those on a line that holds a `;` that is not left out
+ * (docs/compatibility.md, Where a hidden form stands).
+ */
+export function findFormsKeepingLines(
+  source: Source,
+  hidden: readonly Node[],
+): readonly Node[] {
+  if (keepsHiddenFormLines(source)) return hidden
+  const starting = new Set(findFormsThatStartLines(source, hidden))
+  const semicolonLines = new Set<number>()
+  for (
+    let at = source.text.indexOf(";");
+    at !== -1;
+    at = source.text.indexOf(";", at + 1)
+  )
+    // mermaid.js removes directives and comments before it reads a `;`.
+    if (
+      findCoveringRange(source.removedBeforeLineRule, at) === undefined &&
+      !isDroppedSemicolon(source, at)
+    )
+      semicolonLines.add(lineStartOf(source, at))
+  return hidden.filter(
+    (item) =>
+      starting.has(item) ||
+      semicolonLines.has(lineStartOf(source, item.range[0])) ||
+      semicolonLines.has(lineStartOf(source, item.range[1] - 1)),
+  )
+}
+
+/**
  * The lines and, with them, the lines where a hidden form of the body opens
  * and closes, which keep what is written together on them.
  */
@@ -2666,6 +2735,7 @@ export function isDroppedSemicolon(
   if (isLeftByMovedBlocks(source, offset)) return true
   const { ignored } = reading
   if (findTextLineSemicolons(source).has(offset)) return true
+  if (isSemicolonBetweenTreeviewRows(source, offset)) return true
   if (
     !(
       isLastOnItsLine(source, offset, reading.endOf(offset)) ||
@@ -2770,6 +2840,71 @@ function isLoneRemovedAtLineEnd(
 }
 
 /**
+ * Whether the `;` at `offset` is one that the line rule ignores, the only one
+ * of its line, after a closed directive and between two nodes of a treeView:
+ * the split form with it is drawn differently, and mermaid.js removes it before
+ * it reads the line, so it is left out and the nodes go to lines of their own
+ * (docs/treeview.md, Statements one per line).
+ */
+function isSemicolonBetweenTreeviewRows(
+  source: Source,
+  offset: number,
+): boolean {
+  if (
+    source.root.body.type !== "TreeviewDiagram" ||
+    !source.ignoredSemicolons.has(offset)
+  )
+    return false
+  const start = lineStartOf(source, offset)
+  const end = lineEndOf(source, offset)
+  const line = source.text.slice(start, end)
+  if (
+    line.indexOf(";") !== line.lastIndexOf(";") ||
+    line.includes("\u2028") ||
+    line.includes("\u2029")
+  )
+    return false
+  let before = offset
+  while (isSpaceOrTab(source.text[before - 1])) before--
+  const directive = findDirectiveEndingAt(source, before)
+  if (directive === undefined || !isClosedDirective(directive)) return false
+  let after = offset + 1
+  while (isSpaceOrTab(source.text[after])) after++
+  return (
+    after < end && source.text.slice(start, directive.range[0]).trim() !== ""
+  )
+}
+
+/**
+ * The `;` between the keyword of the accessibility line `node` and its `:`,
+ * which the line rule ignores and which is the only one of its line: mermaid.js
+ * removes it before it reads the line, and without it no `;` is left that the
+ * rule could read otherwise (docs/compatibility.md, Lines that hold a `;`).
+ */
+function findSemicolonBeforeColon(
+  source: Source,
+  node: Node,
+): number | undefined {
+  const keyword = ["accTitle", "accDescr"].find((word) =>
+    source.text.startsWith(word, node.range[0]),
+  )
+  if (keyword === undefined) return undefined
+  let semicolon = node.range[0] + keyword.length
+  while (isSpaceOrTab(source.text[semicolon])) semicolon++
+  if (!source.ignoredSemicolons.has(semicolon)) return undefined
+  let colon = semicolon + 1
+  while (isSpaceOrTab(source.text[colon])) colon++
+  const line = source.text.slice(
+    lineStartOf(source, semicolon),
+    lineEndOf(source, semicolon),
+  )
+  return source.text[colon] === ":" &&
+    line.indexOf(";") === line.lastIndexOf(";")
+    ? semicolon
+    : undefined
+}
+
+/**
  * The titles that keep a whitespace character other than a space or a tab at
  * their end, where the other title and accessibility lines leave it out
  * (docs/compatibility.md, Texts after a keyword that are drawn the same).
@@ -2839,6 +2974,8 @@ export function findTextLineSemicolons(source: Source): ReadonlySet<number> {
           endsOnTheLineOfItsText(source.text.slice(...node.range)))
       if (!isLine) return
       const start = lineStartOf(source, node.range[1])
+      const beforeColon = findSemicolonBeforeColon(source, node)
+      if (beforeColon !== undefined) semicolons.add(beforeColon)
       if (node.type === "ErAccDescrBlockStatement") {
         // A block after a statement on its line is printed on a line of its
         // own, which the `;` in it must not stop. A `;` that the line rule
@@ -4957,7 +5094,10 @@ function readPrintedLineCuts(source: Source): readonly number[] {
   const kept = withHiddenFormLines(
     source,
     findSemicolonLines(source),
-    body.body.filter((item) => item.type === "RailroadIgnoredText"),
+    findFormsKeepingLines(
+      source,
+      body.body.filter((item) => item.type === "RailroadIgnoredText"),
+    ),
   )
   const cuts: number[] = []
   for (const item of body.body) {

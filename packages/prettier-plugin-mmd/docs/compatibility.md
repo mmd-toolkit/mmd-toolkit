@@ -714,6 +714,7 @@ drawing shows that no version that counts needs the form.
 | [info](./info.md#retained-prefix)                                                                                            | a line feed at the start of the text, before a hidden YAML block whose body is `x: [`                                                                                                                                                                                                                                                                                                  | the text without it                                                                                                     | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | 12.0.0 and 12.3.0 reject the other form                                                                                                                                    | [fixture: info/retained-prefix/prefix-malformed-yaml-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | [info](./info.md#retained-prefix)                                                                                            | a line feed at the start of the text, before a hidden YAML block with `title: Hidden`                                                                                                                                                                                                                                                                                                  | the text without it                                                                                                     | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw the other form differently                                                                      | [fixture: info/retained-prefix/prefix-leading-lf-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | [gitGraph](./gitgraph.md#hidden-directives)                                                                                  | `commit%%{}%% ` before a following `commit` on the next line                                                                                                                                                                                                                                                                                                                           | `commit%%{}%%` before the same following line                                                                           | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 reject the line without its final space                                                                                                 | [fixture: gitgraph/hidden-directives/commit-closing-padding]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
+| [pie, gitGraph](./compatibility.md#where-a-hidden-form-stands)                                                               | a statement after a hidden form on its line, as in `pie %%{}%% "a": 1`                                                                                                                                                                                                                                                                                                                 | the statement on a line of its own                                                                                      | [4](./printed-form.md#forms-decided-under-rule-4)                                          | 10.9.8 reads no statement that follows the form on its line                                                                                                                | [fixture: pie/blank-lines/header-statement-hidden] [fixture: gitgraph/blank-lines/header-statement-hidden]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | [gitGraph](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon)                                              | `accTitle: T`, two spaces, and `%%{init: {`, a U+2028 or a U+2029, and `}}%%`                                                                                                                                                                                                                                                                                                          | the same with one space before the directive                                                                            | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | 10.9.8 draws the title `T  }}%%` with the two spaces, and `T }}%%` with one                                                                                                | [test: the accTitle: of a gitGraph with a directive that holds a line break or a semicolon]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | [gitGraph](./compatibility.md#directives-at-the-end-of-a-line)                                                               | `commit%%{x}%%`                                                                                                                                                                                                                                                                                                                                                                        | `commit %%{x}%%`                                                                                                        | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | 10.9.8 rejects the other form                                                                                                                                              | [fixture: gitgraph/global-directives/line-end-touching-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                              |
 | [gitGraph](./compatibility.md#directives-at-the-end-of-a-line)                                                               | `gitGraph%%{x}%%` before a `commit` line                                                                                                                                                                                                                                                                                                                                               | `gitGraph %%{x}%%` before that line                                                                                     | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | 10.9.8 rejects the other form                                                                                                                                              | [fixture: gitgraph/global-directives/header-touching-kept] [fixture: gitgraph/global-directives/header-colon-touching-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
@@ -5881,16 +5882,20 @@ Where the lines before a header hold a form that mermaid.js ignores there, as a
 `---` block after a comment, the lines around the form are laid out as the lines
 around any comment, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives: a run of blank
-lines is one blank line, a comment stands at column one, and no blank line
-starts the text. The lines of the hidden form and of a directive stay as
-written. One blank line stays at the start of the text where the next line
-starts with `---`, which would otherwise be read as frontmatter (see
+lines is one blank line, which is empty where it holds only spaces and tabs, a
+comment stands at column one, the header stands at column one where only spaces
+and tabs stand before it, and no blank line starts the text. The lines of the
+hidden form and of a directive stay as written. One blank line stays at the
+start of the text where the next line starts with `---`, which would otherwise
+be read as frontmatter (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: packet/retained-prefix/prefix-blank-runs-collapsed] [fixture:
 packet/retained-prefix/prefix-leading-blank-runs-collapsed] [fixture:
 info/retained-prefix/prefix-comment-column-one] [fixture:
-gitgraph/frontmatter-yaml/prefix-retained]
+gitgraph/frontmatter-yaml/prefix-retained] [fixture:
+radar/retained-prefix/header-and-comment-column-one] [fixture:
+cynefin/retained-prefix/prefix-passed-bare-ascii]
 
 ## A comment line or a directive line before the header
 
@@ -6304,6 +6309,64 @@ A diagram type that has no such block, or whose block mermaid.js rejects in
 every version that counts, is not in the table. An eventmodeling diagram is not
 in it either: [Description blocks](./eventmodeling.md#description-blocks) gives
 the whole form of its block, the ends of its lines included.
+
+## Where a hidden form stands
+
+A hidden `---` block or a form such as `%%{!x}%%` that mermaid.js does not read
+as a directive is laid out as a closed directive is, outside a pie chart and a
+gitGraph. Where mermaid.js reads the form and the text after it on its line as a
+comment, the line is not split: `sequenceDiagram %%{!x}%% A->>B: x` is printed
+as written.
+
+[fixture: sequence/comments/form-on-header-line] [fixture:
+venn/comments/form-after-statement]
+
+A form between the header and a statement, or between two statements, stands on
+a line of its own, as
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) says
+of a directive there, so the statements go to lines of their own as they do
+elsewhere: `cynefin-beta %%{!x}%% complex "a"` is printed with `cynefin-beta`,
+`%%{!x}%%`, `complex`, and `"a"` each on a line of its own. A form that ends the
+line of a statement stays behind it, and one that starts a line with a statement
+after it stays on that line. Forms, and the closed directives written on one
+line, that stand beside each other share a line:
+`radar-beta %%{x}%% %%{!x}%% axis a` is printed with `%%{x}%% %%{!x}%%` on a
+line between `radar-beta` and `axis a`. At the end of the line of a statement,
+one space stands between a form and a directive before it that was written apart
+from it and is no part of the statement's text: `axis a%%{x}%%   %%{!x}%%` is
+printed `axis a %%{x}%% %%{!x}%%`.
+
+[fixture: radar/hidden-boundaries/directives-beside-forms] [fixture:
+radar/hidden-boundaries/multi-line-directive-beside-form] [fixture:
+radar/hidden-boundaries/directives-around-form-moved] [fixture:
+radar/hidden-boundaries/directive-apart-before-form-ending-line] [fixture:
+radar/hidden-boundaries/directive-on-accessibility-line-before-form]
+
+A form ends a title of a railroad diagram, where a directive is part of it:
+`title t %%{!x}%% accTitle: u` is two statements, each on a line of its own, and
+`title t %%{y}%% accTitle: u` is one title.
+
+[fixture: railroad/title/form-ends-title] [fixture:
+railroad/title/directive-within-title-kept]
+
+Every version that counts draws the broken lines as it draws the one line. A
+hidden form on a line that holds a `;` keeps that line together, as
+[Lines that hold a `;`](#lines-that-hold-a-) says of the line. A `;` inside a
+directive keeps nothing, since mermaid.js removes the directive before it reads
+the line.
+
+[fixture: cynefin/hidden-boundaries/semicolon-in-a-directive-splits]
+
+In a pie chart and a gitGraph, a hidden form keeps its line together wherever it
+stands on it. 10.9.8 reads no statement that follows such a form on its line, so
+a statement moved to a line of its own would be drawn where the written line
+draws none.
+
+[fixture: pie/blank-lines/header-statement-hidden] [fixture:
+gitgraph/blank-lines/header-statement-hidden]
+
+What the form does to the line feed after it is under
+[Spaces and tabs after a hidden form](#spaces-and-tabs-after-a-hidden-form).
 
 ## Spaces and tabs after a hidden form
 
@@ -16708,18 +16771,24 @@ in a gitGraph] [test: a header colon after a directive that is not closed,
 before a comment with U+2029 in a gitGraph] [fixture:
 gitgraph/header/header-colon-unclosed-directive-directive-line-kept]
 
-A first statement that a hidden form keeps on the line of the header of a
+A first statement that the line rule keeps on the line of the header of a
 cynefin, gitGraph, or radar diagram stays there. Where no directive stands
 before the removed colon, and the colon touched the statement or only directives
 stood between them, one space stands after the header word, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives between a
 keyword and what it takes: without it the statement would join the header word,
 which every version that counts and reads the written form rejects.
-`radar-beta:title x%%{!x}%%` is printed `radar-beta title x %%{!x}%%`, and
+`%%{%%{wrap}%%style:#k}%% radar-beta:axis b["classDef:#x"];;` is printed
+`%%{%%{wrap}%%style:#k}%% radar-beta axis b["classDef:#x"];;`. In a gitGraph, a
+hidden form keeps the statement there too:
 `gitGraph:%%{init: {}}%%commit%%{!x}%%` is printed
-`gitGraph %%{init: {}}%%commit%%{!x}%%`.
+`gitGraph %%{init: {}}%%commit%%{!x}%%`. Elsewhere a hidden form on a header
+line without a `;` does not keep it there (see
+[Where a hidden form stands](#where-a-hidden-form-stands)).
 
-[fixture: gitgraph/header/header-colon-hidden-line] [fixture:
+[fixture: radar/header/semicolon-line-colon-before-statement-removed] [fixture:
+radar/header/semicolon-line-colon-after-unclosed-directive-removed] [fixture:
+gitgraph/header/header-colon-hidden-line] [fixture:
 gitgraph/header/header-colon-directive-hidden-line] [fixture:
 radar/header/colon-before-hidden-line-removed] [fixture:
 radar/header/colon-before-directive-and-hidden-line-removed]
@@ -19089,11 +19158,14 @@ puts a first statement that follows the header on a line of its own, a `;` or a
 `%%` before it on the written line keeps none of its quotes: in
 `gitGraph %%{init: {}}%% branch "a"`, where the directive and the statement are
 printed on lines of their own, the branch is printed `branch a`. A `%%` comment
-after the statement on its line keeps them. A hidden form on the line of the
-header, such as the opening of a hidden YAML block, keeps the statement there,
-and then a `;` or a `%%` before it keeps its quotes: the branch of
-`gitGraph %%{init: {}}%% branch "a" ---` stays `branch "a"`, and that of
-`gitGraph branch "a" ---` is printed `branch a`.
+after the statement on its line keeps them. In a gitGraph, a hidden form on the
+line of the header, such as the opening of a hidden YAML block, keeps the
+statement there, and then a `;` or a `%%` before it keeps its quotes: the branch
+of `gitGraph %%{init: {}}%% branch "a" ---` stays `branch "a"`, and that of
+`gitGraph branch "a" ---` is printed `branch a`. In an architecture diagram and
+a Wardley map, such a form does not keep the statement there, so the quotes are
+left out there too: the name of
+`wardley-beta %%{init: {}}%% component "a" [0.1, 0.2] ---` is printed `a`.
 
 [fixture: architecture/quotes/label-after-header-directive] [fixture:
 architecture/quotes/label-after-header-directive-over-lines] [fixture:
@@ -19104,12 +19176,11 @@ wardley/names-and-quotes/name-after-header-directive] [fixture:
 wardley/names-and-quotes/stage-names-after-header-directive] [fixture:
 gitgraph/quotes/reference-on-a-header-line-before-a-hidden-yaml-kept] [fixture:
 gitgraph/quotes/reference-on-a-header-line-before-a-hidden-yaml] [fixture:
-architecture/quotes/label-on-a-header-line-before-a-hidden-yaml-kept] [fixture:
-wardley/names-and-quotes/name-on-a-header-line-before-a-hidden-yaml-kept]
+architecture/quotes/label-on-a-header-line-before-a-hidden-yaml] [fixture:
+wardley/names-and-quotes/name-on-a-header-line-before-a-hidden-yaml] [fixture:
+wardley/names-and-quotes/stage-names-on-a-header-line-before-a-hidden-yaml]
 [fixture:
-wardley/names-and-quotes/stage-names-on-a-header-line-before-a-hidden-yaml-kept]
-[fixture:
-wardley/names-and-quotes/name-on-a-header-line-before-a-hidden-yaml-after-a-pipeline-brace-kept]
+wardley/names-and-quotes/name-on-a-header-line-before-a-hidden-yaml-after-a-pipeline-brace]
 
 The inputs of the conformance corpus that are counted for a diagram type are
 those that mermaid.js accepts, that no declared divergence makes it read
@@ -20732,8 +20803,8 @@ The statement stays on the line of the header in these cases:
 - The line break would change which `;` the rule ignores, as where what
   mermaid.js leaves of a directive before the header holds `style` and `:#`:
   `%%{%%{wrap}%%style:#k}%% radar-beta axis b["classDef:#x"];;` is not changed.
-- A hidden form keeps the line (see
-  [Hidden boundaries](./cynefin.md#hidden-boundaries)).
+- A hidden form keeps a line of a pie chart or a gitGraph, and a line that holds
+  a `;` (see [Where a hidden form stands](#where-a-hidden-form-stands)).
 - A line break would leave the header word joined to what follows once
   mermaid.js removes the directives, so the statement stays on a line without a
   `;` too: `radar-beta%%{x y:%%{z w%%{wrap}%%axis a["b;"]` is not changed.
@@ -20841,6 +20912,17 @@ U+2028, a comment that ends in a semicolon, and an empty line after an accDescr
 line whose text holds an ignored semicolon] [test: usecase: spaces, U+2028, a
 comment, and an empty line after an accTitle line whose text holds an ignored
 semicolon]
+
+An ignored `;` between the keyword `accTitle` or `accDescr` and its `:` is left
+out too, where it is the only `;` of the line: after `%%{! style:#x }%%`,
+`accTitle;: Access` is printed `accTitle: Access`. It is no part of the
+accessibility text, and mermaid.js removes it before it reads the line, so it is
+dropped as the `;` at the end of such a line is; without it no `;` is left that
+the rule could read otherwise.
+
+[fixture: info/semicolons/semicolon-component-boundaries] [fixture:
+packet/semicolons/semicolons-component] [fixture:
+pie/comments/percent-line-spaces-dropped-after-acc-title-and-semicolon-before-colon]
 
 The `;` right after the `}` of such a block, or after the title of an xychart,
 that only closed directives part from a further `;` is left out too where the
@@ -28413,7 +28495,7 @@ railroad/semicolons/ir-after-rule] [fixture:
 railroad/semicolons/ebnf-after-description] [fixture:
 railroad/semicolons/abnf-after-description] [fixture:
 railroad/semicolons/peg-after-rule-name] [fixture:
-railroad/semicolons/ir-kept-description-hidden] [fixture:
+railroad/semicolons/ir-description-hidden] [fixture:
 railroad/semicolons/ebnf-comment-after-moved-rule] [fixture:
 railroad/semicolons/abnf-removed-directive-word] [fixture:
 railroad/semicolons/peg-directive-split-style] [fixture:

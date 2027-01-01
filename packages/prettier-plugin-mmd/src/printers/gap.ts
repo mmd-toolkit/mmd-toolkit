@@ -434,6 +434,12 @@ export function readGap(
     readonly endsText?: boolean
     readonly keepsInlineDirectivesWithPrevious?: boolean
     readonly dropsSeparatorsBeforeComments?: boolean
+    /**
+     * Whether a block comment at the start of the line of what follows the gap
+     * has a space after it (docs/eventmodeling.md, Comments). Set between two
+     * statements: inside one, the layout of the statement decides.
+     */
+    readonly spacesLeadingComment?: boolean
     /** Disjoint source-ordered ranges supplied by the planned indentation. */
     readonly relocatedWhitespace?: readonly Range[]
     /** Disjoint source-ordered ranges replaced by the statement docs. */
@@ -452,6 +458,7 @@ export function readGap(
     endsText = false,
     keepsInlineDirectivesWithPrevious = false,
     dropsSeparatorsBeforeComments = false,
+    spacesLeadingComment = false,
   } = options
   const lines = scanLines(
     source,
@@ -470,6 +477,7 @@ export function readGap(
       endsText,
       keepsInlineDirectivesWithPrevious,
       dropsSeparatorsBeforeComments,
+      spacesLeadingComment,
     )
   }
   const [first, ...rest] = lines
@@ -542,7 +550,9 @@ export function readGap(
     emptyLineSeen = false
     whitespaceLineSeen = false
   }
-  const leading = readLine(last)
+  const leading = readLine(
+    spacesLeadingComment ? spacedAsLeadingComments(last) : last,
+  )
   const gap: Gap = {
     trailing,
     lines: ownLines,
@@ -1069,6 +1079,7 @@ function readSingleLine(
   endsText: boolean,
   keepsInlineDirectivesWithPrevious: boolean,
   dropsSeparatorsBeforeComments: boolean,
+  spacesLeadingComment: boolean,
 ): Gap {
   const lastDirective = keepsInlineDirectivesWithPrevious
     ? line.parts.findLastIndex((part) => part.item.type === "Directive") + 1
@@ -1078,7 +1089,11 @@ function readSingleLine(
     : Math.max(line.afterLastSeparator, lastDirective)
   const before = line.parts.slice(0, split)
   const after = line.parts.slice(split)
-  const leading = toRun(source, after, line.spaceAfter)
+  const afterLine = { ...line, parts: after }
+  const spaced = spacesLeadingComment
+    ? spacedAsLeadingComments(afterLine)
+    : afterLine
+  const leading = toRun(source, spaced.parts, spaced.spaceAfter)
   return {
     trailing: toRun(source, before, after.length > 0 || line.spaceAfter, {
       keepsSeparatorsBeforeItems: true,
@@ -3821,6 +3836,28 @@ export function printAbsentItems(
     spaced = true
   }
   return { doc, spaced }
+}
+
+/**
+ * `line`, the items before a statement on its line, with a space after each
+ * block comment in it that a directive or the statement follows (see
+ * `BlockRules.spacesLeadingComment`).
+ */
+function spacedAsLeadingComments(line: ScannedLine): ScannedLine {
+  return {
+    ...line,
+    parts: line.parts.map((part, index) =>
+      part.item.type === "Directive" && isBlockComment(line.parts[index - 1])
+        ? { ...part, spaceBefore: true }
+        : part,
+    ),
+    spaceAfter: line.spaceAfter || isBlockComment(line.parts.at(-1)),
+  }
+}
+
+/** Whether `part` is a block comment. */
+function isBlockComment(part: Part | undefined): boolean {
+  return part?.item.type === "Comment" && part.item.mark === "/*"
 }
 
 /** Where the first node of the diagram starts, or infinity without one. */
