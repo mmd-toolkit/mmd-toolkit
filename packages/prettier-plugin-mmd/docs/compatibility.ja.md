@@ -10563,6 +10563,10 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
 - mermaid.js が HTML として描くテキストで、
   HTML タグの属性の値になりうる範囲の空白の並び。
   そのテキストは、block のラベル、architecture のサービスのアイコンの文字列、
+  class 図の namespace のラベル、mermaid.js が折り返さず、
+  `white-space` の宣言も届かない agentflow 図の `flow`
+  のタイトル（このタイトルの端の連なりは、
+  下のこの題の項目のとおりに印字します）、
   `$$…$$` の数式を含むときの sequence 図のメッセージとノートの本文と `as`
   の後ろの説明です。
   値はリンクの先やツールチップの文字になることがあります（例:
@@ -10571,7 +10575,8 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   `<` と ASCII の英字より後ろにある `=` に続く最初の `"` か `'` の次から、
   そのテキストの最後の `"` か `'` までの並びを残します。
   後ろにほかの引用符がなければ、テキストの末尾まで残します。
-  block のラベルとアイコンの文字列を囲む引用符は、テキストに含めません。
+  block のラベル、アイコンの文字列、namespace のラベル、
+  flow のタイトルを囲む引用符は、テキストに含めません。
   その `<` と英字の間の `;` と、`=` と引用符の間の `;` は読み飛ばします。
   mermaid.js の行の決まりが、その `;` を取り除くことがあるためです。
   その前と後ろの並びは、上のとおりに印字します。
@@ -10586,6 +10591,8 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: block/shapes/tag-attribute-runs-no-tag] [fixture:
   block/shapes/tag-attribute-runs-ignored-semicolon]
   [fixture: block/shapes/block-arrow-tag-attribute-runs]
+  [fixture: class/labels/namespace-label-tag-attribute-runs-kept]
+  [fixture: agentflow/containers/flow-title-attribute-value-runs-kept]
 
   整形ツールは、値の組を区別しません。
   mermaid.js は、HTML が読む前に、タグの中の `="…"` を `='…'` に書き換えます。
@@ -13108,6 +13115,7 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [`white-space`](#同じに描かれるテキスト中の空白の連なり) を宣言する図と、
   `classDef` か `style` が届く flow では、題の語の間の連なりを、
   書かれたまま残します。
+  上の項目でタグの属性の値のために残すとした連なりも残します。
   どの種類の題も、端の連なりは、上の 3 種類の題と、
   宣言が届く flow の題を含めて、
   対象にするどの版でも空白 1 つと同じに描いたので、

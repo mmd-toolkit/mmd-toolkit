@@ -10435,17 +10435,20 @@ These stay as written:
 
 - The runs that can stand in an attribute value of an HTML tag, in a text that
   mermaid.js draws as HTML: a block label, the icon text of an architecture
-  service, and, where it holds a `$$…$$` formula, the text of a message or a
-  note of a sequence diagram and the description after `as`. Such a value can be
-  the target of a link or the text of a tooltip, as in `<a href='/a   b'>`. In
-  such a text, the runs stay from after the first `"` or `'` that follows a `=`,
-  where a `<` and an ASCII letter stand before the `=`, to the last `"` or `'`
-  of the text, or to the end of the text where no other quote follows. The
-  quotes around a block label or an icon text are no part of the text. A `;`
-  between that `<` and the letter, or between the `=` and the quote, is passed
-  over, since the line rule of mermaid.js can remove it. The runs before and
-  after that stretch are printed as above:
-  `a   b <a href='/c   d'>long   text</a>` is printed
+  service, the label of a namespace of a class diagram, the title of a `flow` of
+  an agentflow diagram that mermaid.js does not wrap and that no declaration of
+  `white-space` reaches (the runs at the ends of such a title are printed as the
+  item on these titles below says), and, where it holds a `$$…$$` formula, the
+  text of a message or a note of a sequence diagram and the description after
+  `as`. Such a value can be the target of a link or the text of a tooltip, as in
+  `<a href='/a   b'>`. In such a text, the runs stay from after the first `"` or
+  `'` that follows a `=`, where a `<` and an ASCII letter stand before the `=`,
+  to the last `"` or `'` of the text, or to the end of the text where no other
+  quote follows. The quotes around a block label, an icon text, a namespace
+  label, or a flow title are no part of the text. A `;` between that `<` and the
+  letter, or between the `=` and the quote, is passed over, since the line rule
+  of mermaid.js can remove it. The runs before and after that stretch are
+  printed as above: `a   b <a href='/c   d'>long   text</a>` is printed
   `a b <a href='/c   d'>long text</a>`.
 
   [fixture: block/shapes/tag-attribute-runs] [fixture:
@@ -10455,7 +10458,9 @@ These stay as written:
   block/shapes/tag-attribute-runs-unclosed] [fixture:
   block/shapes/tag-attribute-runs-no-tag] [fixture:
   block/shapes/tag-attribute-runs-ignored-semicolon] [fixture:
-  block/shapes/block-arrow-tag-attribute-runs]
+  block/shapes/block-arrow-tag-attribute-runs] [fixture:
+  class/labels/namespace-label-tag-attribute-runs-kept] [fixture:
+  agentflow/containers/flow-title-attribute-value-runs-kept]
 
   The formatter does not tell the values apart: mermaid.js rewrites `="…"` in a
   tag to `='…'` before HTML reads the text
@@ -13112,12 +13117,14 @@ These stay as written:
   printed with one space, except for the runs between its words in a diagram
   whose frontmatter or directives declare
   [`white-space`](#runs-of-whitespace-in-a-text-that-are-drawn-the-same) and for
-  a flow that a `classDef` or a `style` reaches, where they stay as written. A
-  run at an end of a title of any kind, the three kinds above and the flow that
-  a declaration reaches included, was drawn the same as one space in every
-  version that counts, and is printed as one space where the title holds no tag
-  that keeps its runs, save in the value of an attribute of a tag in a title of
-  any other kind that no declaration reaches (see
+  a flow that a `classDef` or a `style` reaches, where they stay as written. The
+  runs that the values of the attributes of tags keep, as the item on these
+  values above says, stay too. A run at an end of a title of any kind, the three
+  kinds above and the flow that a declaration reaches included, was drawn the
+  same as one space in every version that counts, and is printed as one space
+  where the title holds no tag that keeps its runs, save in the value of an
+  attribute of a tag in a title of any other kind that no declaration reaches
+  (see
   [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
   [fixture: agentflow/containers/escaped-swimlane-title-runs-kept] [fixture:
