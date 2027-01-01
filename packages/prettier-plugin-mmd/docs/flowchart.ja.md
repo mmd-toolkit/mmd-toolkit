@@ -7905,7 +7905,7 @@ id が変わります。
 
 ヘッダーの行が、名前の末尾から最初の `;` までに、
 ブロックを除いて空白を持たないときは、名前だけが読まれます。
-ブロックを移すとその `;` が subgraph のメンバーに加わる場合（後述）を除き、
+その `;` のためにブロックをヘッダーに残す場合（後述）を除き、
 [1 行に 1 文](#1-行に-1-文)が文を印字するのと同じく、
 ブロックをそれぞれ独立した行に印字します。
 `subgraph "S"accDescr {}` は、`subgraph S` と、
@@ -7952,13 +7952,18 @@ mermaid.js がその `;` を読むときは、`;` はヘッダーを終えるも
 
 [fixture: subgraph-header/multiline-block-before-kept-statement]
 
-書かれた図の、この subgraph かほかの subgraph に、
-すでに `;` のメンバーがあるときと、
-mermaid.js がその subgraph からどの `;` も外すときは、
+ブロックを移しても、どの subgraph のメンバーも変わらないときは、
 ブロックを独立した行に置きます。
-mermaid.js が外すのは、subgraph 自身の id と、
-先に閉じた subgraph が持つメンバーです。
+mermaid.js は、subgraph のメンバーから、自身の id と、
+先に閉じた subgraph が持つメンバーを外します。
 先に閉じた subgraph は、自身の id をメンバーに持ちません。
+id が `;` の subgraph がない図では、書かれた図の、
+この subgraph かほかの subgraph に、すでに `;` のメンバーがあるときも、
+ブロックを独立した行に置きます。
+id が `;` の subgraph がある図で、メンバーが変わるときは、
+ブロックをヘッダーに残します。
+上の `S` の後に `;` を持つ `subgraph T` があると、
+mermaid.js は `;` を `T` ではなく `S` に載せるようになるためです。
 
 [fixture: subgraph-header/multiline-block-after-closed-member-semicolon]
 [fixture: subgraph-header/multiline-block-after-earlier-member-semicolon-first]
@@ -7966,6 +7971,8 @@ mermaid.js が外すのは、subgraph 自身の id と、
 [fixture: subgraph-header/multiline-block-after-own-id-of-earlier-subgraph]
 [fixture: subgraph-header/multiline-block-before-generated-nested-member]
 [fixture: subgraph-header/multiline-block-before-later-statement-semicolon]
+[fixture: subgraph-header/multiline-block-before-later-member-semicolon]
+[fixture: subgraph-header/multiline-block-before-later-member-semicolon-beside-its-id-kept]
 
 名前やタイトルが複数行にわたっても、最初のブロックが始まる行から、
 最後のブロックが終わる行までを残します。

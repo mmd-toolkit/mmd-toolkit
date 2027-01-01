@@ -23361,9 +23361,9 @@ agentflow 図の `flow` と `global` の本文の中では、mermaid.js は、
 を落とします（[flowchart](./flowchart.ja.md#セミコロン)、
 [agentflow](./agentflow.ja.md#semicolons)）。
 `subgraph`、`flow`、`global` のどれかに `;` のメンバーがある図では、
-どの subgraph や `flow` に載るかが変わります。
+どの subgraph や `flow` に載るかと、メンバーの中の位置が変わります。
 載っていたものからなくなることも、mermaid.js がほかの `;` によって、
-載っていなかったものに載せることもあります。
+載っていなかったものに載せることや、前の位置に載せることもあります。
 描画は同じで、
 [確かめ方と、Db を変える整形](./printed-form.ja.md#確かめ方とdb-を変える整形)
 が定める種類の例外です。

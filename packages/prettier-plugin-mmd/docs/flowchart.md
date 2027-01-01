@@ -7605,12 +7605,12 @@ subgraph-header/ignored-semicolon-before-tab-click] [fixture:
 subgraph-header/ignored-semicolon-before-blanks-label]
 
 Where the line of the header holds no whitespace outside the blocks from the end
-of the name to its first `;`, the name is read alone. Unless moving the blocks
-would add that `;` to the members of the subgraph (below), each block is printed
-on a line of its own, as [Statements one per line](#statements-one-per-line)
-prints the statements: `subgraph "S"accDescr {}` is printed `subgraph S` with
-`accDescr {}` on the next line. Whitespace that only the line break follows does
-not count here either, apart from the same case.
+of the name to its first `;`, the name is read alone. Unless that `;` keeps the
+blocks with the header (below), each block is printed on a line of its own, as
+[Statements one per line](#statements-one-per-line) prints the statements:
+`subgraph "S"accDescr {}` is printed `subgraph S` with `accDescr {}` on the next
+line. Whitespace that only the line break follows does not count here either,
+apart from the same case.
 
 [fixture: subgraph-header/blocks-touching-name-on-lines-of-their-own] [fixture:
 subgraph-header/blocks-touching-name-swimlane]
@@ -7645,18 +7645,23 @@ count reject that form (see
 
 [fixture: subgraph-header/multiline-block-before-kept-statement]
 
-The block stands on a line of its own where the diagram has a `;` member as it
-is written, in this subgraph or in another one, and where mermaid.js leaves
-every `;` out of the subgraph. It leaves out the id of the subgraph and the
-members that a subgraph closed before it has, which does not have its own id as
-one.
+The block stands on a line of its own where moving it changes the members of no
+subgraph. mermaid.js leaves out of a subgraph its own id and the members that a
+subgraph closed before it has, which does not have its own id as one. Where no
+subgraph has the id `;`, the block also stands on a line of its own where the
+diagram has a `;` member as it is written, in this subgraph or in another one.
+Where a subgraph has that id, a change of the members keeps the block with the
+header: with `subgraph T` that holds a `;` after that `S`, mermaid.js would list
+the `;` in `S` and no longer in `T`.
 
 [fixture: subgraph-header/multiline-block-after-closed-member-semicolon]
 [fixture: subgraph-header/multiline-block-after-earlier-member-semicolon-first]
 [fixture: subgraph-header/multiline-block-own-id-semicolon-first] [fixture:
 subgraph-header/multiline-block-after-own-id-of-earlier-subgraph] [fixture:
 subgraph-header/multiline-block-before-generated-nested-member] [fixture:
-subgraph-header/multiline-block-before-later-statement-semicolon]
+subgraph-header/multiline-block-before-later-statement-semicolon] [fixture:
+subgraph-header/multiline-block-before-later-member-semicolon] [fixture:
+subgraph-header/multiline-block-before-later-member-semicolon-beside-its-id-kept]
 
 The formatter keeps the lines from the one where the first of the blocks starts
 through the one where the last of them ends, also when the name or title spans

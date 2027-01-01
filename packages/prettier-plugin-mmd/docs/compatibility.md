@@ -23391,10 +23391,10 @@ flow, and a `;` can be such a name only as the id of a subgraph or a flow, as in
 drops such a `;`, as it drops one at the top level
 ([flowchart](./flowchart.md#semicolons),
 [agentflow](./agentflow.md#semicolons)). In a diagram where a `subgraph`, a
-`flow`, or a `global` has a `;` member, which subgraphs and flows list one can
-then differ: one can lack it, and mermaid.js can give it to one that did not,
-through another `;`. The drawing is the same, which is an exception of the kind
-that
+`flow`, or a `global` has a `;` member, which subgraphs and flows list one, and
+at which place among their members, can then differ: one can lack it, and
+mermaid.js can give it to one that did not, or list it earlier, through another
+`;`. The drawing is the same, which is an exception of the kind that
 [The check, and formatting that changes the Db](./printed-form.md#the-check-and-formatting-that-changes-the-db)
 defines. The exception is for a diagram that has a `;` member. Formatting gives
 none to a diagram without one, and 10.9.8 stops with an error on a flowchart
