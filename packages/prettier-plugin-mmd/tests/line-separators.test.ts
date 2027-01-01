@@ -3487,6 +3487,16 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
     "flowchart LR\naccTitle: \u2028%%{y}%%%%%%{x}%%\n",
     "flowchart LR\n  accTitle: %%{y}%%%% %%{x}%%\n",
   ],
+  [
+    "a directive after %% after a U+2028 beside a directive after the text of a flowchart line",
+    "flowchart LR\naccTitle: T\u2028%%{y}%%%%%%{x}%%\n",
+    "flowchart LR\n  accTitle: T\u2028%%{y}%%%%%%{x}%%\n",
+  ],
+  [
+    "a directive after %% after a directive on a line that a U+2028 and a line break leave, in a flowchart",
+    "flowchart LR\naccTitle: \u2028\n%%{y}%%%%%%{x}%%\n",
+    "flowchart LR\n  accTitle:\n    %%{y}%%%%%%{x}%%\n",
+  ],
 ]
 
 /**

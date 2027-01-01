@@ -20247,6 +20247,8 @@ Gantt の `accTitle: `、U+2028、`%%%%{x}%%` のように、
 [test: a directive after %% after a U+2028 that is printed after accTitle]
 [test: a directive after %% after a U+2028 that is printed after accTitle of a sequence diagram]
 [test: a directive after %% after a U+2028 that a directive keeps in an agentflow line]
+[test: a directive after %% after a U+2028 beside a directive after the text of a flowchart line]
+[test: a directive after %% after a directive on a line that a U+2028 and a line break leave, in a flowchart]
 [test: c4: percent-signs-after-ls-starting-acc-description]
 [test: a state diagram: a directive after %% after a U+2028 and a line break that stay]
 

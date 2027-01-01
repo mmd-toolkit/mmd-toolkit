@@ -1674,7 +1674,7 @@ export function followsLeadingPercents(
   const startsText = text === undefined || position <= text.range[0]
   if (
     !(isJoined && startsText) &&
-    staysAtLineStart(source, position, offset - 2)
+    staysAtLineStart(source, position, offset - 2, startsText)
   )
     return true
   return !inTextLine && startsText
@@ -1683,17 +1683,25 @@ export function followsLeadingPercents(
 /**
  * Whether the `%%` at `end` is printed at the start of a line, or after a U+2028
  * or a U+2029, where only whitespace and directives stand from `start` to it.
- * mermaid.js reads a `%% ` there as the start of a comment.
+ * mermaid.js reads a `%% ` there as the start of a comment. `startsText` says
+ * that no text of its value stands before `start`.
  */
-function staysAtLineStart(source: Source, start: number, end: number): boolean {
+function staysAtLineStart(
+  source: Source,
+  start: number,
+  end: number,
+  startsText: boolean,
+): boolean {
   const written = textRead(source, start, end)
   const holdsLineBreak = written.includes("\n")
   const holdsDirective =
     findDirectiveRangesBetween(source, start, end).length > 0
-  if (includesLineSeparator(written))
-    return holdsDirective
-      ? keepsSeparatorOfLine(source, start)
-      : !leavesOutSeparators(source, start, end, holdsLineBreak)
+  if (includesLineSeparator(written)) {
+    if (!holdsDirective)
+      return !leavesOutSeparators(source, start, end, holdsLineBreak)
+    // Beside a directive, only one before the text on its line is left out.
+    return !startsText || holdsLineBreak || keepsSeparatorOfLine(source, start)
+  }
   return (
     holdsLineBreak &&
     holdsDirective &&
