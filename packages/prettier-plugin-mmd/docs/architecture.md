@@ -918,21 +918,19 @@ Where item 6 splits a line, none of the other items applies to it:
   directive or a comment follow the first one, the character stays, and each run
   of spaces and tabs after it before a directive or the comment is printed as
   one space.
-- Where a U+2028 or U+2029 stands before the directives, they touch one another,
-  and no comment follows them, the character is printed as one space with the
-  spaces and tabs beside it, and the spaces and tabs after the last directive
-  are left out: mermaid.js removes the directives and trims the text, and the
-  one space separates the text from them without a hidden line or paragraph
-  boundary.
+- Where a U+2028 or U+2029 stands before the directives and no comment follows
+  the last one, the character is printed as one space with the spaces and tabs
+  beside it, each run of spaces and tabs before a further directive is printed
+  as one space, and the spaces and tabs after the last directive are left out:
+  mermaid.js removes the directives and trims the text, and the one space
+  separates the text from them without a hidden line or paragraph boundary.
 
   [test: architecture title: U+2028 before a closed directive at the end of the
   text] [test: architecture title: U+2029 before an unclosed directive at the
-  end of the text]
+  end of the text] [test: U+2028 before a directive that a space and another
+  directive follow in a title of an architecture diagram] [test: separators
+  before the text and before the directives that end a line]
 
-- Where a U+2028 or U+2029 stands before the directives, no comment follows the
-  last one, and spaces or tabs and another directive follow the first one, the
-  character stays, each run of spaces and tabs before a directive is printed as
-  one space, and the spaces and tabs after the last one are left out.
 - Where a U+2028 or U+2029 stands before the directives, a comment follows the
   last one, and the line right after the comment lines holds text, as a
   statement does: the comment region joins that line to the title (see
@@ -976,7 +974,8 @@ and items 3 and 5 do not apply to them:
 accessibility line that one directive ends]
 
 - A line with a U+2028 or U+2029 inside the text, or a line of directives only
-  with a wide space, U+2028, or U+2029 before the first directive, where spaces,
+  that has a wide space and no U+2028 or U+2029 before the first directive, or a
+  U+2028 or U+2029 before it and a comment after the last one, where spaces,
   tabs, or wide spaces stand after the first directive, outside the directives
   and the comment.
 
@@ -1010,6 +1009,15 @@ accessibility line] [test: spaces after a wide space between the directives of a
 title or accessibility line] [test: a comment that touches a directive after a
 wide space of a title or accessibility line] [test: one space after the keyword
 before a wide space between the directives of a title or accessibility line]
+
+In a line of directives only with a U+2028 or U+2029 before the first directive
+and no comment, each run of whitespace that holds one of these characters is
+printed as one space, the whitespace at the end of the line is left out, and the
+other runs stay: `title`, a space, U+2028, `%%{x}%%`, two spaces, and `%%{y}%%`
+is printed `title %%{x}%%`, two spaces, and `%%{y}%%`. mermaid.js draws no title
+for such a line, so a space in the place of the character draws the same.
+
+[test: U+2028 before two spaced directives of a title or accessibility line]
 
 The other items print every other line as they print a line of any other text,
 so each run of spaces and tabs before a directive, the one after the keyword
@@ -2869,8 +2877,15 @@ is printed as no gap even where the line stays as written:
   one space.
 - Where a U+2028 or U+2029 stands before the directives, no comment follows the
   last one, and spaces or tabs and another directive follow the first one, the
-  character stays, each run of spaces and tabs before a directive is printed as
-  one space, and the spaces and tabs after the last one are left out.
+  character is printed as one space with the spaces and tabs beside it, each run
+  of spaces and tabs before another directive is printed as one space, and the
+  spaces and tabs after the last one are left out.
+
+  [test: a U+2028 before two directives that spaces separate, the text ends, in
+  an accTitle line of an architecture diagram] [test: a U+2028 before two
+  directives that spaces separate, the text ends, in an accDescr line of an
+  architecture diagram]
+
 - Where the text stands before the directives and a wide space stands between
   two of them, the line stays as written, whatever follows the last one.
 - Where the text stands before the directives and a wide space stands after the

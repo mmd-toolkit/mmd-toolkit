@@ -352,6 +352,8 @@ interface TitleDirectiveCase {
   readonly written: string
   /** What each group prints; a group that is missing prints the written title. */
   readonly printed: Readonly<Partial<Record<TitleGroup, string>>>
+  /** What a C4 accDescription prints, where it differs from a C4 title. */
+  readonly printedDescription?: string
 }
 
 /** What a group prints for a case: the written title where it prints it so. */
@@ -594,6 +596,8 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
       langium: "T %%{x}%%\u2028",
       quadrant: "T %%{x}%%",
       gantt: "T %%{x}%%\u2028",
+      venn: "T %%{x}%%\u2028",
+      c4: "T %%{x}%%\u2028",
     },
   },
   {
@@ -603,6 +607,8 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
       langium: "T %%{x}%%\u2029",
       quadrant: "T %%{x}%%",
       gantt: "T %%{x}%%\u2029",
+      venn: "T %%{x}%%\u2029",
+      c4: "T %%{x}%%\u2029",
     },
   },
   {
@@ -804,6 +810,7 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
     printed: {
       langium: "T",
       quadrant: "T",
+      c4: "T \u2028",
     },
   },
   {
@@ -936,6 +943,7 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
       langium: "T",
       quadrant: "T",
     },
+    printedDescription: "T",
   },
   {
     name: "a form feed at the end of a title",
@@ -944,6 +952,7 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
       langium: "T",
       quadrant: "T",
     },
+    printedDescription: "T",
   },
   {
     name: "a no-break space before the directive of a title of a directive and a comment only",
@@ -2752,7 +2761,7 @@ describe("the accDescription of a C4 diagram with a directive or a comment", () 
   it.each(titleDirectiveCases)("prints $name", async (row) => {
     await expectKept(
       `C4Context\naccDescription ${row.written}\nPerson(a,"A")\n`,
-      `C4Context\n  accDescription ${printedTitle(row, "c4")}\n  Person(a, "A")\n`,
+      `C4Context\n  accDescription ${row.printedDescription ?? printedTitle(row, "c4")}\n  Person(a, "A")\n`,
     )
   })
 })
@@ -2880,11 +2889,6 @@ const directiveLineExamples: readonly (readonly [string, string, string])[] = [
     "    A\u2028B   %%{x}%%  %%{y}%%",
   ],
   [
-    "U+2028 before two spaced directives of a title or accessibility line",
-    "    \u2028%%{x}%%  %%{y}%%  ",
-    "    \u2028%%{x}%%  %%{y}%%",
-  ],
-  [
     "a no-break space before two spaced directives of a title or accessibility line",
     "    \u00a0%%{x}%%  %%{y}%%  ",
     "    \u00a0%%{x}%%  %%{y}%%",
@@ -2948,6 +2952,24 @@ describe("a title or accessibility line with directives in a radar chart, an arc
           `${header}\n${keyword}${written}\n${statement}\n`,
           `${header}\n  ${keyword}${printed}\n  ${statement}\n`,
         )
+  })
+
+  it("U+2028 before two spaced directives of a title or accessibility line", async () => {
+    for (const separator of ["\u2028", "\u2029"])
+      for (const [header, statement] of [
+        ["radar-beta", "axis a"],
+        ["architecture-beta", "service a(server)[A]"],
+        ["wardley-beta", "component A [0.5, 0.5]"],
+      ])
+        for (const [keyword, printed] of [
+          ["title", " %%{x}%%  %%{y}%%"],
+          ["accTitle:", `    ${separator}%%{x}%%  %%{y}%%`],
+          ["accDescr:", `    ${separator}%%{x}%%  %%{y}%%`],
+        ])
+          await expectKept(
+            `${header}\n${keyword}    ${separator}%%{x}%%  %%{y}%%  \n${statement}\n`,
+            `${header}\n  ${keyword}${printed}\n  ${statement}\n`,
+          )
   })
 })
 

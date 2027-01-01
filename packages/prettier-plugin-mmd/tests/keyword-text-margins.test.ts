@@ -45,6 +45,12 @@ const restored: readonly DbPair[] = [
     after: { title: "T", accDescr: "D" },
   },
   {
+    name: "the form feeds at both ends of the description of a C4 diagram",
+    diagramType: "c4",
+    before: { accDescr: "\f D \f " },
+    after: { accDescr: "D" },
+  },
+  {
     name: "the whitespace at the end of an event of a timeline",
     diagramType: "timeline",
     before: { tasks: [{ task: "2020 ", events: ["e   ", "f  "] }] },
@@ -345,6 +351,18 @@ const kept: readonly DbPair[] = [
     diagramType: "eventmodeling",
     before: { accDescr: " accDescr: D e" },
     after: { accDescr: " accDescr: D  e" },
+  },
+  {
+    name: "a description of a C4 diagram of a form feed taken away",
+    diagramType: "c4",
+    before: { accDescr: "\f" },
+    after: { accDescr: "" },
+  },
+  {
+    name: "a description of a C4 diagram of form feeds and spaces taken away",
+    diagramType: "c4",
+    before: { accDescr: " \f \f" },
+    after: { accDescr: "" },
   },
   {
     name: "the whitespace at the end of a title under a white-space written with an escape of CSS",

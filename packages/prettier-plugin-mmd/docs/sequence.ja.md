@@ -1597,8 +1597,12 @@ sequenceDiagram
 `title%%{init: {}}%% U` を `title %%{init: {}}%%U` と印字します。
 そこでディレクティブがいくつか続いて接する場合、
 空白を置くのは最初のディレクティブの前だけです。
-ただし、その 1 文字が U+2028 か U+2029 のときは、どちらもせず、
-ディレクティブは接したまま、その文字も残します。
+その 1 文字が U+2028 か U+2029 のときも、空白と同じに扱います。
+ただし、[行区切り](#行区切り)の節が残す所は除きます。
+そこでは `white-space` の宣言があってもその文字を書かれたまま残し、
+ディレクティブはキーワードに接したままにします。
+ディレクティブの前に空白を置くと、その文字が題の一部になるためです。
+`title%%{x}%%`、U+2028、`%%` は、そのまま印字します。
 ディレクティブと空白だけのタイトルは、書かれたまま残します。
 その 1 文字の後のディレクティブはテキストの一部で、
 テキストの先頭の空白とタブは、キーワードの後の空白 1 つに合わせ、
@@ -1633,6 +1637,11 @@ sequenceDiagram
 [test: a sequence title with U+2029 after a directive that touches the keyword]
 [test: a title with U+2028 after a directive that touches the keyword, where white-space is declared]
 [test: a title with U+2029 after a directive that touches the keyword, where white-space is declared]
+[test: a sequence title, U+2028 and percent signs after a directive that touches the keyword]
+[test: a sequence title, U+2029 and percent signs after a directive that touches the keyword]
+[test: a sequence title:, U+2028 and percent signs after a directive that touches the colon]
+[test: a drawn sequence title, U+2028 and percent signs after a directive that touches the keyword]
+[test: a sequence title, U+2028, a second directive, and a text after a directive that touches the keyword]
 
 mermaid.js はキーワードの後の空白 1 文字を読み、それは改行でもよく、
 その後のすべてを、先頭と末尾の空白も含めてタイトルに入れ、
@@ -2513,7 +2522,6 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   対象の全版が拒否します。
 
   [test: U+2028 as the whitespace character after `title`, with a `;` after it]
-  [test: U+2029 as the whitespace character after `title`]
 
 - タイトルの末尾。
   空白やタブではなくテキストの文字なので、
@@ -2780,7 +2788,16 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   図種ごとの文書にあります（例:
   [Gantt の行区切り](./gantt.ja.md#行区切り文字)）。
   文のキーワードとそのテキストの間は、語の前の隙間なので印字します。
-  ただし、sequence と C4 のタイトルでは、書かれたまま残します。
+  sequence と C4 のタイトルでは、テキストが何で始まっても印字します。
+  mermaid.js は、そこでは空白の後のテキストを、
+  この文字の後と同じに読むからです。
+  ただし、後に空白文字しかないとき、後にあるのが行を終える `%%` のとき、
+  その隙間のすぐ後のディレクティブからタイトルのテキストが始まるとき、
+  C4 の title でディレクティブの後にテキストが続くときは、書かれたまま残します。
+  ただし、C4 の図でキーワードにディレクティブが接する所では、
+  その文字の後に `%%` かディレクティブが続くことは、
+  残す理由にしません（詳しくは:
+  [同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)）。
   XY チャートのタイトルと軸のタイトルはこのテキストではなく、
   その語の前の隙間は印字します。
   state では、`accDescr` ブロックの外の語の前の隙間は書かれたまま残し、
@@ -2793,6 +2810,9 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   書かれたまま残します（`participant A`、U+2028、`as` は、
   空白に替えると 10.9.8 と 11.7.0 で描きが変わります）。
 
+  [test: whitespace after a separator of a sequence title]
+  [test: a title that starts with a mark after a separator]
+  [test: a title with U+2028 before percent signs that end the line]
   [test: U+2028 before a direction that a directive splits, in a class diagram, stays]
   [test: U+2028 before a class name with a direction that a directive splits stays]
   [test: U+2028 before a word that starts like direction in a class diagram]

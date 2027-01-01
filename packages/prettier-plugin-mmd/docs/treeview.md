@@ -2238,18 +2238,18 @@ character that is no space, tab, or line separator (U+000B, U+000C, U+1680,
 U+2000 to U+200A, U+202F, U+205F, U+3000, and U+FEFF); a U+2028 or a U+2029; and
 a U+0085, which is no whitespace of the specification.
 
-| Written after the keyword | A tab               | A no-break space and the like | U+2028, U+2029     | U+0085                    |
-| ------------------------- | ------------------- | ----------------------------- | ------------------ | ------------------------- |
-| `T{w}%%{x}%%`             | `T %%{x}%%`         | `T %%{x}%%`                   | `T %%{x}%%`        | `T\u0085 %%{x}%%`         |
-| `T{w}%%{x}%%  `           | `T %%{x}%%`         | `T %%{x}%%`                   | `T %%{x}%%`        | `T\u0085 %%{x}%%`         |
-| `T{w}%%{x}%%\t`           | `T %%{x}%%`         | `T %%{x}%%`                   | `T %%{x}%%`        | `T\u0085 %%{x}%%`         |
-| `T{w}%%{x}%%%% c`         | `T %%{x}%% %% c`    | `T %%{x}%% %% c`              | as written         | `T\u0085%%{x}%% %% c`     |
-| `T{w}%%{x}%% %% c`        | `T %%{x}%% %% c`    | as written                    | as written         | as written                |
-| `T{w}%%{x}%%%%{y}%%`      | `T %%{x}%%%%{y}%%`  | `T %%{x}%%%%{y}%%`            | `T %%{x}%%%%{y}%%` | `T\u0085 %%{x}%%%%{y}%%`  |
-| `T{w}%%{x}%% %%{y}%%`     | `T %%{x}%% %%{y}%%` | as written                    | as written         | `T\u0085 %%{x}%% %%{y}%%` |
-| `T{w}%%{x}%%;`            | as written          | as written                    | as written         | as written                |
-| `T{w}%%{x}%% U`           | as written          | as written                    | as written         | as written                |
-| `T %%{x}%%{w}%% c`        | `T %%{x}%% %% c`    | as written                    | as written         | as written                |
+| Written after the keyword | A tab               | A no-break space and the like | U+2028, U+2029      | U+0085                    |
+| ------------------------- | ------------------- | ----------------------------- | ------------------- | ------------------------- |
+| `T{w}%%{x}%%`             | `T %%{x}%%`         | `T %%{x}%%`                   | `T %%{x}%%`         | `T\u0085 %%{x}%%`         |
+| `T{w}%%{x}%%  `           | `T %%{x}%%`         | `T %%{x}%%`                   | `T %%{x}%%`         | `T\u0085 %%{x}%%`         |
+| `T{w}%%{x}%%\t`           | `T %%{x}%%`         | `T %%{x}%%`                   | `T %%{x}%%`         | `T\u0085 %%{x}%%`         |
+| `T{w}%%{x}%%%% c`         | `T %%{x}%% %% c`    | `T %%{x}%% %% c`              | as written          | `T\u0085%%{x}%% %% c`     |
+| `T{w}%%{x}%% %% c`        | `T %%{x}%% %% c`    | as written                    | as written          | as written                |
+| `T{w}%%{x}%%%%{y}%%`      | `T %%{x}%%%%{y}%%`  | `T %%{x}%%%%{y}%%`            | `T %%{x}%%%%{y}%%`  | `T\u0085 %%{x}%%%%{y}%%`  |
+| `T{w}%%{x}%% %%{y}%%`     | `T %%{x}%% %%{y}%%` | as written                    | `T %%{x}%% %%{y}%%` | `T\u0085 %%{x}%% %%{y}%%` |
+| `T{w}%%{x}%%;`            | as written          | as written                    | as written          | as written                |
+| `T{w}%%{x}%% U`           | as written          | as written                    | as written          | as written                |
+| `T %%{x}%%{w}%% c`        | `T %%{x}%% %% c`    | as written                    | as written          | as written                |
 
 A U+2028 or a U+2029 before the last directive, or between it and a comment,
 ends the line for what follows the title where a comment follows it. Where the
@@ -2290,11 +2290,7 @@ column of the characters in it that are no space or tab, and a run of spaces and
 tabs only follows the first column, for a run whose other characters are all of
 one column (`T`, a space, a no-break space, and `%%{x}%%%% c` are printed
 `T %%{x}%% %% c`, and `T`, a space, a U+2028, and `%%{x}%%` are printed
-`T %%{x}%%`). In the row with a second directive after a space, a tab right
-before the first directive in a run with a U+2028 or a U+2029 is printed as one
-space, as the spaces between the two directives are, and the U+2028 or U+2029
-stays (`T`, a U+2028, a tab, and `%%{x}%% %%{y}%%` are printed `T`, the U+2028,
-a space, and `%%{x}%% %%{y}%%`).
+`T %%{x}%%`).
 
 A run that holds a tab and characters of the column of the no-break space (among
 them U+3000) or of U+0085 is printed in a title and in an `accDescr:` line with

@@ -4,6 +4,7 @@ import type {
   QuadrantClassDefStatement,
   QuadrantPointStatement,
   QuadrantStatement,
+  QuadrantTitleStatement,
   Range,
 } from "@mmd-toolkit/ast"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
@@ -15,6 +16,7 @@ import {
   keepFirstGapLineTails,
   keptAsWritten,
   layoutDescriptionBlock,
+  printWithEdits,
 } from "./layout.ts"
 import {
   findKeptBreaks,
@@ -24,7 +26,7 @@ import {
   lineStartOf,
   spansKeptBreaks,
 } from "./kept-lines.ts"
-import { takesSpaceAtLineEnd } from "./gap.ts"
+import { includesLineSeparator, takesSpaceAtLineEnd } from "./gap.ts"
 import type { Source } from "./source.ts"
 import {
   findQuadrantKeptLines,
@@ -44,6 +46,7 @@ import {
   findClosedDirectiveRangeEndingAt,
   findDirectiveRangeStartingAt,
   indexOutsideDirectives,
+  isLineSeparator,
   isSpaceOrTab,
 } from "./source.ts"
 import { accessibilityRules } from "./statement-rules.ts"
@@ -135,7 +138,9 @@ export function layoutQuadrantStatement(
   return {
     atoms: keepFirstGapLineTails(
       source,
-      styledAtoms,
+      statement.type === "QuadrantTitleStatement"
+        ? withCutDirective(source, statement, styledAtoms, rules)
+        : styledAtoms,
       (from, to) => gapKeepsLineBreak(source, keptBreaks, from, to),
       "",
       // mermaid.js rejects a name that a line break touches.
@@ -147,6 +152,55 @@ export function layoutQuadrantStatement(
     outdented: new Set(),
     lineBreaks: "joined",
   }
+}
+
+/**
+ * The atoms of a title whose text follows a directive that a U+2028 or a U+2029
+ * cuts, with such a character before the directive: the whitespace there is
+ * printed as one space, as in the titles of the other diagram types
+ * (docs/compatibility.md, Texts after a keyword that are drawn the same). The
+ * atom of the text starts at the end of the keyword to hold that whitespace.
+ */
+function withCutDirective(
+  source: Source,
+  statement: QuadrantTitleStatement,
+  atoms: Atom[],
+  rules: Map<number, GapRule>,
+): Atom[] {
+  const { value } = statement
+  if (value === null) return atoms
+  const cut = findTriviaBetween(
+    source,
+    statement.range[0],
+    value.range[0],
+  ).find(
+    (item) =>
+      item.type === "Directive" &&
+      isLineSeparator(source.text[item.range[1] - 1]),
+  )
+  const keywordEnd = atoms[0].end
+  if (cut === undefined) return atoms
+  const run = source.text.slice(keywordEnd, cut.range[0])
+  if (![...run].every(isWhitespace) || !includesLineSeparator(run)) return atoms
+  rules.set(keywordEnd, "none")
+  return atoms.map((atom) => {
+    if (atom.start !== value.range[0]) return atom
+    // The runs inside the text are read before the atom starts to hold what
+    // stands before the text.
+    const [text] = collapseTextAtoms(source, [atom])
+    return {
+      ...atom,
+      start: keywordEnd,
+      doc: [
+        printWithEdits(
+          source,
+          [keywordEnd, atom.start],
+          [{ range: [keywordEnd, cut.range[0]], replacement: " " }],
+        ),
+        text.doc ?? writtenWithRespellings(source, atom.start, atom.end),
+      ],
+    }
+  })
 }
 
 /** The starts of the texts and the names of a statement. */

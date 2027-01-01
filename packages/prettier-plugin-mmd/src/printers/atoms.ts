@@ -961,11 +961,6 @@ function inlineAtomGap(
   if (gap.leading !== null) {
     // Blanks removed at the start of a text are no whitespace of its own
     // after a directive (as in a timeline title on the next line).
-    const firstEdit = atom.edits?.at(0)
-    const textStart =
-      firstEdit?.range[0] === atom.start && firstEdit.replacement === ""
-        ? firstEdit.range[1]
-        : atom.start
     return printAbsentItems(
       source,
       previous.end,
@@ -975,7 +970,7 @@ function inlineAtomGap(
       {
         atLineStart: false,
         atLineEnd: false,
-        textStart,
+        textStart: printedStartOf(atom),
         dropsSeparators: layout.droppedSeparatorGaps?.has(atom.start) === true,
         spacedInRuleStretch:
           layout.spacedInRuleStretches?.has(atom.start) === true,
@@ -1007,6 +1002,17 @@ function inlineAtomGap(
 }
 
 /**
+ * The offset of the first character that `atom` prints: after the blanks that
+ * an edit removes at its start.
+ */
+function printedStartOf(atom: Atom): number {
+  const firstEdit = atom.edits?.at(0)
+  return firstEdit?.range[0] === atom.start && firstEdit.replacement === ""
+    ? firstEdit.range[1]
+    : atom.start
+}
+
+/**
  * Whether the gap from `from` to `atom` is printed as written for a U+2028 or
  * U+2029 in it: these characters can end a segment of the line rule or a
  * direction line, so they are kept unless mermaid.js reads the gap as it reads
@@ -1033,7 +1039,7 @@ export function keepsSeparatorGap(
                 writtenWithRespellings(source, atom.start, atom.end),
                 source.quoteMarks,
               ).charAt(0)
-            : source.text.charAt(atom.start),
+            : source.text.charAt(printedStartOf(atom)),
         )))
   )
 }

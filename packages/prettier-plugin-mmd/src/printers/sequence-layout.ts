@@ -38,6 +38,7 @@ import {
 import {
   indentsTitleLines,
   spaceDirectivesEndingText,
+  spacedTitleSeparator,
   trimTextAfterKeyword,
   accessibilityRules,
 } from "./statement-rules.ts"
@@ -49,6 +50,7 @@ import {
   findTriviaAt,
   findTriviaBetween,
   isAtLineEnd,
+  isLineSeparator,
   isSpaceOrTab,
   isWhitespace,
   skipRemoved,
@@ -326,9 +328,8 @@ function findNameGaps(
  * whitespace after that character, at its end included, and that character
  * may be a line break, after which the next line is the title: `title`, a
  * line break, and `A->>B: x` is printed as `title A->>B: x`, which shows
- * how mermaid.js reads it. A U+2028 or U+2029 in its place is kept, as it
- * is where it ends the text: a `;` after it stays, and with the character
- * printed as a space the `;` of a second formatting would be dropped.
+ * how mermaid.js reads it. `spacedTitleSeparator` says where a U+2028 or a
+ * U+2029 is printed as the space too.
  */
 function layoutTitle(
   source: Source,
@@ -352,8 +353,6 @@ function layoutTitle(
   )
   const keepsBlanks = isReachedByWhiteSpace(source, separator + 1, valueEnd)
   const end = keepsBlanks ? valueEnd : (dropped ?? valueEnd)
-  const keepsSeparator =
-    source.text[separator] === "\u2028" || source.text[separator] === "\u2029"
   // A directive that touches the keyword or the colon takes one space before it.
   // Where a space or a tab follows it, the text is then printed from the
   // directive on, so that the second formatting, which reads the added space as
@@ -363,6 +362,12 @@ function layoutTitle(
     findTokenStartingAt(source, statement.range[0]),
     "the keyword of a title",
   ).range[1]
+  const spacedSeparatorGaps = spacedTitleSeparator(source, separator, end)
+  // Where a U+2028 or a U+2029 after the directives stays, no space is put
+  // before them, which would make it a part of the title.
+  const keepsSeparator =
+    isLineSeparator(source.text.charAt(separator)) &&
+    !spacedSeparatorGaps.has(separator + 1)
   // A title of blanks and directives only draws no text, and stays.
   const touches =
     !keepsSeparator &&
@@ -370,11 +375,7 @@ function layoutTitle(
     findTextStart(source, [separator, end], isWhitespace).start < end
   const movesDirectives =
     touches && !keepsBlanks && isSpaceOrTab(source.text.charAt(separator))
-  const textStart = movesDirectives
-    ? keywordEnd
-    : keepsSeparator
-      ? separator
-      : separator + 1
+  const textStart = movesDirectives ? keywordEnd : separator + 1
   const text: Atom = { start: textStart, end }
   const atoms: Atom[] = [
     {
@@ -414,21 +415,20 @@ function layoutTitle(
   // mermaid.js keeps the whitespace after the separator in the title, and
   // draws the same text without it (docs/compatibility.md, Texts after a
   // keyword that are drawn the same).
-  if (!keepsSeparator) {
-    trimTextAfterKeyword(
-      source,
-      atoms,
-      [text.start, end],
-      "collapsedBeforeEndingDirectives",
-      undefined,
-      true,
-    )
-    if (isAtLineEnd(source, end))
-      spaceDirectivesEndingText(source, atoms, statement, text.start, end)
-  }
+  trimTextAfterKeyword(
+    source,
+    atoms,
+    [text.start, end],
+    "collapsedBeforeEndingDirectives",
+    undefined,
+    true,
+  )
+  if (isAtLineEnd(source, end))
+    spaceDirectivesEndingText(source, atoms, statement, text.start, end)
   return {
     atoms,
-    rules: keepsSeparator ? new Map() : new Map([[textStart, gap]]),
+    rules: new Map([[textStart, gap]]),
+    spacedSeparatorGaps,
     outdented: new Set(),
     lineBreaks: "joined",
   }

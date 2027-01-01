@@ -13,7 +13,11 @@ import {
   replaceInAtoms,
   spansLinesThatCannotJoin,
 } from "./layout.ts"
-import { takesSpaceAtLineEnd, takesSpaceBetweenDirectives } from "./gap.ts"
+import {
+  includesLineSeparator,
+  takesSpaceAtLineEnd,
+  takesSpaceBetweenDirectives,
+} from "./gap.ts"
 import type { StyleReading } from "./style-text.ts"
 import {
   endsStyle,
@@ -49,6 +53,7 @@ import {
   findLineFeedAfterDirective,
   holdsDirectionLineText,
   joiningChangesIgnoredSemicolon,
+  printsSeparatorGapAsSpaces,
   holdsIgnoredSemicolon,
 } from "./kept-lines.ts"
 import { printAsWritten } from "./lines.ts"
@@ -1772,13 +1777,15 @@ export function spaceAfterLeadingDirectivesEdits(
  * text that directives start and that more than directives and blanks follow,
  * and none of any other text, whose whitespace after the keyword stays. A colon
  * ends before a directive that touches it, so the space is put there too; a
- * directive that touches a keyword is left as it is.
+ * directive that touches a keyword is left as it is. `isBlank` says which
+ * characters are blanks there.
  */
 export function trimmedTextDirectiveEdits(
   source: Source,
   range: Range,
+  isBlank: (character: string) => boolean = isSpaceOrTab,
 ): TextEdit[] {
-  const textStart = findTextStart(source, range, isSpaceOrTab)
+  const textStart = findTextStart(source, range, isBlank)
   if (!textStart.skipsDirective || textStart.start >= range[1]) return []
   if (textStart.blanks[0]?.[0] === range[0])
     return leadingBlankEdits(source, textStart, " ")
@@ -1966,6 +1973,40 @@ export function touchingDirectiveEdits(
 }
 
 /**
+ * The `spacedSeparatorGaps` of a title or an accDescription whose separator, at
+ * `separator`, is a U+2028 or U+2029. mermaid.js reads any text there after a
+ * space as after the separator, whatever it starts with, so the separator is
+ * printed as one space, as before a word (docs/sequence.md, Line separators).
+ * It stays before a text of whitespace only, before `%%` that would then start
+ * no comment, and before a directive right after it.
+ */
+export function spacedTitleSeparator(
+  source: Source,
+  separator: number,
+  end: number,
+): ReadonlySet<number> {
+  const textStart = separator + 1
+  let first = textStart
+  while (first < end && isWhitespace(source.text.charAt(first))) first++
+  if (
+    !isLineSeparator(source.text.charAt(separator)) ||
+    first >= end ||
+    source.text.charAt(first) === ";"
+  )
+    return new Set()
+  const directive = findClosedDirectiveRangeStartingAt(source, first)
+  if (
+    directive === undefined
+      ? source.text.startsWith("%%", first)
+      : first === textStart
+  )
+    return new Set()
+  return printsSeparatorGapAsSpaces(source, separator, textStart, "x")
+    ? new Set([textStart])
+    : new Set()
+}
+
+/**
  * The rule of the gap before a title that is a node of its own: one space on
  * each side of a directive there, except where a declared `white-space` draws
  * the blanks at the start of the title, so that the directive keeps touching
@@ -2070,8 +2111,9 @@ export function leadingBlankEdits(
  * `isInlineWhitespace`, or `isWhitespace` where a U+2028 or U+2029 is a blank
  * too, so that the run before the last directive is one space whatever it
  * holds, and the line is printed the same whether or not blanks follow it. The
- * runs before the directives that come earlier hold spaces and tabs only
- * (docs/compatibility.md, Texts after a keyword that are drawn the same).
+ * runs before the directives that come earlier hold spaces and tabs only, but
+ * for one with a U+2028 or a U+2029 that `isBlank` takes (docs/compatibility.md,
+ * Texts after a keyword that are drawn the same).
  */
 export function collectTextEndEdits(
   source: Source,
@@ -2120,10 +2162,17 @@ export function collectTextEndEdits(
   let afterLastDirective = true
   let inLastPlace = endsLine
   for (;;) {
-    const isRunBlank =
-      afterLastDirective || inLastPlace ? isBlank : isSpaceOrTab
-    let blanks = position
-    while (blanks > offset && isRunBlank(source.text[blanks - 1])) blanks--
+    let blanks = findRunStart(
+      source,
+      offset,
+      position,
+      afterLastDirective || inLastPlace ? isBlank : isSpaceOrTab,
+    )
+    // A run that holds a U+2028 or a U+2029 is one space before every one of
+    // the directives, as before the only one.
+    const separated = findRunStart(source, offset, position, isBlank)
+    if (includesLineSeparator(source.text.slice(separated, blanks)))
+      blanks = separated
     headEnd = blanks
     if (blanks < position) {
       // The blanks before a directive that ends the text are the run that the
@@ -2394,6 +2443,68 @@ export function findCallStretches(
   return first?.start === opening.range[0]
     ? [{ start: nameEnd, end: first.end }, ...rest]
     : [{ start: nameEnd, end: opening.range[1] }, ...argumentStretches]
+}
+
+/**
+ * The edits that print as one space the run of spaces and tabs before a U+2028
+ * or a U+2029 that ends a text, as a run inside a text is printed
+ * (docs/c4.md, Title and accDescription). The text starts at `from`, and `end`
+ * is where it ends.
+ */
+export function runBeforeEndingSeparatorEdits(
+  source: Source,
+  from: number,
+  end: number,
+): TextEdit[] {
+  const after = findEndingSeparatorEnd(source, from, end)
+  if (after === undefined) return []
+  const before = findRunStart(source, from, after - 1, isSpaceOrTab)
+  return before > from && before < after - 1
+    ? [{ range: [before, after - 1], replacement: " " }]
+    : []
+}
+
+/**
+ * The edits that leave out the spaces and tabs after a U+2028 or a U+2029 that
+ * ends a text (docs/c4.md, Title and accDescription). The text starts at
+ * `from`, and `end` is where it ends.
+ */
+export function blanksAfterEndingSeparatorEdits(
+  source: Source,
+  from: number,
+  end: number,
+): TextEdit[] {
+  const after = findEndingSeparatorEnd(source, from, end)
+  return after === undefined || after === end
+    ? []
+    : [{ range: [after, end], replacement: "" }]
+}
+
+/**
+ * The offset after the U+2028 or U+2029 that only spaces and tabs follow up to
+ * `end`, in the text that starts at `from`.
+ */
+function findEndingSeparatorEnd(
+  source: Source,
+  from: number,
+  end: number,
+): number | undefined {
+  const after = findRunStart(source, from, end, isSpaceOrTab)
+  return after > from && isLineSeparator(source.text[after - 1])
+    ? after
+    : undefined
+}
+
+/** Where the run of characters that `isBlank` takes and that ends at `end` starts. */
+function findRunStart(
+  source: Source,
+  from: number,
+  end: number,
+  isBlank: (character: string) => boolean,
+): number {
+  let start = end
+  while (start > from && isBlank(source.text[start - 1])) start--
+  return start
 }
 
 /**

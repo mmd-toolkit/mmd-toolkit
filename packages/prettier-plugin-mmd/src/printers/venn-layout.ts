@@ -23,6 +23,7 @@ import {
   trimTextAfterKeyword,
   indentsTitleLines,
   titleGapRule,
+  blanksAfterEndingSeparatorEdits,
 } from "./statement-rules.ts"
 import type { Source } from "./source.ts"
 import { findRespellings } from "./spelling.ts"
@@ -34,6 +35,7 @@ import {
   skipRemoved,
   hasTriviaBesidesTrailingDirectives,
   isSpaceOrTab,
+  isAtLineEnd,
 } from "./source.ts"
 
 /** Written leaves, including complete bare styles (docs/venn.md, Style properties). */
@@ -211,6 +213,11 @@ export function layoutVennStatement(
             showsBlanks,
           ),
           ...spaceAfterLeadingDirectivesEdits(line, [textFrom, value.range[1]]),
+          // The spaces and tabs before a U+2028 or U+2029 stay, as in a
+          // title with no directive (docs/venn.md, Title).
+          ...(!showsBlanks && isAtLineEnd(source, end)
+            ? blanksAfterEndingSeparatorEdits(line, textFrom, end)
+            : []),
         ],
         showsBlanks,
       ),

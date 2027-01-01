@@ -8120,17 +8120,20 @@ A form feed stays at the start of a title, at the end of the title of a Gantt
 chart, and at either end of its axis format because removing it changes the
 drawing (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
-A form feed stays at either end of the `accDescription` of a C4 diagram too.
-With one at the end of the date format of a Gantt chart, the drawing is the
-same, and it stays as written there too (see
+A form feed at either end of the `accDescription` of a C4 diagram, with the
+spaces and tabs beside it, is left out, also where directives stand before or
+after it, since the browser computes the same description without it; in a
+description of form feeds, spaces, and tabs only, and at its end where a comment
+follows on the line, it stays. With one at the end of the date format of a Gantt
+chart, the drawing is the same, and it stays as written there too (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 The title of a pie chart, a radar chart, a packet diagram, an architecture
 diagram, a gitGraph, a cynefin diagram, a treemap, a Wardley map, a treeView, an
 info diagram, a railroad diagram, and a quadrant chart loses the whitespace of
 the specification at its end, and at its start in every one of them but a
 quadrant chart, which keeps a U+2028 or a U+2029 at its start where a directive
-and then text follow it, and drops any other whitespace character there
-(`\u2028%%{x}%% T` in the first table below; see
+that neither character cuts and then text follow it, and drops any other
+whitespace character there (`\u2028%%{x}%% T` in the first table below; see
 [Line separators](./quadrant.md#line-separators)); a title of directives only
 loses them there in a quadrant chart too (`\u2028%%{x}%%`, the separator
 touching the directive with nothing after it, where a statement follows the
@@ -8157,24 +8160,24 @@ not show where the diagram declares no `white-space`. Where a declared
 `white-space` reaches a title or an axis format, the one space stands before the
 directive instead of after it, so that no blank is added to what is drawn:
 `title%%{init: {}}%% T` is printed `title %%{init: {}}%%T`. The directive stays
-touching in a title of a sequence diagram that holds no text or where a U+2028
-or a U+2029 follows the directive, in a `title` or an `accDescription` of a C4
-diagram that holds only directives, spaces, and tabs, and where the text of a
-title, of an `accDescription`, or of a date or axis format stands on a later
-line whose line break stays, as past a comment line. It also stays touching in a
-`title` or an `accDescription` of a C4 diagram where a U+2028 or a U+2029 after
-the text is followed by a comment with no line break between them. Another
-whitespace character right after such a directive of a C4 diagram is what
-mermaid.js reads as the separator, and is printed as one space: `title%%{x}%%`
-and two no-break spaces is printed `title %%{x}%%`, a space, and one no-break
-space. A U+2028 or a U+2029 there stays as written, and the directive stays
-touching, where the space in its place would put a direction on the line:
-`title%%{x}%%`, U+2028, and `direction TB` are left as they are. In a Gantt
-chart, a user journey, a timeline, and a sequence diagram, a `%%` that follows
-such a directive after a line break, or after a whitespace character that is
-neither U+2028 nor U+2029, stands against the directive, as it does after a
-space or a tab: `title%%{x}%%`, a line break, and `%%` is printed
-`title %%{x}%%%%`.
+touching in a title of a sequence diagram that holds no text or keeps a U+2028
+or a U+2029 after the directive as written (see [Title](./sequence.md#title)),
+in a `title` or an `accDescription` of a C4 diagram that holds only directives,
+spaces, and tabs, and where the text of a title, of an `accDescription`, or of a
+date or axis format stands on a later line whose line break stays, as past a
+comment line. It also stays touching in a `title` or an `accDescription` of a C4
+diagram where a U+2028 or a U+2029 after the text is followed by a comment with
+no line break between them. Another whitespace character right after such a
+directive of a C4 diagram is what mermaid.js reads as the separator, and is
+printed as one space: `title%%{x}%%` and two no-break spaces is printed
+`title %%{x}%%`, a space, and one no-break space. A U+2028 or a U+2029 there
+stays as written, and the directive stays touching, where the space in its place
+would put a direction on the line: `title%%{x}%%`, U+2028, and `direction TB`
+are left as they are. In a Gantt chart, a user journey, a timeline, and a
+sequence diagram, a `%%` that follows such a directive after a line break, or
+after a whitespace character that is neither U+2028 nor U+2029, stands against
+the directive, as it does after a space or a tab: `title%%{x}%%`, a line break,
+and `%%` is printed `title %%{x}%%%%`.
 
 [fixture: gantt/directives/touching-one-side] [fixture:
 journey/titles-and-sections/title-directive-touching-keyword-space-added]
@@ -8224,7 +8227,13 @@ directive that touches the keyword] [test: a journey title, a no-break space and
 percent signs after a directive that touches the keyword] [test: a timeline
 title, a line break and percent signs after a directive that touches the
 keyword] [test: a timeline title, a no-break space and percent signs after a
-directive that touches the keyword] [fixture:
+directive that touches the keyword] [test: a sequence title, U+2028 and percent
+signs after a directive that touches the keyword] [test: a sequence title,
+U+2029 and percent signs after a directive that touches the keyword] [test: a
+sequence title:, U+2028 and percent signs after a directive that touches the
+colon] [test: a drawn sequence title, U+2028 and percent signs after a directive
+that touches the keyword] [test: a sequence title, U+2028, a second directive,
+and a text after a directive that touches the keyword] [fixture:
 gantt/directives/title-directive-touching-comment-line-kept] [fixture:
 journey/directives/title-directive-touching-comment-line-kept] [fixture:
 timeline/directives/title-directive-touching-comment-line-kept] [fixture:
@@ -9690,16 +9699,19 @@ stands there, a U+2028 or U+2029 included: `accTitle: T`, U+2028, and `%%{x}%%`
 is printed `accTitle: T %%{x}%%`. In the diagram types named here other than
 usecase, a U+2028 or a U+2029 in that run is printed as one space with it too,
 unless a directive of the line is cut by one, as `%%{init: {`, a U+2028, and
-`}}%%` is cut, which leaves `}}%%` in the text, or a space or a tab separates
-two directives: `title T`, U+2028, and `%%{x}%%` is printed `title T %%{x}%%`,
-and so is the same line with two spaces after the directive. Where a space or a
-tab separates two directives, the character stays, each run of spaces and tabs
-before a directive is printed as one space, and the spaces and tabs after the
-last one are left out. In the diagram types named here other than usecase, a
-directive that a U+2028 or a U+2029 cuts keeps the line as written, wherever it
-stands in the line, except for the spaces and tabs right before it, which are
-printed as one space in every line but the `accTitle:` line of a pie chart or a
-gitGraph, and for those at the end of the line, which are left out (see
+`}}%%` is cut, which leaves `}}%%` in the text: `title T`, U+2028, and `%%{x}%%`
+is printed `title T %%{x}%%`, and so is the same line with two spaces after the
+directive. Where a space or a tab separates two directives, each run of spaces
+and tabs before a directive is printed as one space, a run before an earlier
+directive that holds a U+2028 or a U+2029 is one space too, and the spaces and
+tabs after the last one are left out: `title T`, U+2028, `%%{x}%%`, a space, and
+`%%{y}%%` is printed `title T %%{x}%% %%{y}%%`. In the diagram types named here
+other than usecase, a directive that a U+2028 or a U+2029 cuts keeps the line as
+written, wherever it stands in the line, except for the spaces and tabs right
+before it, which are printed as one space in every line but the `accTitle:` line
+of a pie chart or a gitGraph, for those at the end of the line, which are left
+out, and for a U+2028 or a U+2029 before such a directive at the start of a
+title, which is printed as one space with the whitespace beside it (see
 [Directives that hold a line break or a semicolon](#directives-that-hold-a-line-break-or-a-semicolon)).
 A directive that holds a line break, a `;`, or a U+2028 or U+2029 that a `}%%`
 closes is not cut, and counts as any other directive (see
@@ -9718,9 +9730,10 @@ stays as written, with the spaces and tabs after it: `title T`, a space,
 other count as one directive: `title T`, U+00A0, `%%{x}%%`, and `%%{y}%%` is
 printed `title T %%{x}%%%%{y}%%`, with or without spaces and tabs after the
 last. The run before a directive that another directive follows after a space or
-a tab keeps whitespace other than spaces and tabs as written, and so does
-U+0085, which is no whitespace to mermaid.js: `title T`, U+00A0, `%%{x}%%`, a
-space, and `%%{y}%%` is printed as it is.
+a tab, where it holds no U+2028 and no U+2029, keeps whitespace other than
+spaces and tabs as written, and so does U+0085, which is no whitespace to
+mermaid.js: `title T`, U+00A0, `%%{x}%%`, a space, and `%%{y}%%` is printed as
+it is.
 
 The diagram types named here are those that this paragraph changes. In the
 recorded pairs, mermaid.js draws the text of their lines the same with the
@@ -9881,7 +9894,8 @@ it and two spaces after it] [test: railroad title: a closed directive that holds
 a U+2028, two spaces before it and two spaces after it] [test: pie title: a
 closed directive that holds a U+2028, two spaces before it and nothing after it]
 [test: radar title: a closed directive that holds a U+2029, U+00A0 before it and
-nothing after it]
+nothing after it] [test: architecture title: a no-break space and U+2028 before
+a directive that another follows]
 
 mermaid.js reads one whitespace character after the keyword and keeps the rest
 in the Db, so the Db of the printed text differs from the Db of the written
@@ -10179,10 +10193,10 @@ title or an axis format that differs from the written one only by the spaces and
 tabs at its ends takes the written text, as does a date format whose text
 without them is neither blank nor `D`, and a today marker whose text without
 them is neither blank nor `off`, and so does the title and the description of a
-C4 diagram; an event of a timeline, a description of a state, and the name of a
-task of a Gantt chart, only by the spaces and tabs at their end.
-`textRunDbForFormattingComparison` in `tests/text-run-margins.ts` also restores
-the runs that the texts lose (see
+C4 diagram, the description also by the form feeds at its ends; an event of a
+timeline, a description of a state, and the name of a task of a Gantt chart,
+only by the spaces and tabs at their end. `textRunDbForFormattingComparison` in
+`tests/text-run-margins.ts` also restores the runs that the texts lose (see
 [Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
 and, in a period and an event of a timeline that keeps a character, the spaces
 and tabs at its ends. Any other difference, among them one in the name of a
@@ -10466,6 +10480,17 @@ at the start of a title stays in a Gantt chart, a user journey, a timeline, a
 sequence diagram, a Venn diagram, and a C4 diagram: they draw it with the title,
 and with a space in its place every version that counts draws another title (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+In the other diagram types, a U+2028 or a U+2029 before such a directive at the
+start of a title, with the whitespace beside it, is printed as one space:
+`title`, a space, U+2028, a space, `%%{init: {`, U+2028, and `}}%%%% c` is
+printed `title %%{init: {`, U+2028, and `}}%%%% c`. Every version that counts
+draws the two the same, and
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+between a keyword and what follows it.
+
+[test: a separator before a directive that it cuts in a title of each diagram
+type]
 
 [test: pie title: a directive that a U+2028 cuts, with three spaces after it]
 [test: radar title: a directive that a U+2029 cuts, with two tabs after it]
@@ -20265,9 +20290,11 @@ accessibility statements, and in a state diagram before the `{` of a composite
 state whose opening line is not kept as written (see
 [Composite states](./state.md#composite-states)), on the line of the `}` of an
 empty one, and where [Line separators](./state.md#line-separators) prints it as
-spaces and tabs are, and in a `title` of a Venn or C4 diagram and an
-`accDescription` of a C4 diagram where a directive touches the keyword (see
-[Texts after a keyword that are drawn the same](#texts-after-a-keyword-that-are-drawn-the-same)).
+spaces and tabs are, and in a title or an accessibility line where
+[Texts after a keyword that are drawn the same](#texts-after-a-keyword-that-are-drawn-the-same),
+[Directives that hold a line break or a semicolon](#directives-that-hold-a-line-break-or-a-semicolon),
+or, for a title of a sequence diagram,
+[Line separators](./sequence.md#line-separators) prints it as one space.
 Elsewhere, in a diagram other than a flowchart, a swimlane, and an agentflow
 diagram, one before the directive is printed as written and keeps the line
 break. One between the directive and the line break does not keep it by itself:
@@ -20320,32 +20347,34 @@ the colon] [test: the brace after a state name keeps the separator and the line
 break] [test: a C4 title, U+2028 and a second directive after a directive that
 touches the keyword] [test: a venn title, U+2028 and a text after a directive
 that touches the keyword] [test: a C4 accDescription, U+2028 and a text after a
-directive that touches the keyword] [test: a C4 accTitle, the value after a
-directive and a U+2028 line] [test: a C4 accDescr, the value after a directive
-and a U+2029 line] [test: a class accTitle, the value after a directive and a
-U+2028 line] [test: a class accDescr, the value after a directive and a U+2029
-line] [test: an er accTitle, the value after a directive and a U+2028 line]
-[test: an er accDescr, the value after a directive and a U+2029 line] [test: a
-gantt accTitle, the value after a directive and a U+2028 line] [test: a gantt
-accDescr, the value after a directive and a U+2029 line] [test: a journey
-accTitle, the value after a directive and a U+2028 line] [test: a journey
-accDescr, the value after a directive and a U+2029 line] [test: a quadrant
-accTitle, the value after a directive and a U+2028 line] [test: a quadrant
-accDescr, the value after a directive and a U+2029 line] [test: a requirement
-accTitle, the value after a directive and a U+2028 line] [test: a requirement
-accDescr, the value after a directive and a U+2029 line] [test: a sequence
-diagram accTitle, the value after a directive and a U+2028 line] [test: a
-sequence diagram accDescr, the value after a directive and a U+2029 line] [test:
-a timeline accTitle, the value after a directive and a U+2028 line] [test: a
-timeline accDescr, the value after a directive and a U+2029 line] [test: an
-xychart accTitle, the value after a directive and a U+2028 line] [test: an
-xychart accDescr, the value after a directive and a U+2029 line] [test: a gantt
-accTitle, a `%%` value after a directive and a U+2028 line] [test: a sequence
-diagram accDescr, a `%%` value after a directive and a U+2028 line] [test: a
-gantt accTitle, the separator after a directive on the value line] [test: a
-gantt accTitle keeps the separator before the line feed] [test: a gantt accTitle
-keeps an empty line before the value] [test: a gantt accTitle keeps a comment
-line after the separator] [fixture:
+directive that touches the keyword] [test: a sequence title with U+2028 after a
+directive that touches the keyword] [test: pie title: U+2028 before the
+directive] [test: a C4 accTitle, the value after a directive and a U+2028 line]
+[test: a C4 accDescr, the value after a directive and a U+2029 line] [test: a
+class accTitle, the value after a directive and a U+2028 line] [test: a class
+accDescr, the value after a directive and a U+2029 line] [test: an er accTitle,
+the value after a directive and a U+2028 line] [test: an er accDescr, the value
+after a directive and a U+2029 line] [test: a gantt accTitle, the value after a
+directive and a U+2028 line] [test: a gantt accDescr, the value after a
+directive and a U+2029 line] [test: a journey accTitle, the value after a
+directive and a U+2028 line] [test: a journey accDescr, the value after a
+directive and a U+2029 line] [test: a quadrant accTitle, the value after a
+directive and a U+2028 line] [test: a quadrant accDescr, the value after a
+directive and a U+2029 line] [test: a requirement accTitle, the value after a
+directive and a U+2028 line] [test: a requirement accDescr, the value after a
+directive and a U+2029 line] [test: a sequence diagram accTitle, the value after
+a directive and a U+2028 line] [test: a sequence diagram accDescr, the value
+after a directive and a U+2029 line] [test: a timeline accTitle, the value after
+a directive and a U+2028 line] [test: a timeline accDescr, the value after a
+directive and a U+2029 line] [test: an xychart accTitle, the value after a
+directive and a U+2028 line] [test: an xychart accDescr, the value after a
+directive and a U+2029 line] [test: a gantt accTitle, a `%%` value after a
+directive and a U+2028 line] [test: a sequence diagram accDescr, a `%%` value
+after a directive and a U+2028 line] [test: a gantt accTitle, the separator
+after a directive on the value line] [test: a gantt accTitle keeps the separator
+before the line feed] [test: a gantt accTitle keeps an empty line before the
+value] [test: a gantt accTitle keeps a comment line after the separator]
+[fixture:
 journey/multi-line-statements/title-after-a-directive-before-next-line-joined]
 [fixture:
 timeline/multi-line-statements/title-after-a-directive-before-next-line-joined]
@@ -26593,47 +26622,49 @@ comment] [test: treeview title: a directive before the separators] [test:
 treeview title: a directive between the separators] [test: treeview title: a
 directive after the separators and before the comment] [test: treeview title: a
 semicolon in the text and a comment without a semicolon] [test: treeview title:
-a comment without a semicolon after two separators] [test: pie title: two
-separators before a comment that ends in a semicolon] [test: pie title: a U+2028
-before a comment that ends in a semicolon] [test: pie title: a U+2029 before a
-comment that ends in a semicolon] [test: pie title: a U+2029 and a U+2028 before
-a comment that ends in a semicolon] [test: pie title: three spaces between a
-U+2028 and a comment that ends in a semicolon] [test: pie title: a tab between a
-U+2028 and a comment that ends in a semicolon] [test: pie title: a comment that
-ends in a semicolon touches the U+2028] [test: pie title: spaces after a comment
-that ends in a semicolon] [test: pie title: a space between the two separators
-before a comment that ends in a semicolon] [test: pie title: a comment line
-after the comment] [test: pie title: a directive line after the comment] [test:
-pie title: a statement after the comment] [test: pie title: the end of the text
-with no line break after the comment] [test: pie title: two semicolons that end
-the comment] [test: pie title: a directive before the separators] [test: pie
-title: a directive between the separators] [test: pie title: a directive after
-the separators and before the comment] [test: pie title: a semicolon in the text
-and a comment without a semicolon] [test: pie title: a comment without a
-semicolon after two separators] [test: kanban column: two separators before a
-comment that ends in a semicolon] [test: kanban card: a U+2028 before a comment
-that ends in a semicolon] [test: kanban card: three spaces between a U+2028 and
-a comment that ends in a semicolon] [test: treemap classDef: two separators
-before a comment that ends in a semicolon] [test: treemap classDef: three spaces
-between a U+2028 and a comment that ends in a semicolon] [test: treemap
-classDef: a tab between a U+2028 and a comment that ends in a semicolon] [test:
-treemap classDef two styles: two separators before a comment that ends in a
-semicolon] [test: treemap classDef without a style: two separators before a
-comment that ends in a semicolon] [test: treemap classDef: a statement after the
-comment] [test: treemap classDef: a directive before the separators] [test: pie
-accTitle: two separators before a comment that ends in a semicolon] [test: pie
-title: a directive, a U+2028, two spaces, and a comment that ends in a
-semicolon] [test: architecture title: two separators before a comment that ends
-in a semicolon] [test: cynefin title: two separators before a comment that ends
-in a semicolon] [test: gitgraph title: two separators before a comment that ends
-in a semicolon] [test: radar title: two separators before a comment that ends in
-a semicolon] [test: info title: two separators before a comment that ends in a
-semicolon] [test: packet title: two separators before a comment that ends in a
-semicolon] [test: wardley title: two separators before a comment that ends in a
-semicolon] [test: railroad title: two separators before a comment that ends in a
-semicolon] [test: a `;` before the U+2028 between two directives, a comment
-follows the last directive after two spaces, the text ends, in a title of a
-radar chart]
+a comment without a semicolon after two separators] [test: pie title: a form
+feed between a directive and a comment after a U+2028] [test: treeview title: a
+form feed between a directive and a comment after a U+2028] [test: pie title:
+two separators before a comment that ends in a semicolon] [test: pie title: a
+U+2028 before a comment that ends in a semicolon] [test: pie title: a U+2029
+before a comment that ends in a semicolon] [test: pie title: a U+2029 and a
+U+2028 before a comment that ends in a semicolon] [test: pie title: three spaces
+between a U+2028 and a comment that ends in a semicolon] [test: pie title: a tab
+between a U+2028 and a comment that ends in a semicolon] [test: pie title: a
+comment that ends in a semicolon touches the U+2028] [test: pie title: spaces
+after a comment that ends in a semicolon] [test: pie title: a space between the
+two separators before a comment that ends in a semicolon] [test: pie title: a
+comment line after the comment] [test: pie title: a directive line after the
+comment] [test: pie title: a statement after the comment] [test: pie title: the
+end of the text with no line break after the comment] [test: pie title: two
+semicolons that end the comment] [test: pie title: a directive before the
+separators] [test: pie title: a directive between the separators] [test: pie
+title: a directive after the separators and before the comment] [test: pie
+title: a semicolon in the text and a comment without a semicolon] [test: pie
+title: a comment without a semicolon after two separators] [test: kanban column:
+two separators before a comment that ends in a semicolon] [test: kanban card: a
+U+2028 before a comment that ends in a semicolon] [test: kanban card: three
+spaces between a U+2028 and a comment that ends in a semicolon] [test: treemap
+classDef: two separators before a comment that ends in a semicolon] [test:
+treemap classDef: three spaces between a U+2028 and a comment that ends in a
+semicolon] [test: treemap classDef: a tab between a U+2028 and a comment that
+ends in a semicolon] [test: treemap classDef two styles: two separators before a
+comment that ends in a semicolon] [test: treemap classDef without a style: two
+separators before a comment that ends in a semicolon] [test: treemap classDef: a
+statement after the comment] [test: treemap classDef: a directive before the
+separators] [test: pie accTitle: two separators before a comment that ends in a
+semicolon] [test: pie title: a directive, a U+2028, two spaces, and a comment
+that ends in a semicolon] [test: architecture title: two separators before a
+comment that ends in a semicolon] [test: cynefin title: two separators before a
+comment that ends in a semicolon] [test: gitgraph title: two separators before a
+comment that ends in a semicolon] [test: radar title: two separators before a
+comment that ends in a semicolon] [test: info title: two separators before a
+comment that ends in a semicolon] [test: packet title: two separators before a
+comment that ends in a semicolon] [test: wardley title: two separators before a
+comment that ends in a semicolon] [test: railroad title: two separators before a
+comment that ends in a semicolon] [test: a `;` before the U+2028 between two
+directives, a comment follows the last directive after two spaces, the text
+ends, in a title of a radar chart]
 
 A block diagram has two exceptions to the rule above. The gap after the colon of
 the head of a composite block is printed as on a plain head where a name stands

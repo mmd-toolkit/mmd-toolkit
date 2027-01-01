@@ -1046,12 +1046,12 @@ const semicolonExamples: readonly (readonly [string, string, string])[] = [
  *   U+2028 and U+2029, which the directive takes as whitespace, as it takes
  *   them after a word argument: its line is printed as written, and the next
  *   line goes on the line of the directive, without indentation.
- * - U+2028 and U+2029 as the whitespace character after `title`, and between
- *   two parts of a statement (an id and an arrow, an arrow and an id, an id
- *   and `as`, a `+`, `-`, or `()` and an id, an id and `()`, an id of a note
- *   and the `,`), stay where they are: they are not whitespace to every rule of
- *   mermaid.js, and a space or a line break in their place could be read
- *   otherwise. The whitespace beside the other parts is formatted as usual.
+ * - U+2028 and U+2029 between two parts of a statement (an id and an arrow, an
+ *   arrow and an id, an id and `as`, a `+`, `-`, or `()` and an id, an id and
+ *   `()`, an id of a note and the `,`), stay where they are: they are not
+ *   whitespace to every rule of mermaid.js, and a space or a line break in
+ *   their place could be read otherwise. The whitespace beside the other parts
+ *   is formatted as usual.
  * - On a line that holds a `;` that the line rule ignores and, after it, a
  *   U+2028 or U+2029, the statements are printed as written (the spaces in
  *   `participant   Z` stay), up to the end of the line that the rule reads.
@@ -1062,9 +1062,14 @@ const semicolonExamples: readonly (readonly [string, string, string])[] = [
  */
 const sequenceExamples: readonly (readonly [string, string, string])[] = [
   [
+    "a title with U+2028 before percent signs that end the line",
+    "sequenceDiagram\ntitle\u2028%%\nA->>B: x\n",
+    "sequenceDiagram\n  title\u2028%%\n  A ->> B: x\n",
+  ],
+  [
     "a title with U+2029 after a directive that touches the keyword, where white-space is declared",
     '%%{init: {"themeCSS": "* { white-space: pre; }"}}%%\nsequenceDiagram\ntitle%%{x}%%\u2029T\n',
-    '%%{init: {"themeCSS": "* { white-space: pre; }"}}%%\nsequenceDiagram\n  title%%{x}%%\u2029T\n',
+    '%%{init: {"themeCSS": "* { white-space: pre; }"}}%%\nsequenceDiagram\n  title %%{x}%%T\n',
   ],
   [
     "a directive after %% after a U+2029 and a line break that are left out after accTitle of a sequence diagram",
@@ -1617,9 +1622,9 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
     "sequenceDiagram\n  title\u2028 ;\n  A ->> B: x\n",
   ],
   [
-    "U+2029 as the whitespace character after `title`",
+    "U+2029 as the whitespace character after `title`, as one space",
     "sequenceDiagram\ntitle\u2029T   \nA->>B: x\n",
-    "sequenceDiagram\n  title\u2029T   \n  A ->> B: x\n",
+    "sequenceDiagram\n  title T\n  A ->> B: x\n",
   ],
   [
     "U+2028 between an id and an arrow",
@@ -1749,7 +1754,7 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
   [
     "a title with U+2028 after a directive that touches the keyword, where white-space is declared",
     '%%{init: {"themeCSS": "* { white-space: pre; }"}}%%\nsequenceDiagram\ntitle%%{x}%%\u2028T\n',
-    '%%{init: {"themeCSS": "* { white-space: pre; }"}}%%\nsequenceDiagram\n  title%%{x}%%\u2028T\n',
+    '%%{init: {"themeCSS": "* { white-space: pre; }"}}%%\nsequenceDiagram\n  title %%{x}%%T\n',
   ],
 ]
 
@@ -10757,6 +10762,16 @@ const quadrantLineSeparatorExamples: readonly (readonly [
     "quadrantChart\n  quadrant-1 A\n  B: [0.3, 0.6]\n",
   ],
   [
+    "U+2028 before a directive that a U+2028 cuts, with two spaces inside the title",
+    "quadrantChart\ntitle \u2028 %%{init: {\u2028}}%% a  b\nx-axis A\n",
+    "quadrantChart\n  title %%{init: {\u2028}}%% a b\n  x-axis A\n",
+  ],
+  [
+    "U+2028 before a directive that a U+2028 cuts, with a tab inside the title",
+    "quadrantChart\ntitle \u2028%%{init: {\u2028}}%% a\tb\n",
+    "quadrantChart\n  title %%{init: {\u2028}}%% a b\n",
+  ],
+  [
     "U+2028 before the directive of a title of directives only at the end of the text",
     "quadrantChart\ntitle \u2028%%{x}%%\n",
     "quadrantChart\n  title %%{x}%%\n",
@@ -15656,7 +15671,7 @@ const markGapKeptExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+2028 after the title word of a C4 diagram before a direction stays",
     "C4Context\ntitle\u2028 direction LR\n",
-    "C4Context\n  title\u2028 direction LR\n",
+    "C4Context\n  title\u2028direction LR\n",
   ],
   [
     "U+2028 after a directive before the brace of a requirement body stays",
@@ -19547,6 +19562,11 @@ const architectureDirectiveEndExamples: readonly (readonly [
   string,
 ])[] = [
   [
+    "architecture title: a no-break space and U+2028 before a directive that another follows",
+    "title T\u00a0\u2028%%{x}%% %%{y}%%",
+    "title T %%{x}%% %%{y}%%",
+  ],
+  [
     "a no-break space after the last directive of a title of an architecture diagram",
     "title T  %%{x}%%\u00a0",
     "title T  %%{x}%%\u00a0",
@@ -19779,12 +19799,12 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+2028 before a directive that a space and another directive follow in a title of an architecture diagram",
     "title T\u2028%%{x}%% %%{y}%%",
-    "title T\u2028%%{x}%% %%{y}%%",
+    "title T %%{x}%% %%{y}%%",
   ],
   [
     "U+2029 before a directive that a space and another directive follow in a title of an architecture diagram",
     "title T\u2029%%{x}%% %%{y}%%",
-    "title T\u2029%%{x}%% %%{y}%%",
+    "title T %%{x}%% %%{y}%%",
   ],
   [
     "U+2028 between two directives that end a title of an architecture diagram",
@@ -22524,22 +22544,22 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+2028 before the first of two directives that a space separates, in an accTitle line of an architecture diagram",
     "accTitle: T\u2028%%{x}%% %%{y}%%",
-    "accTitle: T\u2028%%{x}%% %%{y}%%",
+    "accTitle: T %%{x}%% %%{y}%%",
   ],
   [
     "U+2028 before the first of two directives that spaces separate, in an accTitle line of an architecture diagram",
     "accTitle: T\u2028%%{x}%%  %%{y}%%",
-    "accTitle: T\u2028%%{x}%% %%{y}%%",
+    "accTitle: T %%{x}%% %%{y}%%",
   ],
   [
     "U+2029 before the first of two directives that a space separates, in an accTitle line of an architecture diagram",
     "accTitle: T\u2029%%{x}%% %%{y}%%",
-    "accTitle: T\u2029%%{x}%% %%{y}%%",
+    "accTitle: T %%{x}%% %%{y}%%",
   ],
   [
     "U+2029 before the first of two directives that spaces separate, in an accTitle line of an architecture diagram",
     "accTitle: T\u2029%%{x}%%  %%{y}%%",
-    "accTitle: T\u2029%%{x}%% %%{y}%%",
+    "accTitle: T %%{x}%% %%{y}%%",
   ],
   [
     "U+000B between two directives that end an accTitle line of an architecture diagram",
@@ -23159,22 +23179,22 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "U+2028 before the first of two directives that a tab separates, in a title of an architecture diagram",
     "title T\u2028%%{x}%%\t%%{y}%%",
-    "title T\u2028%%{x}%% %%{y}%%",
+    "title T %%{x}%% %%{y}%%",
   ],
   [
     "U+2028 before the first of two directives that a tab separates, in an accTitle line of an architecture diagram",
     "accTitle: T\u2028%%{x}%%\t%%{y}%%",
-    "accTitle: T\u2028%%{x}%% %%{y}%%",
+    "accTitle: T %%{x}%% %%{y}%%",
   ],
   [
     "U+2029 before the first of two directives that a tab separates, in a title of an architecture diagram",
     "title T\u2029%%{x}%%\t%%{y}%%",
-    "title T\u2029%%{x}%% %%{y}%%",
+    "title T %%{x}%% %%{y}%%",
   ],
   [
     "U+2029 before the first of two directives that a tab separates, in an accTitle line of an architecture diagram",
     "accTitle: T\u2029%%{x}%%\t%%{y}%%",
-    "accTitle: T\u2029%%{x}%% %%{y}%%",
+    "accTitle: T %%{x}%% %%{y}%%",
   ],
   [
     "a U+2028 inside the directive that ends a title, spaces before it, of an architecture diagram",
@@ -23634,12 +23654,12 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a wide space before two directives that spaces separate, U+2028 before the first directive, in a title of an architecture diagram",
     "title T\u2028%%{x}%%  %%{y}%%",
-    "title T\u2028%%{x}%% %%{y}%%",
+    "title T %%{x}%% %%{y}%%",
   ],
   [
     "a wide space before two directives that spaces separate, U+2029 before the first directive, in a title of an architecture diagram",
     "title T\u2029%%{x}%%  %%{y}%%",
-    "title T\u2029%%{x}%% %%{y}%%",
+    "title T %%{x}%% %%{y}%%",
   ],
   [
     "a wide space before two directives that spaces separate, a no-break space between the two directives, in a title of an architecture diagram",
@@ -23999,12 +24019,12 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a U+2028 before a directive that spaces follow, a second directive after a space, in a title of an architecture diagram",
     "title T\u2028%%{x}%% %%{y}%%  ",
-    "title T\u2028%%{x}%% %%{y}%%",
+    "title T %%{x}%% %%{y}%%",
   ],
   [
     "a U+2028 before two directives that spaces separate, in an accDescr line of an architecture diagram",
     "accDescr: T\u2028%%{x}%%  %%{y}%%",
-    "accDescr: T\u2028%%{x}%% %%{y}%%",
+    "accDescr: T %%{x}%% %%{y}%%",
   ],
   [
     "a U+2028 before two directives that spaces separate, a no-break space between the two directives, in a title of an architecture diagram",
@@ -24024,32 +24044,32 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a U+2028 before two directives that spaces separate, the first directive holds a line break inside, in a title of an architecture diagram",
     "title T\u2028%%{x\ny}%%  %%{y}%%",
-    "title T\u2028%%{x\ny}%% %%{y}%%",
+    "title T %%{x\ny}%% %%{y}%%",
   ],
   [
     "a U+2028 before two directives that spaces separate, the last directive holds a line break inside, in a title of an architecture diagram",
     "title T\u2028%%{x}%%  %%{x\ny}%%",
-    "title T\u2028%%{x}%% %%{x\ny}%%",
+    "title T %%{x}%% %%{x\ny}%%",
   ],
   [
     "a U+2028 before two directives that spaces separate, the first directive holds a `;` inside, in a title of an architecture diagram",
     "title T\u2028%%{x;y}%%  %%{y}%%",
-    "title T\u2028%%{x;y}%% %%{y}%%",
+    "title T %%{x;y}%% %%{y}%%",
   ],
   [
     "a U+2028 before two directives that spaces separate, the last directive holds a `;` inside, in a title of an architecture diagram",
     "title T\u2028%%{x}%%  %%{x;y}%%",
-    "title T\u2028%%{x}%% %%{x;y}%%",
+    "title T %%{x}%% %%{x;y}%%",
   ],
   [
     "a U+2028 before two directives that spaces separate, the first directive holds a U+2028 inside, in a title of an architecture diagram",
     "title T\u2028%%{x\u2028y}%%  %%{y}%%",
-    "title T\u2028%%{x\u2028y}%% %%{y}%%",
+    "title T %%{x\u2028y}%% %%{y}%%",
   ],
   [
     "a U+2028 before two directives that spaces separate, the last directive holds a U+2028 inside, in a title of an architecture diagram",
     "title T\u2028%%{x}%%  %%{x\u2028y}%%",
-    "title T\u2028%%{x}%% %%{x\u2028y}%%",
+    "title T %%{x}%% %%{x\u2028y}%%",
   ],
   [
     "a directive that holds a line break, spaces before it, one space before the first directive, in a title of an architecture diagram",
@@ -24464,12 +24484,12 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a `;` in the text, spaces between two directives, U+2028 before the first directive, in a title of an architecture diagram",
     "title T;\u2028%%{x}%%  %%{y}%%",
-    "title T;\u2028%%{x}%% %%{y}%%",
+    "title T; %%{x}%% %%{y}%%",
   ],
   [
     "a `;` in the text, spaces between two directives, U+2029 before the first directive, in a title of an architecture diagram",
     "title T;\u2029%%{x}%%  %%{y}%%",
-    "title T;\u2029%%{x}%% %%{y}%%",
+    "title T; %%{x}%% %%{y}%%",
   ],
   [
     "a `;` in the text, spaces between two directives, a tab between the two directives, in a title of an architecture diagram",
@@ -25289,7 +25309,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "two U+2028 before a directive that a space and another directive follow in a title, of an architecture diagram",
     "title T\u2028\u2028%%{x}%% %%{y}%%",
-    "title T\u2028\u2028%%{x}%% %%{y}%%",
+    "title T %%{x}%% %%{y}%%",
   ],
   [
     "two U+2028 before the directive that ends an accTitle line, of an architecture diagram",
@@ -25309,7 +25329,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "two U+2029 before a directive that a space and another directive follow in an accDescr line, of an architecture diagram",
     "accDescr: T\u2029\u2029%%{x}%% %%{y}%%",
-    "accDescr: T\u2029\u2029%%{x}%% %%{y}%%",
+    "accDescr: T %%{x}%% %%{y}%%",
   ],
   [
     "a U+2028 inside the directive that ends a title, spaces before it, a comment after two spaces, of an architecture diagram",
@@ -26165,17 +26185,17 @@ const architectureDirectiveCommentExamples: readonly (readonly [
   [
     "a U+2028 before two directives that spaces separate, the text ends, in a title of an architecture diagram",
     "architecture-beta\ntitle T\u2028%%{x}%%  %%{y}%%\n",
-    "architecture-beta\n  title T\u2028%%{x}%% %%{y}%%\n",
+    "architecture-beta\n  title T %%{x}%% %%{y}%%\n",
   ],
   [
     "a U+2028 before two directives that spaces separate, the text ends, in an accTitle line of an architecture diagram",
     "architecture-beta\naccTitle: T\u2028%%{x}%%  %%{y}%%\n",
-    "architecture-beta\n  accTitle: T\u2028%%{x}%% %%{y}%%\n",
+    "architecture-beta\n  accTitle: T %%{x}%% %%{y}%%\n",
   ],
   [
     "a U+2028 before two directives that spaces separate, the text ends, in an accDescr line of an architecture diagram",
     "architecture-beta\naccDescr: T\u2028%%{x}%%  %%{y}%%\n",
-    "architecture-beta\n  accDescr: T\u2028%%{x}%% %%{y}%%\n",
+    "architecture-beta\n  accDescr: T %%{x}%% %%{y}%%\n",
   ],
   [
     "a directive that holds a line break, spaces before it, the text ends, in a title of an architecture diagram",
@@ -28181,6 +28201,16 @@ describe("a comment after the directives that end the title or the value of an a
 /** C4 lexical whitespace can be a bare prefix or a value character. */
 const c4Examples: readonly (readonly [string, string, string])[] = [
   [
+    "c4: title-ls-before-percent-signs-ending-the-line",
+    'C4Context\ntitle\u2028%%\nPerson(a,"A")\n',
+    'C4Context\n  title\u2028%%\n  Person(a, "A")\n',
+  ],
+  [
+    "c4: acc-description-ls-before-percent-signs-ending-the-line",
+    'C4Context\naccDescription\u2028%%\nPerson(a,"A")\n',
+    'C4Context\n  accDescription\u2028%%\n  Person(a, "A")\n',
+  ],
+  [
     "a directive after %% after a U+2029 and a line break that are left out after accTitle of a C4 diagram",
     "C4Context\naccTitle:\n\u2029%%%%{x}%%\n",
     "C4Context\n  accTitle: %% %%{x}%%\n",
@@ -28373,7 +28403,7 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
   [
     "c4: ps-title-separator",
     'C4Context\ntitle\u2029T\nPerson(a,"A")',
-    'C4Context\n  title\u2029T\n  Person(a, "A")\n',
+    'C4Context\n  title T\n  Person(a, "A")\n',
   ],
   [
     "c4: ls-title-value",
@@ -28598,47 +28628,47 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
   [
     "c4: title-line-separator-spaces",
     'C4Context\ntitle T  \u2028  \nPerson(a, "A")\n',
-    'C4Context\n  title T  \u2028\n  Person(a, "A")\n',
+    'C4Context\n  title T \u2028\n  Person(a, "A")\n',
   ],
   [
     "c4: title-paragraph-separator-spaces",
     'C4Context\ntitle T  \u2029  \nPerson(a, "A")\n',
-    'C4Context\n  title T  \u2029\n  Person(a, "A")\n',
+    'C4Context\n  title T \u2029\n  Person(a, "A")\n',
   ],
   [
     "c4: accdescription-line-separator-spaces",
     'C4Context\naccDescription D  \u2029  \nPerson(a, "A")\n',
-    'C4Context\n  accDescription D  \u2029\n  Person(a, "A")\n',
+    'C4Context\n  accDescription D \u2029\n  Person(a, "A")\n',
   ],
   [
     "c4: title-separator-then-spaces",
     'C4Context\ntitle\u2028  T\nPerson(a, "A")\n',
-    'C4Context\n  title\u2028  T\n  Person(a, "A")\n',
+    'C4Context\n  title T\n  Person(a, "A")\n',
   ],
   [
     "c4: title-separator-then-text",
     'C4Context\ntitle\u2028T\nPerson(a, "A")\n',
-    'C4Context\n  title\u2028T\n  Person(a, "A")\n',
+    'C4Context\n  title T\n  Person(a, "A")\n',
   ],
   [
     "c4: title-paragraph-separator-then-spaces",
     'C4Context\ntitle\u2029  T\nPerson(a, "A")\n',
-    'C4Context\n  title\u2029  T\n  Person(a, "A")\n',
+    'C4Context\n  title T\n  Person(a, "A")\n',
   ],
   [
     "c4: title-paragraph-separator-then-text",
     'C4Context\ntitle\u2029T\nPerson(a, "A")\n',
-    'C4Context\n  title\u2029T\n  Person(a, "A")\n',
+    'C4Context\n  title T\n  Person(a, "A")\n',
   ],
   [
     "c4: accdescription-separator-then-spaces",
     'C4Context\naccDescription\u2028  D\nPerson(a, "A")\n',
-    'C4Context\n  accDescription\u2028  D\n  Person(a, "A")\n',
+    'C4Context\n  accDescription D\n  Person(a, "A")\n',
   ],
   [
     "c4: accdescription-paragraph-separator-then-text",
     'C4Context\naccDescription\u2029D\nPerson(a, "A")\n',
-    'C4Context\n  accDescription\u2029D\n  Person(a, "A")\n',
+    'C4Context\n  accDescription D\n  Person(a, "A")\n',
   ],
   [
     "c4: title-separator-then-comment",
@@ -29880,12 +29910,12 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+2028 before a directive that a space and another directive follow in a title of a radar chart",
     "title T\u2028%%{x}%% %%{y}%%",
-    "title T\u2028%%{x}%% %%{y}%%",
+    "title T %%{x}%% %%{y}%%",
   ],
   [
     "U+2029 before a directive that a space and another directive follow in a title of a radar chart",
     "title T\u2029%%{x}%% %%{y}%%",
-    "title T\u2029%%{x}%% %%{y}%%",
+    "title T %%{x}%% %%{y}%%",
   ],
   [
     "U+2028 between two directives that end a title of a radar chart",
@@ -32625,22 +32655,22 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+2028 before the first of two directives that a space separates, in an accTitle line of a radar chart",
     "accTitle: T\u2028%%{x}%% %%{y}%%",
-    "accTitle: T\u2028%%{x}%% %%{y}%%",
+    "accTitle: T %%{x}%% %%{y}%%",
   ],
   [
     "U+2028 before the first of two directives that spaces separate, in an accTitle line of a radar chart",
     "accTitle: T\u2028%%{x}%%  %%{y}%%",
-    "accTitle: T\u2028%%{x}%% %%{y}%%",
+    "accTitle: T %%{x}%% %%{y}%%",
   ],
   [
     "U+2029 before the first of two directives that a space separates, in an accTitle line of a radar chart",
     "accTitle: T\u2029%%{x}%% %%{y}%%",
-    "accTitle: T\u2029%%{x}%% %%{y}%%",
+    "accTitle: T %%{x}%% %%{y}%%",
   ],
   [
     "U+2029 before the first of two directives that spaces separate, in an accTitle line of a radar chart",
     "accTitle: T\u2029%%{x}%%  %%{y}%%",
-    "accTitle: T\u2029%%{x}%% %%{y}%%",
+    "accTitle: T %%{x}%% %%{y}%%",
   ],
   [
     "U+000B between two directives that end an accTitle line of a radar chart",
@@ -33260,22 +33290,22 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "U+2028 before the first of two directives that a tab separates, in a title of a radar chart",
     "title T\u2028%%{x}%%\t%%{y}%%",
-    "title T\u2028%%{x}%% %%{y}%%",
+    "title T %%{x}%% %%{y}%%",
   ],
   [
     "U+2028 before the first of two directives that a tab separates, in an accTitle line of a radar chart",
     "accTitle: T\u2028%%{x}%%\t%%{y}%%",
-    "accTitle: T\u2028%%{x}%% %%{y}%%",
+    "accTitle: T %%{x}%% %%{y}%%",
   ],
   [
     "U+2029 before the first of two directives that a tab separates, in a title of a radar chart",
     "title T\u2029%%{x}%%\t%%{y}%%",
-    "title T\u2029%%{x}%% %%{y}%%",
+    "title T %%{x}%% %%{y}%%",
   ],
   [
     "U+2029 before the first of two directives that a tab separates, in an accTitle line of a radar chart",
     "accTitle: T\u2029%%{x}%%\t%%{y}%%",
-    "accTitle: T\u2029%%{x}%% %%{y}%%",
+    "accTitle: T %%{x}%% %%{y}%%",
   ],
   [
     "a U+2028 inside the directive that ends a title, spaces before it, of a radar chart",
@@ -33735,12 +33765,12 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a wide space before two directives that spaces separate, U+2028 before the first directive, in a title of a radar chart",
     "title T\u2028%%{x}%%  %%{y}%%",
-    "title T\u2028%%{x}%% %%{y}%%",
+    "title T %%{x}%% %%{y}%%",
   ],
   [
     "a wide space before two directives that spaces separate, U+2029 before the first directive, in a title of a radar chart",
     "title T\u2029%%{x}%%  %%{y}%%",
-    "title T\u2029%%{x}%% %%{y}%%",
+    "title T %%{x}%% %%{y}%%",
   ],
   [
     "a wide space before two directives that spaces separate, a no-break space between the two directives, in a title of a radar chart",
@@ -34100,12 +34130,12 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a U+2028 before a directive that spaces follow, a second directive after a space, in a title of a radar chart",
     "title T\u2028%%{x}%% %%{y}%%  ",
-    "title T\u2028%%{x}%% %%{y}%%",
+    "title T %%{x}%% %%{y}%%",
   ],
   [
     "a U+2028 before two directives that spaces separate, in an accDescr line of a radar chart",
     "accDescr: T\u2028%%{x}%%  %%{y}%%",
-    "accDescr: T\u2028%%{x}%% %%{y}%%",
+    "accDescr: T %%{x}%% %%{y}%%",
   ],
   [
     "a U+2028 before two directives that spaces separate, a no-break space between the two directives, in a title of a radar chart",
@@ -34125,32 +34155,32 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a U+2028 before two directives that spaces separate, the first directive holds a line break inside, in a title of a radar chart",
     "title T\u2028%%{x\ny}%%  %%{y}%%",
-    "title T\u2028%%{x\ny}%% %%{y}%%",
+    "title T %%{x\ny}%% %%{y}%%",
   ],
   [
     "a U+2028 before two directives that spaces separate, the last directive holds a line break inside, in a title of a radar chart",
     "title T\u2028%%{x}%%  %%{x\ny}%%",
-    "title T\u2028%%{x}%% %%{x\ny}%%",
+    "title T %%{x}%% %%{x\ny}%%",
   ],
   [
     "a U+2028 before two directives that spaces separate, the first directive holds a `;` inside, in a title of a radar chart",
     "title T\u2028%%{x;y}%%  %%{y}%%",
-    "title T\u2028%%{x;y}%% %%{y}%%",
+    "title T %%{x;y}%% %%{y}%%",
   ],
   [
     "a U+2028 before two directives that spaces separate, the last directive holds a `;` inside, in a title of a radar chart",
     "title T\u2028%%{x}%%  %%{x;y}%%",
-    "title T\u2028%%{x}%% %%{x;y}%%",
+    "title T %%{x}%% %%{x;y}%%",
   ],
   [
     "a U+2028 before two directives that spaces separate, the first directive holds a U+2028 inside, in a title of a radar chart",
     "title T\u2028%%{x\u2028y}%%  %%{y}%%",
-    "title T\u2028%%{x\u2028y}%% %%{y}%%",
+    "title T %%{x\u2028y}%% %%{y}%%",
   ],
   [
     "a U+2028 before two directives that spaces separate, the last directive holds a U+2028 inside, in a title of a radar chart",
     "title T\u2028%%{x}%%  %%{x\u2028y}%%",
-    "title T\u2028%%{x}%% %%{x\u2028y}%%",
+    "title T %%{x}%% %%{x\u2028y}%%",
   ],
   [
     "a directive that holds a line break, spaces before it, one space before the first directive, in a title of a radar chart",
@@ -34565,12 +34595,12 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a `;` in the text, spaces between two directives, U+2028 before the first directive, in a title of a radar chart",
     "title T;\u2028%%{x}%%  %%{y}%%",
-    "title T;\u2028%%{x}%% %%{y}%%",
+    "title T; %%{x}%% %%{y}%%",
   ],
   [
     "a `;` in the text, spaces between two directives, U+2029 before the first directive, in a title of a radar chart",
     "title T;\u2029%%{x}%%  %%{y}%%",
-    "title T;\u2029%%{x}%% %%{y}%%",
+    "title T; %%{x}%% %%{y}%%",
   ],
   [
     "a `;` in the text, spaces between two directives, a tab between the two directives, in a title of a radar chart",
@@ -35390,7 +35420,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "two U+2028 before a directive that a space and another directive follow in a title, of a radar chart",
     "title T\u2028\u2028%%{x}%% %%{y}%%",
-    "title T\u2028\u2028%%{x}%% %%{y}%%",
+    "title T %%{x}%% %%{y}%%",
   ],
   [
     "two U+2028 before the directive that ends an accTitle line, of a radar chart",
@@ -35410,7 +35440,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "two U+2029 before a directive that a space and another directive follow in an accDescr line, of a radar chart",
     "accDescr: T\u2029\u2029%%{x}%% %%{y}%%",
-    "accDescr: T\u2029\u2029%%{x}%% %%{y}%%",
+    "accDescr: T %%{x}%% %%{y}%%",
   ],
   [
     "a U+2028 inside the directive that ends a title, spaces before it, a comment after two spaces, of a radar chart",
@@ -36239,17 +36269,17 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "a U+2028 before two directives that spaces separate, the text ends, in a title of a radar chart",
     "radar-beta\ntitle T\u2028%%{x}%%  %%{y}%%\n",
-    "radar-beta\n  title T\u2028%%{x}%% %%{y}%%\n",
+    "radar-beta\n  title T %%{x}%% %%{y}%%\n",
   ],
   [
     "a U+2028 before two directives that spaces separate, the text ends, in an accTitle line of a radar chart",
     "radar-beta\naccTitle: T\u2028%%{x}%%  %%{y}%%\n",
-    "radar-beta\n  accTitle: T\u2028%%{x}%% %%{y}%%\n",
+    "radar-beta\n  accTitle: T %%{x}%% %%{y}%%\n",
   ],
   [
     "a U+2028 before two directives that spaces separate, the text ends, in an accDescr line of a radar chart",
     "radar-beta\naccDescr: T\u2028%%{x}%%  %%{y}%%\n",
-    "radar-beta\n  accDescr: T\u2028%%{x}%% %%{y}%%\n",
+    "radar-beta\n  accDescr: T %%{x}%% %%{y}%%\n",
   ],
   [
     "a directive that holds a line break, spaces before it, the text ends, in a title of a radar chart",
@@ -38729,12 +38759,12 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+2028 before a directive that a space and another directive follow in a title of a Wardley map",
     "title T\u2028%%{x}%% %%{y}%%",
-    "title T\u2028%%{x}%% %%{y}%%",
+    "title T %%{x}%% %%{y}%%",
   ],
   [
     "U+2029 before a directive that a space and another directive follow in a title of a Wardley map",
     "title T\u2029%%{x}%% %%{y}%%",
-    "title T\u2029%%{x}%% %%{y}%%",
+    "title T %%{x}%% %%{y}%%",
   ],
   [
     "U+2028 between two directives that end a title of a Wardley map",
@@ -41259,22 +41289,22 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+2028 before the first of two directives that a space separates, in an accTitle line of a Wardley map",
     "accTitle: T\u2028%%{x}%% %%{y}%%",
-    "accTitle: T\u2028%%{x}%% %%{y}%%",
+    "accTitle: T %%{x}%% %%{y}%%",
   ],
   [
     "U+2028 before the first of two directives that spaces separate, in an accTitle line of a Wardley map",
     "accTitle: T\u2028%%{x}%%  %%{y}%%",
-    "accTitle: T\u2028%%{x}%% %%{y}%%",
+    "accTitle: T %%{x}%% %%{y}%%",
   ],
   [
     "U+2029 before the first of two directives that a space separates, in an accTitle line of a Wardley map",
     "accTitle: T\u2029%%{x}%% %%{y}%%",
-    "accTitle: T\u2029%%{x}%% %%{y}%%",
+    "accTitle: T %%{x}%% %%{y}%%",
   ],
   [
     "U+2029 before the first of two directives that spaces separate, in an accTitle line of a Wardley map",
     "accTitle: T\u2029%%{x}%%  %%{y}%%",
-    "accTitle: T\u2029%%{x}%% %%{y}%%",
+    "accTitle: T %%{x}%% %%{y}%%",
   ],
   [
     "U+000B between two directives that end an accTitle line of a Wardley map",
@@ -41954,22 +41984,22 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "U+2028 before the first of two directives that a tab separates, in a title of a Wardley map",
     "title T\u2028%%{x}%%\t%%{y}%%",
-    "title T\u2028%%{x}%% %%{y}%%",
+    "title T %%{x}%% %%{y}%%",
   ],
   [
     "U+2028 before the first of two directives that a tab separates, in an accTitle line of a Wardley map",
     "accTitle: T\u2028%%{x}%%\t%%{y}%%",
-    "accTitle: T\u2028%%{x}%% %%{y}%%",
+    "accTitle: T %%{x}%% %%{y}%%",
   ],
   [
     "U+2029 before the first of two directives that a tab separates, in a title of a Wardley map",
     "title T\u2029%%{x}%%\t%%{y}%%",
-    "title T\u2029%%{x}%% %%{y}%%",
+    "title T %%{x}%% %%{y}%%",
   ],
   [
     "U+2029 before the first of two directives that a tab separates, in an accTitle line of a Wardley map",
     "accTitle: T\u2029%%{x}%%\t%%{y}%%",
-    "accTitle: T\u2029%%{x}%% %%{y}%%",
+    "accTitle: T %%{x}%% %%{y}%%",
   ],
   [
     "a U+2028 inside the directive that ends a title, spaces before it, of a Wardley map",
@@ -42649,12 +42679,12 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a wide space before two directives that spaces separate, U+2028 before the first directive, in a title of a Wardley map",
     "title T\u2028%%{x}%%  %%{y}%%",
-    "title T\u2028%%{x}%% %%{y}%%",
+    "title T %%{x}%% %%{y}%%",
   ],
   [
     "a wide space before two directives that spaces separate, U+2029 before the first directive, in a title of a Wardley map",
     "title T\u2029%%{x}%%  %%{y}%%",
-    "title T\u2029%%{x}%% %%{y}%%",
+    "title T %%{x}%% %%{y}%%",
   ],
   [
     "a wide space before two directives that spaces separate, a no-break space between the two directives, in a title of a Wardley map",
@@ -43014,12 +43044,12 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a U+2028 before a directive that spaces follow, a second directive after a space, in a title of a Wardley map",
     "title T\u2028%%{x}%% %%{y}%%  ",
-    "title T\u2028%%{x}%% %%{y}%%",
+    "title T %%{x}%% %%{y}%%",
   ],
   [
     "a U+2028 before two directives that spaces separate, in an accDescr line of a Wardley map",
     "accDescr: T\u2028%%{x}%%  %%{y}%%",
-    "accDescr: T\u2028%%{x}%% %%{y}%%",
+    "accDescr: T %%{x}%% %%{y}%%",
   ],
   [
     "a U+2028 before two directives that spaces separate, a no-break space between the two directives, in a title of a Wardley map",
@@ -43039,32 +43069,32 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a U+2028 before two directives that spaces separate, the first directive holds a line break inside, in a title of a Wardley map",
     "title T\u2028%%{x\ny}%%  %%{y}%%",
-    "title T\u2028%%{x\ny}%% %%{y}%%",
+    "title T %%{x\ny}%% %%{y}%%",
   ],
   [
     "a U+2028 before two directives that spaces separate, the last directive holds a line break inside, in a title of a Wardley map",
     "title T\u2028%%{x}%%  %%{x\ny}%%",
-    "title T\u2028%%{x}%% %%{x\ny}%%",
+    "title T %%{x}%% %%{x\ny}%%",
   ],
   [
     "a U+2028 before two directives that spaces separate, the first directive holds a `;` inside, in a title of a Wardley map",
     "title T\u2028%%{x;y}%%  %%{y}%%",
-    "title T\u2028%%{x;y}%% %%{y}%%",
+    "title T %%{x;y}%% %%{y}%%",
   ],
   [
     "a U+2028 before two directives that spaces separate, the last directive holds a `;` inside, in a title of a Wardley map",
     "title T\u2028%%{x}%%  %%{x;y}%%",
-    "title T\u2028%%{x}%% %%{x;y}%%",
+    "title T %%{x}%% %%{x;y}%%",
   ],
   [
     "a U+2028 before two directives that spaces separate, the first directive holds a U+2028 inside, in a title of a Wardley map",
     "title T\u2028%%{x\u2028y}%%  %%{y}%%",
-    "title T\u2028%%{x\u2028y}%% %%{y}%%",
+    "title T %%{x\u2028y}%% %%{y}%%",
   ],
   [
     "a U+2028 before two directives that spaces separate, the last directive holds a U+2028 inside, in a title of a Wardley map",
     "title T\u2028%%{x}%%  %%{x\u2028y}%%",
-    "title T\u2028%%{x}%% %%{x\u2028y}%%",
+    "title T %%{x}%% %%{x\u2028y}%%",
   ],
   [
     "a directive that holds a line break, spaces before it, one space before the first directive, in a title of a Wardley map",
@@ -43619,12 +43649,12 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a `;` in the text, spaces between two directives, U+2028 before the first directive, in a title of a Wardley map",
     "title T;\u2028%%{x}%%  %%{y}%%",
-    "title T;\u2028%%{x}%% %%{y}%%",
+    "title T; %%{x}%% %%{y}%%",
   ],
   [
     "a `;` in the text, spaces between two directives, U+2029 before the first directive, in a title of a Wardley map",
     "title T;\u2029%%{x}%%  %%{y}%%",
-    "title T;\u2029%%{x}%% %%{y}%%",
+    "title T; %%{x}%% %%{y}%%",
   ],
   [
     "a `;` in the text, spaces between two directives, a tab between the two directives, in a title of a Wardley map",
@@ -44534,7 +44564,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "two U+2028 before a directive that a space and another directive follow in a title, of a Wardley map",
     "title T\u2028\u2028%%{x}%% %%{y}%%",
-    "title T\u2028\u2028%%{x}%% %%{y}%%",
+    "title T %%{x}%% %%{y}%%",
   ],
   [
     "two U+2028 before the directive that ends an accTitle line, of a Wardley map",
@@ -44554,7 +44584,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "two U+2029 before a directive that a space and another directive follow in an accDescr line, of a Wardley map",
     "accDescr: T\u2029\u2029%%{x}%% %%{y}%%",
-    "accDescr: T\u2029\u2029%%{x}%% %%{y}%%",
+    "accDescr: T %%{x}%% %%{y}%%",
   ],
   [
     "a U+2028 inside the directive that ends a title, spaces before it, a comment after two spaces, of a Wardley map",
@@ -45358,17 +45388,17 @@ const wardleyDirectiveCommentExamples: readonly (readonly [
   [
     "a U+2028 before two directives that spaces separate, the text ends, in a title of a Wardley map",
     "wardley-beta\ntitle T\u2028%%{x}%%  %%{y}%%\n",
-    "wardley-beta\n  title T\u2028%%{x}%% %%{y}%%\n",
+    "wardley-beta\n  title T %%{x}%% %%{y}%%\n",
   ],
   [
     "a U+2028 before two directives that spaces separate, the text ends, in an accTitle line of a Wardley map",
     "wardley-beta\naccTitle: T\u2028%%{x}%%  %%{y}%%\n",
-    "wardley-beta\n  accTitle: T\u2028%%{x}%% %%{y}%%\n",
+    "wardley-beta\n  accTitle: T %%{x}%% %%{y}%%\n",
   ],
   [
     "a U+2028 before two directives that spaces separate, the text ends, in an accDescr line of a Wardley map",
     "wardley-beta\naccDescr: T\u2028%%{x}%%  %%{y}%%\n",
-    "wardley-beta\n  accDescr: T\u2028%%{x}%% %%{y}%%\n",
+    "wardley-beta\n  accDescr: T %%{x}%% %%{y}%%\n",
   ],
   [
     "a directive that holds a line break, spaces before it, the text ends, in a title of a Wardley map",
@@ -47878,6 +47908,16 @@ describe("style semicolons", () => {
       "treeView-beta\n  title T\n  %% d\n",
     ],
     [
+      "pie title: a form feed between a directive and a comment after a U+2028",
+      'pie\ntitle \u2028 %%{x}%%\f%% c\n\u00a0\n"a": 1\n',
+      'pie\n  title\n  %%{x}%% %% c\n\n  "a": 1\n',
+    ],
+    [
+      "treeview title: a form feed between a directive and a comment after a U+2028",
+      "treeView-beta\ntitle \u2028 %%{x}%%\f%% c\n\u00a0\n  a\n",
+      "treeView-beta\n  title\n  %%{x}%%%% c\n\n  a\n",
+    ],
+    [
       "pie title: two separators before a comment that ends in a semicolon",
       "pie\ntitle T\u2028\u2029 %% d;\n",
       "pie\n  title T\n  %% d;\n",
@@ -50228,7 +50268,7 @@ const textEndDirectiveExamples: readonly (readonly [string, string, string])[] =
     [
       "usecase accTitle: U+2028 before, between and after two directives",
       "usecase-beta\naccTitle: T\u2028%%{x}%%\u2028%%{y}%%\u2028{B}\nactor A\n",
-      "usecase-beta\n  accTitle: T\u2028%%{x}%% %%{y}%%\n  actor A\n",
+      "usecase-beta\n  accTitle: T %%{x}%% %%{y}%%\n  actor A\n",
     ],
     [
       "radar title: U+00A0 before two directives that touch each other",
@@ -50703,7 +50743,7 @@ const separatorBeforeDirectiveExamples: readonly (readonly [
   [
     "pie title: U+2028 before the first of two directives, a space between them",
     'pie\ntitle T\u2028%%{x}%% %%{y}%%\n"A": 1\n',
-    'pie\n  title T\u2028%%{x}%% %%{y}%%\n  "A": 1\n',
+    'pie\n  title T %%{x}%% %%{y}%%\n  "A": 1\n',
   ],
   [
     "pie title: U+2028 between two directives",
@@ -51332,9 +51372,9 @@ describe("the text of a C4 title that a directive follows", () => {
 
 /**
  * A U+2028 or U+2029 at the end of the text of a C4 title and of its
- * accessibility lines (docs/c4.md, Title and accDescription): a title keeps it
- * and the spaces before it, and an `accTitle:` or `accDescr:` line leaves it out
- * with the spaces beside it.
+ * accessibility lines (docs/c4.md, Title and accDescription): a title keeps it,
+ * with the spaces before it as one space, and an `accTitle:` or `accDescr:`
+ * line leaves it out with the spaces beside it.
  */
 const c4LineSeparatorEndExamples: readonly (readonly [
   string,
@@ -51344,12 +51384,12 @@ const c4LineSeparatorEndExamples: readonly (readonly [
   [
     "U+2028 and spaces after the last directive of a title",
     "C4Context\ntitle T %%{x}%%\u2028  \n",
-    "C4Context\n  title T %%{x}%%\u2028  \n",
+    "C4Context\n  title T %%{x}%%\u2028\n",
   ],
   [
     "spaces and U+2028 at the end of a title",
     "C4Context\ntitle T  \u2028\n",
-    "C4Context\n  title T  \u2028\n",
+    "C4Context\n  title T \u2028\n",
   ],
   [
     "U+2029 at the end of a title",
@@ -51866,11 +51906,15 @@ describe("each character that follows the text of a final comment", () => {
           `C4Context\n${line} T %% c${character}`,
           `C4Context\n  ${line} T %% c\n`,
         )
-      for (const character of afterFinalCommentCharacters)
+      for (const character of afterFinalCommentCharacters) {
+        // A form feed at the end of an accDescription is left out.
+        const left =
+          line === "accDescription" && character === "\u000c" ? "" : character
         await expectKept(
           `C4Context\n${line} T %% c${character}`,
-          `C4Context\n  ${line} T %% c${character}\n`,
+          `C4Context\n  ${line} T %% c${left}\n`,
         )
+      }
     }
   })
 
@@ -58837,12 +58881,12 @@ describe("a no-break space beside a line break after a directive", () => {
     [
       "a sequence title with U+2028 after a directive that touches the keyword",
       "sequenceDiagram\ntitle%%{x}%%\u2028T\n",
-      "sequenceDiagram\n  title%%{x}%%\u2028T\n",
+      "sequenceDiagram\n  title %%{x}%% T\n",
     ],
     [
       "a sequence title with U+2029 after a directive that touches the keyword",
       "sequenceDiagram\ntitle%%{x}%%\u2029T\n",
-      "sequenceDiagram\n  title%%{x}%%\u2029T\n",
+      "sequenceDiagram\n  title %%{x}%% T\n",
     ],
     [
       "a C4 title keeps a no-break space at the start of the next line",
@@ -58898,6 +58942,41 @@ describe("a no-break space beside a line break after a directive", () => {
       "a gitGraph description read as the value above, an ideographic space after its directive",
       'gitGraph\naccTitle:\naccDescr:%%{x}%%\u3000\ncommit id:"a"\n',
       'gitGraph\n  accTitle:\n  accDescr:%%{x}%%\u3000\n  commit id: "a"\n',
+    ],
+    [
+      "a sequence title, U+2028 and percent signs after a directive that touches the keyword",
+      "sequenceDiagram\ntitle%%{x}%%\u2028%%\n",
+      "sequenceDiagram\n  title%%{x}%%\u2028%%\n",
+    ],
+    [
+      "a sequence title, U+2029 and percent signs after a directive that touches the keyword",
+      "sequenceDiagram\ntitle%%{x}%%\u2029%%\n",
+      "sequenceDiagram\n  title%%{x}%%\u2029%%\n",
+    ],
+    [
+      "a sequence title:, U+2028 and percent signs after a directive that touches the colon",
+      "sequenceDiagram\ntitle:%%{x}%%\u2028%%\n",
+      "sequenceDiagram\n  title:%%{x}%%\u2028%%\n",
+    ],
+    [
+      "a drawn sequence title, U+2028 and percent signs after a directive that touches the keyword",
+      'sequenceDiagram\n%%{init: {"themeCSS": "text { white-space: pre }"}}%%\ntitle%%{x}%%\u2028%%\n',
+      'sequenceDiagram\n  %%{init: {"themeCSS": "text { white-space: pre }"}}%%\n  title%%{x}%%\u2028%%\n',
+    ],
+    [
+      "a sequence title, U+2028, a second directive, and a text after a directive that touches the keyword",
+      "sequenceDiagram\ntitle%%{x}%%\u2028%%{y}%%T\n",
+      "sequenceDiagram\n  title%%{x}%%\u2028%%{y}%% T\n",
+    ],
+    [
+      "a C4 title, U+2028 and percent signs after a directive that touches the keyword",
+      "C4Context\ntitle%%{x}%%\u2028%%\n",
+      "C4Context\n  title %%{x}%% %%\n",
+    ],
+    [
+      "a C4 title, U+2028, a text, and a directive after a directive that touches the keyword",
+      "C4Context\ntitle%%{x}%%\u2028T%%{y}%%U\n",
+      "C4Context\n  title %%{x}%% T%%{y}%%U\n",
     ],
     [
       "a C4 title, U+2029 and a comment after the text that follows a directive touching the keyword",
@@ -61451,6 +61530,275 @@ describe("a U+2028 in a comment on a header line that holds a `;`", () => {
     ],
   ])("%s", async (_name, text) => {
     await expectKept(text, text)
+  })
+})
+
+describe("the whitespace with a U+2028 or U+2029 before a directive of a title that holds one", () => {
+  it("a separator before a directive that it cuts in a title of each diagram type", async () => {
+    for (const [header, statement] of [
+      ["architecture-beta", "service a(server)[A]"],
+      ["cynefin-beta", "complex"],
+      ["gitGraph", "commit"],
+      ["info showInfo", ""],
+      ["packet-beta", '0-7: "x"'],
+      ["pie", '"a": 1'],
+      ["quadrantChart", "x-axis A"],
+      ["radar-beta", "axis a"],
+      ["railroad-ebnf-beta", 'r = "a";'],
+      ["treemap", '"A": 1'],
+      ["treeView-beta", '"R"'],
+      ["wardley-beta", "component A [0.5, 0.5]"],
+    ]) {
+      // A treemap keeps the line of the title at the column it is written in.
+      const indent = header === "treemap" ? "" : "  "
+      const next = statement === "" ? "" : `${statement}\n`
+      const printedNext = statement === "" ? "" : `  ${statement}\n`
+      for (const separator of ["\u2028", "\u2029"]) {
+        const directive = `%%{init: {${separator}}}%%%% c`
+        await expectKept(
+          `${header}\ntitle ${separator} ${directive}\n${next}`,
+          `${header}\n${indent}title ${directive}\n${printedNext}`,
+        )
+      }
+    }
+  })
+
+  it.each([
+    [
+      "a directive and a comment line",
+      "info\ntitle \u2028 %%{x}%%\n%% c\n\u00a0\n",
+      "info\n  title %%{x}%%\n  %% c\n",
+    ],
+    [
+      "a directive that holds a U+2028 and a comment",
+      "info\ntitle \u2028 %%{x\u2028}%%%% c\n\u00a0\n",
+      "info\n  title\n  %%{x\u2028}%%%% c\n",
+    ],
+    [
+      "a directive, a comment line, and a statement",
+      'pie\ntitle \u2028 %%{x}%%\n%% c\n\u00a0\n"a": 1\n',
+      'pie\n  title %%{x}%%\n  %% c\n\n  "a": 1\n',
+    ],
+    [
+      "a directive, an empty line, and a comment line",
+      "info\ntitle \u2028 %%{x}%%\n\n%% c\n\u00a0\n",
+      "info\n  title %%{x}%%\n\n  %% c\n",
+    ],
+    [
+      "a directive and a comment line after CRLF",
+      "info\r\ntitle \u2028 %%{x}%%\r\n%% c\r\n\u00a0\r\n",
+      "info\n  title %%{x}%%\n  %% c\n",
+    ],
+  ])(
+    "a U+2028 before %s, with a line of a no-break space after them",
+    async (_name, input, output) => {
+      await expectKept(input, output)
+    },
+  )
+
+  it("a U+2028 at the end of a title that a declared white-space reaches", async () => {
+    const frontmatter =
+      '---\nconfig:\n  themeCSS: "* { white-space: pre !important }"\n---\n'
+    for (const [header, statement, printed] of [
+      ["venn-beta", "set A", "set A"],
+      ["C4Context", 'Person(a,"A")', 'Person(a, "A")'],
+    ]) {
+      for (const title of [
+        "T   \u2028  ",
+        "T %%{x}%%   \u2028  ",
+        "T   \u2029  ",
+        "T %%{x}%%   \u2029  ",
+      ]) {
+        await expectKept(
+          `${frontmatter}${header}\ntitle ${title}\n${statement}\n`,
+          `${frontmatter}${header}\n  title ${title}\n  ${printed}\n`,
+        )
+      }
+    }
+  })
+
+  it("separators before the text and before the directives that end a line", async () => {
+    for (const [header, statement] of [
+      ["architecture-beta", "service a(server)[A]"],
+      ["pie", '"a": 1'],
+    ]) {
+      await expectKept(
+        `${header}\ntitle \u2028T \u2028%%{x}%% %%{y}%%\n${statement}\n`,
+        `${header}\n  title T %%{x}%% %%{y}%%\n  ${statement}\n`,
+      )
+    }
+  })
+
+  it("a separator before a directive and a comment in a title of a pie chart", async () => {
+    await expectKept(
+      'pie\ntitle \u2028 %%{x}%%%% c\n"a": 1\n',
+      'pie\n  title \u2028 %%{x}%%%% c\n"a": 1\n',
+    )
+  })
+})
+
+describe("whitespace after a U+2028 or U+2029 that separates a title or an accDescription from its text", () => {
+  it("whitespace after a separator of a sequence title", async () => {
+    for (const separator of ["\u2028", "\u2029"]) {
+      for (const text of [
+        "\u00a0T",
+        "\u3000T",
+        "\fT",
+        "\u2028T",
+        "\u00a0%%{x}%% T",
+      ]) {
+        await expectKept(
+          `sequenceDiagram\ntitle${separator}${text}\nA->>B: x\n`,
+          `sequenceDiagram\n  title ${text}\n  A ->> B: x\n`,
+        )
+      }
+    }
+  })
+
+  it("whitespace after a separator of a C4 title and accDescription", async () => {
+    for (const separator of ["\u2028", "\u2029"]) {
+      for (const keyword of ["title", "accDescription"]) {
+        for (const text of ["\u00a0T", "\u3000T", "\u2028T"]) {
+          await expectKept(
+            `C4Context\n${keyword}${separator}${text}\nPerson(a, "A")\n`,
+            `C4Context\n  ${keyword} ${text}\n  Person(a, "A")\n`,
+          )
+        }
+      }
+    }
+  })
+
+  it("a title that starts with a mark after a separator", async () => {
+    for (const separator of ["\u2028", "\u2029"]) {
+      for (const text of ["!T", "-T", "(T)", "<b>T", "%a", "\u00a0!T"]) {
+        await expectKept(
+          `sequenceDiagram\ntitle${separator}${text}\nA->>B: x\n`,
+          `sequenceDiagram\n  title ${text}\n  A ->> B: x\n`,
+        )
+        await expectKept(
+          `C4Context\ntitle${separator}${text}\nPerson(a, "A")\n`,
+          `C4Context\n  title ${text}\n  Person(a, "A")\n`,
+        )
+      }
+      await expectKept(
+        `C4Context\naccDescription${separator}!T\nPerson(a, "A")\n`,
+        `C4Context\n  accDescription !T\n  Person(a, "A")\n`,
+      )
+    }
+  })
+
+  it("a separator right before a directive of a title", async () => {
+    await expectKept(
+      "sequenceDiagram\ntitle\u2028%%{x}%% T\nA->>B: x\n",
+      "sequenceDiagram\n  title\u2028%%{x}%% T\n  A ->> B: x\n",
+    )
+    await expectKept(
+      'C4Context\ntitle\u2028%%{x}%% T\nPerson(a, "A")\n',
+      'C4Context\n  title\u2028%%{x}%% T\n  Person(a, "A")\n',
+    )
+  })
+
+  it("a separator before a C4 title in which text follows a directive", async () => {
+    for (const keyword of ["title", "accDescription"]) {
+      await expectKept(
+        `C4Context\n${keyword}\u2028a %%{x}%% b\nPerson(a, "A")\n`,
+        `C4Context\n  ${keyword}\u2028a %%{x}%% b\n  Person(a, "A")\n`,
+      )
+    }
+  })
+
+  it("a title of whitespace only after a separator", async () => {
+    await expectKept(
+      "sequenceDiagram\ntitle\u2028\u00a0\nA->>B: x\n",
+      "sequenceDiagram\n  title\u2028\u00a0\n  A ->> B: x\n",
+    )
+    await expectKept(
+      'C4Context\ntitle\u2028\u00a0\nPerson(a, "A")\n',
+      'C4Context\n  title\u2028\u00a0\n  Person(a, "A")\n',
+    )
+  })
+})
+
+describe("a form feed at an end of an accDescription of a C4 diagram", () => {
+  it.each([
+    ["a form feed at both ends of a C4 accDescription", "\fD\f", "D"],
+    [
+      "form feeds and spaces at both ends of a C4 accDescription",
+      "\f D \f ",
+      "D",
+    ],
+    ["form feeds around a C4 accDescription with a run", "\fD  E\f", "D E"],
+    ["a C4 accDescription of a form feed only", "\f", "\f"],
+    [
+      "form feeds before a directive of a C4 accDescription",
+      "\fD\f %%{x}%%",
+      "D %%{x}%%",
+    ],
+    [
+      "form feeds after a directive of a C4 accDescription",
+      "%%{x}%% \fD\f",
+      "%%{x}%% D",
+    ],
+    [
+      "a form feed between a C4 accDescription and a directive",
+      "D\f%%{x}%%",
+      "D %%{x}%%",
+    ],
+    [
+      "a form feed after a directive that ends a C4 accDescription",
+      "D%%{x}%%\f",
+      "D %%{x}%%",
+    ],
+    [
+      "form feeds between two directives and a C4 accDescription",
+      "\f %%{x}%% \f %%{y}%% D",
+      "%%{x}%% %%{y}%% D",
+    ],
+    [
+      "a form feed before a directive that touches the text of a C4 accDescription",
+      "\f%%{x}%%D",
+      "%%{x}%% D",
+    ],
+    [
+      "a form feed after the keyword and before a directive",
+      "\f%%{x}%% D",
+      "%%{x}%% D",
+    ],
+    [
+      "form feeds around a directive inside a C4 accDescription",
+      "D\f%%{x}%%\fE",
+      "D\f%%{x}%%\fE",
+    ],
+    [
+      "a C4 accDescription of a form feed and a directive",
+      "%%{x}%% \f",
+      "%%{x}%% \f",
+    ],
+    [
+      "a form feed before a comment after a C4 accDescription with a directive",
+      "%%{x}%% \fD\f %% c",
+      "%%{x}%% D\f %% c",
+    ],
+    [
+      "tabs beside form feeds at both ends of a C4 accDescription",
+      "\f\tD\t\f",
+      "D",
+    ],
+    [
+      "a U+2028 after spaces and before a form feed in a C4 accDescription",
+      "\fD  \u2028\f",
+      "D \u2028",
+    ],
+    [
+      "a U+2029 after spaces and before form feeds and spaces in a C4 accDescription",
+      "D  \u2029 \f ",
+      "D \u2029",
+    ],
+  ])("prints %s", async (_name, written, printed) => {
+    await expectKept(
+      `C4Context\naccDescription ${written}\nPerson(a, "A")\n`,
+      `C4Context\n  accDescription ${printed}\n  Person(a, "A")\n`,
+    )
   })
 })
 

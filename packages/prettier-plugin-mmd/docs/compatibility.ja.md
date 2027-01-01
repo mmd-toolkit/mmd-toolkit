@@ -8241,7 +8241,12 @@ timeline の行の最後の event の末尾でも、改行しない空白、U+30
 Gantt の軸の書式の両端では、
 除くと描画が変わるため残します（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
-C4 の `accDescription` の両端でも、フォームフィードは残します。
+C4 の `accDescription` の両端のフォームフィードは、
+隣の空白とタブと合わせて除きます。
+前後にディレクティブがあっても除きます。
+ブラウザが計算する説明は、除いても同じだからです。
+フォームフィード、空白、タブだけの説明と、
+同じ行にコメントが続くときの説明の末尾では残します。
 Gantt の日付の書式の末尾にあるときも、描画は同じです。
 そこでも書かれたままです（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
@@ -8249,7 +8254,8 @@ pie、radar、packet、architecture、gitGraph、cynefin、treemap、Wardley、
 treeView、info、railroad、quadrant の図の title は、末尾の空白文字を除き、
 先頭の空白文字も、quadrant 図を除いて除きます。
 quadrant 図は、ディレクティブ、
-テキストの順に続く先頭の U+2028 と U+2029 を残し、
+テキストの順に続く先頭の U+2028 と U+2029
+を残し（これらの文字が切るディレクティブの前のものは除きます）、
 先頭のそのほかの空白文字は除きます。
 下の最初の表の `\u2028%%{x}%% T` と、
 [行区切り文字](./quadrant.ja.md#行区切り文字)を参照してください。
@@ -8284,7 +8290,8 @@ Db のテキストの先頭に空白が増えることがあります（`T` が 
 描かれる空白が増えないように、空白 1 つをディレクティブの後ではなく前に置き、
 `title%%{init: {}}%% T` を `title %%{init: {}}%%T` と印字します。
 テキストのない sequence の図の題、
-ディレクティブの後ろに U+2028 か U+2029 が続く sequence の図の題、
+ディレクティブの後の U+2028 か U+2029 を書かれたまま残す sequence
+の図の題（詳しくは [タイトル](./sequence.ja.md#タイトル)を参照）、
 ディレクティブと空白とタブだけの C4 図の `title` と `accDescription`、題、
 `accDescription`、日付と軸の書式のテキストが後の行にあって、
 コメント行を挟むときのようにその改行が残る所では、
@@ -8349,6 +8356,11 @@ timeline/titles-and-sections/title-white-space-touching-keyword-space-moved]
 [test: a journey title, a no-break space and percent signs after a directive that touches the keyword]
 [test: a timeline title, a line break and percent signs after a directive that touches the keyword]
 [test: a timeline title, a no-break space and percent signs after a directive that touches the keyword]
+[test: a sequence title, U+2028 and percent signs after a directive that touches the keyword]
+[test: a sequence title, U+2029 and percent signs after a directive that touches the keyword]
+[test: a sequence title:, U+2028 and percent signs after a directive that touches the colon]
+[test: a drawn sequence title, U+2028 and percent signs after a directive that touches the keyword]
+[test: a sequence title, U+2028, a second directive, and a text after a directive that touches the keyword]
 [fixture: gantt/directives/title-directive-touching-comment-line-kept]
 [fixture: journey/directives/title-directive-touching-comment-line-kept]
 [fixture: timeline/directives/title-directive-touching-comment-line-kept]
@@ -9813,20 +9825,23 @@ usecase の図では、U+2028 や U+2029 を含む、
 `accTitle: T`、U+2028、`%%{x}%%` は `accTitle: T %%{x}%%` と印字します。
 usecase 以外の、ここに挙げた図種でも、この連なりの中の U+2028 と U+2029 は、
 合わせて空白 1 つに印字します。
-ただし、行のディレクティブが U+2028 や U+2029 に切られているときと、
-2 つのディレクティブの間に空白かタブがあるときは除きます。
+ただし、行のディレクティブが U+2028 や U+2029 に切られているときは除きます。
 引数の中の U+2028 か U+2029 でディレクティブが終わり、`%%{init: {`、U+2028、
 `}}%%` の `}}%%` のように、後ろがテキストに残ることを、切られると言います。
 `title T`、U+2028、`%%{x}%%` は `title T %%{x}%%` と印字し、
 ディレクティブの後に空白が 2 つ続く同じ行も同じ形になります。
-2 つのディレクティブの間に空白かタブがあるときは、その文字は残し、
+2 つのディレクティブの間に空白かタブがあるときは、
 各ディレクティブの前の空白とタブの連なりを空白 1 つにし、
+前のディレクティブの前の U+2028 か U+2029 を含む連なりも空白 1 つにして、
 最後のディレクティブの後の空白とタブは除きます。
+`title T`、U+2028、`%%{x}%%`、空白、
+`%%{y}%%` は `title T %%{x}%% %%{y}%%` と印字します。
 usecase 以外の、ここに挙げた図種では、U+2028 か U+2029 が切るディレクティブは、
 行のどこにあっても、行を書かれたままにします。
 ただし、そのすぐ前の空白とタブは、pie と gitGraph の `accTitle:` の行を除き、
-空白 1 つに印字し、
-行末の空白とタブは除きます（詳しくは
+空白 1 つに印字し、行末の空白とタブは除き、
+title の先頭でそのようなディレクティブの前にある U+2028 か U+2029 は、
+隣の空白と合わせて空白 1 つに印字します（詳しくは
 [改行かセミコロンを含むディレクティブ](#改行かセミコロンを含むディレクティブ)
 を参照）。
 改行、`;`、または `}%%` が閉じる U+2028 か U+2029 を持つディレクティブは、
@@ -9853,7 +9868,7 @@ usecase 以外の、ここに挙げた図種で、
 `title T`、U+00A0、`%%{x}%%`、`%%{y}%%` は `title T %%{x}%%%%{y}%%` と印字し、
 最後の後に空白とタブがあってもなくても同じです。
 空白かタブをはさんで別のディレクティブが続くディレクティブの前の連なりは、
-空白とタブ以外の空白を書かれたままにします。
+U+2028 も U+2029 も含まなければ、空白とタブ以外の空白を書かれたままにします。
 U+0085 は mermaid.js にとって空白ではないので、書かれたままです。
 `title T`、U+00A0、`%%{x}%%`、空白、`%%{y}%%` は、そのまま印字します。
 
@@ -10028,6 +10043,7 @@ pie と radar の図では、そこにある U+00A0 は、
 [test: railroad title: a closed directive that holds a U+2028, two spaces before it and two spaces after it]
 [test: pie title: a closed directive that holds a U+2028, two spaces before it and nothing after it]
 [test: radar title: a closed directive that holds a U+2029, U+00A0 before it and nothing after it]
+[test: architecture title: a no-break space and U+2028 before a directive that another follows]
 
 mermaid.js はキーワードの後の空白 1 文字を読み、残りを Db に残すので、
 印字したテキストの Db は、書かれたテキストの Db と違いますが、
@@ -10306,7 +10322,8 @@ Prettier は `x = a;   /*x*/   /*y*/  ` を `x = a; /*x*/ /*y*/` と印字し、
 書かれた方を採ります。
 空白とタブを除いて `D` でも空でもない日付書式と、
 `off` でも空でもない今日のマーカーも同じです。
-C4 図のタイトルと説明も同じです。
+C4 図のタイトルと説明も同じで、
+説明は両端のフォームフィードの違いも同じ扱いです。
 timeline の event、state の説明、Gantt 図のタスクの名前は、
 末尾の空白とタブだけが違うときに、書かれた方を採ります。
 `tests/text-run-margins.ts` の `textRunDbForFormattingComparison` は、
@@ -10585,6 +10602,17 @@ C4 diagram では残します。
 対象の全版が別の題を描きます（詳しくは
 [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
 を参照してください）。
+
+ほかの図種では、
+title の先頭でそのようなディレクティブの前にある U+2028 か U+2029 を、
+隣の空白と合わせて空白 1 つで印字します。
+`title`、空白、U+2028、空白、`%%{init: {`、U+2028、`}}%%%% c` は、
+`title %%{init: {`、U+2028、`}}%%%% c` に印字します。
+対象にするどの版も 2 つを同じに描き、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)は、
+キーワードと後ろに続くものの間に空白 1 つを与えます。
+
+[test: a separator before a directive that it cuts in a title of each diagram type]
 
 [test: pie title: a directive that a U+2028 cuts, with three spaces after it]
 [test: radar title: a directive that a U+2029 cuts, with two tabs after it]
@@ -20425,10 +20453,10 @@ state 図では、次の所です。
 空の複合状態の、`}` がある行です。
 [行区切り文字](./state.ja.md#行区切り文字)が、
 スペースやタブと同じに印字する所です。
-キーワードにディレクティブが接する、
-Venn か C4 の図の `title` と C4 図の `accDescription` も、
-その所です（詳しくは:
-[同じに描かれるキーワードの後のテキスト](#同じに描かれるキーワードの後のテキスト)）。
+次の節が空白 1 つで印字する、タイトルとアクセシビリティの行も、その所です。
+[同じに描かれるキーワードの後のテキスト](#同じに描かれるキーワードの後のテキスト)、
+[改行かセミコロンを含むディレクティブ](#改行かセミコロンを含むディレクティブ)、
+sequence の図のタイトルは [行区切り](./sequence.ja.md#行区切り)です。
 それ以外で、flowchart、swimlane、agentflow でない図では、
 ディレクティブの前のこの文字は書かれたまま印字し、改行も残します。
 ディレクティブと改行の間のこの文字は、それだけでは改行を残しません。
@@ -20486,6 +20514,8 @@ ER 図では、`~` の語が改行を越えて伸びる所で、
 [test: a C4 title, U+2028 and a second directive after a directive that touches the keyword]
 [test: a venn title, U+2028 and a text after a directive that touches the keyword]
 [test: a C4 accDescription, U+2028 and a text after a directive that touches the keyword]
+[test: a sequence title with U+2028 after a directive that touches the keyword]
+[test: pie title: U+2028 before the directive]
 [test: a C4 accTitle, the value after a directive and a U+2028 line]
 [test: a C4 accDescr, the value after a directive and a U+2029 line]
 [test: a class accTitle, the value after a directive and a U+2028 line]
@@ -26589,7 +26619,9 @@ architecture、radar、wardley の title は、
 [test: treeview title: a directive between the separators]
 [test: treeview title: a directive after the separators and before the comment]
 [test: treeview title: a semicolon in the text and a comment without a semicolon]
+[test: treeview title: a form feed between a directive and a comment after a U+2028]
 [test: treeview title: a comment without a semicolon after two separators]
+[test: pie title: a form feed between a directive and a comment after a U+2028]
 [test: pie title: two separators before a comment that ends in a semicolon]
 [test: pie title: a U+2028 before a comment that ends in a semicolon]
 [test: pie title: a U+2029 before a comment that ends in a semicolon]

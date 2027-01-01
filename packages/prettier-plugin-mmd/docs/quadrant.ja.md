@@ -1630,7 +1630,8 @@ title とアクセシビリティのテキストは、それらを両端で落�
 title とアクセシビリティのテキストの先頭にあり、
 後ろにテキストが続く U+2028 と U+2029 は、キーワードの後の隙間にあり、
 空白 1 つに印字します（`title`、空白、U+2028、`T` は `title T` に印字します）。
-後ろにディレクティブ、テキストの順に続くものは残します。
+後ろにディレクティブ、テキストの順に続くものは残しますが、
+U+2028 か U+2029 が切るディレクティブの前のものは残しません。
 ディレクティブだけのタイトルは、U+2028 か U+2029 がディレクティブに接し、
 後ろに何もないとき、それを除きます（`title`、空白、U+2028、`%%{x}%%` は、
 タイトルのすぐ後に文が続くか、そこでテキストが終わるとき、
@@ -1653,6 +1654,8 @@ title とアクセシビリティのテキストの先頭にあり、
 [test: U+2028 in an accessibility text] [test: U+2028 in a string]
 [test: U+2028 around the arrow of an axis] [test: U+2028 in the name of a class]
 [test: U+2028 at the start of a title] [test: U+2029 at the start of a title]
+[test: U+2028 before a directive that a U+2028 cuts, with two spaces inside the title]
+[test: U+2028 before a directive that a U+2028 cuts, with a tab inside the title]
 [test: U+2028 before the directive of a title of directives only]
 [test: U+2029 before the directive of a title of directives only]
 [test: a whitespace character that is no space or tab at the start of a title, in each group]

@@ -23,6 +23,7 @@ type Ends =
   | "added-after-directive"
   | "end-and-start-blanks"
   | "eventmodeling-description"
+  | "c4-description"
   | "both-of-axis-format"
   | "both-of-date-format"
   | "both-of-today-marker"
@@ -46,7 +47,9 @@ type Ends =
  * mermaid.js reads with the keyword and to which the formatter adds spaces
  * after the directives that start the text, or leaves out the spaces and tabs
  * at its end and prints each other run as one space (docs/eventmodeling.md,
- * Title).
+ * Title). The formatter also leaves out the form feeds at the ends of the
+ * description of a C4 diagram, which the browser drops from the description
+ * that it computes.
  */
 const keywordTextKeys: ReadonlyMap<string, ReadonlyMap<string, Ends>> = new Map(
   [
@@ -80,7 +83,7 @@ const keywordTextKeys: ReadonlyMap<string, ReadonlyMap<string, Ends>> = new Map(
     [
       "c4",
       new Map<string, Ends>([
-        ["accDescr", "both"],
+        ["accDescr", "c4-description"],
         ["title", "both-of-title"],
       ]),
     ],
@@ -195,6 +198,20 @@ function withoutTrailingSeparators(text: string): string {
   return text.slice(0, end)
 }
 
+/** Whether the character is a space, a tab, or a form feed. */
+function isSpaceTabOrFormFeed(character: string): boolean {
+  return character === " " || character === "\t" || character === "\f"
+}
+
+/** The text without the spaces, tabs, and form feeds at its ends. */
+function withoutOuterFormFeeds(text: string): string {
+  let start = 0
+  let end = text.length
+  while (start < end && isSpaceTabOrFormFeed(text[start])) start++
+  while (end > start && isSpaceTabOrFormFeed(text[end - 1])) end--
+  return text.slice(start, end)
+}
+
 /** Whether the printed text differs from the written one only as `ends` permits. */
 function isSameText(ends: Ends, written: string, printed: string): boolean {
   if (
@@ -203,6 +220,18 @@ function isSameText(ends: Ends, written: string, printed: string): boolean {
     ends === "both-of-axis-format"
   )
     return withoutBlanks(written) === withoutBlanks(printed)
+  if (ends === "c4-description") {
+    if (withoutBlanks(written) === withoutBlanks(printed)) return true
+    // The runs of a text that lost form feeds are compared here: the functions
+    // that run before do not restore them across a form feed.
+    const inside = withoutOuterFormFeeds(written)
+    // A description of form feeds, spaces, and tabs only stays as written.
+    return (
+      inside !== "" &&
+      inside !== withoutBlanks(written) &&
+      withRunsAsOneSpace(inside) === withRunsAsOneSpace(withoutBlanks(printed))
+    )
+  }
   // A date format of `D` and a today marker of `off` are read otherwise with
   // whitespace around them, and a blank value is printed as written. A U+2028
   // or U+2029 at the end of a date format is left out too.

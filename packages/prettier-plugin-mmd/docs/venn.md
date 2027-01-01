@@ -1257,11 +1257,16 @@ The exception for title margins permits these Db changes where mermaid.js draws
 the title without those margins. Every later value character stays as written;
 statement-looking words stay because moving them to their own line changes the
 drawing. At the end of the title, U+2028 and U+2029 are characters of the title
-and no spaces or tabs: the spaces after one are left out, and the spaces before
-it stay. Spaces before U+2028 and U+2029 stay because removing them changes the
-drawing. A U+2029 at the end of the `title` of a Venn diagram stays as written:
-replacing it with a space, or leaving it out, changes the drawing in every
-version that counts (see
+and no spaces or tabs: the spaces and tabs after one are left out, also where a
+directive stands before it, and those before it stay. Spaces before U+2028 and
+U+2029 stay because removing them changes the drawing. Where `white-space` is
+declared for the title, those after it stay too.
+
+[test: a U+2028 at the end of a title that a declared white-space reaches]
+
+A U+2029 at the end of the `title` of a Venn diagram stays as written: replacing
+it with a space, or leaving it out, changes the drawing in every version that
+counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Spaces and tabs after the last title character form the removable margin, and
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that line end
