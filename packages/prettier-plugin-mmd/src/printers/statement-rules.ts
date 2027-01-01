@@ -13,7 +13,11 @@ import {
   replaceInAtoms,
   spansLinesThatCannotJoin,
 } from "./layout.ts"
-import { takesSpaceAtLineEnd, takesSpaceBetweenDirectives } from "./gap.ts"
+import {
+  includesLineSeparator,
+  takesSpaceAtLineEnd,
+  takesSpaceBetweenDirectives,
+} from "./gap.ts"
 import type { StyleReading } from "./style-text.ts"
 import {
   endsStyle,
@@ -1928,15 +1932,49 @@ export function indentsTitleLines(
   start: number,
   title: Node,
 ): boolean {
-  if (!source.text.slice(start, title.range[0]).includes("\n")) return false
-  const items = findTriviaBetween(source, start, title.range[0])
   return (
-    items.length > 0 &&
-    items.every((item) => {
+    source.text.slice(start, title.range[0]).includes("\n") &&
+    findTriviaBetween(source, start, title.range[0]).length > 0 &&
+    holdsTextToIndent(source, start, title)
+  )
+}
+
+/**
+ * Whether the line of the text at `offset` starts with whitespace other than
+ * spaces and tabs, as U+00A0 or a form feed: no rule gives the indentation of
+ * such a line, so it stays as written (docs/printed-form.md).
+ */
+export function startsWithOtherWhitespace(
+  source: Source,
+  offset: number,
+): boolean {
+  let start = source.text.lastIndexOf("\n", offset) + 1
+  while (isSpaceOrTab(source.text.charAt(start))) start++
+  const first = source.text.charAt(start)
+  return first !== "" && first.trim() === ""
+}
+
+/**
+ * Whether the text of the title statement that starts at `start` can stand one
+ * level deeper on a later line: nothing but comment lines that hold text, and no
+ * further `%%`, stands between the keyword and the text beside whitespace and
+ * `;`, the value holds text outside directives, and no `white-space` is
+ * declared.
+ */
+export function holdsTextToIndent(
+  source: Source,
+  start: number,
+  title: Node,
+): boolean {
+  return (
+    // A comment line after U+2028 or U+2029 keeps the lines as written.
+    !includesLineSeparator(source.text.slice(start, title.range[0])) &&
+    findTriviaBetween(source, start, title.range[0]).every((item) => {
       const text = source.text.slice(item.range[0] + 2, item.range[1]).trim()
       return item.type === "Comment" && text !== "" && !text.includes("%%")
     }) &&
     textRead(source, ...title.range).trim() !== "" &&
+    !startsWithOtherWhitespace(source, title.range[0]) &&
     !isReachedByWhiteSpace(source, ...title.range)
   )
 }

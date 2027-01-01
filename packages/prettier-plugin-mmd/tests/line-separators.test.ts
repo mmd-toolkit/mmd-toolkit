@@ -61454,3 +61454,63 @@ describe("a mindmap class line before a line separator and a directive", () => {
     )
   })
 })
+
+/**
+ * A line of a title that starts with whitespace other than spaces and tabs has
+ * no indentation that a rule gives (docs/venn.md, Title).
+ */
+describe("a venn title line that starts with a no-break space", () => {
+  it("stays after an ignored `;`", async () => {
+    await expectKept(
+      'venn-beta\nset "style:#x" title;\n\u00a0T\n',
+      'venn-beta\n  set "style:#x" title;\n\u00a0T\n',
+    )
+  })
+
+  it("stays after a comment line", async () => {
+    await expectKept(
+      "venn-beta\ntitle\n%% c\n\u00a0T\nset A\n",
+      "venn-beta\n  title\n%% c\n\u00a0T\n  set A\n",
+    )
+  })
+})
+
+/** mermaid.js reads the text around such a comment line as one line. */
+describe("a venn title with a comment line after U+2028", () => {
+  it("stays as written where a comment line after U+2028 precedes text after an ignored `;`", async () => {
+    await expectKept(
+      'venn-beta\nset "style:#x" title;\n\u2028%% c\nT\n',
+      'venn-beta\n  set "style:#x" title;\n\u2028%% c\nT\n',
+    )
+  })
+
+  it("stays as written where a comment line after U+2028 follows the keyword", async () => {
+    await expectKept(
+      "venn-beta\ntitle\n\u2028%% c\nT\n",
+      "venn-beta\n  title\n\u2028%% c\nT\n",
+    )
+  })
+})
+
+/** The line has no indentation that a rule gives. */
+describe("a title line that starts with a no-break space after a comment line", () => {
+  it.each([
+    [
+      "a gantt title stays as written where a line starts with a no-break space",
+      "gantt\n",
+    ],
+    [
+      "a sequence title stays as written where a line starts with a no-break space",
+      "sequenceDiagram\n",
+    ],
+    [
+      "a C4 title stays as written where a line starts with a no-break space",
+      "C4Context\n",
+    ],
+  ])("%s", async (_name, header) => {
+    await expectKept(
+      `${header}title\n%% c\n\u00a0T\n`,
+      `${header}  title\n%% c\n\u00a0T\n`,
+    )
+  })
+})

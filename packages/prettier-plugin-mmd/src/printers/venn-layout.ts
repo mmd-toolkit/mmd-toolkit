@@ -1,4 +1,9 @@
-import type { Node, Range, VennStatement } from "@mmd-toolkit/ast"
+import type {
+  Node,
+  Range,
+  VennStatement,
+  VennTitleStatement,
+} from "@mmd-toolkit/ast"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import {
   holdsKeptSemicolon,
@@ -20,6 +25,7 @@ import {
   keptTextEdits,
   spaceAfterLeadingDirectivesEdits,
   trimTextAfterKeyword,
+  holdsTextToIndent,
   indentsTitleLines,
   titleGapRule,
 } from "./statement-rules.ts"
@@ -163,6 +169,26 @@ function holdsOnlyBlanks(source: Source, from: number, end: number): boolean {
 }
 
 /**
+ * Whether a title is printed with its text one level deeper on a later line:
+ * after comment lines (see `indentsTitleLines`), and after a `;` that the line
+ * rule ignores, where the line of the text has its indentation replaced, unless
+ * the drawing can show it (docs/venn.md, Title).
+ */
+export function indentsVennTitle(
+  source: Source,
+  statement: VennTitleStatement,
+): boolean {
+  const {
+    range: [start],
+    value,
+  } = statement
+  if (!source.text.slice(start, value.range[0]).includes("\n")) return false
+  return holdsKeptSemicolon(source, start, value.range[0])
+    ? holdsTextToIndent(source, start, value)
+    : indentsTitleLines(source, start, value)
+}
+
+/**
  * Values are indivisible. Punctuation uses the tree's complete name, label,
  * number and style units, never a second lexer (docs/venn.md, Name lists,
  * Labels, Sizes and numbers, Style properties and Title).
@@ -186,7 +212,7 @@ export function layoutVennStatement(
   if (
     statement.type === "VennTitleStatement" &&
     hasTriviaBesidesTrailingDirectives(source, start, end) &&
-    !indentsTitleLines(source, start, statement.value)
+    !indentsVennTitle(source, statement)
   ) {
     // The title stays as written, and each directive that starts its text is
     // followed by one space (docs/compatibility.md, A directive at the start
@@ -209,13 +235,13 @@ export function layoutVennStatement(
     )
     return { ...keptAsWritten(start, end), atoms }
   }
-  // A title whose text stands on a later line, after a `;` that stays: the
-  // line break and the whitespace of the later line are kept, since the
-  // indentation of the line is part of what the lexer reads.
+  // A title whose text stands on a later line, after a `;` that stays, and
+  // whose line cannot be indented: the drawing can show the indentation.
   if (
     statement.type === "VennTitleStatement" &&
     source.text.slice(start, statement.value.range[0]).includes("\n") &&
-    holdsKeptSemicolon(source, start, statement.value.range[0])
+    holdsKeptSemicolon(source, start, statement.value.range[0]) &&
+    !indentsVennTitle(source, statement)
   )
     return keptAsWritten(start, end)
   const values = collectValueNodes(statement, vennValueNodeTypes)
@@ -348,12 +374,14 @@ export function layoutVennStatement(
     // The text of a title over lines is one level deeper than its keyword.
     lineBreaks:
       statement.type === "VennTitleStatement" &&
-      indentsTitleLines(source, start, statement.value)
+      textAfterSemicolon === null &&
+      indentsVennTitle(source, statement)
         ? "joined"
         : "kept",
     // A title consumes one separator. Only an ordinary separator may join;
     // trivia or a kept prefix retains its boundary (docs/venn.md, Title).
     ...(statement.type === "VennTitleStatement" &&
+    textAfterSemicolon === null &&
     atoms.length === 2 &&
     findTriviaBetween(source, start, end).length === 0
       ? { joinedBefore: new Set([statement.value.range[0]]) }
