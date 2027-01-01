@@ -17214,6 +17214,7 @@ swimlane 図、agentflow と、`participant style;` の後の sequence 図でも
 [test: U+2028 before the text of a swimlane description block after a style word]
 [test: U+2028 before the text of a sequence diagram description block after a style word]
 
+railroad、radar、packet、info、architecture、cynefin、Wardley map では、
 ブロックの後の `%%` コメントにある `;` は、ブロックを残す理由になりません。
 mermaid.js がコメントを読まないためです。
 キーワードの前に `%%{!style}%%` があるとき、`accDescr`、改行か U+2028、

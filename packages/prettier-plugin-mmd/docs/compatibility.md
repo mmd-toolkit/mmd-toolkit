@@ -17058,12 +17058,14 @@ text of a flowchart description block after a style word] [test: U+2028 before
 the text of a swimlane description block after a style word] [test: U+2028
 before the text of a sequence diagram description block after a style word]
 
-A `;` of a `%%` comment after the block does not keep it, since mermaid.js does
-not read the comment. With `%%{!style}%%` before the keyword, `accDescr`, a line
-break or a U+2028, and `{x} %% :# %%;` are printed `accDescr: x %% :# %%;`,
-though the joined line holds `style`, a `:`, a `#`, and then a `;`. A `;` of
-another comment does keep the block, since it can be the mark of the comment: in
-ABNF, `{x :#} ;y` in that place stays a block on its own line.
+In a railroad diagram, a radar chart, a packet diagram, an info diagram, an
+architecture diagram, a cynefin diagram, and a Wardley map, a `;` of a `%%`
+comment after the block does not keep it, since mermaid.js does not read the
+comment. With `%%{!style}%%` before the keyword, `accDescr`, a line break or a
+U+2028, and `{x} %% :# %%;` are printed `accDescr: x %% :# %%;`, though the
+joined line holds `style`, a `:`, a `#`, and then a `;`. A `;` of another
+comment does keep the block, since it can be the mark of the comment: in ABNF,
+`{x :#} ;y` in that place stays a block on its own line.
 
 [fixture: railroad/description-blocks/comment-semicolon-after-block-converted]
 [fixture: radar/description-blocks/comment-semicolon-after-block-converted]

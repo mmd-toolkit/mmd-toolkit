@@ -2726,7 +2726,9 @@ EBNF の `::=` を `=` と印字する場合（[代入](#代入)を参照）、
 [fixture: railroad/semicolons/ebnf-comment-before-split-rule]
 [fixture: railroad/semicolons/ebnf-comment-and-directive-before-split-rule]
 [fixture:
-railroad/semicolons/ir-joined-after-a-split-line]
+railroad/semicolons/ir-joined-after-a-split-line] [fixture:
+railroad/semicolons/ir-comment-before-split-rule-over-lines] [fixture:
+railroad/semicolons/ir-comment-and-directive-before-split-rule-over-lines]
 
 結合すると無視される `;` が変わる場合は、
 行を分けるのに必要な改行を持つ規則が改行を保ち、ほかの規則は結合します。

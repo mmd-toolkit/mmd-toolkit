@@ -311,9 +311,9 @@ export function createFlatHiddenDiagramPrinter<
     // The statements are laid out for the lines that are printed.
     const printedSource = {
       ...source,
-      printedBreaks: breaks.filter((at) =>
-        brokenLines.has(lineStartOf(source, at)),
-      ),
+      printedBreaks: breaks
+        .filter((at) => brokenLines.has(lineStartOf(source, at)))
+        .map((at) => findStartWithTrivia(source, at)),
     }
     const block = printBody(
       items,
@@ -831,6 +831,25 @@ function holdsSemicolonAfterComment(
         source.text.slice(item.range[0], end).includes(";"),
     )
   )
+}
+
+/**
+ * Where the printed line starts that holds what starts at `offset`: at the
+ * first of the comments and directives right before it on its line, which go to
+ * the next line with it.
+ */
+function findStartWithTrivia(source: Source, offset: number): number {
+  const line = lineStartOf(source, offset)
+  let start = offset
+  for (const { range } of findTriviaBetween(
+    source,
+    line,
+    offset,
+  ).toReversed()) {
+    if (source.text.slice(range[1], start).trim() !== "") break
+    start = range[0]
+  }
+  return start
 }
 
 /**
