@@ -7644,9 +7644,12 @@ export function directionOnOneLine(
  *   it is read, in another case (`keywordSpellings`) or with a directive
  *   inside: a second formatting would change it, or the formatted text would
  *   be rejected;
- * - the printer writes the gap before its value, or the one after it where
- *   text follows, otherwise (`respacesDirectionGap`): a second formatting
- *   would change it.
+ * - the printer writes a gap of it otherwise (`respacesDirectionGap`): the one
+ *   before its `direction`, the one before its value, or the one after it where
+ *   text follows. A second formatting would change it. The one before its
+ *   `direction` counts where text stands between the value of the statement and
+ *   it, since the first formatting writes the gap right after that value. The
+ *   text before and after the direction line is printed as written.
  *
  * The lexer tries the values in order, each with its last `direction`, and the
  * statement's own line holds no such `;`, so only what follows its value is
@@ -7698,12 +7701,17 @@ export function rewritesDirectionOnOneLine(
           spelled !== source.text.slice(wordStart, wordEnd)
         )
       })
+      // The end of the text before the later `direction`, past the value of
+      // the statement where other text stands between them.
+      const textEnd = findTextEndBefore(source, offsets[at], () => false)
       const lineEnd = lineEndOf(source, end)
       let after = skipRemoved(source, end)
       while (after < lineEnd && isWhitespace(source.text[after]))
         after = skipRemoved(source, after + 1)
       return (
         respelled ||
+        (textEnd > from &&
+          respacesDirectionGap(source, textEnd, offsets[at], undefined)) ||
         respacesDirectionGap(
           source,
           keywordEnd,

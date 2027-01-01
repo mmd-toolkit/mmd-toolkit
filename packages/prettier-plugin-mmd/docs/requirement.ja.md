@@ -1474,13 +1474,17 @@ mermaid.js が行の最後の `direction` を取るからです。
 [fixture: direction/directive-before-a-lower-case-same-value-kept]
 [fixture: direction/value-before-a-direction-with-a-directive-inside-kept]
 
-1 行にすると値の行の別の `direction` の値の前の隙間か、
-後ろにテキストが続く値の後の隙間を、
+1 行にするとできる `direction` の行の隙間を、
 整形ツールが書かれたものと違う形で書く所でも改行を残します。
 そのままつなぐと、もう一度整形したときに行が変わるからです。
-空白 1 つ以外の空白がある隙間がこれで、
-空白が 2 つある `LR direction  LR` と `LR direction LR  foo` がその例です。
-U+2028 と U+2029 は空白として印字するので、これらがある所も改行を残します。
+その隙間は、後ろの `direction` の前の隙間、値の前の隙間、
+後ろにテキストが続く値の後の隙間です。
+後ろの `direction` の前の隙間は、
+文の値のほかのテキストがその前にある所で当たります。
+空白 1 つ以外の空白がある隙間がこれで、空白が 2 つある `LR foo  direction LR`、
+`LR direction  LR`、`LR direction LR  foo` がその例です。
+値の前後の U+2028 と U+2029 は空白として印字するので、
+これらがある所も改行を残します。
 `LR direction%%{x}%% LR` も改行を残します。
 requirement 図はそのディレクティブの前に空白を印字するからです。
 `LR direction %%{x}%% LR` はつなぎます。

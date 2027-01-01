@@ -2973,18 +2973,22 @@ for every direction statement.
 [fixture:
 multi-line-statements/direction-value-before-a-direction-with-a-directive-inside-kept]
 
-The line breaks also stay where the formatter would write the gap before the
-value of that `direction`, or the gap after the value where text follows it,
-otherwise than it is written, so that a second formatting would change the
-joined line. Whitespace there other than one space is such a gap, as in
-`LR direction  LR` and `LR direction LR  foo` with two spaces; a U+2028 or a
-U+2029 is printed as a space, so it keeps the line breaks too.
+The line breaks also stay where the formatter would write a gap of that
+direction line otherwise than it is written, so that a second formatting would
+change the joined line: the gap before its `direction` where text other than the
+value of the statement stands before it, the gap before its value, and the gap
+after the value where text follows it. Whitespace there other than one space is
+such a gap, as in `LR foo  direction LR`, `LR direction  LR`, and
+`LR direction LR  foo` with two spaces. A U+2028 or a U+2029 before or after the
+value is printed as a space, so it keeps the line breaks too.
 `LR direction %%{x}%% LR` keeps them as well, since a class diagram prints that
 gap as ` %%{x}%%`, with no space before the value, while
 `LR direction %%{x}%%LR` is joined.
 
 [fixture:
 multi-line-statements/direction-value-before-a-direction-with-two-spaces-kept]
+[fixture:
+multi-line-statements/direction-value-after-a-directive-before-two-spaces-before-a-later-direction-kept]
 [test: class: U+2028 between the later `direction` and its value keeps the line
 break]
 
