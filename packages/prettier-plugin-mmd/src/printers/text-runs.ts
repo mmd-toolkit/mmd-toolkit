@@ -52,6 +52,11 @@ import {
 import { writtenWithRespellings } from "./spelling.ts"
 import type { Respelling } from "./spelling.ts"
 import {
+  findCommentAfterAliasId,
+  findCommentedRests,
+  startsWithTouchingPercents,
+} from "./state-older-readings.ts"
+import {
   declaresWhiteSpaceInStateStyles,
   findStyledTexts,
   subgraphId,
@@ -70,6 +75,7 @@ import {
   elementIdTextSlots,
   endTextSlots,
   formulaTextSlots,
+  preformattedTags,
   inheritingDiagrams,
   inheritingTextSlots,
   jsonTextSlots,
@@ -991,6 +997,110 @@ function readRunsOfText(
 }
 
 /**
+ * Records the descriptions of the states of a state diagram that have two or
+ * more: mermaid.js draws each run of such a description as one space, while the
+ * description of a state that has one can wrap and keep its runs
+ * (docs/state.md, Descriptions and labels). A statement that writes a state
+ * with a description adds one, and an alias definition without a body adds its
+ * string, unless that is only whitespace, and, after a `:`, the second
+ * description. Only a description that every version that counts reads as one
+ * is counted. None is in a diagram with a body that some of those versions do
+ * not open, since which lines they read as descriptions changes there. None is
+ * recorded where `flowchart.htmlLabels` is false or a style of the diagram
+ * names `white-space` or declares a value that can keep the runs, since the
+ * drawing shows the runs then, or where the text holds a formula, whose spaces
+ * can be drawn each.
+ */
+function collectStateDescriptions(source: Source, found: FoundText[]): void {
+  if (
+    source.root.diagramType !== "stateDiagram" ||
+    settingsDisableHtmlLabels(source) ||
+    declaresWhiteSpaceInStateStyles(source) ||
+    findCommentedRests(source).leavesBodyUnopened
+  ) {
+    return
+  }
+  const descriptions = new Map<string, { count: number; ranges: Range[] }>()
+  const commented = findCommentedRests(source)
+
+  /** Counts `text` as a description of the state `name`. */
+  function add(name: string, text: Node): void {
+    let state = descriptions.get(name)
+    if (state === undefined) {
+      state = { count: 0, ranges: [] }
+      descriptions.set(name, state)
+    }
+    state.count++
+    state.ranges.push(text.range)
+  }
+
+  // The composite states and alias definitions with a body that hold the node.
+  const bodies = new Set<Node>()
+
+  /**
+   * Whether every version that counts reads the description at `range` as one.
+   */
+  function isReadAsDescription(range: Range): boolean {
+    // A statement in a commented rest of a line is a comment to some versions.
+    if (commented.holds(range[0])) return false
+    return bodies.size > 0 || !startsWithTouchingPercents(source, range)
+  }
+
+  traverseNodes(source.root, {
+    enterNode(node) {
+      if (
+        (node.type === "StateCompositeStatement" ||
+          node.type === "StateAliasDefinitionStatement") &&
+        node.body !== null
+      )
+        bodies.add(node)
+      if (
+        node.type === "StateDefinitionStatement" &&
+        node.description !== null &&
+        node.reference.state.type === "Identifier"
+      ) {
+        if (isReadAsDescription(node.description.range))
+          add(node.reference.state.name, node.description)
+      } else if (
+        node.type === "StateAliasDefinitionStatement" &&
+        node.id !== null &&
+        // Each composite state and region has a state of its own of this id.
+        node.id.value !== "[*]" &&
+        // The oldest versions read a comment after the id as a part of it.
+        findCommentAfterAliasId(source, node) === null &&
+        !commented.holds(node.range[0])
+      ) {
+        // A string of only whitespace gives no description by itself.
+        if (node.description.value.trim() !== "")
+          add(node.id.value, node.description)
+        if (node.secondDescription !== null)
+          add(node.id.value, node.secondDescription)
+      }
+    },
+    leaveNode(node) {
+      bodies.delete(node)
+    },
+  })
+  for (const { count, ranges } of descriptions.values()) {
+    if (count < 2) continue
+    for (const range of ranges) {
+      if (!holdsFormula(source, range) && !holdsTagWithValue(source, range))
+        found.push({ range, blank: false, tags: preformattedTags })
+    }
+  }
+}
+
+/**
+ * Whether the text holds a tag and, after its start, a `=`: a value of an
+ * attribute, such as the target of a link, is read with its whitespace.
+ */
+function holdsTagWithValue(source: Source, [start, end]: Range): boolean {
+  const text = source.text.slice(start, end)
+  const tag = findTagStart(text)
+  return tag !== -1 && text.includes("=", tag)
+}
+
+/**
  * Whether a `<` in the text at `[start, end)` keeps its runs: one of a tag
  * that keeps them in this text (see `tagTextSlots`). A `<` that starts a tag
  * does also in a text that the tree has no text for.
@@ -1110,11 +1220,8 @@ function holdsFormula(source: Source, [start, end]: Range): boolean {
   return opening !== -1 && text.lastIndexOf("$$") >= opening + 2
 }
 
-/**
- * Whether the text holds a `<` that starts a tag as HTML reads it: one that an
- * ASCII letter, `/`, `!`, or `?` follows.
- */
-function holdsTagStart(text: string): boolean {
+/** Where the first `<` that may start a tag stands in the text, and -1 without one. */
+function findTagStart(text: string): number {
   for (
     let index = text.indexOf("<");
     index !== -1;
@@ -1122,9 +1229,17 @@ function holdsTagStart(text: string): boolean {
   ) {
     const next = text.charAt(index + 1)
     if (isAsciiLetter(next.toLowerCase()) || ["/", "!", "?"].includes(next))
-      return true
+      return index
   }
-  return false
+  return -1
+}
+
+/**
+ * Whether the text holds a `<` that starts a tag as HTML reads it: one that an
+ * ASCII letter, `/`, `!`, or `?` follows.
+ */
+function holdsTagStart(text: string): boolean {
+  return findTagStart(text) !== -1
 }
 
 /**
@@ -1812,6 +1927,7 @@ function findTexts(source: Source): Texts {
   if (texts === undefined) {
     const found: FoundText[] = []
     collectTexts(source, source.root, found)
+    collectStateDescriptions(source, found)
     found.sort((a, b) => a.range[0] - b.range[0] || b.range[1] - a.range[1])
     const ranges: Range[] = []
     const blanks = new Set<number>()

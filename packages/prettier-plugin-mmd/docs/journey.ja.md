@@ -545,6 +545,10 @@ mermaid.js はコロンの後に 1 文字を要求します。
 行を書かれたまま印字します。
 ディレクティブを始めない `%%` はデータなので、
 `A:   %% e` は `A: %% e` と印字します。
+閉じたディレクティブがコロンに接し、行の後ろに空白、タブ、
+ディレクティブしかないときは、ディレクティブの前にその 1 文字の空白を置きます。
+行末に空白のある `A:%%{x}%%` は `A: %%{x}%%` と印字し、
+数える版はすべて同じに描きます。
 
 [fixture: task-data/whitespace-only-data]
 [fixture: task-data/whitespace-only-data-then-comment]
@@ -552,6 +556,7 @@ mermaid.js はコロンの後に 1 文字を要求します。
 [fixture: task-data/whitespace-only-data-then-unclosed-directive-kept]
 [fixture: task-data/whitespace-only-data-then-percent-text]
 [fixture: task-data/whitespace-then-comment-mark-in-score-kept]
+[fixture: task-data/whitespace-only-data-after-a-directive]
 
 空白だけのデータが、空白でもタブでもない文字（改行なし空白、U+3000、U+2028、
 U+2029 など）を持つときは、コロンの後に空白 1 つを印字します。
@@ -803,26 +808,23 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 宣言された `white-space` が届かない `title` は、
 ほかの図種のタイトルと同じに印字します（詳しくは
 [`;` を含む行](./compatibility.ja.md#-を含む行)を参照）。
-`;` の前の空白とタブは除き、テキストの中の連なりは空白 1 つにします。
-`;` の後ろが空白、タブ、ディレクティブだけで、
-タイトルの中の `;` より前に `%%` がないときは、`;` も除きます。
-ディレクティブは、
-`;` との間に空白かタブがあればテキストの後ろに空白 1 つで置き、
-なければテキストに触れさせます。
-`;` の後ろにコメントが続くときは `;` を残し、後ろにあるものは、
-`;` との間に空白かタブがあれば空白 1 つで置き、なければ `;` に触れさせます。
+`;` の前の空白とタブと、行末で `;` の後ろにある空白とタブは除き、
+テキストの中の連なりは空白 1 つにします。
+`;` の後ろにあるものは、ほかのタイトルの `;` の後ろと同じに置きます。
+ディレクティブとコメントは、`;` との間に空白かタブがあれば空白 1 つで置き、
+なければ `;` に触れさせます。
 `style:#x` の `#` が行のコメントを始め、
 そのコメントが `;` とその後ろを含むので、`;` の後ろの `%%` はコメントの一部で、
 コメントを始めません。
-`title a   b style:#x  ;` は `title a b style:#x` と、
-`title a   b style:#x  ;  %%{x}%%` は `title a b style:#x %%{x}%%` と、
+`title a   b style:#x  ;` は `title a b style:#x;` と、
+`title a   b style:#x  ;  %%{x}%%` は `title a b style:#x; %%{x}%%` と、
 `title a   b style:#x  ;  %% c` は `title a b style:#x; %% c` と、
 `title a   b style:#x  ;%% c` は `title a b style:#x;%% c` と、
-`title a   b style:#x  ;%%{x}%%%%{y}%%` は `title a b style:#x%%{x}%%%%{y}%%`
+`title a   b style:#x  ;%%{x}%%%%{y}%%` は `title a b style:#x;%%{x}%%%%{y}%%`
 と印字します。
 `;` を含むディレクティブも同じに置きます。
 `title a   b style:#x  ;  %%{init: {"a": "b;c"}}%%` は
-`title a b style:#x %%{init: {"a": "b;c"}}%%` と印字します。
+`title a b style:#x; %%{init: {"a": "b;c"}}%%` と印字します。
 テキストと `;` の間のディレクティブは、テキストの末尾のディレクティブです。
 `title a   b style:#x  %%{x}%%  ;` は `title a b style:#x %%{x}%%;`
 と印字します。
@@ -832,9 +834,9 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 タイトルのテキストとその `#` の間の空白とタブは、
 後ろに `;` が続くときも空白 1 つです。
 `title a #b style:#x  ;` と `title a  #b style:#x  ;` は、
-`title a #b style:#x` と印字します。
+`title a #b style:#x;` と印字します。
 `title` と `#` の間が空白とタブだけのときは、`;` がないときと同じく残ります。
-`title   #b style:#x ;` は `title   #b style:#x` と印字します。
+`title   #b style:#x ;` は `title   #b style:#x;` と印字します。
 行の規則が無視する `;` と別の `;` の間に空白とディレクティブしかないときは、
 行を書かれたままにします。
 詳しくは、
@@ -880,11 +882,11 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 その `;` の前と後ろの空白とタブを書かれたまま残します。
 mermaid.js は `;` を取り除き、その両側にあるものをタイトルの末尾として読み、
 タイトルがそれを描くためです。
-この宣言があるとき、`accDescr {style:#x} title x  ;  ` は変わりません。
+この宣言があるとき、`accDescr {style:#x;} title x  ;  ` は変わりません。
 タイトルの中でコメントを始める `#` の後ろでは、
 `;` とその横の空白はそのコメントの中にあります。
 そのため、宣言がないときと同じに印字し、`#` より前の空白だけを残します。
-`title a   b style:#x  ;  ` は `title a   b style:#x` と印字します。
+`title a   b style:#x  ;  ` は `title a   b style:#x;` と印字します。
 
 [fixture: titles-and-sections/title-white-space-blanks-around-ignored-semicolon-kept]
 [fixture: titles-and-sections/title-white-space-ignored-semicolon-after-hash-blanks]
@@ -1624,6 +1626,14 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: directives/after-header-touching-spaced]
 [fixture: directives/whitespace-on-both-sides-collapsed]
 [fixture: directives/statement-after-directive-line]
+
+ヘッダーの行に残る `title` や説明ブロックと、
+その前のディレクティブの間の空白とタブは、空白 1 つで印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+ディレクティブの前の空白と同じく後の空白も保つためです。
+
+[fixture: directives/before-header-line-description-block-spaced]
+[fixture: directives/before-header-line-title-spaced]
 
 印字した行の最後の単位の後ろのディレクティブは、その単位に接している場合も、
 前に空白 1 つを置いて印字します。

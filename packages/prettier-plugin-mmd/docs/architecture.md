@@ -16,9 +16,11 @@ it, as [sequence](./sequence.md#statements-one-per-line) and
 line of their header;
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 the first statement its line. A header at column one is easier to find than an
-indented one. Keep empty bodies. Hidden boundaries and the lines that
-[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) keeps take
-precedence; never invent a glued keyword.
+indented one. Keep empty bodies. A hidden form between the header and the
+statement stands as under
+[Where a hidden form stands](./compatibility.md#where-a-hidden-form-stands), and
+the lines that [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)
+keeps take precedence; never invent a glued keyword.
 
 [fixture: architecture/hidden-boundaries/header-and-statement]
 
@@ -4652,7 +4654,9 @@ Output
 ([hidden-boundaries/header-and-statement-output.mmd](../tests/fixtures/architecture/hidden-boundaries/header-and-statement-output.mmd)):
 
 ```mmd
-architecture-beta%%{}%% group a%%{}%%
+architecture-beta
+  %%{}%%
+  group a%%{}%%
 
   service b
 ```

@@ -225,6 +225,12 @@ direction 行はそれより前へは届きません。
 
 ### 1 行に 1 文
 
+この節で、`;` のメンバーが残す行と間隔について述べることは、
+id が `;` の subgraph がある図の話です。
+ほかの図でどれが残るかは、[セミコロン](#セミコロン)で述べます。
+
+[fixture: statements-one-per-line/split-with-a-dropped-semicolon]
+
 語の後で行の規則が無視する `;` は、その語と次に残る `;` を分けません。
 その語と同じ行に残す範囲は、残る区切りだけで決まります。
 無視された文末の `;` は取り除きます。
@@ -935,7 +941,8 @@ subgraph の `end` の後の `;` は次の語を離しているので、
 値の前に空行、コメント行、印字で落とす `;` があっても同じです。
 `;` は、その行に単独で書いた形でも、`;TB` の形でもかまいません。
 印字に残る `;` があれば、値と `direction` はつながりません。
-subgraph の中の `;` と、
+id が `;` の subgraph がある図の subgraph の中の `;`
+（[セミコロン](#セミコロン)）と、
 `;TB-->click;` のように文をまとめたまま残す行の先頭の `;` がそうです。
 
 [fixture: statements-one-per-line/label-gap-before-separator]
@@ -1278,12 +1285,15 @@ statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
 最初の行は `accDescr: %%{init: {}}%% # a` で終わります。
 後のブロックは `style` のない行に移るので、前後の `;` はそれぞれ文になります。
 最上位ではどちらも落とし、`accDescr: d` と印字します。
-サブグラフの本文でも、見出しの行の `subgraph s["x:"];` の後でも、
-それぞれの `;` を独立した行に印字し、その間に `accDescr: d` を印字します。
+id が `;` の subgraph がある図では、サブグラフの本文でも、
+見出しの行の `subgraph s["x:"];` の後でも、それぞれの `;` を独立した行に印字し、
+その間に `accDescr: d` を印字します。
+ほかの図のサブグラフでは、最上位と同じようにどちらも落とします。
 
 [fixture: statements-one-per-line/two-descriptions-after-label]
 [fixture: statements-one-per-line/two-descriptions-in-body]
 [fixture: statements-one-per-line/two-descriptions-on-header]
+[fixture: statements-one-per-line/two-descriptions-in-a-subgraph-with-dropped-semicolons]
 
 後のブロックの `;` が、分けた後の行でも無視されるときは、
 後のブロックもコロンの形にします。
@@ -1603,7 +1613,9 @@ id が `A-->call;` のようにリンクの末尾にあるときも同じです�
 `A-->1accDescr;:` は 1 行のままにし、`A-->1accDescr;B` は行を分けます。
 `accTitle:` と `accDescr:` の値の中では数えません。
 mermaid.js は値を行末まで読むからです。
-subgraph の中の `A-->1accDescr;;:` の 2 つ目の `;` は、印字に残る空の文です。
+id が `;` の subgraph がある図では、
+subgraph の中の `A-->1accDescr;;:` の 2 つ目の `;` は、
+印字に残る空の文です（[セミコロン](#セミコロン)を参照）。
 次の文が `:` で始まらないので、行を分けます。
 subgraph の外の `A-->1accDescr;%%{x}%%;:` も行を分けます。
 2 つの `;` の間のディレクティブは語の行に残り、その前の `;` も残るからです。
@@ -1612,8 +1624,8 @@ subgraph の外の `A-->1accDescr;%%{x}%%;:` も行を分けます。
 ディレクティブの行で、その前に何があっても同じです。
 `A-->a&1click`、`A-->a-click`、`A-->_click`、
 `A-->xv*click` の語は 1 つの id の一部なので、行を分けます。
-subgraph の外の `A-->1accDescr;;:` は、2 つ目の `;` が落ちるので、
-1 行のままにします。
+subgraph の外のように 2 つ目の `;` が落ちるところでは、
+`A-->1accDescr;;:` は 1 行のままにします。
 
 [fixture: statements-one-per-line/semicolon-after-word-between-others-kept]
 [fixture: statements-one-per-line/direction-before-other-text]
@@ -1644,6 +1656,7 @@ subgraph の外の `A-->1accDescr;;:` は、2 つ目の `;` が落ちるので�
 [fixture: statements-one-per-line/semicolon-on-a-line-after-the-word-before-directive-kept]
 [fixture: statements-one-per-line/semicolon-after-accessibility-title-value-ending-in-a-word-split]
 [fixture: statements-one-per-line/semicolon-after-accessibility-description-value-before-directive-split]
+[fixture: statements-one-per-line/semicolon-after-word-before-a-dropped-semicolon-in-a-subgraph]
 [test: flowchart: keeps the ; after 1accDescr with U+2028 after it]
 [test: flowchart: keeps the ; after 1accDescr with U+2029 after it]
 [fixture: statements-one-per-line/semicolon-after-id-ending-in-a-word-split]
@@ -1715,8 +1728,8 @@ mermaid.js は、`style A`、`classDef c`、`linkStyle 0 interpolate basis` に�
 行の規則が無視する `;` は、一緒に落とします。
 それより後の `;` はそれぞれ 1 つの文で、subgraph ではメンバーになるので、
 そういう文と同じに印字します（[セミコロン](#セミコロン)を参照）。
-subgraph の中の `style A fill:red, accDescr {} ;;` は、
-`style A fill:red, accDescr {}` と、次の行の `;` として印字します。
+`subgraph ";"` もある図の subgraph の中の `style A fill:red, accDescr {} ;;`
+は、`style A fill:red, accDescr {}` と、次の行の `;` として印字します。
 落とすと行の前の方の `;` が行の規則の無視する `;` になるときは、すべて残します。
 `linkStyle default interpolate basis accDescr {} ;` のように、
 文のどのスタイルにもテキストがないときも `;` を残します。
@@ -1910,21 +1923,70 @@ flowchart LR
 ### セミコロン
 
 文の終わりの `;` は取り除き、
-トップレベルでそれだけで置かれた `;` も取り除きます。
+トップレベルか subgraph の中でそれだけで置かれた `;` も取り除きます。
 この形は、
 [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
 [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
+mermaid.js は subgraph の中のこうした `;` をメンバーに載せますが、
+何も描きません。
+詳しくは
+[subgraph か flow の中のセミコロン](./compatibility.ja.md#subgraph-か-flow-の中のセミコロン)
+を参照してください。
 
 [fixture: semicolons/alone-between-empty-lines-removed]
 [fixture: semicolons/alone-between-comments-removed]
 [fixture: semicolons/before-empty-description-block-removed]
+[fixture: semicolons/dropped-in-subgraph]
+[fixture: semicolons/dropped-in-subgraph-own-line]
+[fixture: semicolons/dropped-in-subgraph-with-directive]
+[fixture: semicolons/dropped-in-subgraph-repeated]
+[fixture: semicolons/dropped-in-subgraph-swimlane]
 
-subgraph の中で、それだけで 1 つの文になる `;` は、1 行に置いて残します。
-mermaid.js はそれを subgraph のメンバーに入れます。
+mermaid.js がそのメンバーをほかの subgraph に与えることになる場合も、
+この `;` は落とします。
+メンバーを与えるのは、図にあるほかの `;` です。
+その `;` には、書かれたまま残す行のもののように印字されるものと、
+書かれたままでは行の規則が無視し、行に間隔を入れると読まれるものがあります。
+`subgraph a`、`;`、`end`、`subgraph b`、
+`A-->click;style A fill:#f00,stroke:red;accDescr {};`、`end` では、
+`a` の `;` を落として `b` の行に間隔を入れ、
+mermaid.js は `;` を `b` のメンバーに載せます。
+
+[fixture: semicolons/dropped-where-spacing-moves-the-member]
+[fixture: semicolons/dropped-where-a-kept-line-takes-the-member]
+[fixture: semicolons/dropped-after-a-split-end-where-the-member-moves]
+
+`subgraph ";"` のように id が `;` の subgraph は、
+`;` をメンバーに載せる subgraph の中に描かれます。
+そのため、そうした subgraph がある図では、
+subgraph の中でそれだけで文になる `;` は、自分の行に残します。
+
+[fixture: semicolons/kept-in-subgraph]
 
 [fixture: semicolons/kept-in-subgraph-own-line]
 [fixture: semicolons/kept-in-subgraph-with-directive]
 [fixture: semicolons/kept-in-subgraph-repeated]
+
+この文書で、subgraph のメンバーになる `;` やなりうる `;` について述べることは、
+id が `;` の subgraph がある図の話です。
+ほかの図では、整形でメンバーから失う `;` のために、行を書かれたままに残したり、
+間隔を残したりはしません。
+`;` のメンバーがある図では、整形で加わる `;` のためにも残しません。
+一方の subgraph の行を分けたあと、
+他方の行に間隔を入れると mermaid.js がそこに `;` を載せる場合がそうです。
+書かれた形でどの subgraph にも `;` のメンバーがないときだけ、
+整形で加わる `;` のために、swimlane 図でも行と間隔を残します。
+整形は、`;` のメンバーがない図に `;` のメンバーを加えません。
+詳しくは
+[subgraph か flow の中のセミコロン](./compatibility.ja.md#subgraph-か-flow-の中のセミコロン)
+を参照してください。
+
+[fixture: semicolons/end-moved-after-a-lost-member-semicolon]
+[fixture: semicolons/spacing-gives-another-subgraph-the-member]
+[fixture: semicolons/spacing-kept-where-it-would-add-the-first-member-semicolon]
+[fixture: statements-one-per-line/empty-description-before-semicolon-in-a-swimlane-kept]
+[fixture: subgraph-header/block-kept-in-a-swimlane]
+[fixture: statements-one-per-line/two-descriptions-after-classdef-in-a-swimlane-kept]
 
 文の中にある `;` は、mermaid.js が一部の行で読み飛ばすもので、その位置に残し、
 その行も残します（[1 行に 1 文](#1-行に-1-文)を参照）。
@@ -2245,14 +2307,17 @@ subgraph の `end` の後ろに、同じ行で、
 1 段ずらして置きます。
 subgraph が 3 つのときも同じです。
 その間にそれだけで置かれた `;` は、外側の subgraph の文なので、
-内側の `end` の後ろの自分の行に、ほかの行と同じように印字します。
+id が `;` の subgraph がある図では、内側の `end` の後ろの自分の行に、
+ほかの行と同じように印字します。
 `end ; end` は、`end`、`;`、`end` を 3 行に印字します。
+ほかの図ではその `;` を落とし、2 つの `end` を 2 行に印字します。
 同じ行で文が続く `end` は、その文と、間にある閉じと一緒に残ります。
 `end end ; C` は、そのままです。
 文の後ろにある閉じは、後ろに何も続かないとき、自分の行に移ります。
 `subgraph F; subgraph G; A[x;] --> B; end; C; end` では、
 最後の `end` だけがそうなります。
-閉じと単独の `;` だけが続くとき、閉じとその `;` が自分の行に移るのは、
+閉じと単独の `;` だけが続くとき、閉じと、
+残る場合のその `;` が自分の行に移るのは、
 [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
 [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
 それぞれの閉じは、[規則 1](./printed-form.ja.md#1-記号の横の空白)に従い、
@@ -2274,6 +2339,7 @@ Prettier は `if (a) { if (b) { x(); } }` の閉じ波括弧を、
 [fixture: semicolons/nested-closings-statement-between-closings-comment-line-after-last-end]
 [fixture: semicolons/nested-closings-statement-between-closings-empty-line-after-last-end]
 [fixture: semicolons/nested-closings-statement-between-closings-at-end-of-text]
+[fixture: semicolons/dropped-between-nested-closings]
 [test: U+2028 after the `;` after the inner `end` of nested subgraphs, before a statement and the last `end`, in a flowchart]
 [test: U+2029 after the `;` after the inner `end` of nested subgraphs, before a statement and the last `end`, in a flowchart]
 [fixture: semicolons/nested-closings-statement-after-kept-line-kept]
@@ -2444,7 +2510,11 @@ subgraph の文の値は、同じ subgraph で後に別の `direction` 文があ
 版ごとに別のものでもかまいません。
 2 つの subgraph のうち前にあるのは `end` が先に来る方で、
 入れ子では内側の subgraph が外側より前です。
-名前は、`#x;` のような実体参照を変換せず、書かれたとおりに比べます。
+名前は mermaid.js が比べるとおりに比べ、`#x;` のような実体参照は、
+置き換え後の文字列と同じです。
+HTML のタグの中の `="v"` と `='v'` は、同じとみます。
+mermaid.js が HTML の属性の引用符を `'` に書き換えるからです（詳しくは
+[HTML 属性の引用符](../../spec/docs/common.ja.md#html-属性の引用符)）。
 固定した版の mermaid.js は subgraph の向きをその id の最初の subgraph から取り、
 10.9.8 は `direction` 文を持つ最初の subgraph の向きで描きます。
 10.9.8 は `swimlane-beta` の図では数えないので、その図では、
@@ -2461,7 +2531,8 @@ subgraph の文の値は、同じ subgraph で後に別の `direction` 文があ
 [test: U+2028 in a direction statement of a subgraph inside one with the same id that has a `direction`, in a flowchart]
 [test: U+2028 in a direction statement of a subgraph around one with the same id that has a `direction`, in a flowchart]
 [test: U+2028 in a direction statement of the third subgraph of an id, after a first without a `direction`, in a flowchart]
-[test: U+2028 in a direction statement of a subgraph whose id an entity alone tells from that of an earlier one, in a flowchart]
+[test: U+2028 in a direction statement of a subgraph whose id an earlier one writes as an entity, in a flowchart]
+[test: U+2028 in a direction statement of a subgraph whose id an earlier one writes with the other attribute quotes, in a flowchart]
 [test: U+2028 in a direction statement of a subgraph after one with the same id without a `direction`, in a swimlane diagram]
 [test: U+2028 in a direction statement of a subgraph before one with the same id without a `direction`, in a swimlane diagram]
 [test: U+2028 in a direction statement of a subgraph after others that have its id in one version each, in a flowchart]
@@ -2546,6 +2617,12 @@ swimlane では `A -->|a| B`
 [行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
 を参照）。
 `B --> C; %%{init: {}}%%` は `B --> C %%{init: {}}%%` と印字します。
+スペースとタブだけで区切られた `;` の連なりも、
+行の規則がその最後の `;` を無視し、
+その行で連なりより前にほかの `;` がない所では同じです。
+`A[style:#x];; %%{x}%%` は `A[style:#x] %%{x}%%` と印字します。
+このような連なりでは、ディレクティブの中の `;` は数えません。
+ディレクティブは、行の規則より先に取り除かれるからです。
 `;` のないテキストが拒否されるか、違うものが描かれる所では残します。
 mermaid.js がそこではディレクティブの前の空白を読むからです。
 `class` 文、`click` 文、`linkStyle` 文の後と、
@@ -2573,6 +2650,13 @@ mermaid.js がそこではディレクティブの前の空白を読むからで
 [fixture: semicolons/before-directive-after-subgraph-words-dropped]
 [fixture: semicolons/before-directive-after-word-kept]
 [fixture: semicolons/before-directive-after-description-block-dropped]
+[fixture: semicolons/closing-semicolons-before-directive-dropped]
+[fixture: semicolons/closing-semicolons-apart-before-directive-dropped]
+[fixture: semicolons/closing-semicolons-before-directive-after-click-kept]
+[fixture: semicolons/closing-semicolons-after-earlier-semicolon-kept]
+[fixture: semicolons/closing-semicolons-before-directive-with-semicolon-dropped]
+[fixture: semicolons/closing-semicolons-after-directive-dropped]
+[fixture: semicolons/before-directive-after-block-end-and-directive-dropped]
 
 名前の後に語が 1 つある閉じていないディレクティブが、
 subgraph の外で 1 行に単独で書かれていれば、
@@ -2944,6 +3028,8 @@ flowchart LR
       A;;
     end;
   end
+subgraph ";"
+end
 ```
 
 出力
@@ -2957,6 +3043,8 @@ flowchart LR
       ;
     end
     ;
+  end
+  subgraph ";"
   end
 ```
 
@@ -3022,8 +3110,8 @@ U+2028 と U+2029 を除くほかの空白のどれでも同じです。
 行の最後の `;` の前の最後の `#` までです。
 `A[style]   -->   B[:#x;y]` の矢印の両側の隙間は、その範囲の外なので、
 ほかの隙間と同じに整えます。
-書かれたまま印字する行（行の規則が無視する `;` が U+2028 か U+2029
-の前にある行など）では、その隙間も書かれたまま残します。
+書かれたまま印字する行では、その隙間も書かれたまま残します。
+たとえば、無視する `;` の後の U+2028 か U+2029 に、さらに `;` と文が続く行です。
 行の末尾でディレクティブの前に残る `;` は、その前に空白が書かれていれば、
 空白 1 つを前に置きます。
 
@@ -4832,11 +4920,29 @@ swimlane 図のリンクは、閉じ矢印と次のノードの間の改行が�
 が変わる場合も（[セミコロン](#セミコロン)を参照）、
 swimlane 図のリンクは 2 本の矢印の間のままにします。
 `A["style:"]-- t -->B["#x;"]` は書かれたまま残ります。
+複数行に書いた文は、行を、つなぐものはつないで、印字する形で比べます。
+``A[style:]--a@-- "`#x;`"``、改行、
+`-->B` は ``A[style:]--a@-- "`#x;`" --> B`` と印字します。
+リンクのトークンの間の改行が残る所でも、ラベルは矢印の間に残ります。
+`|` の間に書くと、その改行がなくなるからです。
+`A[style:]-- x`、改行、`-->B["#y;"]` がその例です。
+リンクの前の改行が残る所では、ラベルは移ります。
+`A[style:]--a@`、改行、``-- "`#x;`" -->B`` がその例です。
 
 [fixture: link-label-form/swimlane-arrows-in-line-rule-semicolon-kept]
 [fixture: link-label-form/swimlane-markdown-arrows-in-line-rule-semicolon-kept]
 [fixture: link-label-form/swimlane-markdown-emoji-arrows-in-line-rule-semicolon-kept]
 [fixture: link-label-form/swimlane-arrows-in-line-rule-two-links]
+[fixture: link-label-form/swimlane-joined-lines-in-line-rule-semicolon-kept]
+[fixture: link-label-form/swimlane-joined-lines-in-line-rule-two-links]
+[fixture: link-label-form/swimlane-kept-break-inside-link-arrows-kept]
+[fixture: link-label-form/swimlane-kept-break-before-link-to-pipes]
+[fixture: link-label-form/swimlane-joined-lines-other-statement-on-the-line-kept]
+[fixture: link-label-form/swimlane-joined-lines-label-reaching-onto-the-line-kept]
+[fixture: link-label-form/swimlane-label-reaching-onto-the-line-kept]
+[test: U+2028 in a label of a statement before, on the same lines, in a swimlane]
+[test: U+2028 in a comment after a link label, in an agentflow diagram]
+[test: U+2028 before a comment line that joins the lines of a statement, in a swimlane]
 
 [fixture: link-label-form/swimlane-line-break-after-arrow]
 [fixture: link-label-form/swimlane-line-break-after-ignored-semicolon]
@@ -5403,6 +5509,26 @@ multi-line-statements/direction-line-split-title-kept]
 [fixture: multi-line-statements/direction-line-ending-statement-kept]
 [fixture: multi-line-statements/closing-marks-after-comment-lines]
 
+行をつなぐのは、行の規則が無視する `;` が、つないだ行を書かれたまま読んでも、
+空白なしで読んでも、同じ所です。
+整形は文を印字するときに空白を足したり除いたりします。
+規則は、空白のない形で一致しないものに、空白のある形で一致することはありません。
+そのため、整形が印字する空白で規則が一致しなくなる所でも、改行は残ります。
+`A["style:"]-->`、改行、`|text|B["#x;"]` は、
+`-->` の前に印字する空白が `:` と `#` の間に立ちますが、改行を残します。
+書かれたままでも読むのは、空白を除くと、文にない語ができることがあるからです。
+`A["class Def style:#x;"]-->`、改行、
+`B["style:#y;"]` では `classDef` ができるので、改行は残ります。
+`A["style:#x;"]-->`、改行、`B` は、つなぎます。
+
+[fixture: multi-line-statements/line-rule-match-across-lines-kept]
+[fixture: multi-line-statements/line-rule-match-across-lines-final-semicolon-kept]
+[fixture: multi-line-statements/line-rule-match-across-lines-directive-kept]
+[fixture: multi-line-statements/line-rule-match-across-lines-swimlane-kept]
+[test: U+2028 before a link where the lines of a statement stay, in a flowchart]
+[fixture: multi-line-statements/line-rule-word-made-without-whitespace-kept]
+[fixture: multi-line-statements/line-rule-match-on-one-line-joined]
+
 `click` の文で、id より後に残る行は、コメント行の後の行のように、
 1 列目から始めます。
 そこに空白を置くと mermaid.js が拒否するからです。
@@ -5416,7 +5542,7 @@ multi-line-statements/direction-line-split-title-kept]
 [fixture: multi-line-statements/click-line-rule-after-id-kept]
 
 文字列の中の改行は文字列の一部で、文字列は書かれたまま印字し、
-文の後の行を字下げすることもありません。
+文字列の中で続く行を字下げすることもありません。
 文字列の後の行を字下げすると、click のすることが変わります。
 対象にするどの版でも、`click C "x`、改行、`y"` のリンク先は `xy` で、
 `y"` の前に空白 4 つを置くと、`x`、空白 4 つ、
@@ -6179,21 +6305,23 @@ mermaid.js は単独行の `}` の前のタブを受理しますが、
 [fixture: data-blocks/use-tabs-description-block-closer-moved]
 [fixture: data-blocks/use-tabs-directive-continuation-moved]
 
-整形器が最上位で落とす単独の `;`（[セミコロン](#セミコロン)を参照）も、
-数えるものではありません。
+整形器が最上位や subgraph で落とす単独の `;`
+（[セミコロン](#セミコロン)を参照）も、数えるものではありません。
 その `;` には何も印字されないので、
 その前の空白はどの深さのためにも書かれていません。
 そのため、同じ行でその後ろにある文は、
 規則 1 がどの文にも与える深さに動かします。
 `C` の次の行の `; A@{ … }` の `A@{ … }` がそうで、`;` の前や、
 `;` と文の間にディレクティブがあっても同じです。
-subgraph の中の単独の `;` は、整形器が subgraph の文の深さで行に残す文なので、
-数えます。
+整形器が残す単独の `;` は、数えます。
+id が `;` の subgraph がある図の、subgraph の中の `;` がその例で、
+subgraph の文の深さの自分の行に立ちます。
 
 [fixture: data-blocks/use-tabs-dropped-semicolon-moved]
 [fixture: data-blocks/use-tabs-directive-before-dropped-semicolon-moved]
 [fixture: data-blocks/use-tabs-directive-after-dropped-semicolon-moved]
 [fixture: data-blocks/use-tabs-after-semicolon-in-subgraph-on-line]
+[fixture: data-blocks/use-tabs-after-kept-semicolon-in-subgraph-on-line]
 
 ノードの行自体の字下げを整形器が整える必要がある場合は、
 `useTabs` でないときと同じく、ブロックの行も空白で字下げして一緒に動かします。
@@ -7289,6 +7417,14 @@ mermaid.js の文書の例は `TD` を 58 回、`TB` を 4 回書くからです
 同じ id の後の subgraph が何を持っていても変わりません。
 固定版の mermaid.js は最初のものの向きを取り、
 後の subgraph はメンバーを足すだけだからです。
+2 つの id が同じかは、mermaid.js が比べるとおり、
+各エンティティを置き換えた後の文字列で決めます。
+置き換えは[エンティティ](../../spec/docs/common.ja.md#エンティティ)にあります。
+HTML のタグの中の `="v"` と `='v'` は、同じとみます。
+mermaid.js が HTML の属性の引用符を `'` に書き換えるからです（詳しくは
+[HTML 属性の引用符](../../spec/docs/common.ja.md#html-属性の引用符)）。
+タグは本文の全体から探すので、コメント行や後の `-->` のように、
+id の外で始まることも閉じることもあります。
 したがって、そのような subgraph がある flowchart では、
 ヘッダーを書かれたまま残し、ほかは `TD` と印字します。
 subgraph がない場合、外と接続でつながる subgraph だけの場合、
@@ -7301,15 +7437,14 @@ subgraph がない場合、外と接続でつながる subgraph だけの場合�
 ほかの subgraph がどうであっても同じです。
 対象にする版はすべて、そのような図を受け付けないか、
 `TB` と `TD` で同じに描くからです。
-文字実体（`#amp;`）を書いた名前や値と、
-mermaid.js がその代わりに置く文字（`ﬂ°amp¶ß`）を書いた名前や値は、
-ここでは同じ id です。
 subgraph のメンバーは仕様が定めるものです（前の subgraph が持つ頂点はその
 subgraph のものです。入れ子の subgraph は外側の subgraph のメンバーなので、
 その中の頂点は両方の中にあります）。
 ただし、仕様の一覧にある `accTitle` や `accDescr` の文の値と `;` は、
 図のノードではないので、それだけを持つ subgraph は空として扱います。
 `click` が同じ id を挙げても同じです。
+ただし、その値が flowchart の頂点か subgraph の id でもあるときは、
+subgraph はそれを持つので、空ではありません。
 その subgraph 自身の id への接続と、id からの接続は、
 その subgraph を外につなぎません。
 ラベル、id、コメントにある `subgraph` は subgraph ではありません。
@@ -7339,6 +7474,17 @@ direction/header-graph-kept-with-renderer]
 [fixture: direction/header-tb-subgraph-word-is-no-subgraph]
 [fixture: direction/header-tb-with-direction-statement]
 [fixture: direction/header-td-kept]
+[fixture: direction/header-tb-subgraph-id-written-as-placeholder-kept]
+[fixture: direction/header-tb-subgraph-id-attribute-quotes-kept]
+[fixture: direction/header-tb-subgraph-id-quotes-in-tag-from-comment-kept]
+[fixture: direction/header-tb-subgraph-id-quotes-in-tag-closed-by-arrow-kept]
+[fixture: direction/header-tb-subgraph-id-quotes-in-markdown-string-of-two-quotes-kept]
+[fixture: direction/header-tb-subgraph-id-quotes-in-string-cut-by-directive-kept]
+[fixture: direction/header-tb-subgraph-id-quotes-in-string-cut-by-comment-line-kept]
+[fixture: direction/header-tb-subgraph-id-quotes-after-empty-markdown-string-kept]
+[fixture: direction/header-tb-subgraph-id-quotes-outside-tag-kept]
+[fixture: direction/header-tb-subgraph-id-quotes-outside-tag-nested-kept]
+[fixture: direction/header-tb-subgraph-acc-title-of-vertex-id-kept]
 [fixture: direction/header-tb-unlinked-subgraph-kept]
 [fixture: direction/header-graph-tb-unlinked-subgraph-kept]
 [fixture: direction/header-tb-subgraph-linked-out]
@@ -7439,7 +7585,7 @@ subgraph が自分の id を持っていても変わりません。
 この接続が `P` を外につなぐのは id が生成される場合だけで、
 テキストが `layout: dagre` を設定するとき、対象にする版の一部は、
 `TD` があると `S` を違って並べます。
-ほかの値と、mermaid.js が読まないテキストは、書かれたまま残します。
+ほかの値は、書かれたまま残します。
 
 [fixture: direction/statement-td-holding-spaced-titled-name-linked-by-name]
 [fixture: direction/statement-td-holding-spaced-quoted-name-linked-by-name]
@@ -7509,15 +7655,18 @@ direction/swimlane-statement-td-before-another-in-the-outer-subgraph]
 `direction` の文では、mermaid.js は `direction` の前と値の後を、
 ラベルや文字列を含みうるテキストとして読み、値の後の `;` はそのテキストに属し、
 区切りではありません。
-そのテキストは書かれたまま残し、それと `direction` の間、
-`direction` と値の間の空白は、空白 1 つにします。
+テキストの中の空白とタブの連なりは、
+空白 1 つで印字します（詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照）。
+それと `direction` の間、`direction` と値の間の空白は、空白 1 つにします。
 `direction` は取る値の前に置くキーワードなので、空白とタブについてのこの形は、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 「取るものの前に置くキーワード」の行で与えます。
 `A[direction TB]` のような行も `direction` の文で、頂点も接続も読まれず、
 そのように、その段の字下げで印字します。
 
-[fixture: direction/statement-holds-text-kept]
+[fixture: direction/statement-holds-text-collapsed]
 
 ヘッダーの方向は、記号がキーワードに接していても空白 1 つの後に置きます。
 `graph>` は `graph LR` と印字します。
@@ -7917,7 +8066,7 @@ id が変わります。
 
 ヘッダーの行が、名前の末尾から最初の `;` までに、
 ブロックを除いて空白を持たないときは、名前だけが読まれます。
-ブロックを移すとその `;` が subgraph のメンバーに加わる場合（後述）を除き、
+その `;` のためにブロックをヘッダーに残す場合（後述）を除き、
 [1 行に 1 文](#1-行に-1-文)が文を印字するのと同じく、
 ブロックをそれぞれ独立した行に印字します。
 `subgraph "S"accDescr {}` は、`subgraph S` と、
@@ -7950,8 +8099,8 @@ mermaid.js がその `;` を読むときは、`;` はヘッダーを終えるも
 [test: U+2028 between the `;` and a directive after an empty description block that touches a subgraph name, in a flowchart]
 [test: U+2028 after the `;` and a directive after an empty description block that touches a subgraph name, in a flowchart]
 
-ヘッダーを終える `;` が空の説明ブロックの末尾の行に残り、
-ブロックを移すとその `;` が新たなメンバーになるときは、
+ヘッダーを終える `;` が空の説明ブロックの末尾の行に残り、ブロックを移すと、
+`;` のメンバーのない図で、その `;` が subgraph のメンバーになるときは、
 ヘッダーとブロックを分けません。
 `subgraph "S"accDescr {` の次の行に `};B;%%x` があるとき、`%%x` は頂点なので、
 2 行目の文をまとめて残します。
@@ -7964,14 +8113,18 @@ mermaid.js がその `;` を読むときは、`;` はヘッダーを終えるも
 
 [fixture: subgraph-header/multiline-block-before-kept-statement]
 
-mermaid.js がその subgraph からどの `;` も外すときや、
-後に書いた同じ id の `subgraph` のものも含めて、
-残すメンバーの最初がすでに `;` のときは、
-ブロックを移してもメンバーは増えません。
-mermaid.js が外すのは、subgraph 自身の id と、
-先に閉じた subgraph が持つメンバーです。
+ブロックを移しても、どの subgraph のメンバーも変わらないときは、
+ブロックを独立した行に置きます。
+mermaid.js は、subgraph のメンバーから、自身の id と、
+先に閉じた subgraph が持つメンバーを外します。
 先に閉じた subgraph は、自身の id をメンバーに持ちません。
-メンバーが増えないときは、ブロックを独立した行に置きます。
+id が `;` の subgraph がない図では、書かれた図の、
+この subgraph かほかの subgraph に、すでに `;` のメンバーがあるときも、
+ブロックを独立した行に置きます。
+id が `;` の subgraph がある図で、メンバーが変わるときは、
+ブロックをヘッダーに残します。
+上の `S` の後に `;` を持つ `subgraph T` があると、
+mermaid.js は `;` を `T` ではなく `S` に載せるようになるためです。
 
 [fixture: subgraph-header/multiline-block-after-closed-member-semicolon]
 [fixture: subgraph-header/multiline-block-after-earlier-member-semicolon-first]
@@ -7979,6 +8132,8 @@ mermaid.js が外すのは、subgraph 自身の id と、
 [fixture: subgraph-header/multiline-block-after-own-id-of-earlier-subgraph]
 [fixture: subgraph-header/multiline-block-before-generated-nested-member]
 [fixture: subgraph-header/multiline-block-before-later-statement-semicolon]
+[fixture: subgraph-header/multiline-block-before-later-member-semicolon]
+[fixture: subgraph-header/multiline-block-before-later-member-semicolon-beside-its-id-kept]
 
 名前やタイトルが複数行にわたっても、最初のブロックが始まる行から、
 最後のブロックが終わる行までを残します。
@@ -8172,7 +8327,7 @@ flowchart LR
     accDescr {}
     subgraph S["first
 line"]accDescr {
-};B;%%x
+    };B;%%x
     end
   end
 ```
@@ -8346,19 +8501,18 @@ flowchart LR
 `subgraph "Group A"` は `subgraph Group A` と印字します。
 mermaid.js はどちらの形の名前も同じテキストとして読み、
 複数の語からなる名前の id はどちらでも生成されます。
-名前が ASCII の英字、数字、`_` からなる語を空白 1 つで区切ったもので、
-語の部分同士を 1 つの `-` でつないでもよく（`my-group`）、
-語は 1 つの `-` で終わってもよく（`a-`）、どの語も `_blank`、`_parent`、
-`_self`、`_top`、`call`、`click`、`default`、`direction`、`end`、`href`、
-`interpolate` でない場合に、引用符なしで印字します。
-これらの語は、字句解析器がそれぞれ独立した単位として読むためです。
-`-` はキーワードを終わらせるので、最初の `-` より前の部分で比較します。
-`end-x` は `end` と `-x` です。
-そのため、`"end"`、`"x end"`、`"click"`、`"end-x"`、`"x _self"`、`"direction"`、
-先頭に `-` があるか、2 つ続く名前（`"-a"`、`"a--b"`）、
-`.` や ASCII 以外の文字を含む名前と、markdown 文字列は書かれたままにします。
+名前が、ASCII の英字、数字、`_`、`-`、空白と、
+空白文字ではない ASCII の外の文字だけでできていて、先頭にも末尾にも空白がなく、
+引用符を外しても mermaid.js が同じ名前として読む場合に、引用符なしで印字します。
+そのため、`"end"`、`"x end"`、`"click"`、`"x _self"`、`"_self-x"`、`"1end"`、
+`"組end"`、`"default組"`、`"a--b"` は引用符を残します。
+引用符を外すと mermaid.js が拒否するか、別の図を描くためです。
+`my-group`、`a-`、`end組`、`call組`、`end-x`、
+`call-x` は引用符なしで印字します。
+`.` を含む名前、`&` や絵文字などほかの文字を含む名前、markdown 文字列は、
+書かれたままにします。
 ほかの文を始める語（`class`、`classDef`、`style`、`linkStyle`、`subgraph`、
-`graph`、`flowchart`、`accTitle`、`accDescr`）は、これらの語ではありません。
+`graph`、`flowchart`、`accTitle`、`accDescr`）は、そこでは名前として読まれます。
 `subgraph "class"` は、
 [規則 3](./printed-form.ja.md#3-綴り) のとおり `subgraph class` と印字します。
 対象にする版は、
@@ -8430,10 +8584,11 @@ mermaid.js はどちらの形も同じ名前として読みます。
 `subgraph xdirection` と次の行の `TB --> C` が、この 1 行になるためです。
 それ以外では引用符を外します。
 次の行が `A` の `subgraph "xdirection"` がその例です。
-この一覧の語が、より長い語の一部であるか、`-`、`_`、数字の後にある場合は、
+`end` などの語が `-` か `_` の後にある場合は、
 名前の引用符を残す理由になりません。
-対象にする mermaid.js の版は、`x-end`、`x_end`、`x1click`、`x_self` を、
-引用符の有無によらず同じに描くので、
+対象にする mermaid.js の版は、`x-end` と `x_end` を、
+引用符の有無によらず同じに描きます。
+`x1click` と `x_self` も同じに描くので、
 `subgraph "x_self"` は `subgraph x_self` と印字します（詳しくは
 [対象にする mermaid.js の版](./compatibility.ja.md#対象にする-mermaidjs-の版) と
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
@@ -8441,9 +8596,11 @@ mermaid.js はどちらの形も同じ名前として読みます。
 印字する行で、
 語が接したままになる名前（`subgraph "S"accDescr {} accDescr {}`）は、
 引用符なしのテキストがその語を取り込んでしまうため、引用符を保ちます。
-タイトルのあるサブグラフでは、空白 2 文字だけからなる名前も引用符を保ちます。
-そこでは名前が id であり、空白の連なりが異なる 2 つの id は別の id だからです。
-（[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
+タイトルのある subgraph の名前は id で、印字は空白の連なりを保ちます。
+詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照してください。
+`subgraph "A  B"[Title]` は `subgraph A  B[Title]` と印字し、id は変わりません。
 このようなブロックに接する名前は、その行を書かれたまま印字する所でも、
 引用符を保ちます。
 ブロックがその行に残るためで、
@@ -8463,6 +8620,10 @@ mermaid.js は引用符がなくても同じ名前を読むためで、
 引用符を保つ名前は、そこでも保ちます。
 `subgraph "f.g"%%{init: {}}%%` は書かれたままです。
 
+[fixture: quotes/subgraph-ids-with-runs-without-quotes]
+[fixture: quotes/subgraph-names-with-letters-outside-ascii]
+[fixture: quotes/subgraph-names-with-a-keyword-unit-kept]
+[fixture: quotes/subgraph-names-with-a-keyword-in-a-name]
 [fixture: subgraph-header/name-before-kept-block-line-quotes-kept]
 [fixture: subgraph-header/name-before-kept-end-line-quotes-kept]
 [fixture: subgraph-header/name-inside-kept-subgraph-quotes-kept]
@@ -8495,8 +8656,9 @@ mermaid.js は引用符がなくても同じ名前を読むためで、
 `A["Start here"]` は `A[Start here]` と、
 `A -->|"Is it ready?"| B` は `A -->|Is it ready?| B` と、
 `subgraph S ["Title"]` は `subgraph S[Title]` と印字します。
-テキストを引用符なしで印字するのは、英字か数字で始まり、末尾に空白がなく、
-ASCII の英字、数字、空白、`_`、`-`、`.`、`,`、`:`、`!`、`?` からなる場合です。
+テキストを引用符なしで印字するのは、英字、数字、`_` のいずれかで始まり、
+末尾に空白がなく、ASCII の英字、数字、空白、`_`、`-`、`.`、`,`、`:`、`!`、
+`?` からなる場合です。
 mermaid.js は `A["x"]` を文字列として、`A[x]` をテキストとして読み、
 Db の `labelType` に前者では `string`、後者では `text` を持ちます。
 ただし、描かれる図は同じです。
@@ -8512,15 +8674,17 @@ Db の `labelType` に前者では `string`、後者では `text` を持ちま�
 引用符の有無によらず同じに描くためです（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
-それ以外のテキスト（`"x (y)"`、`"a/b"`、`"a & b"`、`"_x"`、`"x "`、`" x"`）と、
+それ以外のテキスト（`"x (y)"`、`"a/b"`、`"a & b"`、`"x "`、`" x"`）と、
 markdown 文字列は引用符を残します。
 mermaid.js の行の規則が丸ごと読む行など、
 プリンタが書かれたまま印字する行のラベルも同じです。
 （[`;` を含む行](./compatibility.ja.md#-を含む行)）。
 引用符なしで書かれたラベルは、引用符なしのままにします。
-リンクのラベルの `%%` はコメントを始めないので、引用符を残す理由にならず、
-`A -- "x%%y" --> B` は `A -- x%%y --> B` と印字します。
+リンクのラベルの `%%` はコメントを始めず、
+上の条件は `%%` を除いたテキストに当てます。
+`A -- "x%%y" --> B` は `A -- x%%y --> B` と印字し、`"%%"` は引用符を残します。
 
+[fixture: quotes/labels-starting-with-underscore]
 [fixture: quotes/shape-labels-without-quotes]
 [fixture: quotes/link-labels-without-quotes]
 [fixture: quotes/subgraph-titles-without-quotes]

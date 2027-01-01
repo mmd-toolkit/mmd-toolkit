@@ -35,8 +35,7 @@ export const eventmodelingPrinter: FlatHiddenPrinter =
     },
     prefixes: (item) => ("textBefore" in item ? item.textBefore : []),
     splitsHeaderLineBeforeForms: true,
-    splitsHiddenLines: (item) =>
-      classifyEventmodelingStatement(item).kind === "gwt",
+    spacesLeadingComment: true,
     inlineGapBefore: (item) =>
       item.type === "EventmodelingIgnoredText" ? undefined : "space",
   })

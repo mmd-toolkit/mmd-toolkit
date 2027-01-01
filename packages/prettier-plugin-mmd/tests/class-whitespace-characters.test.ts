@@ -35,6 +35,11 @@ describe("visibility marks", () => {
       "+\u00a0(a)",
       "+\t(a)",
     ],
+    [
+      "visibility marks: a space and a no-break space before a method without a name",
+      "+ \u00a0(a)",
+      "+ \u00a0(a)",
+    ],
   ])("%s", async (_title, member, printed) => {
     const output = `classDiagram\n  class A {\n    ${printed}\n  }\n`
     await expect(
