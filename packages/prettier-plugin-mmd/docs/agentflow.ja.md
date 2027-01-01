@@ -1220,7 +1220,7 @@ id の連なりの中（`Front-end`、`Front9end`、
 `A[style:#x]; connector I %%{x}%% end  ;` の後に空白が 2 つ続き、
 次の行が `B` なら、`connector I %%{x}%% end` と印字します。
 書かれたまま印字する文は、その `;` を残します。
-次の行が `end;C[style:;#z];;D` のときの `flow I %%{x}%% end  ;  ` がその例です。
+次の行が `end;C[style:#z];;D` のときの `flow I %%{x}%% end  ;  ` がその例です。
 ディレクティブとキーワードの間に数字か文字列しかない `%%{x}%%9end`
 のような場合も、ディレクティブはキーワードに接します。
 部分が 1 つの名前でディレクティブがキーワードに接するときは、
@@ -3345,9 +3345,9 @@ flow がすでに持つメンバーと、自身の名前や、先に閉じた fl
 原文で無視していた `;` を読むことがあります。
 そのような `;` は、実体参照を閉じることになる所と、
 click で終わる名前が名前の文字として読むことになる所では印字しません。
-次の行が `end;C[style:;#z];;D` のとき、
+次の行が `end;C[style:#z];;D` のとき、
 `A[style:#x]; flow #x;` は `A["style:#x"]`、`flow #x`、
-`end;C[style:;#z];;D` と印字し、そこの `flow click x;` は `flow click x`、
+`end;C[style:#z];;D` と印字し、そこの `flow click x;` は `flow click x`、
 `flow click "";` は `flow click ""` と印字します。
 コメントの `;` はコメントの一部なので残ります。
 文の 2 行目より後の `;` も、その行は原文のとおりに始まるので残ります。
@@ -3365,8 +3365,8 @@ click で終わる名前が名前の文字として読むことになる所で�
 改行にします。
 2 行目の `;` で行の規則がそこで読むものは、実体参照を閉じることになる所と、
 click で終わる名前が読むことになる所では印字しません。
-`end;C[style:;#z];;D` の前の `A[style:#x]; accDescr {d} flow #x;` は、
-`A["style:#x"]`、`accDescr: d`、`flow #x`、`end;C[style:;#z];;D` と印字します。
+`end;C[style:#z];;D` の前の `A[style:#x]; accDescr {d} flow #x;` は、
+`A["style:#x"]`、`accDescr: d`、`flow #x`、`end;C[style:#z];;D` と印字します。
 このような `;` の前の空白とタブは印字しないので、
 実体参照の名前と `;` の間に空白やタブがあるときも印字しません。
 `A-->click;` の後の `accDescr {%%{b}%%style:#x} flow #x ;` は、

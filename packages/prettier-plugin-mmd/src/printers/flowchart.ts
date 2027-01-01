@@ -230,6 +230,12 @@ function flowchartBlockRules(
   return {
     kept: flowchartLayouts.blockKeptLines(source),
     editsBefore: flowchartLayouts.editsBefore,
+    // The link label form of a swimlane diagram reads the whitespace after an
+    // arrow, so its lines stay whole (docs/flowchart.md, Semicolons).
+    layoutOf: (statement) =>
+      source.root.diagramType === "swimlane"
+        ? keptAsWritten(...statement.range)
+        : flowchartLayouts.layout(source, statement),
     lineEndStatementOf: (statement) => statement,
     ...flowchartStretchRules(source, kept.headerBlocks),
     writtenIndentationOf: writtenIndentationRule(

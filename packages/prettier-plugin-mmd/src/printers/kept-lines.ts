@@ -1898,8 +1898,7 @@ function holdsSeparatorsOnlyAtItsEnd(
  *   `isSpareAfterUnclosedDirective`);
  * - a `;` that the line rule ignores, with only whitespace and directives
  *   between it and another `;`: without the last `;`, the one before it is the
- *   one that the rule ignores. Only where `source` keeps such lines (see
- *   `formatsStably`);
+ *   one that the rule ignores;
  * - a `;` that the line rule ignores and, after it, a U+2028 or U+2029: the
  *   rule reads the text up to the character as the line, so the `;` that ends
  *   it is another one when the character is printed as a space.
@@ -1926,8 +1925,8 @@ export function findLinesEndedBySemicolon(
   const lines = new Set(
     findLinesWithEndDecidedBySemicolon(source, trimmedLines, unjoined),
   )
-  if (source.keepsAdjacentSemicolonLines === true)
-    for (const line of adjacentIgnoredLinesOf(source)) lines.add(line)
+  for (const line of findLinesWithIgnoredSemicolonNextToSemicolon(source))
+    lines.add(line)
   return lines
 }
 
@@ -2001,8 +2000,8 @@ function findSemicolonsInStrings(source: Source): ReadonlySet<number> {
 /**
  * The lines that hold a `;` that the line rule ignores with only whitespace and
  * directives between it and another `;` before it: without the last `;`, the
- * one before it is the one that the rule ignores, so the formatted text is
- * checked where there is such a line (see `formatsStably`).
+ * one before it is the one that the rule ignores, so a printer that can drop
+ * the `;` drops none on the line (see `findLinesEndedBySemicolon`).
  */
 export function findLinesWithIgnoredSemicolonNextToSemicolon(
   source: Source,
@@ -2856,13 +2855,6 @@ export function isDroppedSemicolon(
   // Gaps ask about every item: a comment or a directive is answered here,
   // without reading its line.
   if (source.text[offset] !== ";") return false
-  // Only leaving out an ignored `;` can make the rule ignore another one.
-  if (
-    source.ignoredSemicolons.has(offset) &&
-    adjacentIgnoredLinesOf(source).has(lineStartOf(source, offset)) &&
-    changesIgnoredSemicolonsWithout(source, offset)
-  )
-    return false
   if (isLeftByMovedBlocks(source, offset)) return true
   const { ignored } = reading
   if (findTextLineSemicolons(source).has(offset)) return true
@@ -3146,18 +3138,6 @@ export function isBeforeHeadingSuffix(source: Source, offset: number): boolean {
     ) &&
     !changesIgnoredSemicolonsWithout(source, offset)
   )
-}
-
-const adjacentIgnoredLines = new WeakMap<Source, ReadonlySet<number>>()
-
-/** `findLinesWithIgnoredSemicolonNextToSemicolon`, read once. */
-function adjacentIgnoredLinesOf(source: Source): ReadonlySet<number> {
-  let lines = adjacentIgnoredLines.get(source)
-  if (lines === undefined) {
-    lines = findLinesWithIgnoredSemicolonNextToSemicolon(source)
-    adjacentIgnoredLines.set(source, lines)
-  }
-  return lines
 }
 
 /** Whether a comment ends at `offset`. */
@@ -4130,9 +4110,7 @@ const unusualStyleEndsBySource = new WeakMap<Source, ReadonlySet<number>>()
  * `styleEndCharactersKept` selects, also after a `;` that the line rule
  * ignores and after a directive. The statement holds the styles up to its
  * last token, and the printer leaves out the whitespace after it, which these
- * lines keep as written. So does a line of a class diagram where another `;`
- * stays before the one that the line rule ignores and whitespace ends the
- * line: mermaid.js reads it into the value of the style.
+ * lines keep as written.
  */
 export function findLinesWithUnusualStyleEnd(
   source: Source,
@@ -4146,28 +4124,18 @@ export function findLinesWithUnusualStyleEnd(
     const keeps = styleEndCharactersKept.get(statement.type)
     let end = statement.range[1]
     let kept = false
-    let endsInBlank = false
     // The line rule of mermaid.js removes the last `;` of the line before it
     // reads the styles, and so does it with a directive, so the whitespace
     // after them is at the end of the last style too.
     while (end < source.text.length) {
-      const next = skipRemoved(source, end)
-      if (next !== end) endsInBlank = false
-      end = next
+      end = skipRemoved(source, end)
       if (isAtLineEnd(source, end)) break
       const character = source.text.charAt(end)
       if (!isWhitespace(character)) break
-      endsInBlank = true
       if (keeps?.(character) === true) kept = true
       end++
     }
-    const line = lineStartOf(source, statement.range[1])
-    const readsBlanks =
-      (statement.type === "ClassStyleStatement" ||
-        statement.type === "ClassClassDefStatement") &&
-      adjacentIgnoredLinesOf(source).has(line) &&
-      (end >= source.text.length || isAtLineEnd(source, end))
-    if (kept || (endsInBlank && readsBlanks)) lines.add(line)
+    if (kept) lines.add(lineStartOf(source, statement.range[1]))
   }
   unusualStyleEndsBySource.set(source, lines)
   return lines

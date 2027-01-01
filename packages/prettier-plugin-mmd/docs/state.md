@@ -2161,11 +2161,6 @@ The whitespace before the `:` becomes one space.
 preceding space for spaces and tabs as a mark between two things, as Prettier
 prints `y=c?d:e` as `y = c ? d : e;`; the text after it is the description.
 
-`state "style:#x;" as A;   B:   y; ;` is one such statement too, with the id
-`A;   B`, and gets that space before its second `:`.
-
-[fixture: aliases/alias-id-with-semicolon-before-colon]
-
 Input
 ([aliases/second-description-leading-whitespace-input.mmd](../tests/fixtures/state/aliases/second-description-leading-whitespace-input.mmd)):
 
@@ -3873,9 +3868,12 @@ diagram or the input would be rejected:
 - a statement protected by a semicolon line or a joining comment region, apart
   from the part of a block's opening line that
   [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
-  formats;
+  formats and from the gaps that
+  [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) prints on a
+  line with two `;` next to each other;
 
-  [fixture: statements-one-per-line/compat-unclosed-directive-semicolon-kept]
+  [fixture:
+  statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]
 
 - the whitespace before the first line break of a gap containing trivia;
 

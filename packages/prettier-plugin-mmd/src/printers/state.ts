@@ -3,6 +3,7 @@ import type { StateDiagram, StateStatement } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
 import type { AtomLayout } from "./atoms.ts"
 import { printAtoms } from "./atoms.ts"
+import { keptAsWritten } from "./layout.ts"
 import type { BlockRules } from "./blocks.ts"
 import {
   openingLine,
@@ -200,6 +201,18 @@ function stateBlockRules(source: Source): BlockRules<StateStatement> {
     },
     writtenReplacements: (statement) =>
       findStateLineReplacements(source, statement),
+    layoutOf: (statement) => {
+      const classified = classifyStateStatement(statement)
+      if (classified === null) return keptAsWritten(...statement.range)
+      return layoutStateStatement(
+        source,
+        classified.statement,
+        findStatePrintedEnd(source, classified.statement),
+        false,
+        "",
+        false,
+      )
+    },
     holdsStatements: (statement) => {
       const classified = classifyStateStatement(statement)
       return (

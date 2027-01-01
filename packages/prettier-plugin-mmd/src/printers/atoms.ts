@@ -1078,6 +1078,37 @@ export function gapEditsOnLine(
   return edits
 }
 
+/**
+ * The gaps of a statement of one line that a printer of the line as written
+ * can still print as the rules of its layout say: those of spaces and tabs
+ * alone, where the line rule reads the same.
+ */
+export function findGapReplacements(
+  source: Source,
+  layout: AtomLayout,
+): { range: Range; text: string }[] {
+  const found: { range: Range; text: string }[] = []
+  for (const [index, next] of layout.atoms.entries()) {
+    const previous = layout.atoms[index - 1]
+    if (previous === undefined) continue
+    const written = source.text.slice(previous.end, next.start)
+    if (
+      ![...written].every(isSpaceOrTab) ||
+      layout.writtenGapsBefore?.has(next.start) === true ||
+      layout.textGapsBefore?.has(next.start) === true
+    )
+      continue
+    const text = spaceFor(layout.rules.get(next.start), previous, next)
+    if (
+      text === written ||
+      keepsRuleStretchWhitespace(source, previous.end, next.start, text !== "")
+    )
+      continue
+    found.push({ range: [previous.end, next.start], text })
+  }
+  return found
+}
+
 /** The space printed between two atoms on one line with nothing between them. */
 function spaceFor(
   rule: GapRule | undefined,

@@ -67,8 +67,6 @@ export interface FormattedDocument {
   readonly printDiagram: DiagramPrinter
   /** The source text with the tree, for the printers. */
   readonly source: Source
-  /** The same for the text before any of it is written in another way. */
-  readonly writtenSource?: Source
   /** Constraints selected with the diagram printer, when it needs them. */
   readonly textRules: DiagramTextRules | undefined
 }
@@ -86,21 +84,12 @@ export type MermaidAst = FormattedDocument | Node
 export function parseDocument(
   text: string,
   options?: ParserOptions<MermaidAst>,
-  keepsAdjacentSemicolonLines = false,
 ): FormattedDocument {
-  const written = parseText(text, false, false, keepsAdjacentSemicolonLines)
-  const document = {
-    ...prepareDocument(written, options),
-    writtenSource: written.source,
-  }
+  const written = parseText(text)
+  const document = prepareDocument(written, options)
   const openYaml = readOpenYaml(written.source)
   if (openYaml === undefined) return document
-  const kept = parseText(
-    written.source.text,
-    false,
-    true,
-    keepsAdjacentSemicolonLines,
-  )
+  const kept = parseText(written.source.text, false, true)
   return {
     ...document,
     openYaml,
@@ -134,12 +123,7 @@ function prepareDocument(
   const argumentsTrimmed =
     trimmed === undefined
       ? written
-      : parseText(
-          trimmed,
-          false,
-          written.source.keepsOpenYaml,
-          written.source.keepsAdjacentSemicolonLines,
-        )
+      : parseText(trimmed, false, written.source.keepsOpenYaml)
   // The same holds for the blanks after a directive that ends a title or
   // accessibility line.
   const shortened = trimLineEndsAfterDirectives(
@@ -187,12 +171,7 @@ function prepareDocument(
     ...prepared,
     keptQuotes: withBlockIndentation(
       keepDescriptionLines(
-        parseText(
-          source.text,
-          true,
-          source.keepsOpenYaml,
-          source.keepsAdjacentSemicolonLines,
-        ),
+        parseText(source.text, true, source.keepsOpenYaml),
         source.verbatimDescriptionLines,
       ),
       options,
@@ -285,12 +264,7 @@ function readAgain(
 ): FormattedDocument {
   if (rewritten === undefined) return document
   try {
-    return parseText(
-      rewritten,
-      false,
-      document.source.keepsOpenYaml,
-      document.source.keepsAdjacentSemicolonLines,
-    )
+    return parseText(rewritten, false, document.source.keepsOpenYaml)
   } catch {
     return document
   }
@@ -301,7 +275,6 @@ function parseText(
   text: string,
   keepsWrittenQuotes = false,
   keepsOpenYaml = false,
-  keepsAdjacentSemicolonLines = false,
 ): FormattedDocument {
   const range: Range = [0, text.length]
   let root: Root
@@ -313,22 +286,19 @@ function parseText(
   }
   const printDiagram = diagramPrinters[root.body.type]
   const textRules = diagramTextRules[root.body.type]
-  const source = createSource(
-    text,
-    root,
-    textRules?.keepsCommentLines,
-    keepsWrittenQuotes,
-    chooseQuoteMarks(text),
-    keepsOpenYaml,
-  )
   return {
     type: "FormattedDocument",
     range,
     root,
     printDiagram,
-    source: keepsAdjacentSemicolonLines
-      ? { ...source, keepsAdjacentSemicolonLines }
-      : source,
+    source: createSource(
+      text,
+      root,
+      textRules?.keepsCommentLines,
+      keepsWrittenQuotes,
+      chooseQuoteMarks(text),
+      keepsOpenYaml,
+    ),
     textRules,
   }
 }

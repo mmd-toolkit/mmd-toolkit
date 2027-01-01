@@ -21666,6 +21666,28 @@ below says so. That is the case on a line that holds
   flowchart/statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]
   [fixture:
   state/statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]
+
+  On such a line of a flowchart, agentflow, state, or class diagram that is
+  printed as written for these `;` alone, the gaps between the parts of a
+  statement are still printed as on any other line:
+  `A   -->   B :   style:#x;  ;` in a state diagram is printed
+  `A --> B : style:#x;  ;`. Every `;` stays, and so do the text of each part,
+  the line breaks, the whitespace around the `;` and the directives and between
+  two statements, and the gap where a space would come between a `:` and a `#`
+  after it. A statement that holds others or goes on to a later line stays as
+  written, and so does a swimlane line, since the form of a link label reads the
+  whitespace after its arrow there.
+
+  [fixture:
+  state/statements-one-per-line/adjacent-semicolons-transition-spacing]
+  [fixture:
+  state/statements-one-per-line/adjacent-semicolons-between-colon-and-hash-kept]
+  [fixture:
+  state/statements-one-per-line/adjacent-semicolons-after-a-composite-kept]
+  [fixture: flowchart/statements-one-per-line/adjacent-semicolons-link-spacing]
+  [fixture: flowchart/statements-one-per-line/adjacent-semicolons-swimlane-kept]
+  [fixture:
+  flowchart/statements-one-per-line/adjacent-semicolons-statement-over-lines-kept]
   [fixture:
   ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-next-to-semicolon-runs-collapsed]
   [fixture:
@@ -21700,71 +21722,6 @@ below says so. That is the case on a line that holds
   directive after the last] [test: ishikawa:
   unclosed-directive-before-u2028-between-semicolons-kept] [test: ishikawa:
   unclosed-directive-before-u2029-between-semicolons-kept]
-
-  Such a line is not kept whole for this: the `;` stays whose removal would
-  change which other `;` the rule ignores, and the statements on the line are
-  formatted as on any line. Where formatting would change which `;` the rule
-  ignores on such a line, or the formatted text would change again, every such
-  line of the diagram stays as written. So it does where one of them holds a
-  description block or a statement that ends on a later line, which formatting
-  can change in what mermaid.js reads.
-
-  [fixture:
-  sequence/statements-one-per-line/ignored-semicolon-next-to-semicolon-after-directive-before-end-kept]
-  [fixture:
-  railroad/semicolons/ebnf-adjacent-semicolons-after-description-block-kept]
-  [fixture:
-  agentflow/semicolons/adjacent-semicolons-on-line-with-semicolon-between-colon-and-hash-kept]
-  [fixture:
-  flowchart/semicolons/adjacent-semicolons-on-subgraph-header-line-kept]
-  [fixture: flowchart/semicolons/adjacent-semicolons-after-separator-kept]
-  [fixture: flowchart/semicolons/adjacent-semicolons-in-one-line-subgraph-kept]
-  [fixture:
-  block/semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-statements-formatted]
-  [fixture:
-  xychart/statements-one-per-line/adjacent-semicolons-statements-formatted]
-  [fixture:
-  xychart/statements-one-per-line/adjacent-semicolons-on-header-line-formatted-once]
-  [fixture:
-  xychart/statements-one-per-line/adjacent-semicolons-beside-a-semicolon-in-a-string-formatted]
-  [fixture:
-  sequence/statements-one-per-line/adjacent-semicolons-before-the-end-of-a-loop-split]
-  [fixture:
-  state/statements-one-per-line/adjacent-semicolons-after-a-composite-without-a-body-formatted]
-  [fixture:
-  state/statements-one-per-line/adjacent-semicolons-after-an-empty-body-formatted]
-  [fixture:
-  block/semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-after-a-composite-formatted]
-  [fixture:
-  c4/statements-one-per-line/adjacent-semicolons-after-a-boundary-formatted]
-  [fixture:
-  class/semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-after-a-namespace-formatted]
-  [fixture: er/subgraphs/adjacent-semicolons-after-a-subgraph-formatted]
-  [fixture: agentflow/semicolons/adjacent-semicolons-after-a-global-formatted]
-  [fixture:
-  flowchart/semicolons/adjacent-semicolons-after-a-one-line-subgraph-formatted]
-  [fixture:
-  flowchart/semicolons/adjacent-semicolons-after-a-one-line-swimlane-subgraph-formatted]
-  [fixture:
-  agentflow/semicolons/adjacent-semicolons-after-a-one-line-flow-formatted]
-  [fixture:
-  flowchart/semicolons/adjacent-semicolons-beside-a-semicolon-in-a-label-formatted]
-  [fixture:
-  flowchart/semicolons/adjacent-semicolons-where-a-second-format-differs-kept]
-  [fixture:
-  flowchart/semicolons/adjacent-semicolons-where-a-second-format-differs-unquoted-kept]
-  [fixture:
-  flowchart/semicolons/adjacent-semicolons-where-a-second-format-differs-swimlane-kept]
-  [fixture:
-  agentflow/semicolons/adjacent-semicolons-where-a-second-format-differs-kept]
-  [fixture:
-  flowchart/semicolons/adjacent-semicolons-beside-a-line-where-a-second-format-differs-kept]
-  [fixture:
-  flowchart/semicolons/adjacent-semicolons-on-lines-joined-by-directives-formatted]
-  [fixture:
-  flowchart/directives/directive-star-interior-in-kept-description-block-moved]
-  [fixture:
-  agentflow/names-and-headings/heading-title-directive-semicolon-trailing]
 
 - a `;` that the line rule ignores and, after it, a U+2028 or U+2029. The rule
   reads the text up to the character as the line, so the character stays where

@@ -10,7 +10,8 @@ import {
   printDescriptionBeforeSemicolon,
 } from "./accessibility-form.ts"
 import { findStatementAfter } from "./accessibility-lines.ts"
-import type { GapRule } from "./atoms.ts"
+import { findGapReplacements } from "./atoms.ts"
+import type { AtomLayout, GapRule } from "./atoms.ts"
 import {
   endsWithSpaceOrTab,
   endsWithTitleWord,
@@ -39,6 +40,7 @@ import {
   keepsTrailingLineSeparators,
   lineEndOf,
   lineStartOf,
+  findLinesWithIgnoredSemicolonNextToSemicolon,
   takesDirectivesOnOwnLine,
   splitsClosing,
   printedIgnoredSemicolonsOf,
@@ -419,6 +421,11 @@ export interface BlockRules<Statement extends Positioned> {
    * the whitespace after it that belongs to it.
    */
   readonly printedEnd: (statement: Statement) => number
+  /**
+   * The layout of a statement that holds no other, whose rules also print the
+   * gaps of some lines kept as written (see `findGapReplacements`).
+   */
+  readonly layoutOf?: (statement: Statement) => AtomLayout
   /**
    * Whether a statement holds statements of its own, such as a subgraph.
    * On a kept line, such a statement is printed as written with the line,
@@ -1697,6 +1704,25 @@ export function printBlock<Statement extends Positioned>(
   }
 
   /**
+   * `findGapReplacements` of a statement of a line that is printed as written
+   * only for an ignored `;` next to another: one that stands on one line and
+   * holds no other statement.
+   */
+  function findGapsOfKeptStatement(statement: Statement) {
+    const [start, end] = statement.range
+    const line = lineStartOf(source, start)
+    if (
+      rules.layoutOf === undefined ||
+      rules.holdsStatements(statement) ||
+      lineStartOf(source, end - 1) !== line ||
+      !findLinesWithIgnoredSemicolonNextToSemicolon(source).has(line) ||
+      findLinesWithEndDecidedBySemicolon(source).has(line)
+    )
+      return []
+    return findGapReplacements(source, rules.layoutOf(statement))
+  }
+
+  /**
    * The stretch that ends before the statement at `after`, which follows a
    * closing that goes to a line of its own, unless the stretch is printed as
    * written (see `followsSplitClosing`), or undefined.
@@ -2044,10 +2070,21 @@ export function printBlock<Statement extends Positioned>(
       let written = ""
       let position = stretch.start
       for (const statement of covered) {
-        for (const replacement of [
+        const replacements = [
           ...(rules.writtenReplacements?.(statement, stretch.start) ?? []),
           ...findDroppedDescriptionLineEnd(source, statement),
-        ]) {
+        ]
+        for (const gap of findGapsOfKeptStatement(statement)) {
+          if (
+            replacements.every(
+              ({ range }) =>
+                range[1] <= gap.range[0] || gap.range[1] <= range[0],
+            )
+          )
+            replacements.push(gap)
+        }
+        replacements.sort((a, b) => a.range[0] - b.range[0])
+        for (const replacement of replacements) {
           const [start, end] = replacement.range
           if (
             start < printedStartOf(statement) ||

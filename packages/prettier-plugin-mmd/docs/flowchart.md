@@ -2790,9 +2790,8 @@ forms too, where the directive takes the same text with the `;` and without it:
 `style A fill:red %%{wrap;` at the end of the text or before one word, and a
 directive with a free-text argument: `linkStyle 0 stroke:red %%{init: {}  ;` at
 the end of the text and `A %%{init: {}  ;` before a line that holds a statement.
-An ignored `;` next to another `;` stays too (see
-[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)), except at the
-end of a line, as follows.
+An ignored `;` next to another `;` is printed as written too, except at the end
+of a line, as follows.
 
 Where only `;`s and whitespace other than U+2028 and U+2029 follow to the end of
 the line, all of them are dropped, the one that the line rule ignores among

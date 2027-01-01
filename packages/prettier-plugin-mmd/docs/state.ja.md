@@ -2316,12 +2316,6 @@ mermaid.js は、2 つ目の説明、つまり `:` の後のテキストを、
 mermaid.js が行末の `;` を無視するかどうかが変わるためです。
 `state "d" as A style :#x;` は `#x` と描かれ、空白を入れると `&x;` になります。
 
-`state "style:#x;" as A;   B:   y; ;` もそのような 1 つの文で、
-id は `A;   B` です。
-2 つ目の `:` の前にこの空白が入ります。
-
-[fixture: aliases/alias-id-with-semicolon-before-colon]
-
 [fixture: aliases/second-description-leading-whitespace]
 [fixture: aliases/second-description-leading-tab]
 [fixture: aliases/second-description-leading-directive]
@@ -4154,9 +4148,11 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
   ただし、
   ブロックの開始行のうち
   [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
-  が整形する部分は除きます。
+  が整形する部分と、
+  隣り合う 2 つの `;` がある行で
+  [`;` を含む行](./compatibility.ja.md#-を含む行)が印字する隙間は除きます。
 
-  [fixture: statements-one-per-line/compat-unclosed-directive-semicolon-kept]
+  [fixture: statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]
 
 - 注釈を含む隙間の最初の改行の前の空白。
 

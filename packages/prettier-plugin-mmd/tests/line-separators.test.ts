@@ -985,6 +985,16 @@ const semicolonExamples: readonly (readonly [string, string, string])[] = [
     "stateDiagram-v2\n  A   -->   B   %%{wrap foo;\n  C --> D\n",
   ],
   [
+    "an ignored semicolon next to another semicolon",
+    "stateDiagram-v2\nA   -->   B   style:#f00;;\nC   -->   D\n",
+    "stateDiagram-v2\n  A --> B   style:#f00;;\n  C --> D\n",
+  ],
+  [
+    "an ignored semicolon and a semicolon after whitespace",
+    "stateDiagram-v2\nA   -->   B   style:#f00; ;\nC   -->   D\n",
+    "stateDiagram-v2\n  A --> B   style:#f00; ;\n  C --> D\n",
+  ],
+  [
     "an ignored semicolon before U+2028",
     "stateDiagram-v2\nA   -->   B   style:#f00;\u2028\nC   -->   D\n",
     "stateDiagram-v2\n  A   -->   B   style:#f00;\u2028\n  C --> D\n",
@@ -11232,9 +11242,9 @@ const blockLineSeparatorExamples: readonly (readonly [
     "block-beta\n  a\n  style a fill:#F00;\u2028%% c\nstyle a fill:#0f0\n",
   ],
   [
-    "a color before two semicolons with a space between them in a style statement of one line, printed without the space",
+    "a color before a semicolon, a space, and a semicolon in a style statement of one line stays as written",
     "block-beta\na\nstyle a fill:#F00 ,  stroke:#ABC; ;\n",
-    "block-beta\n  a\n  style a fill:#f00 ,  stroke:#ABC;;\n",
+    "block-beta\n  a\n  style a fill:#f00 ,  stroke:#ABC; ;\n",
   ],
   [
     "a color before two semicolons in a class definition of one line stays as written",
@@ -12845,24 +12855,6 @@ describe("a state diagram with many line separators on one line", () => {
 })
 
 describe("a state diagram with a semicolon that a line keeps", () => {
-  it.each([
-    [
-      "an ignored semicolon next to another semicolon",
-      "stateDiagram-v2\nA   -->   B   style:#f00;;\nC   -->   D\n",
-      "stateDiagram-v2\n  A --> B style:#f00;;\n  C --> D\n",
-    ],
-    [
-      "an ignored semicolon and a semicolon after whitespace",
-      "stateDiagram-v2\nA   -->   B   style:#f00; ;\nC   -->   D\n",
-      "stateDiagram-v2\n  A --> B style:#f00;;\n  C --> D\n",
-    ],
-  ] as const)(
-    "prints %s on a formatted statement",
-    async (_name, input, output) => {
-      await expectKept(input, output)
-    },
-  )
-
   it.each(semicolonExamples)(
     "keeps %s as written",
     async (_name, input, output) => {
@@ -17766,7 +17758,7 @@ const kanbanExamples: readonly (readonly [string, string, string, Options?])[] =
     [
       "kanban: ls-indentation-after-comment-with-two-ignored-semicolons",
       "kanban\n  S[x]  %% style classDef:#x;;\n\u2028    A\n",
-      "kanban\n  S[x] %% style classDef:#x;;\n    A\n",
+      "kanban\n  S[x]  %% style classDef:#x;;\n    A\n",
     ],
     [
       "kanban: ls-indentation-after-two-comment-lines",
@@ -28420,9 +28412,9 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
     'C4Context\n  Person(a, "A") %% style:#x;\n  Person(b, "B")\n',
   ],
   [
-    "c4: ls-indentation-after-comment-with-two-ignored-semicolons",
+    "c4: ls-indentation-after-comment-with-two-ignored-semicolons-kept",
     'C4Context\nPerson(a,"A")  %% style classDef:#x;;\n\u2028Person(b,"B")\n',
-    'C4Context\n  Person(a, "A") %% style classDef:#x;;\n  Person(b, "B")\n',
+    'C4Context\n  Person(a,"A")  %% style classDef:#x;;\n  Person(b, "B")\n',
   ],
   [
     "c4: ls-indentation-after-two-comment-lines-kept",
@@ -47123,7 +47115,7 @@ describe("the assignment after a separator in a railroad comment", () => {
   it("railroad/semicolons/ebnf-directive-takes-ls-in-comment", async () => {
     await expectKept(
       'railroad-ebnf-beta\n/*style:#%%{init: {}\u2028*/r::="x";;\n',
-      'railroad-ebnf-beta\n  /*style:#%%{init: {}\u2028*/r = "x";;\n',
+      'railroad-ebnf-beta\n  /*style:#%%{init: {}\u2028*/r="x";;\n',
     )
   })
 })

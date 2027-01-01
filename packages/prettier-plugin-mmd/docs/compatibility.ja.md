@@ -21703,6 +21703,30 @@ ishikawa 図と sankey 図、use case 図の `accTitle:` と `accDescr:` の行�
   [fixture: sequence/statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]
   [fixture: flowchart/statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]
   [fixture: state/statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]
+
+  フローチャート、agentflow、状態遷移図、クラス図のこうした行のうち、
+  この `;` だけが理由で書かれたまま印字するものでも、文の部分どうしの隙間は、
+  ほかの行と同じに印字します。
+  状態遷移図の `A   -->   B :   style:#x;  ;` は `A --> B : style:#x;  ;`
+  と印字します。
+  `;` はすべて残ります。
+  各部分の文字、改行、`;` とディレクティブの前後の空白、
+  文と文の間の空白も書かれたままです。
+  `:` とその後ろの `#` の間に空白が入ることになる隙間も、同じです。
+  ほかの文を持つ文と、後の行へ続く文は、書かれたまま印字します。
+  swimlane の行も同じです。
+  swimlane では、リンクのラベルの形が、矢印の後の空白で決まるためです。
+
+  [fixture:
+  state/statements-one-per-line/adjacent-semicolons-transition-spacing]
+  [fixture:
+  state/statements-one-per-line/adjacent-semicolons-between-colon-and-hash-kept]
+  [fixture:
+  state/statements-one-per-line/adjacent-semicolons-after-a-composite-kept]
+  [fixture:
+  flowchart/statements-one-per-line/adjacent-semicolons-link-spacing] [fixture:
+  flowchart/statements-one-per-line/adjacent-semicolons-swimlane-kept] [fixture:
+  flowchart/statements-one-per-line/adjacent-semicolons-statement-over-lines-kept]
   [fixture: ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-next-to-semicolon-runs-collapsed]
   [fixture: ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-directive-and-semicolon-runs-collapsed]
   [fixture: ishikawa/line-rule-and-kept-lines/node-ignored-semicolon-next-to-semicolon-runs-collapsed]
@@ -21725,59 +21749,6 @@ ishikawa 図と sankey 図、use case 図の `accTitle:` と `accDescr:` の行�
   [test: a directive that is not closed and U+2029 between two semicolons of a journey title, with a directive after the last]
   [test: ishikawa: unclosed-directive-before-u2028-between-semicolons-kept]
   [test: ishikawa: unclosed-directive-before-u2029-between-semicolons-kept]
-
-  このための行は、まるごとは残しません。
-  落とすと行の規則が無視するほかの `;` が変わる `;` を残し、
-  行の文はほかの行と同じく整形します。
-  整形すると、そうした行で規則が無視する `;` が変わる場合と、
-  整形した文章がもう一度の整形で変わる場合は、
-  図の中のそうした行をすべて書かれたまま残します。
-  そうした行のどれかに説明ブロックか、後の行で終わる文がある場合も同じです。
-  その行は、整形すると mermaid.js の読む内容が変わることがあります。
-
-  [fixture:
-  sequence/statements-one-per-line/ignored-semicolon-next-to-semicolon-after-directive-before-end-kept]
-  [fixture:
-  railroad/semicolons/ebnf-adjacent-semicolons-after-description-block-kept]
-  [fixture:
-  agentflow/semicolons/adjacent-semicolons-on-line-with-semicolon-between-colon-and-hash-kept]
-  [fixture:
-  flowchart/semicolons/adjacent-semicolons-on-subgraph-header-line-kept]
-  [fixture:
-  flowchart/semicolons/adjacent-semicolons-after-separator-kept] [fixture:
-  flowchart/semicolons/adjacent-semicolons-in-one-line-subgraph-kept]
-  [fixture: block/semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-statements-formatted]
-  [fixture: xychart/statements-one-per-line/adjacent-semicolons-statements-formatted]
-  [fixture: xychart/statements-one-per-line/adjacent-semicolons-on-header-line-formatted-once]
-  [fixture: xychart/statements-one-per-line/adjacent-semicolons-beside-a-semicolon-in-a-string-formatted]
-  [fixture: sequence/statements-one-per-line/adjacent-semicolons-before-the-end-of-a-loop-split]
-  [fixture: state/statements-one-per-line/adjacent-semicolons-after-a-composite-without-a-body-formatted]
-  [fixture: state/statements-one-per-line/adjacent-semicolons-after-an-empty-body-formatted]
-  [fixture: block/semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-after-a-composite-formatted]
-  [fixture: c4/statements-one-per-line/adjacent-semicolons-after-a-boundary-formatted]
-  [fixture: class/semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-after-a-namespace-formatted]
-  [fixture: er/subgraphs/adjacent-semicolons-after-a-subgraph-formatted]
-  [fixture: agentflow/semicolons/adjacent-semicolons-after-a-global-formatted]
-  [fixture: flowchart/semicolons/adjacent-semicolons-after-a-one-line-subgraph-formatted]
-  [fixture: flowchart/semicolons/adjacent-semicolons-after-a-one-line-swimlane-subgraph-formatted]
-  [fixture: agentflow/semicolons/adjacent-semicolons-after-a-one-line-flow-formatted]
-  [fixture: flowchart/semicolons/adjacent-semicolons-beside-a-semicolon-in-a-label-formatted]
-  [fixture:
-  flowchart/semicolons/adjacent-semicolons-where-a-second-format-differs-kept]
-  [fixture:
-  flowchart/semicolons/adjacent-semicolons-where-a-second-format-differs-unquoted-kept]
-  [fixture:
-  flowchart/semicolons/adjacent-semicolons-where-a-second-format-differs-swimlane-kept]
-  [fixture:
-  agentflow/semicolons/adjacent-semicolons-where-a-second-format-differs-kept]
-  [fixture:
-  flowchart/semicolons/adjacent-semicolons-beside-a-line-where-a-second-format-differs-kept]
-  [fixture:
-  flowchart/semicolons/adjacent-semicolons-on-lines-joined-by-directives-formatted]
-  [fixture:
-  flowchart/directives/directive-star-interior-in-kept-description-block-moved]
-  [fixture:
-  agentflow/names-and-headings/heading-title-directive-semicolon-trailing]
 
 - 行の規則が無視する `;` と、その後の U+2028 か U+2029。
   行の規則は、その文字の手前までを行として読むので、文字はそのまま残します。

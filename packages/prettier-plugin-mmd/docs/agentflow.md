@@ -1151,7 +1151,7 @@ tabs after it, goes with the spaces and tabs before it:
 `A[style:#x]; connector I %%{x}%% end  ;` followed by two spaces and, on the
 next line, `B` is printed `connector I %%{x}%% end`. A statement that is printed
 as written keeps such a `;`, as `flow I %%{x}%% end  ;  ` does where the next
-line is `end;C[style:;#z];;D`. A directive also touches the keyword where only a
+line is `end;C[style:#z];;D`. A directive also touches the keyword where only a
 number or a string stands between them, as in `%%{x}%%9end`. Where it touches
 the keyword in a name of one part, a comment after a dropped `;`, or one that
 touches the keyword, has one space before it: `connector I %%{x}%%end ;  %% c`
@@ -3114,11 +3114,11 @@ follows the line break that takes the place of the `;` before it. The line rule
 reads that printed line alone, so it can read a `;` that it ignored as written.
 Such a `;` is left out where it would end an entity, or where a name that ends
 in a click would read it as its own text: `A[style:#x]; flow #x;`, before
-`end;C[style:;#z];;D` on the next line, is printed as `A["style:#x"]`,
-`flow #x`, and `end;C[style:;#z];;D`; there `flow click x;` is printed
-`flow click x`, and `flow click "";` is printed `flow click ""`. A `;` of a
-comment stays, since the comment holds it, and so does one on a later line of
-the statement, which starts as written.
+`end;C[style:#z];;D` on the next line, is printed as `A["style:#x"]`, `flow #x`,
+and `end;C[style:#z];;D`; there `flow click x;` is printed `flow click x`, and
+`flow click "";` is printed `flow click ""`. A `;` of a comment stays, since the
+comment holds it, and so does one on a later line of the statement, which starts
+as written.
 
 [test: agentflow: a semicolon that a moved flow would read as the end of an
 entity] [test: agentflow: a semicolon that a click id of a moved flow would
@@ -3134,8 +3134,8 @@ line rule reads the two lines apart. A `;` before the block that separates
 statements, and that the line rule would ignore on the first line, becomes a
 line break. A `;` of the second line that the line rule reads there is left out
 where it would end an entity, or where a name that ends in a click would read
-it: `A[style:#x]; accDescr {d} flow #x;`, before `end;C[style:;#z];;D`, is
-printed as `A["style:#x"]`, `accDescr: d`, `flow #x`, and `end;C[style:;#z];;D`.
+it: `A[style:#x]; accDescr {d} flow #x;`, before `end;C[style:#z];;D`, is
+printed as `A["style:#x"]`, `accDescr: d`, `flow #x`, and `end;C[style:#z];;D`.
 Spaces and tabs before such a `;` are not printed, so it is left out also where
 they stand between the entity name and the `;`: after `A-->click;`,
 `accDescr {%%{b}%%style:#x} flow #x ;` is printed with `flow #x` on a line of

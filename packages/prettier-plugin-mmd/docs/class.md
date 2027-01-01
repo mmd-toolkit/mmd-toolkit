@@ -2678,14 +2678,6 @@ An ignored `;` beside another `;` is kept: `classDef c fill:#f00;;` and
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
 
-Where whitespace ends such a line, the whole line stays as written: mermaid.js
-reads that whitespace into the value of the style. So does a space after the
-last `;` of `style   A   fill:#F9F;%%{init: {}}%%;`, and the runs of spaces in
-that line stay too.
-
-[fixture:
-semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-with-blank-at-line-end-kept]
-
 A `;` after a directive that is not closed is printed as written (see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)). Without the
 `;`, what the statement before the directive takes changes in one of three ways.

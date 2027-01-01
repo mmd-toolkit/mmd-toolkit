@@ -2944,13 +2944,6 @@ mermaid.js は、その `;` のない行を読むからです。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
 
-そうした行の末尾に空白があるときは、行全体を書かれたまま残します。
-mermaid.js は、その空白をスタイルの値として読むからです。
-`style   A   fill:#F9F;%%{init: {}}%%;` の最後の `;` の後ろに空白があれば、
-行の中の空白の連なりもそのまま残ります。
-
-[fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-with-blank-at-line-end-kept]
-
 閉じていないディレクティブの後の `;` は、書かれたとおりに印字します。
 詳しくは [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
 を参照してください。
