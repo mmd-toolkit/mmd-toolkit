@@ -790,13 +790,32 @@ export function styleListEdits(
     dropsGapBeforeFirstColon = false,
     formatsBesideDirectiveOrSemicolon = false,
     readsSeparators = false,
-    trimsSeparators = false,
+    trimsSeparators: mayTrimSeparators = false,
   }: StyleListUse,
   ownLines?: ReadonlySet<number>,
 ): readonly TextEdit[] {
   const styles = statement.styles.filter((style) => style !== null)
   const first = styles.at(0)
   const last = styles.at(-1)
+  // A U+2028 or U+2029 that is taken away leaves a `;` of a style to the line
+  // that the statement is joined to, where the line rule can ignore it. The `;`
+  // that end the styles are not printed.
+  let stylesTo = last?.range[1] ?? statement.range[1]
+  while (source.text[stylesTo - 1] === ";") stylesTo--
+  const trimsSeparators =
+    mayTrimSeparators &&
+    !(
+      source.text.slice(statement.range[0], stylesTo).includes(";") &&
+      joiningChangesIgnoredSemicolon(
+        source,
+        statement.range[0],
+        stylesTo,
+        new Set(),
+        new Set(),
+        () => false,
+        findLineSeparators(source, statement.range[0], stylesTo),
+      )
+    )
   if (
     styles.length !== statement.styles.length ||
     first === undefined ||
@@ -2853,4 +2872,16 @@ export function isIndentation(
     if (!isSpaceOrTab(source.text[position])) return false
   }
   return true
+}
+
+/** The offsets of the U+2028 and U+2029 from `from` to `to`. */
+function findLineSeparators(
+  source: Source,
+  from: number,
+  to: number,
+): ReadonlySet<number> {
+  const found = new Set<number>()
+  for (let at = from; at < to; at++)
+    if (isLineSeparator(source.text[at])) found.add(at)
+  return found
 }

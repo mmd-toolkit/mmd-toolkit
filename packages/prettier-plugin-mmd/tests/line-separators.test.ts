@@ -60964,6 +60964,31 @@ describe("a U+2028 outside a string on the line that a join would make", () => {
       'classDiagram\nclick mystyle.\u2028`a b` call cb(\n":#x;")\n',
       'classDiagram\n  click mystyle.`a b` call cb(\n":#x;")\n',
     ],
+    [
+      "block: U+2028 before the comma of a classDef stays on a joined line",
+      'block-beta\nclassDef\nA x:v\u2028,b:":#y;"\n',
+      'block-beta\n  classDef A x:v\u2028,b:":#y;"\n',
+    ],
+    [
+      "radar: U+2028 after `accDescr:` stays on a style line",
+      "radar-beta\naxis style %%{}%% accDescr:\u2028:#x;\n",
+      "radar-beta\n  axis style %%{}%% accDescr: \u2028:#x;\n",
+    ],
+    [
+      "er: U+2028 before a directive that ends an attribute block",
+      'erDiagram\n"style" {x x \u2028%%{init: {}}%%} A ||--|| B : ":#x;"\n',
+      'erDiagram\n  "style" { x x \u2028%%{init: {}}%%} A ||--|| B : ":#x;"\n',
+    ],
+    [
+      "block: U+2028 before a directive that ends a block",
+      'block-beta\nblock:mystyle A \u2028%%{init: {}}%% end B[":#x;"]\n',
+      'block-beta\n  block: mystyle A \u2028%%{init: {}}%% end B[":#x;"]\n',
+    ],
+    [
+      "sequence: U+2028 before a directive that ends a loop",
+      "sequenceDiagram\nloop x\nparticipant style; \u2028%%{init: {}}%% end A->>B::#x;\n",
+      "sequenceDiagram\n  loop x\n    participant style; \u2028%%{init: {}}%% end A ->> B: :#x;\n",
+    ],
   ])("%s", async (_name, input, expected) => {
     await expectKept(input, expected)
   })

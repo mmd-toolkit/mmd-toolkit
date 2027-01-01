@@ -82,6 +82,7 @@ import {
   findSeparatorBeforeLastComment,
   findValueLineEnd,
   gapKeepsLineBreak,
+  holdsDecidingSeparator,
 } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import {
@@ -480,7 +481,8 @@ export function layoutCommonLine(
     while (
       valueStart < valueEnd &&
       (source.text[valueStart].trim() === "" ||
-        source.ignoredSemicolons.has(valueStart))
+        source.ignoredSemicolons.has(valueStart)) &&
+      !holdsDecidingSeparator(source, valueStart, valueStart + 1)
     )
       valueStart++
     // A `%%` right after the value of an `accTitle` is a comment to the

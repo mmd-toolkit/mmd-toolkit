@@ -9552,6 +9552,26 @@ function canTakeSemicolonByWord(text: string, word: string): boolean {
 }
 
 /**
+ * Whether the text from `from` to `to` holds a U+2028 or U+2029 that must stay
+ * for the line rule (`separatorsDecideLineRule`): a route of the printer that
+ * would leave it out asks here.
+ */
+export function holdsDecidingSeparator(
+  source: Source,
+  from: number,
+  to: number,
+): boolean {
+  for (let at = from; at < to; at++) {
+    if (
+      isLineSeparator(source.text[at]) &&
+      separatorsDecideLineRule(source, at + 1)
+    )
+      return true
+  }
+  return false
+}
+
+/**
  * Whether a gap keeps U+2028 and U+2029 for the line rule (common.md,
  * `style` and `classDef` lines). In flowchart, swimlane, and agentflow
  * diagrams, on lines kept together, look for the parts of the rule in order,

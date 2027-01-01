@@ -35,6 +35,7 @@ import {
   isPlainPartOfLine,
   keepsLineSemicolons,
   holdsOwnSemicolonIn,
+  holdsDecidingSeparator,
   keepsTrailingLineSeparators,
   lineEndOf,
   lineStartOf,
@@ -2352,9 +2353,11 @@ export function printBlock<Statement extends Positioned>(
    * written for the U+2028 or U+2029 that it holds.
    */
   function keepsWrittenTail(from: number, to: number): boolean {
+    // The tail of a directive is printed again, with a space for a U+2028.
     return (
-      rules.dropsTrailingLineSeparators !== true &&
-      keepsTrailingLineSeparators(source, from, to)
+      holdsDecidingSeparator(source, from, to) ||
+      (rules.dropsTrailingLineSeparators !== true &&
+        keepsTrailingLineSeparators(source, from, to))
     )
   }
 
