@@ -57334,8 +57334,8 @@ const colorDirective = '%%{init: {"themeCSS": "* { color: red }"}}%%'
 /**
  * A diagram that holds `%%}%%` before the end of a directive that gives settings
  * is printed as written, whichever character ends the line of the mark; line
- * ends are written as line feeds (docs/compatibility.md, Lines that hold
- * `%%}%%`).
+ * ends are written as line feeds (docs/compatibility.md, Diagrams that hold a
+ * closing mark before a setting).
  */
 const closeMarkExamples: readonly (readonly [string, string, string])[] = [
   [

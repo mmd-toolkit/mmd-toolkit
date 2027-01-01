@@ -111,29 +111,26 @@ function isInitDirective(directive: Directive): boolean {
 }
 
 /**
- * Whether the directive makes mermaid.js wrap the texts of a sequence diagram:
- * one whose name is `wrap`.
- */
-function isWrapDirective(directive: Directive): boolean {
-  return directive.name === "wrap"
-}
-
-/**
  * Whether formatting can change which directives mermaid.js reads settings
  * from. Where a line follows, mermaid.js removes each `%%}%%` and the rest of
  * its line before it looks for directives, so that a line break that is added
  * or removed can make it skip or read one that ends after the first `%%}%%`.
- * Such a diagram is printed as written (docs/compatibility.md, Lines that hold
- * `%%}%%`).
+ * It takes the frontmatter out before that. It reads the directives whose name
+ * holds `wrap` together, so that one whose argument it cannot read takes away
+ * the wrapping of another. Such a diagram is printed as written
+ * (docs/compatibility.md, Diagrams that hold a closing mark before a setting).
  */
 export function mayChangeDirectivesRead(source: Source): boolean {
-  const mark = source.text.indexOf("%%}%%")
+  const mark = source.text.indexOf(
+    "%%}%%",
+    source.root.frontmatter?.range[1] ?? 0,
+  )
   return (
     mark !== -1 &&
     source.root.directives.some(
       (directive) =>
         directive.range[1] > mark &&
-        (isInitDirective(directive) || isWrapDirective(directive)),
+        (isInitDirective(directive) || directive.name.includes("wrap")),
     )
   )
 }
@@ -373,17 +370,22 @@ export interface StyleSheet {
  * `themeCSS` and of `fontFamily` at the top level, which mermaid.js writes into
  * the style sheet of the figure, the second one as the value of the property
  * `font-family`. A Wardley map has no `fontFamily` there. mermaid.js writes a
- * list as its items with `,` between them, after the strings that it removes.
+ * `themeCSS` list as its items with `,` between them, after the strings that it
+ * removes, and keeps its default `fontFamily` under a list.
  */
 export function readStyleSheets(source: Source): readonly StyleSheet[] {
   const configuration = findConfiguration(source)
   const themeCSS = readAsWritten(configuration.themeCSS)
-  const fontFamily = readAsWritten(configuration.fontFamily)
+  const { fontFamily } = configuration
   const sheets: StyleSheet[] = []
   if (themeCSS !== undefined) {
     sheets.push({ css: themeCSS, startsIn: "sheet" })
   }
-  if (source.root.diagramType !== "wardley" && fontFamily !== undefined) {
+  if (
+    source.root.diagramType !== "wardley" &&
+    typeof fontFamily === "string" &&
+    isKeptByMermaid(fontFamily)
+  ) {
     sheets.push({ css: fontFamily, startsIn: "value" })
   }
   return sheets
@@ -547,7 +549,7 @@ export function agentflowDrawsSwimlanes(source: Source): boolean {
  * Runs of whitespace in a text that are drawn the same).
  */
 function declaresWrapDirective(source: Source): boolean {
-  return source.root.directives.some(isWrapDirective)
+  return source.root.directives.some(({ name }) => name === "wrap")
 }
 
 const wrapBySource = new WeakMap<Source, boolean>()
