@@ -60924,7 +60924,43 @@ describe("a U+2028 outside a string on the line that a join would make", () => {
       "treemap\nclassDef style\u2028/* c */fill:#x;\n",
       "treemap\n  classDef style\u2028/* c */fill:#x;\n",
     ],
+    [
+      "xychart: U+2028 before a line break between a title and its labels keeps the lines",
+      'xychart-beta\nx-axis "style"\u2028\n[":#x;"]\nline [1]\n',
+      'xychart-beta\n  x-axis "style"\u2028\n    [":#x;"]\n  line [1]\n',
+    ],
+    [
+      "er: U+2028 before a line break inside an attribute keeps the lines",
+      'erDiagram\nA {\nstyle \u2028\nx ":#q;"\n}\n',
+      'erDiagram\n  A {\n    style \u2028\n      x ":#q;"\n  }\n',
+    ],
+    [
+      "sequence: U+2028 before a line break after an arrow keeps the lines",
+      "sequenceDiagram\nstyle->>+\u2028\nB::#x;\n",
+      "sequenceDiagram\n  style ->> +\u2028\n    B: :#x;\n",
+    ],
+    [
+      "block: U+2028 before a line break between a node and a link keeps the lines",
+      'block-beta\nA["style"]\u2028\n-->B[":#x;"]\n',
+      'block-beta\n  A["style"]\u2028\n    --> B[":#x;"]\n',
+    ],
+    [
+      "state: U+2028 before a line break before a transition arrow keeps the lines",
+      "stateDiagram-v2\nmystyle \u2028\n--> B: :#x;\n",
+      "stateDiagram-v2\n  mystyle \u2028\n    --> B : :#x;\n",
+    ],
   ])("%s", async (_name, input, expected) => {
     await expectKept(input, expected)
   })
+})
+
+it("gantt: U+2028 before a line break after href keeps the lines", async () => {
+  const output =
+    'gantt\n  Task : style, 2026-01-01, 1d\n  click style href\u2028\n    ":#x;"\n'
+  expect(
+    await format(
+      'gantt\nTask: style, 2026-01-01, 1d\nclick style href\u2028\n":#x;"\n',
+    ),
+  ).toBe(output)
+  expect(await format(output)).toBe(output)
 })

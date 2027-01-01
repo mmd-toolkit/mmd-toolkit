@@ -20368,7 +20368,13 @@ both words ignore a semicolon] [test: eventmodeling: U+2028 in a gap of one line
 stays where other lines are joined] [test: usecase: U+2028 that stays before the
 closer of a stereotype keeps the lines] [test: er: U+2028 that the line rule
 keeps between two statements keeps the lines] [test: er: U+2028 that ends a `~`
-word before a joined block keeps the lines]
+word before a joined block keeps the lines] [test: xychart: U+2028 before a line
+break between a title and its labels keeps the lines] [test: er: U+2028 before a
+line break inside an attribute keeps the lines] [test: sequence: U+2028 before a
+line break after an arrow keeps the lines] [test: block: U+2028 before a line
+break between a node and a link keeps the lines] [test: state: U+2028 before a
+line break before a transition arrow keeps the lines] [test: gantt: U+2028
+before a line break after href keeps the lines]
 
 Formatting therefore keeps two things of a line that the rule reads: whether
 whitespace stands between the `:` and the `#`, though not how much of it, and

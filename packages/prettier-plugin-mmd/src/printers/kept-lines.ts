@@ -6372,6 +6372,10 @@ export function findBreaksBesideTrivia(
  * - The line break before the `{` of a body of a state diagram stays where a
  *   comment touches the `{` (see `isBraceReadWithComment`).
  *
+ * The joined lines are read as they are printed: a U+2028 or U+2029 that the
+ * printer leaves out (`printedSeparatorReader`), as one beside a joined line
+ * break, ends no segment of them.
+ *
  * These are the line breaks of `findKeptBreaks` without those that a `~` word
  * of an ER diagram keeps, which are decided after these.
  */
@@ -6397,6 +6401,13 @@ function findKeptBreaksWithoutTildeWords(
     (printsColonsSpaced &&
       lines.every((line) => ignoredSemicolonsIn(line.segments).length === 0))
   const joints = ["", " "] as const
+  // Asked once for each, in source order, as the reader requires.
+  const printsSeparator = printedSeparatorReader(source)
+  const leftOut = new Set<number>()
+  for (const line of ignoresNoneWhenJoined ? [] : lines)
+    for (const { separator } of line.segments)
+      if (separator !== undefined && !printsSeparator(separator))
+        leftOut.add(separator)
   // The lines joined so far, with each joint. They grow in place, so that a
   // statement of many lines is not copied once for each.
   let merged = joints.map(() => copySegments(lines[0].segments))
@@ -6410,8 +6421,10 @@ function findKeptBreaksWithoutTildeWords(
     if (!line.segments.some((segment) => segment.text.includes(";"))) continue
     const alone = ignoredSemicolonsIn(line.segments)
     const expected = [...mergedAlone, ...alone]
-    const joins = merged.every((segments) => {
-      const ignored = ignoredSemicolonsIn(segments)
+    const joins = merged.every((segments, jointIndex) => {
+      const ignored = ignoredSemicolonsIn(
+        joinAcross(segments, leftOut, joints[jointIndex]),
+      )
       return (
         ignored.length === expected.length &&
         ignored.every((offset, index) => offset === expected[index])
@@ -6849,14 +6862,16 @@ export function gapKeepsLineBreak(
 /** A segment that `appendLine` adds the text of later lines to. */
 interface GrowingSegment extends ReadableSegment {
   text: string
+  separator?: number
   readonly offsets: number[]
 }
 
 /** The segments of a line, copied so that later lines can be added to them. */
 function copySegments(segments: readonly ReadableSegment[]): GrowingSegment[] {
-  return segments.map(({ text, offsets }) => ({
+  return segments.map(({ text, offsets, separator }) => ({
     text,
     offsets: offsets.slice(),
+    separator,
   }))
 }
 
@@ -6877,9 +6892,30 @@ function appendLine(
     return
   }
   last.text += joint + next.text
+  last.separator = next.separator
   if (joint === " ") last.offsets.push(-1)
   appendItems(last.offsets, next.offsets)
   appendItems(lines, copySegments(line.slice(1)))
+}
+
+/** The segments with those joined that only a separator of `leftOut` parts. */
+function joinAcross(
+  segments: readonly ReadableSegment[],
+  leftOut: ReadonlySet<number>,
+  joint: "" | " ",
+): readonly ReadableSegment[] {
+  if (leftOut.size === 0) return segments
+  const joined: ReadableSegment[] = []
+  let parts: ReadableSegment[] = []
+  for (const segment of segments) {
+    parts.push(segment)
+    const { separator } = segment
+    if (separator !== undefined && leftOut.has(separator)) continue
+    joined.push({ ...joinSegments(parts, joint), separator })
+    parts = []
+  }
+  if (parts.length > 0) joined.push(joinSegments(parts, joint))
+  return joined
 }
 
 /**

@@ -20519,6 +20519,12 @@ mermaid.js は、`style`、続いて空白をはさまずに `#` が後に続く
 [test: usecase: U+2028 that stays before the closer of a stereotype keeps the lines]
 [test: er: U+2028 that the line rule keeps between two statements keeps the lines]
 [test: er: U+2028 that ends a `~` word before a joined block keeps the lines]
+[test: xychart: U+2028 before a line break between a title and its labels keeps the lines]
+[test: er: U+2028 before a line break inside an attribute keeps the lines]
+[test: sequence: U+2028 before a line break after an arrow keeps the lines]
+[test: block: U+2028 before a line break between a node and a link keeps the lines]
+[test: state: U+2028 before a line break before a transition arrow keeps the lines]
+[test: gantt: U+2028 before a line break after href keeps the lines]
 
 そこで整形は、規則が読む行について 2 つを保ちます。
 `:` と `#` の間に空白があるかないか（数は変えることがあります）と、
