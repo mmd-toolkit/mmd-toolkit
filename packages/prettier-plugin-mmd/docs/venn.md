@@ -1439,14 +1439,31 @@ venn/title/title-white-space-frontmatter-comment-mark-tab-gap-kept] [fixture:
 venn/title/title-unclosed-directive-then-next-line-kept]
 
 A title whose text stands on a later line after a `;` that the line rule ignores
-keeps the `;`, and the line of the text is printed one level deeper than the
-line of the `;`, with the comment lines between them: the indentation starts the
-title, and the drawing does not show it.
+keeps the `;`. Where only comment lines that hold text, and no further `%%`,
+stand between the keyword and the text beside that `;`, the line of the text is
+printed one level deeper than the line of the `;`, with the comment lines
+between them: the indentation starts the title, and the drawing does not show
+it.
 
 [fixture: venn/title/ignored-semicolon-before-text-on-next-line-indented]
 [fixture:
 venn/title/ignored-semicolon-before-indented-text-on-next-line-indented]
 [fixture: venn/title/ignored-semicolon-before-comment-line-and-text-indented]
+
+The lines stay as written where a comment line is empty or holds another `%%`,
+where a directive stands on the line of the `;` or at the first column of the
+line of the text, and where that line starts with whitespace other than spaces
+and tabs. A closed directive after spaces on that line is part of the title and
+is indented with it.
+
+[fixture: venn/title/ignored-semicolon-before-empty-comment-line-and-text-kept]
+[fixture:
+venn/title/ignored-semicolon-before-comment-with-percent-signs-and-text-kept]
+[fixture: venn/title/ignored-semicolon-before-directive-on-its-line-kept]
+[fixture:
+venn/title/ignored-semicolon-before-directive-and-text-on-next-line-kept] [test:
+stays after an ignored `;`] [fixture:
+venn/title/ignored-semicolon-before-spaces-and-directive-on-next-line-indented]
 
 Where a declared `white-space` reaches the title, or mermaid.js may read
 settings that are not read here, the lines stay as written, since the drawing
@@ -1455,16 +1472,9 @@ can show the indentation.
 [fixture:
 venn/title/ignored-semicolon-before-text-on-next-line-white-space-kept]
 [fixture:
+venn/title/ignored-semicolon-before-text-on-next-line-under-font-family-kept]
+[fixture:
 venn/title/ignored-semicolon-before-text-on-next-line-under-unread-settings-kept]
-
-A directive at the first column of that line stands before the title and keeps
-the lines as written too, as for a title after comment lines. One after spaces
-on that line is part of the title and is indented with it.
-
-[fixture:
-venn/title/ignored-semicolon-before-directive-and-text-on-next-line-kept]
-[fixture:
-venn/title/ignored-semicolon-before-spaces-and-directive-on-next-line-indented]
 
 LF and the broader accepted title separators may normalize, but comments, joined
 regions and kept parts protect their written boundaries, and a directive that

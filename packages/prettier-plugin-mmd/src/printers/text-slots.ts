@@ -335,11 +335,13 @@ export const inheritingDiagrams: ReadonlySet<string> = new Set([
 /**
  * The fields of a diagram type that `inheritingDiagrams` does not list whose
  * text a declaration of `white-space` directly in the rule of the figure
- * reaches: the text icon of an architecture service. Its labels are drawn word
- * by word, and no run in them is drawn.
+ * reaches: the text icon of an architecture service, whose labels are drawn word
+ * by word with no run in them, and the title of a Venn diagram, into whose rule
+ * mermaid.js writes `fontFamily`.
  */
 export const inheritingTextSlots: TextSlots = {
   ArchitectureServiceStatement: ["icon"],
+  VennTitleStatement: ["value"],
 }
 
 /**

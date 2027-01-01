@@ -60766,3 +60766,23 @@ describe("a mindmap class line before a line separator and a directive", () => {
     )
   })
 })
+
+/**
+ * A line of a title that starts with whitespace other than spaces and tabs has
+ * no indentation that a rule gives (docs/venn.md, Title).
+ */
+describe("a venn title line that starts with a no-break space", () => {
+  it("stays after an ignored `;`", async () => {
+    await expectKept(
+      'venn-beta\nset "style:#x" title;\n\u00a0T\n',
+      'venn-beta\n  set "style:#x" title;\n\u00a0T\n',
+    )
+  })
+
+  it("stays after a comment line", async () => {
+    await expectKept(
+      "venn-beta\ntitle\n%% c\n\u00a0T\nset A\n",
+      "venn-beta\n  title\n%% c\n\u00a0T\n  set A\n",
+    )
+  })
+})

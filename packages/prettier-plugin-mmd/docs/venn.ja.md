@@ -1573,27 +1573,36 @@ U+2028 と U+2029 は、行を終えないのにコメントを始めるので�
 [fixture: venn/title/title-white-space-frontmatter-comment-mark-tab-gap-kept]
 [fixture: venn/title/title-unclosed-directive-then-next-line-kept]
 
-行の規則が無視する `;` の後の行にテキストがあるタイトルは、`;` を残し、
-テキストの行を、間のコメント行とともに、`;` の行より 1 段深く印字します。
+行の規則が無視する `;` の後の行にテキストがあるタイトルは、`;` を残します。
+キーワードと本文の間にあるのが、その `;` のほかはコメント行だけで、
+どの行もテキストを持ち、そのテキストに `%%` がない場合は、テキストの行を、
+間のコメント行とともに、`;` の行より 1 段深く印字します。
 字下げはタイトルの先頭になりますが、描画には現れません。
 
 [fixture: venn/title/ignored-semicolon-before-text-on-next-line-indented]
 [fixture: venn/title/ignored-semicolon-before-indented-text-on-next-line-indented]
 [fixture: venn/title/ignored-semicolon-before-comment-line-and-text-indented]
 
+コメント行が空か別の `%%` を含む場合、
+ディレクティブが `;` の行かテキストの行の 1 列目にある場合、
+テキストの行が空白とタブ以外の空白文字で始まる場合は、行を書かれたままにします。
+その行の空白の後にある閉じたディレクティブはタイトルの一部で、
+ともに字下げします。
+
+[fixture: venn/title/ignored-semicolon-before-empty-comment-line-and-text-kept]
+[fixture: venn/title/ignored-semicolon-before-comment-with-percent-signs-and-text-kept]
+[fixture: venn/title/ignored-semicolon-before-directive-on-its-line-kept]
+[fixture: venn/title/ignored-semicolon-before-directive-and-text-on-next-line-kept]
+[test: stays after an ignored `;`]
+[fixture: venn/title/ignored-semicolon-before-spaces-and-directive-on-next-line-indented]
+
 宣言された `white-space` がタイトルに届く場合と、
 ここで読まない設定を mermaid.js が読むかもしれない場合は、
 字下げが描画に現れ得るので、行を書かれたままにします。
 
 [fixture: venn/title/ignored-semicolon-before-text-on-next-line-white-space-kept]
+[fixture: venn/title/ignored-semicolon-before-text-on-next-line-under-font-family-kept]
 [fixture: venn/title/ignored-semicolon-before-text-on-next-line-under-unread-settings-kept]
-
-その行の 1 列目にあるディレクティブはタイトルの前にあるので、
-コメント行の後のタイトルと同じく、行を書かれたままにします。
-その行の空白の後にあるディレクティブはタイトルの一部で、ともに字下げします。
-
-[fixture: venn/title/ignored-semicolon-before-directive-and-text-on-next-line-kept]
-[fixture: venn/title/ignored-semicolon-before-spaces-and-directive-on-next-line-indented]
 
 LF と title で受理する広い種類の区切りは正規化します。
 ただしコメント、結合領域、保持部分の境界は保ち、

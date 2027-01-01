@@ -11749,9 +11749,9 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   図の規則に直接ある宣言は、
   図からそのプロパティを受け継ぐテキストにだけ届きます。
   mermaid.js が自身の `white-space` を与えるテキストには届きません。
-  届くテキストは、Gantt チャートの題（対象にする版の一部は連なりを描き、
-  ほかの版は描きません）、pie チャートの題（対象にする版の一部は連なりを描き、
-  ほかの版は描きません）、
+  届くテキストは、Venn 図の題（対象にする版の一部は連なりを描きます）、
+  Gantt チャートの題（対象にする版の一部は連なりを描き、ほかの版は描きません）、
+  pie チャートの題（対象にする版の一部は連なりを描き、ほかの版は描きません）、
   ishikawa 図のノードのテキスト（対象にするどの版も連なりを描きます）、
   architecture
   図のサービスのアイコンのテキスト（対象にする版の一部は連なりを描き、
@@ -11808,6 +11808,7 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: treemap/names/white-space-font-family-direct-name-runs-collapsed]
   [fixture: venn/labels/white-space-font-family-direct-label-runs-collapsed]
   [fixture: xychart/text-units/white-space-font-family-direct-title-runs-collapsed]
+  [fixture: venn/title/title-runs-under-font-family-white-space-kept]
 
   設定の文字列は、YAML か JSON が読むとおりに読み、その中のスタイルシートは、
   CSS が読むとおりに読みます。
@@ -20343,6 +20344,9 @@ gantt、sequence、Venn、C4 の図の title で、
 コメント行と `T` を `title` より 1 段深く印字します。
 コメント行の前後に空行があっても同じです。
 間にほかのものがある title は、その図種の title の規則のとおりに印字します。
+本文の行が、U+00A0 やフォームフィードのような、
+空白とタブ以外の空白文字で始まる title も同じです。
+その行の字下げを決める規則がないためです。
 値が空白とディレクティブだけの title も同じで、書いたまま残ります。
 本文が direction の形である C4 の title も同じです（詳しくは
 [title と accDescription](./c4.ja.md#title-と-accdescription)を参照）。
@@ -20374,6 +20378,7 @@ user journey と timeline の title は、
 [fixture: gantt/titles-and-sections/title-comment-line-white-space-directive-kept]
 [fixture: c4/title-and-accdescription/title-comment-line-trailing-blanks-dropped]
 [fixture: sequence/title/comment-line-trailing-blanks-dropped]
+[test: stays after a comment line]
 
 state の独立した開き波括弧はキーワードにそろえます。
 class の関数名から `(` までの空白は値の一部として保ちます。

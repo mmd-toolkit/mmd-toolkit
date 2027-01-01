@@ -11660,13 +11660,14 @@ These stay as written:
 
   A declaration that stands directly in the rule of the figure reaches only the
   texts that inherit the property from it, and not a text that mermaid.js gives
-  a `white-space` of its own. These texts are the title of a Gantt chart, which
-  some of the versions that count draw with the runs and the others do not, the
-  title of a pie chart, which some of the versions that count draw with them and
-  the others do not, the text of a node of an ishikawa diagram, which every
-  version that counts draws with them, and the text of the icon of a service of
-  an architecture diagram, which some of the versions that count draw with them
-  and the others do not (see
+  a `white-space` of its own. These texts are the title of a Venn diagram, which
+  some of the versions that count draw with the runs, the title of a Gantt
+  chart, which some of the versions that count draw with the runs and the others
+  do not, the title of a pie chart, which some of the versions that count draw
+  with them and the others do not, the text of a node of an ishikawa diagram,
+  which every version that counts draws with them, and the text of the icon of a
+  service of an architecture diagram, which some of the versions that count draw
+  with them and the others do not (see
   [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
   The runs of these texts stay as written, also where the frontmatter writes the
   declaration. The figure was the same with a run and with one space, in every
@@ -11742,6 +11743,7 @@ These stay as written:
   [fixture: venn/labels/white-space-font-family-direct-label-runs-collapsed]
   [fixture:
   xychart/text-units/white-space-font-family-direct-title-runs-collapsed]
+  [fixture: venn/title/title-runs-under-font-family-white-space-kept]
 
   A string of the settings is read as YAML or JSON reads it, and the style sheet
   in it as CSS reads it, so an escape of either writes the character that it
@@ -20199,8 +20201,10 @@ no further `%%`, stand between the keyword and the text: `title`, `%% c`, and
 `T` on three lines are printed with the comment line and `T` one level deeper
 than `title`, and so are they with empty lines beside the comment lines. A title
 with anything else between them is printed as the title rule of its diagram type
-says. So is a title whose value holds only whitespace and directives, which
-stays written, a C4 title whose text is a direction (see
+says. So is a title whose line of text starts with whitespace other than spaces
+and tabs, such as U+00A0 or a form feed, since no rule gives that line an
+indentation. So is a title whose value holds only whitespace and directives,
+which stays written, a C4 title whose text is a direction (see
 [Title and accDescription](./c4.md#title-and-accdescription)), and a title where
 the frontmatter or directives of the diagram declare `white-space` for it, which
 draws the indentation (see
@@ -20229,7 +20233,8 @@ gantt/titles-and-sections/title-comment-line-blank-and-directive-value-kept]
 gantt/titles-and-sections/title-comment-line-white-space-directive-kept]
 [fixture:
 c4/title-and-accdescription/title-comment-line-trailing-blanks-dropped]
-[fixture: sequence/title/comment-line-trailing-blanks-dropped]
+[fixture: sequence/title/comment-line-trailing-blanks-dropped] [test: stays
+after a comment line]
 
 A state's separate opening brace aligns with its keyword. Callback-name
 whitespace through `(` in class remains value text.
