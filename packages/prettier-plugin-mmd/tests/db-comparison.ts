@@ -19,7 +19,10 @@ import {
 } from "./color-case-differences.ts"
 import { cutDirectiveDbForFormattingComparison } from "./cut-directive-margins.ts"
 import { descriptionLineEndDbForFormattingComparison } from "./description-line-end-margins.ts"
-import { descriptionMemberDbForFormattingComparison } from "./description-members.ts"
+import {
+  descriptionMemberDbForFormattingComparison,
+  semicolonMemberDbForFormattingComparison,
+} from "./description-members.ts"
 import {
   directionStatementDbForFormattingComparison,
   directionStatementDiagramTypes,
@@ -266,6 +269,11 @@ function restoreByDiagramType(
         compared,
         beforeSource,
       ),
+    )
+  if (["FlowchartDiagram", "AgentflowDiagram"].includes(root.body.type))
+    restored(
+      "compatibility.md#semicolons-inside-a-subgraph-or-a-flow",
+      semicolonMemberDbForFormattingComparison(before, compared),
     )
   restored(
     "compatibility.md#description-blocks-inside-a-subgraph-or-a-flow",
