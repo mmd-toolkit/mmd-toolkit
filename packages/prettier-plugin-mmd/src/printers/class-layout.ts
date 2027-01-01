@@ -914,6 +914,24 @@ function addNameDotRules(
 }
 
 /**
+ * The starts of the marks of a statement that `findSpacedSeparatorGaps` names
+ * beside the `~`: the annotation of a class, the `{` of a class or a namespace,
+ * and the arrow of a relation.
+ */
+function findMarkStarts(source: Source, node: Node): number[] {
+  const starts: number[] = []
+  if (node.type === "ClassDeclaration") {
+    if (node.annotation !== null) starts.push(node.annotation.range[0])
+    if (node.members !== null)
+      starts.push(findMemberBraces(source, node).opening.range[0])
+  }
+  if (node.type === "ClassNamespaceStatement")
+    starts.push(findNamespaceOpening(source, node).range[0])
+  if (node.type === "ClassRelationStatement") starts.push(node.arrow.range[0])
+  return starts
+}
+
+/**
  * The starts of the atoms before which a U+2028 or a U+2029 is printed as
  * spaces are, although the mark after it is none after which mermaid.js reads
  * the character so everywhere (see `startsMark`): the first `~` of each generic
@@ -927,15 +945,10 @@ function findSpacedSeparatorGaps(
   node: ClassSimpleStatement | ClassDeclaration | ClassNamespaceStatement,
   end: number,
 ): ReadonlySet<number> {
-  const starts = findGenericStarts(source, node, end)
-  if (node.type === "ClassDeclaration") {
-    if (node.annotation !== null) starts.push(node.annotation.range[0])
-    if (node.members !== null)
-      starts.push(findMemberBraces(source, node).opening.range[0])
-  }
-  if (node.type === "ClassNamespaceStatement")
-    starts.push(findNamespaceOpening(source, node).range[0])
-  if (node.type === "ClassRelationStatement") starts.push(node.arrow.range[0])
+  const starts = [
+    ...findGenericStarts(source, node, end),
+    ...findMarkStarts(source, node),
+  ]
   return new Set(
     starts.filter((start) => {
       const before = expectToken(
@@ -971,18 +984,25 @@ const startsReadAsWords = new WeakMap<Source, ReadonlySet<number>>()
 /**
  * The offsets before which a gap of a class diagram is judged as one before a
  * word, whatever character is written there: after a gap beside a `.` of a
- * name, the `.` or the backquote is part of the name. The printer leaves the
- * U+2028 and U+2029 of these gaps out, and the join judgment has to know it,
- * so both ask `printsSeparatorGapAsSpaces`, which asks here. A layout that
- * leaves the characters of other gaps out this way adds them here.
+ * name, the `.` or the backquote is part of the name, and before the marks of
+ * `findSpacedSeparatorGaps`, no version that counts draws the character. The
+ * printer leaves the U+2028 and U+2029 of these gaps out, and the join judgment
+ * has to know it, so both ask `printsSeparatorGapAsSpaces`, which asks here. A
+ * layout that leaves the characters of other gaps out this way adds them here.
  */
 export function findStartsReadAsWords(source: Source): ReadonlySet<number> {
   let starts = startsReadAsWords.get(source)
   if (starts === undefined) {
     const { body } = source.root
-    const gaps =
-      body.type === "ClassDiagram" ? findNameDotGaps(source, body) : []
-    starts = new Set(gaps.map(([, to]) => to))
+    const words: number[] = []
+    if (body.type === "ClassDiagram") {
+      for (const [, to] of findNameDotGaps(source, body)) words.push(to)
+      appendItems(words, findGenericStarts(source, body, body.range[1]))
+      walk(body, (node) => {
+        appendItems(words, findMarkStarts(source, node))
+      })
+    }
+    starts = new Set(words)
     startsReadAsWords.set(source, starts)
   }
   return starts
