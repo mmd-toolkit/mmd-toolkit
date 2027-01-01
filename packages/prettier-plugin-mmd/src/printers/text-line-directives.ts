@@ -248,7 +248,7 @@ function isEditedOut(atoms: readonly Atom[], offset: number): boolean {
 
 /**
  * Whether the layout keeps a line break of the line that stands outside its
- * directives and comments.
+ * directives and comments. One that only whitespace follows splits no text.
  */
 function keepsLineBreakOfLine(
   source: Source,
@@ -256,9 +256,11 @@ function keepsLineBreakOfLine(
   keepsBreak: (offset: number) => boolean,
 ): boolean {
   const trivia = findTriviaBetween(source, from, to)
+  let stop = to
+  while (stop > from && isWhitespace(source.text[stop - 1])) stop--
   for (
     let at = source.text.indexOf("\n", from);
-    at !== -1 && at < to;
+    at !== -1 && at < stop;
     at = source.text.indexOf("\n", at + 1)
   ) {
     const item = trivia[findFirstIndex(trivia, ({ range }) => range[1] > at)]

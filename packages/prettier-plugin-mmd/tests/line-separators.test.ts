@@ -47640,7 +47640,7 @@ describe("style semicolons", () => {
     [
       "treeview title: a form feed between a directive and a comment after a U+2028",
       "treeView-beta\ntitle \u2028 %%{x}%%\f%% c\n\u00a0\n  a\n",
-      "treeView-beta\n  title\n%%{x}%%%% c\n\n  a\n",
+      "treeView-beta\n  title\n  %%{x}%%%% c\n\n  a\n",
     ],
     [
       "pie title: two separators before a comment that ends in a semicolon",
@@ -58010,12 +58010,12 @@ describe("a U+2028 or U+2029 beside a line break after a directive", () => {
     [
       "a gantt accTitle, a `%%` value after a directive and a U+2028 line",
       "gantt\naccTitle: %%{x}%%\n\u2028%%%%{y}%%\n",
-      "gantt\n  accTitle: %%{x}%%%% %%{y}%%\n",
+      "gantt\n  accTitle: %%{x}%% %% %%{y}%%\n",
     ],
     [
       "a sequence diagram accDescr, a `%%` value after a directive and a U+2028 line",
       "sequenceDiagram\naccDescr: %%{x}%%\n\u2028%%%%{y}%%\n",
-      "sequenceDiagram\n  accDescr: %%{x}%%%% %%{y}%%\n",
+      "sequenceDiagram\n  accDescr: %%{x}%% %% %%{y}%%\n",
     ],
     [
       "a gantt accTitle, the separator after a directive on the value line",

@@ -9162,9 +9162,9 @@ the title] [test: the Db of a Gantt chart, a user journey, a timeline, a
 sequence diagram, a Venn diagram, and a C4 diagram changes when the lines after
 a title with a U+2028 and a comment region are indented]
 
-ディレクティブとコメントの間に空白があるときは、何もなし、空行、
-コメント行が続いてテキストが終わるとき（第 1 行、第 3 行、第 11 行）、Gantt、
-user journey、timeline、sequence、Venn は、
+ディレクティブとコメントの間に空白があるときは、何もなし、空行、コメント行、
+空白だけの行が続いてテキストが終わるとき（第 1 行、第 3 行、第 6 行、
+第 11 行）、Gantt、user journey、timeline、sequence、Venn は、
 同じ行の何かの後ろにあるコメントの前の空白とタブを空白 1
 つにする[規則 1](./printed-form.ja.md#1-記号の横の空白)に従ってその間を空白 1
 つにし、C4 は空白を残します。

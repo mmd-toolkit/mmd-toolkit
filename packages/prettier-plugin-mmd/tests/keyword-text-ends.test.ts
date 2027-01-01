@@ -5981,7 +5981,9 @@ describe.each(
       async ({ written }) => {
         await expectKept(
           `${header}\ntitle ${written}\n`,
-          `${printedHeader}\n  title ${header === "C4Context" && written.includes("%%{") ? written : withoutSpacesAndTabsAtTheEnd(written)}\n`,
+          // A Venn title has one space before a directive that follows its
+          // text, where the text ends after the title line.
+          `${printedHeader}\n  title ${header === "C4Context" && written.includes("%%{") ? written : withoutSpacesAndTabsAtTheEnd(written).replace("T  %%{x}%%", "T %%{x}%%")}\n`,
         )
       },
     )
