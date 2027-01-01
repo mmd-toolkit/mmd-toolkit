@@ -20204,8 +20204,9 @@ class 図で、テキストに `direction TB` があるブロックがその例�
 [fixture: class/direction-lines/block-after-a-directive-at-line-end-kept]
 
 block、C4、class、ER、Gantt、journey、quadrant、requirement、sequence、state、
-timeline、XY chart の図では、本体の `{` と `}` に接しない隙間で、
-ディレクティブの後の、行の規則が無視する `;` が改行を残すのは、
+timeline、XY chart の図では、
+本体と `accDescr` ブロックの `{` と `}` に接しない隙間で、ディレクティブの後の、
+行の規則が無視する `;` が改行を残すのは、
 その位置が空白でも改行が残る場合だけです。
 requirement 図の `class r "style:#x" %%{x}%%;`、改行、`,c` は、
 `class r "style:#x"%%{x}%%;, c` と印字します。
@@ -20216,8 +20217,8 @@ ER 図の `style A x:#y, %%{x}%%;`、空行、`:a` は、
 `style A x:#y, %%{x}%%;:a` と印字します。
 flowchart、swimlane、agentflow、eventmodeling の図では、
 そのような `;` の後の改行を残します。
-本体の波括弧に接しない所では、`;` が行を終えるディレクティブより手前にある所も、
-改行を残します。
+これらの波括弧に接しない所では、
+`;` が行を終えるディレクティブより手前にある所も、改行を残します。
 
 [fixture:
 xychart/multi-line-statements/category-comma-after-a-directive-and-a-semicolon-joined]
@@ -20241,6 +20242,8 @@ timeline/multi-line-statements/acctitle-colon-after-a-directive-and-a-semicolon-
 er/multi-line-statements/style-break-and-an-empty-line-after-a-directive-and-a-semicolon-joined]
 [fixture:
 state/multi-line-statements/brace-after-a-directive-and-a-semicolon-kept]
+[fixture:
+sequence/multi-line-statements/description-block-after-a-directive-and-a-semicolon-kept]
 [fixture:
 er/multi-line-statements/closing-brace-after-a-directive-and-a-semicolon-kept]
 [fixture:

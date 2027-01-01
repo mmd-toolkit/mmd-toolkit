@@ -6477,9 +6477,10 @@ export function findLineFeedAfterDirective(
 
 /**
  * Whether the gap from `from` to `to` follows or precedes, directives and `;`
- * aside, a `{` or a `}` that is not of a shape, whose braces enclose a label.
+ * aside, a `{` or a `}` of a body or of a description block: one that is not of
+ * a shape, whose braces enclose a label.
  */
-function standsBesideBodyBrace(
+function standsBesideEnclosingBrace(
   source: Source,
   from: number,
   to: number,
@@ -6515,7 +6516,7 @@ const holdsLineTails = new Set<string>([
 /**
  * The first line feed of a gap where only closed directives stand and a `;`
  * that the line rule ignores follows them before that line feed, in the
- * diagrams in `holdsLineTails`, and not beside the `{` or the `}` of a body.
+ * diagrams in `holdsLineTails`, and not beside an enclosing brace.
  * The layouts of these diagrams hold the rest of such a line with the unit
  * before it where its line break stays, and the break alone would then be
  * joined, so the gap is joined whole, as on one line (docs/compatibility.md,
@@ -6528,7 +6529,7 @@ export function findLineFeedAfterIgnoredSemicolon(
 ): number | undefined {
   if (
     !holdsLineTails.has(source.root.body.type) ||
-    standsBesideBodyBrace(source, from, to)
+    standsBesideEnclosingBrace(source, from, to)
   )
     return undefined
   const trivia = findTriviaBetween(source, from, to)
@@ -6674,10 +6675,10 @@ export function isInGapJoinedAfterDirective(
     }
   }
   // Every whitespace character is walked over, and every `;` before it that the
-  // line rule ignores, so that the gap is judged whole; beside the `{` or the
-  // `}` of a body such a `;` ends the gap.
+  // line rule ignores, so that the gap is judged whole; beside an enclosing
+  // brace such a `;` ends the gap.
   let from = findGapStart(source, offset, start, true)
-  if (standsBesideBodyBrace(source, from, to))
+  if (standsBesideEnclosingBrace(source, from, to))
     from = findGapStart(source, offset, start, false)
   return (
     from > start &&
