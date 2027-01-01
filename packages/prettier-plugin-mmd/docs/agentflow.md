@@ -740,12 +740,14 @@ since it rejects a space there (see
 that form. The documentation of mermaid.js writes the `@{` of a data block
 touching the id or title before it
 ([`create["create_issue"]@{ ... }`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/docs/syntax/agentflow.md#L290)).
-A name that holds a directive is kept as written, as above. A `%%` that touches
-the name is part of it and no comment, so the `@{` touches that name as well:
-`connector C%% c  @{ a: 1 }` is printed `connector C%% c@{ a: 1 }`.
+A name that holds a directive is printed before the `@{` as before the `[`, as
+above. A `%%` that touches the name is part of it and no comment, so the `@{`
+touches that name as well: `connector C%% c  @{ a: 1 }` is printed
+`connector C%% c@{ a: 1 }`.
 
 [fixture: names-and-headings/heading-data-touches-name] [fixture:
-names-and-headings/heading-percent-text-trailing-dropped] [test: agentflow:
+names-and-headings/heading-percent-text-trailing-dropped] [fixture:
+names-and-headings/name-heading-directive-name-before-data] [test: agentflow:
 U+2029 between a connector name and its data block]
 
 A `;` that the line rule ignores right before the title or the data block of a

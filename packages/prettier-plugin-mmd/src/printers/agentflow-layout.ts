@@ -63,6 +63,7 @@ import type { ItemRun } from "./gap.ts"
 import {
   endsEntityName,
   findCommentAfter,
+  holdsIgnoredSemicolon,
   isBeforeHeadingSuffix,
   isDroppedSemicolon,
   isIgnoredByLineRule,
@@ -629,18 +630,6 @@ export function findHeadingNameStart(
     else break
   }
   return start
-}
-
-/** Whether an ignored `;` stands from `start` up to `end`. */
-function holdsIgnoredSemicolon(
-  source: Source,
-  start: number,
-  end: number,
-): boolean {
-  for (let offset = start; offset < end; offset++) {
-    if (source.ignoredSemicolons.has(offset)) return true
-  }
-  return false
 }
 
 /** Where the title or the first data block of a heading starts. */
