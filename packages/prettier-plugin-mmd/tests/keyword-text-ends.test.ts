@@ -922,12 +922,12 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
   {
     name: "U+2028 before a directive that starts a title and text after it",
     written: "\u2028%%{x}%% T",
-    printed: {},
+    printed: { quadrant: "%%{x}%% T" },
   },
   {
     name: "U+2029 before a directive that starts a title and text after it",
     written: "\u2029%%{x}%% T",
-    printed: {},
+    printed: { quadrant: "%%{x}%% T" },
   },
   {
     name: "a form feed at the start of a title",
