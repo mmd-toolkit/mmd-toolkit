@@ -2081,6 +2081,14 @@ tokens on both sides of it are one token where they touch: the gap after it
 keeps whether it holds whitespace, and `/*style:#x*/;title` stays as it is,
 since `/*style:#x*/ title` is rejected.
 
+A U+2028 or U+2029 between two parts on one line stays too where a space in its
+place would change which `;` the line rule ignores: in `tf 01 evt style`, a
+U+2028, and `":#x;"` the rule ignores none, and with a space it would ignore the
+`;`, which is a part of the data.
+
+[test: eventmodeling: U+2028 between a name and its data on one line stays]
+[test: eventmodeling: U+2029 inside a qualified name on one line stays]
+
 [fixture: semicolons/stretch-kept-rest-formatted] [fixture:
 semicolons/ignored-semicolon-touches-next-atom] [fixture:
 semicolons/no-stretch-formatted] [fixture:

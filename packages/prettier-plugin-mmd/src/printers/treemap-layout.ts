@@ -10,6 +10,7 @@ import type {
   TreemapSection,
 } from "@mmd-toolkit/ast"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
+import { holdsLineRuleSeparatorOnOneLine } from "./atoms.ts"
 import {
   commonValueTextEnd,
   layoutCommonDescription,
@@ -661,10 +662,11 @@ export function layoutTreemapStatement(
         // In a `classDef`, a gap with directives joins only the line feed
         // after them (docs/treemap.md, Style gaps).
         if (
-          findTriviaBetween(source, previous.end, atom.start).length === 0 ||
-          (statement.type === "TreemapClassDefStatement" &&
-            findLineFeedAfterDirective(source, previous.end, atom.start) !==
-              undefined)
+          !holdsLineRuleSeparatorOnOneLine(source, previous.end, atom.start) &&
+          (findTriviaBetween(source, previous.end, atom.start).length === 0 ||
+            (statement.type === "TreemapClassDefStatement" &&
+              findLineFeedAfterDirective(source, previous.end, atom.start) !==
+                undefined))
         )
           joinedBefore.add(atom.start)
       }

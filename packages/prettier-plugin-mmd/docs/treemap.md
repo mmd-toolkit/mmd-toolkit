@@ -587,6 +587,12 @@ treemap/style-gaps/class-def-line-break-entity-blank-line-kept] [fixture:
 treemap/style-gaps/class-def-line-break-dropped-semicolon-joined] [fixture:
 treemap/style-gaps/directive-at-line-end-dropped-semicolon-joined]
 
+A U+2028 or U+2029 in a gap of one line stays too where a space in its place
+would change which `;` the line rule ignores: in `classDef style`, a U+2028, and
+`fill:#x;` the rule ignores none.
+
+[test: treemap: U+2028 between a class name and its style on one line stays]
+
 Whether the joined line ignores the `;` is judged on the line as printed, with
 the space that the printer adds after a `:`. `classDef`, a line break, and
 `zz fill:#f00,color:blue ; classDef yy color:red` is printed

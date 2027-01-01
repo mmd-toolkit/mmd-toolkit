@@ -2187,6 +2187,14 @@ tf %%{wrap}%% 01 evt Alpha %%{wrap}%% ->> %%{wrap}%% 02
 `;` の後の隙間は空白の有無を保ち、`/*style:#x*/;title` は書かれたまま残します。
 `/*style:#x*/ title` は拒否されるためです。
 
+行の中の 2 つの部分の間にある U+2028 か U+2029 も、
+空白に替えると行の規則が無視する `;` が変わる場合は残します。
+`tf 01 evt style`、U+2028、`":#x;"` では規則はどれも無視せず、
+空白にするとデータの一部である `;` を無視します。
+
+[test: eventmodeling: U+2028 between a name and its data on one line stays]
+[test: eventmodeling: U+2029 inside a qualified name on one line stays]
+
 [fixture: semicolons/stretch-kept-rest-formatted]
 [fixture: semicolons/ignored-semicolon-touches-next-atom]
 [fixture: semicolons/no-stretch-formatted]

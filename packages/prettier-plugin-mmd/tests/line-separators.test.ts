@@ -60860,9 +60860,9 @@ describe("a U+2028 outside a string on the line that a join would make", () => {
       'erDiagram\n  A["classDef:#q;"] B["style:#y;"] accDescr %%{x}%%: z\n',
     ],
     [
-      "eventmodeling: U+2028 in a gap that joining would take out keeps the lines",
+      "eventmodeling: U+2028 in a gap of one line stays where other lines are joined",
       'eventmodeling\ntf\n01 evt style\u2028":#x;"\n',
-      'eventmodeling\ntf\n  01 evt style\u2028":#x;"\n',
+      'eventmodeling\ntf 01 evt style\u2028":#x;"\n',
     ],
     [
       "usecase: U+2028 that stays before the closer of a stereotype keeps the lines",
@@ -60878,6 +60878,21 @@ describe("a U+2028 outside a string on the line that a join would make", () => {
       "er: U+2028 that ends a `~` word before a joined block keeps the lines",
       'erDiagram\nX["style:#a"] {\n} "p;" Y { Vec~z~\u2028a "style:#b;~" }\n',
       'erDiagram\n  X["style:#a"] {\n  } "p;" Y { Vec~z~\u2028a "style:#b;~"\n  }\n',
+    ],
+    [
+      "eventmodeling: U+2028 between a name and its data on one line stays",
+      'eventmodeling\ntf 01 evt style\u2028":#x;"\n',
+      'eventmodeling\ntf 01 evt style\u2028":#x;"\n',
+    ],
+    [
+      "eventmodeling: U+2029 inside a qualified name on one line stays",
+      'eventmodeling\ntf 01 evt style.\u2029A ":#x;"\n',
+      'eventmodeling\ntf 01 evt style.\u2029A ":#x;"\n',
+    ],
+    [
+      "treemap: U+2028 between a class name and its style on one line stays",
+      "treemap-beta\nclassDef style\u2028fill:#x;\n",
+      "treemap\n  classDef style\u2028fill:#x;\n",
     ],
   ])("%s", async (_name, input, expected) => {
     await expectKept(input, expected)

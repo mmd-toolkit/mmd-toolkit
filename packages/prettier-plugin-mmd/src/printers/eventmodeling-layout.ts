@@ -21,7 +21,10 @@ import type {
 import type { MermaidAst } from "../parser.ts"
 import { readOnce, readOnceEach } from "./collections.ts"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
-import { findDroppedSeparators } from "./atoms.ts"
+import {
+  findDroppedSeparators,
+  holdsLineRuleSeparatorOnOneLine,
+} from "./atoms.ts"
 import type { HiddenOpenBlockLayout } from "./flat-hidden-diagram.ts"
 import {
   isFollowedByDirectivesOnly,
@@ -554,7 +557,10 @@ function layoutComponents(
         !source.text.slice(previous.end, atom.start).includes("\n")
       )
         writtenGapsBefore.add(atom.start)
-      if (!titleBoundary) {
+      if (
+        !titleBoundary &&
+        !holdsLineRuleSeparatorOnOneLine(source, previous.end, atom.start)
+      ) {
         if (findTriviaBetween(source, previous.end, atom.start).length === 0)
           plainGaps.add(atom.start)
         else if (
