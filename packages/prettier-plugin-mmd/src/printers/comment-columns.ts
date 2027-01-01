@@ -8,7 +8,7 @@ import {
   skipBlanksAndRemoved,
 } from "./source.ts"
 
-/** A line that holds only comments and directives, in a statement over lines. */
+/** A line of a statement that holds only comments and directives. */
 export interface CommentLine {
   /** Where the line starts. */
   readonly start: number
