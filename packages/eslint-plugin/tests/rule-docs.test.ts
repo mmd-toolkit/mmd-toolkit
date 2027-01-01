@@ -1,7 +1,6 @@
 /** Checks the authoring requirements enforced by the rule-document command. */
 import {
   existsSync,
-  mkdirSync,
   mkdtempSync,
   readdirSync,
   readFileSync,
@@ -9,7 +8,7 @@ import {
   writeFileSync,
 } from "node:fs"
 import { tmpdir } from "node:os"
-import { dirname, join } from "node:path"
+import { join } from "node:path"
 import { afterEach, beforeEach, describe, expect, it } from "vitest"
 import { rules } from "../src/rules/index.ts"
 import {
@@ -293,26 +292,26 @@ describe("the examples of a rule document", () => {
 })
 
 describe("rule example directives", () => {
+  /** The rule whose documents the tests change. */
+  const name = "flowchart-no-undef"
   let directory: string
 
+  // Only the documents that the tests change are copied: a copy of every rule
+  // document before each test takes longer than a hook may run.
   beforeEach(() => {
     directory = mkdtempSync(join(tmpdir(), "mmd-rule-docs-"))
-    for (const name of Object.keys(rules)) {
-      for (const language of ["en", "ja"] as const) {
-        const path = ruleDocumentPath(`${directory}/`, name, language)
-        mkdirSync(dirname(path), { recursive: true })
-        writeFileSync(
-          path,
-          readFileSync(ruleDocumentPath(RULE_DOCS_DIR, name, language)),
-        )
-      }
+    for (const language of ["en", "ja"] as const) {
+      writeFileSync(
+        ruleDocumentPath(`${directory}/`, name, language),
+        readFileSync(ruleDocumentPath(RULE_DOCS_DIR, name, language)),
+      )
     }
   })
 
   afterEach(() => rmSync(directory, { recursive: true, force: true }))
 
   it("accepts the canonical examples in both languages", () => {
-    expect(mismatches(`${directory}/`)).toEqual([])
+    expect(mismatches()).toEqual([])
   })
 
   it("reports a rule that has no test file", () => {
@@ -329,11 +328,7 @@ describe("rule example directives", () => {
   it.each(["en", "ja"] as const)(
     "rejects a missing directive in the last correct %s example too",
     (language) => {
-      const path = ruleDocumentPath(
-        `${directory}/`,
-        "flowchart-no-undef",
-        language,
-      )
+      const path = ruleDocumentPath(`${directory}/`, name, language)
       const document = readFileSync(path, "utf8")
       const directive = "%% eslint @mmd-toolkit/flowchart-no-undef: error\n"
       const start = document.lastIndexOf(directive)
@@ -363,11 +358,7 @@ describe("rule example directives", () => {
   )(
     "rejects a %s example with a %s directive",
     (language, _kind, replacement) => {
-      const path = ruleDocumentPath(
-        `${directory}/`,
-        "flowchart-no-undef",
-        language,
-      )
+      const path = ruleDocumentPath(`${directory}/`, name, language)
       const document = readFileSync(path, "utf8").replace(
         "%% eslint @mmd-toolkit/flowchart-no-undef: error\n",
         replacement,
@@ -387,6 +378,8 @@ function rowOf(index: string | undefined, link: string): string {
 
 describe("a rule without a Japanese document", () => {
   const name = "flowchart-no-undef"
+  /** The rules that are rendered; only their documents are copied. */
+  const names = [name, "flowchart-no-redefined-vertex", "no-unclosed-directive"]
   let directory: string
 
   beforeEach(() => {
@@ -398,7 +391,7 @@ describe("a rule without a Japanese document", () => {
           `${RULE_DOCS_DIR}index${language === "en" ? ".md" : ".ja.md"}`,
         ),
       )
-      for (const ruleName of Object.keys(rules)) {
+      for (const ruleName of names) {
         if (language === "ja" && ruleName === name) continue
         const path = ruleDocumentPath(`${directory}/`, ruleName, language)
         writeFileSync(
@@ -412,11 +405,7 @@ describe("a rule without a Japanese document", () => {
   afterEach(() => rmSync(directory, { recursive: true, force: true }))
 
   it("has no generated Japanese document, and its row of the Japanese index links to the English one with the English description", async () => {
-    const documents = await renderDocuments(`${directory}/`, [
-      name,
-      "flowchart-no-redefined-vertex",
-      "no-unclosed-directive",
-    ])
+    const documents = await renderDocuments(`${directory}/`, names)
     expect([...documents.keys()]).not.toContain(
       ruleDocumentPath(`${directory}/`, name, "ja"),
     )

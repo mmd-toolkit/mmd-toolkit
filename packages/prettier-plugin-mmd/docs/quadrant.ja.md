@@ -138,6 +138,8 @@ mermaid.js の行の規則が読む `;` がある行では、文を動かしま�
 文はまとめてヘッダーの下に移ります。
 ヘッダーの語には規則が読むものがないためです。
 最初の文の前のディレクティブも一緒に移り、ヘッダーの後の空白は除きます。
+ヘッダーの下に移る説明ブロックの波かっこは、本文に `;` があっても、
+ヘッダーの下に書かれたブロックと同じ所に置きます。
 ヘッダーと最初の文の間に `;` があるときは、文はヘッダーの行に残ります。
 `;` は書かれたまま残るので、文を移すと `;` が行の先頭に来るためです。
 行の末尾にある、規則が無視する `;` は落とします。
@@ -156,6 +158,10 @@ mermaid.js の行の規則が読む `;` がある行では、文を動かしま�
 [fixture: statements-one-per-line/line-rule-line-goes-below-the-header]
 [fixture: statements-one-per-line/directive-before-a-line-rule-line-goes-below-the-header]
 [fixture: statements-one-per-line/description-block-before-a-line-rule-line-goes-below-the-header]
+[fixture: statements-one-per-line/header-line-description-block-semicolon-moved]
+[fixture: statements-one-per-line/header-line-description-block-after-a-directive-moved]
+[fixture: statements-one-per-line/header-line-description-block-before-an-ignored-semicolon-moved]
+[fixture: statements-one-per-line/header-line-description-block-style-semicolon-moved]
 [fixture: statements-one-per-line/semicolon-before-a-line-rule-line-stays-on-the-header-line]
 [fixture: statements-one-per-line/classdef-semicolon-ignored-by-the-line-rule-dropped]
 [fixture: statements-one-per-line/protected-keyword-gap]
@@ -1472,6 +1478,14 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: directives/directive-inside-a-coordinate]
 [fixture: directives/directive-over-several-lines]
 [fixture: directives/directive-and-comment-on-a-line]
+
+ヘッダーの行に残る `title` や説明ブロックと、
+その前のディレクティブの間の空白とタブは、空白 1 つで印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+ディレクティブの前の空白と同じく後の空白も保つためです。
+
+[fixture: directives/before-header-line-description-block-spaced]
+[fixture: directives/before-header-line-title-spaced]
 
 元は同じ行にあった単位を別の行へ分けるときは、
 間のディレクティブを次の単位に付けます。

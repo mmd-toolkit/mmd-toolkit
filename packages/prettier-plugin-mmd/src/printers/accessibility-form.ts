@@ -53,7 +53,10 @@ import {
   findMemberEffect,
   readsAsEmptyStatement,
 } from "./graph-kept-lines.ts"
-import { changesMemberLists } from "./flowchart-clusters.ts"
+import {
+  changesMemberLists,
+  drawsSemicolonMembers,
+} from "./flowchart-clusters.ts"
 import { addsCynefinSpaceBefore } from "./cynefin-layout.ts"
 import type { Source } from "./source.ts"
 import {
@@ -949,13 +952,17 @@ const findEmptyStatementsInBlocks = readOnce((diagram) => {
 })
 
 /**
- * Whether the `;` at `range` is an empty statement of a block, which the
- * printer prints as a statement on a line of its own, so that it stays no `;`
- * on the line of the description block: an empty statement of the body of the
- * diagram is dropped, and the `;` stays with the line.
+ * Whether the `;` at `range` is an empty statement of a block that the printer
+ * prints as a statement on a line of its own, where a `;` member draws, so that
+ * it stays no `;` on the line of the description block. Elsewhere, as in the
+ * body of the diagram, the empty statement is dropped, and the `;` stays with
+ * the line.
  */
 export function isEmptyStatementInBlock(source: Source, range: Range): boolean {
-  return findEmptyStatementsInBlocks(source.root.body).has(String(range))
+  return (
+    findEmptyStatementsInBlocks(source.root.body).has(String(range)) &&
+    drawsSemicolonMembers(source)
+  )
 }
 
 /**

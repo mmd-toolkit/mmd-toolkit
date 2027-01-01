@@ -48,7 +48,10 @@ export function c4BoundaryOpening(
   )
 }
 
-/** A closing brace stays on a joined line, one space after what precedes it. */
+/**
+ * A closing brace that stays on a joined line has the one space before it that
+ * it has in the other diagram types (docs/c4.md, Boundary bodies).
+ */
 export function c4StatementLines(
   source: Source,
   indents: boolean,
@@ -432,7 +435,39 @@ export function c4KeptGapEnd(
     const standalone = tokens.every((token) => token.type === "Directive")
     return !standalone || !isCommentLine(source.text, source.root, comment)
   })
-  return takesBreak ? keptEnd : undefined
+  return takesBreak && !holdsCommentLines(source, start, keptEnd)
+    ? keptEnd
+    : undefined
+}
+
+/**
+ * Whether the lines after the line of `start`, up to `keptEnd`, hold a comment
+ * line and, beside comments and directives, whitespace alone. mermaid.js
+ * removes a comment line whole with its indentation, so it is indented as any
+ * comment line (docs/c4.md, Comments).
+ */
+function holdsCommentLines(
+  source: Source,
+  start: number,
+  keptEnd: number,
+): boolean {
+  const lineBreak = source.text.indexOf("\n", start)
+  if (lineBreak === -1 || lineBreak >= keptEnd) return false
+  let position = lineBreak
+  let comments = false
+  while (position < keptEnd) {
+    const trivia = findTriviaAt(source, position)
+    if (trivia === undefined) {
+      if (!isWhitespace(source.text[position])) return false
+      position++
+      continue
+    }
+    comments ||=
+      trivia.type === "Comment" &&
+      isCommentLine(source.text, source.root, trivia)
+    position = trivia.range[1]
+  }
+  return comments
 }
 
 /**
