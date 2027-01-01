@@ -5851,9 +5851,10 @@ on its line, the printer asks one question for both the printing of the `;` and
 the whitespace between the `:` and the `#`, which it keeps as touching or as one
 space. Where a `;` separates statements (a flowchart, a sequence diagram, a
 quadrant chart, an XY chart), the ignored `;` at the end of the line is dropped,
-and the whitespace of the line before it is formatted as usual. Where it does
-not, a line-ending `;` of `classDef` or `style` is also dropped in class, state,
-ER, requirement, block, Venn and usecase diagrams when the line rule ignores it;
+except one after a comment (see [Comments](./sequence.md#comments)), and the
+whitespace of the line before it is formatted as usual. Where it does not, a
+line-ending `;` of `classDef` or `style` is also dropped in class, state, ER,
+requirement, block, Venn and usecase diagrams when the line rule ignores it;
 style spacing then follows the ordinary rules. Other semicolons keep their
 protected lines and gaps.
 
@@ -11136,9 +11137,9 @@ These stay as written:
   before: a text that a declared `white-space` reaches (see the item of this
   list on `<` and `white-space`). With `"themeCSS": "* { white-space: pre }"` in
   a directive, `title a  b;  c` of a pie chart and `A ->> B: a  style:#x;  b`
-  are not changed, `title a  style:#b;` of a pie chart, a sequence diagram, or a
-  user journey loses only the `;`, and the `title` of a radar chart, which no
-  declaration reaches, is printed `title a style:#b`.
+  are not changed, `title a  style:#b;` of a pie chart loses only the `;`, that
+  of a sequence diagram or a user journey is not changed, and the `title` of a
+  radar chart, which no declaration reaches, is printed `title a style:#b`.
 
   [fixture: flowchart/accessibility-lines/value-with-semicolon-runs-collapsed]
   [fixture:
@@ -20719,11 +20720,11 @@ er/statements-one-per-line/ignored-semicolon-after-an-accdescr-block-kept]
 An ignored `;` at the end of a `title`, `accTitle:`, or `accDescr:` line, or
 after the `}` of an `accDescr` block whose text stands on the line of that `}`,
 is left out in every diagram type, where the line rule matches within that
-statement and only spaces, tabs, and closed directives follow the `;`:
-`title style:#x;` is printed `title style:#x`, also in a sequence diagram, where
-the `#` starts a comment before the `;`. It ends no statement and is no part of
-the text, and mermaid.js removes it before it reads the line, so it is dropped
-as the other `;` that end a statement are
+statement, no comment stands between the statement and the `;`, and only spaces,
+tabs, and closed directives follow the `;`: a pie `title style:#x;` is printed
+`title style:#x`. It ends no statement and is no part of the text, and
+mermaid.js removes it before it reads the line, so it is dropped as the other
+`;` that end a statement are
 ([Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)).
 The other whitespace that such a line loses at its end, such as a no-break
 space, counts as a space does; a `title` of a sequence diagram, a timeline, a
@@ -20742,31 +20743,41 @@ flowchart is printed `style A fill: red` and, on the next line,
 [fixture:
 flowchart/statements-one-per-line/style-before-accessibility-title-split-semicolon-dropped]
 
-After the `}` of an `accDescr` block, a `;` at the end of a `#` comment stays,
-since it is written as a character of the comment. This holds whether the line
-rule finds its `style` in the statement or only in the comment:
-`accDescr {a} # style:#;` and `accDescr {style:#x} # c;` of a sequence diagram
-are printed with it. The same holds in a user journey, a state diagram, a
-requirement diagram, and a timeline.
+A `;` after a `#` comment stays (see [Comments](./sequence.md#comments)):
+`title style:#x;` of a sequence diagram or a user journey, and
+`accDescr {a} # style:#;` and `accDescr {style:#x} # c;` of a sequence diagram,
+are printed with it. The same holds after the `}` of a block in a user journey,
+a state diagram, a requirement diagram, a timeline, a treeView diagram, and a
+PEG grammar of a railroad diagram. It holds whether the line rule finds its
+`style` in the statement or only in the comment, and where whitespace, a
+directive, a comment line, or an empty line follows the `;`.
 
-[fixture: sequence/comments/block-hash-comment-semicolon-kept] [fixture:
-sequence/comments/block-over-lines-hash-comment-semicolon-kept] [fixture:
-sequence/comments/block-styled-text-hash-comment-semicolon-kept] [fixture:
-sequence/comments/empty-block-hash-comment-semicolon-kept] [fixture:
+[fixture: sequence/comments/title-ignored-semicolon-after-hash-kept] [fixture:
+journey/titles-and-sections/title-ignored-semicolon-after-hash-blanks] [fixture:
+sequence/comments/block-hash-comment-semicolon-kept] [fixture:
+sequence/comments/block-hash-comment-semicolon-before-blank-kept] [fixture:
+sequence/comments/block-hash-comment-semicolon-before-comment-line-kept]
+[fixture: sequence/comments/block-hash-comment-semicolon-before-empty-line-kept]
+[fixture: sequence/comments/block-over-lines-hash-comment-semicolon-kept]
+[fixture: sequence/comments/block-styled-text-hash-comment-semicolon-kept]
+[fixture: sequence/comments/empty-block-hash-comment-semicolon-kept] [fixture:
 sequence/comments/block-hash-comment-semicolon-at-end-of-text-kept] [fixture:
 sequence/comments/block-hash-comment-semicolon-before-directive-kept] [fixture:
 sequence/comments/block-directive-before-hash-comment-semicolon-kept] [fixture:
 journey/accessibility-statements/block-hash-comment-semicolon-kept] [fixture:
 state/comments/block-hash-comment-semicolon-kept] [fixture:
 requirement/comments/block-hash-comment-semicolon-kept] [fixture:
-timeline/comments/block-hash-comment-semicolon-kept] [test: sequence keeps the
+timeline/comments/block-hash-comment-semicolon-kept] [fixture:
+railroad/comments/peg-block-hash-comment-semicolon-kept] [fixture:
+treeview/comments/block-hash-comment-semicolon-kept] [test: sequence keeps the
 semicolon of a hash comment after a block before U+2028]
 
-With directives after the `;`, the line is printed as it is without the `;`: a
-pie `title style:#x;%%{x}%%` is printed `title style:#x %%{x}%%`. A comment that
-a C4 or a use case diagram prints on the next line, in place of a U+2028 or a
-U+2029 after the `;`, does not keep it: `accTitle: a style:#x;`, U+2028, and
-`%% c` is printed `accTitle: a style:#x` and, on the next line, `%% c`.
+Where the `;` is left out, directives after it do not change that, and the line
+is printed as it is without the `;`: a pie `title style:#x;%%{x}%%` is printed
+`title style:#x %%{x}%%`. A comment that a C4 or a use case diagram prints on
+the next line, in place of a U+2028 or a U+2029 after the `;`, does not keep it:
+`accTitle: a style:#x;`, U+2028, and `%% c` is printed `accTitle: a style:#x`
+and, on the next line, `%% c`.
 
 [test: c4: ls-comment-after-acc-title-with-ignored-semicolon] [test: c4:
 ls-comment-after-acc-title-with-ignored-semicolon-and-no-break-space] [test: c4:
@@ -20835,7 +20846,6 @@ radar/accessibility-lines/acctitle-selected-semicolon-dropped] [fixture:
 radar/accessibility-lines/accdescr-selected-semicolon-dropped] [fixture:
 radar/semicolons/title-single-ignored-semicolon-dropped] [fixture:
 radar/title/ignored-semicolon-after-a-brace-of-the-text-dropped] [fixture:
-sequence/comments/title-ignored-semicolon-after-hash-dropped] [fixture:
 er/accessibility-statements/block-trailing-ignored-semicolon] [fixture:
 radar/semicolons/title-two-semicolons-after-runs] [fixture:
 radar/semicolons/ignored-semicolon-after-style-of-earlier-statement-kept]
@@ -20904,23 +20914,25 @@ holds that `;` inside the text of a statement where whitespace follows it, and
 after the text where nothing does, and the rules that trim the end of a text and
 print a run of spaces and tabs inside it as one space would decide differently
 in the two cases. The text is therefore decided as it is without what follows
-the `;`: a title `style fill:#f00 ;` followed by a space is printed
+the `;`: a pie title `style fill:#f00 ;` followed by a space is printed
 `style fill:#f00`, as it is without the space, and not with the space at the
 first formatting and without it at the second; a pie title
 `a   b style:#x  ;  %%{x}%%` followed by two spaces at the end of its line is
 printed `a b style:#x %%{x}%%`: the run inside the text is one space, and the
 `;`, the spaces before it, and those at the end of the line are left out. A
 directive after the `;` that holds a line break is no exception: the title of a
-timeline, Gantt, or user journey diagram `a   b style:#x  ; %%{x`, a line break,
-and `}%%`, followed by two spaces, is printed `a b style:#x %%{x`, a line break,
-and `}%%`, as it is with nothing after the directive. The line of an ishikawa
-diagram is a node and no title, so the `;` is printed there:
-`a b style:#x; %%{x`, a line break, and `}%%`. This holds for the texts that the
-formatter trims at their end: those of a timeline, journey, treeView, radar, use
-case, cynefin, info, pie, gitGraph, packet, architecture, treemap, and ishikawa
-diagram, the title and the accessibility lines of a Gantt chart, and the title
-of a Venn diagram. A Gantt title and a timeline title for which the frontmatter
-or the directives of the diagram declare
+timeline or Gantt diagram `a   b style:#x  ; %%{x`, a line break, and `}%%`,
+followed by two spaces, is printed `a b style:#x %%{x`, a line break, and `}%%`,
+as it is with nothing after the directive. In the title of a user journey
+diagram, where the `;` stays after the `#` comment, it is printed
+`a b style:#x; %%{x`, a line break, and `}%%`. The line of an ishikawa diagram
+is a node and no title, so the `;` is printed there: `a b style:#x; %%{x`, a
+line break, and `}%%`. This holds for the texts that the formatter trims at
+their end: those of a timeline, journey, treeView, radar, use case, cynefin,
+info, pie, gitGraph, packet, architecture, treemap, and ishikawa diagram, the
+title and the accessibility lines of a Gantt chart, and the title of a Venn
+diagram. A Gantt title and a timeline title for which the frontmatter or the
+directives of the diagram declare
 [`white-space`](#runs-of-whitespace-in-a-text-that-are-drawn-the-same) are no
 text that the formatter trims at its end: the spaces and tabs before the `;` and
 after it stay as written, also where a directive follows the `;`, since the
@@ -20958,16 +20970,17 @@ no-break space is printed `title a b style:#x ;` followed by it in a timeline.
 The `title` of a user journey keeps the character too, and a `#` starts a
 comment there, so the spaces before the `;` stay: the same line is printed
 `title a b style:#x  ;` followed by it. In the title of a user journey, where
-spaces and tabs, directives, or a comment follow the `;`, the line is printed as
-the other titles are: `title a   b style:#x  ;` is printed `title a b style:#x`,
-`title a   b style:#x  ;  %%{x}%%` is printed `title a b style:#x %%{x}%%`,
+spaces and tabs, directives, or a comment follow the `;`, the `;` stands after
+the `#` comment and stays, and the rest of the line is printed as in the other
+titles: `title a   b style:#x  ;` is printed `title a b style:#x;`,
+`title a   b style:#x  ;  %%{x}%%` is printed `title a b style:#x; %%{x}%%`,
 `title a   b style:#x  ;  %% c` is printed `title a b style:#x; %% c`,
 `title a   b style:#x  ;%% c` is printed `title a b style:#x;%% c`,
 `title a   b style:#x  ;  %%{init: {"a": "b;c"}}%%` is printed
-`title a b style:#x %%{init: {"a": "b;c"}}%%`,
+`title a b style:#x; %%{init: {"a": "b;c"}}%%`,
 `title a   b style:#x  ;%%{x}%%%%{y}%%` is printed
-`title a b style:#x%%{x}%%%%{y}%%`, with the directives touching the text as
-they touch the `;`, `title a   b style:#x  %%{x}%%  ;` is printed
+`title a b style:#x;%%{x}%%%%{y}%%`, with the directives touching the `;` as
+they do in the other titles, `title a   b style:#x  %%{x}%%  ;` is printed
 `title a b style:#x %%{x}%%;`, and `title a   b %%{x}%% c style:#x  ;` is
 printed `title a   b %%{x}%% c style:#x;`. The whitespace at the end of a Gantt
 section name is part of the name that mermaid.js compares with the names of the
@@ -22237,8 +22250,8 @@ The line rule of mermaid.js (the specification's
 applies to a line of the text as a whole, whatever statement holds the trigger
 and whatever statement holds the `;`: `accDescr {style:#x} accTitle:;` is a line
 whose `;` is ignored because of the `style:#x` of the description block. A `;`
-that ends its line is dropped, as one that separates statements is, a form
-decided under
+that ends its line and follows no comment is dropped, as one that separates
+statements is, a form decided under
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)). But
 where the statement that holds it goes on after the line with a value of its
