@@ -897,6 +897,7 @@ statements-one-per-line/empty-description-before-has-own-property-on-semicolon-l
 
 ほかの `;` で残る行では、ブロックの前後で改行すると、
 ブロックの後の `;` がブロックの行の末尾に残ることがあります。
+その `;` のすぐ次がディレクティブでなく、
 どの subgraph にもノードにも `;` という id がなければ、
 その `;` はそこで落ちるので、ブロックを行に残しません。
 そのような図の subgraph の中の `E accDescr {};C[style:#x;];D[y;]` は、

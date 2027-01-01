@@ -908,9 +908,10 @@ statements-one-per-line/empty-description-before-has-own-property-on-semicolon-l
 member, in a flowchart]
 
 On a line that stays for another `;`, a break around the block can leave the `;`
-after it at the end of the line of the block. It is dropped there where no
-subgraph and no node has the id `;`, so it keeps no block: in a subgraph of such
-a diagram, `E accDescr {};C[style:#x;];D[y;]` is printed on three lines.
+after it at the end of the line of the block. Unless a directive comes next
+after that `;`, it is dropped there where no subgraph and no node has the id
+`;`, so it keeps no block: in a subgraph of such a diagram,
+`E accDescr {};C[style:#x;];D[y;]` is printed on three lines.
 
 [fixture:
 statements-one-per-line/empty-description-before-semicolon-on-semicolon-line-split]
