@@ -51,6 +51,8 @@ import {
   isIgnoredOnPrintedLineEndingAt,
 } from "./kept-lines.ts"
 import {
+  type DescriptionBlockStatement,
+  findAccDescrBlockClosing,
   isLineBreak,
   printWithEdits,
   type TextEdit,
@@ -64,6 +66,7 @@ import {
   joinLines,
   lineBreakBetween,
   printAsWritten,
+  printWrittenLines,
   printRunAsWritten,
   printTextGap,
   withLineStart,
@@ -88,10 +91,10 @@ import {
 } from "./source.ts"
 import { trimBlanksEnd } from "./padded-text.ts"
 import { writtenWithRespellings } from "./spelling.ts"
+import { findTimelineHeaderLineStatements } from "./timeline-header-line.ts"
 import { isTextLine } from "./text-runs.ts"
 
 const { indent } = builders
-const { replaceEndOfLine } = utils
 
 /**
  * What the printing of a block needs of a statement: where it lies in the
@@ -2040,10 +2043,10 @@ export function printBlock<Statement extends Positioned>(
       let written = ""
       let position = stretch.start
       for (const statement of covered) {
-        for (const replacement of rules.writtenReplacements?.(
-          statement,
-          stretch.start,
-        ) ?? []) {
+        for (const replacement of [
+          ...(rules.writtenReplacements?.(statement, stretch.start) ?? []),
+          ...findDroppedDescriptionLineEnd(source, statement),
+        ]) {
           const [start, end] = replacement.range
           if (
             start < printedStartOf(statement) ||
@@ -2115,7 +2118,7 @@ export function printBlock<Statement extends Positioned>(
       }
       if (written.trimEnd() !== written) spacedWrittenEnd = stretch.end
       return {
-        doc: replaceEndOfLine(written),
+        doc: printWrittenLines(source, stretch.start, stretch.end, written),
         blankBefore: false,
         endsWithWhitespace: endsWithSpaceOrTab(written),
         endsAtTitleWord:
@@ -2769,6 +2772,53 @@ export function printBlock<Statement extends Positioned>(
     endExtraIndentation: extra,
     ...(openBlockFrom === undefined ? {} : { openBlockFrom }),
   }
+}
+
+/**
+ * The whitespace at the end of the last line of text of a description block
+ * that a comment line joins lines of, where only whitespace follows up to a `}`
+ * on a line of its own. Such a block is printed as written, and this is left
+ * out as at the end of the last line of every other block, apart from the
+ * U+2028 and U+2029 in it (docs/compatibility.md, Whitespace at the end of a
+ * line of a description block). A flowchart keeps the whole block, and so does
+ * a timeline with a direction for a block that starts on the header line or on
+ * the line where such a block ends.
+ */
+export function findDroppedDescriptionLineEnd(
+  source: Source,
+  statement: Positioned,
+): readonly { readonly range: Range; readonly text: string }[] {
+  if (
+    !("type" in statement) ||
+    typeof statement.type !== "string" ||
+    !statement.type.endsWith("AccDescrBlockStatement") ||
+    source.root.body.type === "FlowchartDiagram" ||
+    !holdsJoiningRegion(source, ...statement.range) ||
+    findTimelineHeaderLineStatements(source).some(
+      ({ range }) => range[0] === statement.range[0],
+    )
+  )
+    return []
+  const block = statement as DescriptionBlockStatement
+  const closing = findAccDescrBlockClosing(source, {
+    range: block.range,
+    value: block.value,
+    closed: block.closed ?? true,
+  })
+  if (closing === null) return []
+  let textEnd = closing
+  while (textEnd > block.range[0] && isWhitespace(source.text[textEnd - 1]))
+    textEnd--
+  let lineEnd = textEnd
+  while (lineEnd < closing && source.text[lineEnd] !== "\n") lineEnd++
+  if (lineEnd === closing) return []
+  let start = lineEnd
+  while (start > textEnd && isWhitespace(source.text[start - 1])) start--
+  const written = source.text.slice(start, lineEnd)
+  const separators = [...written].filter(isLineSeparator).join("")
+  return written === separators
+    ? []
+    : [{ range: [start, lineEnd], text: separators }]
 }
 
 /** Whether a statement is a description block that no `}` closes. */

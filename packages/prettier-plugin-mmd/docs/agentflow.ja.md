@@ -783,15 +783,24 @@ mermaid.js は行を読む前にこの `;` を取り除くので、
 `A["style:#x"];connector c ; [T]` は、
 規則が `connector` の前の `;` を無視するようになるので、
 `A["style:#x"];connector c;[T]` と印字します。
-同じ行で `;` より前か、`;` とタイトルの間にディレクティブがあるときと、
-同じ行で `;` より後に U+2028 か U+2029 があるときも残します。
+同じ行で `;` より前にディレクティブがあるときも残し、`;` は前のものに、
+タイトルとデータブロックは `;` に付けます。
+`connector style:#x %%{a}%% ; [T]` は `connector style:#x %%{a}%%;[T]`
+と印字します。
+`;` とタイトルの間にディレクティブがあるときと、
+同じ行で `;` より後に U+2028 か U+2029 があるときは、
+`;` を前後の空白とともに残します。
 `flow` の本体の文にある `;` は、その見出しのものではありません。
 
 [fixture: names-and-headings/title-after-ignored-semicolon-after-separator-kept]
 [fixture:
 names-and-headings/title-after-ignored-semicolon-before-directive-kept]
 [fixture:
-names-and-headings/title-after-ignored-semicolon-after-directive-kept]
+names-and-headings/title-after-ignored-semicolon-after-directive-kept] [fixture:
+names-and-headings/title-after-spaced-ignored-semicolon-after-directive]
+[fixture: names-and-headings/title-after-spaced-ignored-semicolon-after-a-quoted-name]
+[fixture: names-and-headings/title-after-touching-ignored-semicolon-after-a-quoted-name]
+[fixture: semicolons/ignored-after-a-directive-of-a-name]
 [fixture: names-and-headings/title-after-ignored-semicolon-in-a-flow-body]
 [test: agentflow: U+2028 between an ignored `;` and the title of a connector]
 [test: agentflow: U+2028 before the title of a flow after an ignored `;`]
@@ -2862,10 +2871,22 @@ flow や `global` の `;` を要素として残します。
 行の規則は、
 agentflow が受け付ける行の途中の `%%` コメントのテキストを読みますが、
 ディレクティブは読みません。
-`A[style:]-->B %% #x;` は矢印を詰めたままで、
+`E[style:]-->F[f]%% #x;` は矢印を詰めたままで、
 `C[style:]-->D %%{init:{"x":"#;"}}%%` はほかの行と同じく空白を入れて印字します。
+コメントの前に空白があれば、
+その空白がすでに文の `:` とコメントの中の `#` を離しているので、
+`A[style:]-->B %% #x;` もほかの行と同じく空白を入れて印字します。
+閉じていないディレクティブがその空白を取る行と、
+`connector style:end %%#x;` のように整形ツールが空白を残さない行も同じです。
+そのような `#` のために規則が無視できる `;` はコメントの中のもので、
+mermaid.js はそれを読みません。
 
 [fixture: semicolons/line-rule-comment-read]
+[fixture: semicolons/line-rule-comment-after-tab-read]
+[fixture: semicolons/line-rule-comment-in-label-read]
+[fixture: semicolons/line-rule-comment-at-the-start-of-the-text]
+[fixture: semicolons/line-rule-comment-after-open-directive-read]
+[fixture: semicolons/line-rule-comment-after-connector-end-read]
 
 文が同じ行に残るとき、
 U+2028 と U+2029 には
@@ -5249,9 +5270,13 @@ mermaid.js はどちらの形のタイトルも同じテキストとして読み
 `flow "C" %% note` と `flow "C"%% note` は `flow C %% note` と印字します。
 
 [fixture: quotes/names-without-quotes] [fixture: quotes/names-that-need-quotes]
+[fixture: quotes/names-with-letters-and-keyword-units]
+[fixture: quotes/names-with-runs-without-quotes]
+[fixture: quotes/link-labels-starting-with-underscore]
 [fixture: quotes/connector-titles-in-quotes]
 [fixture: quotes/connector-titles-as-written]
 [fixture: quotes/names-and-titles-before-a-comment]
+[fixture: quotes/name-before-an-empty-comment]
 [fixture: quotes/name-touching-comment]
 [fixture: quotes/title-equals-after-tag-kept]
 

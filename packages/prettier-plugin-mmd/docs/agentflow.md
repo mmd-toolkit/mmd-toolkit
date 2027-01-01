@@ -736,17 +736,27 @@ The `;` stays against the name where the line rule would ignore another `;` of
 the line without it, and the whitespace before the title is trimmed through it:
 `A["style:#x"];connector c ; [T]` is printed `A["style:#x"];connector c;[T]`,
 since the rule would ignore the `;` before `connector`. It also stays where a
-directive stands before it on its line or between it and the title, or where a
-U+2028 or a U+2029 follows it on its line. A `;` in a statement of the body of a
-`flow` is not one of its heading.
+directive stands before it on its line, and then it touches what stands before
+it, and the title or the data block touches it:
+`connector style:#x %%{a}%% ; [T]` is printed `connector style:#x %%{a}%%;[T]`.
+Where a directive stands between it and the title, or a U+2028 or a U+2029
+follows it on its line, it stays with the whitespace around it. A `;` in a
+statement of the body of a `flow` is not one of its heading.
 
 [fixture: names-and-headings/title-after-ignored-semicolon-after-separator-kept]
 [fixture:
 names-and-headings/title-after-ignored-semicolon-before-directive-kept]
 [fixture: names-and-headings/title-after-ignored-semicolon-after-directive-kept]
-[fixture: names-and-headings/title-after-ignored-semicolon-in-a-flow-body]
-[test: agentflow: U+2028 between an ignored `;` and the title of a connector]
-[test: agentflow: U+2028 before the title of a flow after an ignored `;`] [test:
+[fixture:
+names-and-headings/title-after-spaced-ignored-semicolon-after-directive]
+[fixture:
+names-and-headings/title-after-spaced-ignored-semicolon-after-a-quoted-name]
+[fixture:
+names-and-headings/title-after-touching-ignored-semicolon-after-a-quoted-name]
+[fixture: semicolons/ignored-after-a-directive-of-a-name] [fixture:
+names-and-headings/title-after-ignored-semicolon-in-a-flow-body] [test:
+agentflow: U+2028 between an ignored `;` and the title of a connector] [test:
+agentflow: U+2028 before the title of a flow after an ignored `;`] [test:
 agentflow: U+2028 within the title of a flow after an ignored `;`]
 
 The whitespace at the end of an ordinary single-part name that has neither a
@@ -2653,10 +2663,21 @@ directive after a space ends the statement (see
 click-statements/erased-click-in-flow-with-trailing-whitespace-then-semicolon-line-then-statement]
 
 The line rule reads the text of a `%%` comment in the middle of a line, which an
-agentflow accepts, but not a directive: `A[style:]-->B %% #x;` keeps its arrow
+agentflow accepts, but not a directive: `E[style:]-->F[f]%% #x;` keeps its arrow
 tight, while `C[style:]-->D %%{init:{"x":"#;"}}%%` is spaced as any other line.
+Where whitespace stands before the comment, it already parts a `:` of the
+statement from a `#` of the comment, so `A[style:]-->B %% #x;` is spaced as any
+other line too. So is a line where an unclosed directive takes that whitespace,
+or where the printer does not keep it, as in `connector style:end %%#x;`: the
+`;` that the rule can then ignore for such a `#` is one of the comment, which
+mermaid.js does not read.
 
-[fixture: semicolons/line-rule-comment-read]
+[fixture: semicolons/line-rule-comment-read] [fixture:
+semicolons/line-rule-comment-after-tab-read] [fixture:
+semicolons/line-rule-comment-in-label-read] [fixture:
+semicolons/line-rule-comment-at-the-start-of-the-text] [fixture:
+semicolons/line-rule-comment-after-open-directive-read] [fixture:
+semicolons/line-rule-comment-after-connector-end-read]
 
 On a line whose statements stay together, a U+2028 or U+2029 follows the
 [flowchart rule](./flowchart.md#semicolons). Within a statement, it stays if the
@@ -4918,10 +4939,13 @@ comment and mermaid.js reads the same name: `flow "C" %% note` and
 `flow "C"%% note` are printed `flow C %% note`.
 
 [fixture: quotes/names-without-quotes] [fixture: quotes/names-that-need-quotes]
-[fixture: quotes/connector-titles-in-quotes] [fixture:
-quotes/connector-titles-as-written] [fixture:
-quotes/names-and-titles-before-a-comment] [fixture:
-quotes/name-touching-comment] [fixture: quotes/title-equals-after-tag-kept]
+[fixture: quotes/names-with-letters-and-keyword-units] [fixture:
+quotes/names-with-runs-without-quotes] [fixture:
+quotes/link-labels-starting-with-underscore] [fixture:
+quotes/connector-titles-in-quotes] [fixture: quotes/connector-titles-as-written]
+[fixture: quotes/names-and-titles-before-a-comment] [fixture:
+quotes/name-before-an-empty-comment] [fixture: quotes/name-touching-comment]
+[fixture: quotes/title-equals-after-tag-kept]
 
 The title of a flow and the label of a shape are printed in quotes in the same
 way, as the examples write the 17 titles and the 47 labels, none without quotes:
