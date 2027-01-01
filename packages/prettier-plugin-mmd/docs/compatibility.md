@@ -6029,7 +6029,9 @@ spaces-on-a-joined-line-of-a-header-line-block-without-a-direction-left-out]
 spaces-on-a-joined-line-of-a-header-line-block-kept] [test: accessibility
 blocks: c4 semicolon-block-joined-to-the-brace-kept] [test: accessibility
 blocks: flowchart spaces-on-a-line-joined-to-the-brace-kept] [test:
-accessibility blocks: swimlane spaces-on-a-line-joined-to-the-brace-kept]
+accessibility blocks: swimlane spaces-on-a-line-joined-to-the-brace-kept] [test:
+accessibility blocks: treeview spaces-on-a-joined-line-left-out] [test:
+accessibility blocks: treeview other-whitespace-on-a-joined-line-left-out]
 
 Where the Db of the pinned version holds the whitespace (the second column of
 the table: mermaid.js removes the whitespace at the ends of the whole text, and
