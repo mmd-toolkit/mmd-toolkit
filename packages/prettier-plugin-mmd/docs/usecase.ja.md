@@ -1977,6 +1977,9 @@ mermaid.js は行からディレクティブをすべて取り除き、
 テキストの前に、そこに何が書かれていても、空白を 1 つ印字します。
 `accTitle:%%{x}%%T` と `accTitle:%%{x}%% T` は `accTitle: %%{x}%% T`、
 `accTitle:%%{x}%%%%{y}%% T` は `accTitle: %%{x}%% %%{y}%% T` と印字します。
+テキストの最初の `;` と、`{` が続かない `%%` はテキストの文字なので、
+同じように空白を取ります。
+`accTitle:%%{x}%%%% c` は `accTitle: %%{x}%% %% c` と印字します。
 空白 1 つは[規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形で、
 Prettier は、ブロックコメントが 2 つのものの間にあれば、
 その両側に空白を置きます（`x = a/* c */+b` は `x = a /* c */ + b;`
@@ -1994,6 +1997,12 @@ direction-and-accessibility/acctitle-directive-touching-colon-space-before-text]
 direction-and-accessibility/acctitle-directive-touching-colon-and-text]
 [fixture:
 direction-and-accessibility/accdescr-directive-touching-colon-space-before-text]
+[fixture:
+direction-and-accessibility/acctitle-directive-touching-colon-and-percent-text]
+[fixture:
+direction-and-accessibility/acctitle-directive-touching-colon-and-semicolon-text]
+[fixture:
+direction-and-accessibility/acctitle-directives-apart-touching-colon-and-percent-text]
 [fixture: direction-and-accessibility/acctitle-two-directives-touching-colon]
 [fixture: direction-and-accessibility/acctitle-directives-apart-touching-colon]
 [fixture:
@@ -2034,7 +2043,6 @@ line of a use case diagram]
 
 | 行にあるもの                                                                                                | 印字                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                            | 例                                                                                                                                                 |
 | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------- |
-| ディレクティブの後のテキストの最初の文字が、`;` か、`{` が続かない `%%` で、次の 3 行のどれにも当たらない   | その前に空白を足しません。`:` に接するディレクティブとそれの間にあるのが空白だけで、U+2028 も U+2029 もないときは、その空白を取り除きます。それらから離れたディレクティブの後では、書かれたものが残り、空白とタブの連なりは空白 1 つになります。                                                                                                                                                                                                                                                                                                                                | `accTitle:%%{x}%% %% c` は `accTitle: %%{x}%%%% c` と印字する                                                                                      |
 | `:` に接するものから離れたディレクティブの後の、空白とタブ以外の空白文字で、後にテキストがある              | その空白文字は残り、その後には空白を足しません。                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                | `accTitle: %%{x}%% %%{y}%%`、U+00A0、`T` は書かれたまま残る                                                                                        |
 | `:` に接するディレクティブの後の空白にある U+2028 か U+2029 で、後にテキストがあり、コメント行はない        | その空白は残ります。ただし、`:` に接するディレクティブのうち最後のものに接する空白とタブは空白 1 つにし、なければ足しません。その後には空白を足しません。                                                                                                                                                                                                                                                                                                                                                                                                                       | `accTitle: %%{x}%%`、U+2028、`%%{y}%%T` は書かれたまま残る                                                                                         |
 | U+2028 か U+2029 の後の、空白、改行、ディレクティブだけを挟んだコメント行で、コメント行の後にテキストがある | コメント行の前にある最後のその区切りから、テキストまでは書かれたまま残ります（[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行) を参照）。`:` の後には空白を 1 つ印字します。ただし、`:` と最初のディレクティブかコメントの間に改行があるときは、その空白が残ります。`:` に接するディレクティブとその最後の区切りの間にあるのが、U+2028 や U+2029 を含まない空白だけで、区切りとコメントの間に改行がないときは、その空白を取り除きます。そうでないとき、`:` に接するディレクティブとその区切りの間の空白は、上の行と同じに印字します。 | `accTitle:%%{x}%%`、空白、U+2028、`%% c`、改行、`T` は、`accTitle: %%{x}%%`、U+2028、`%% c`、改行、`T` と印字する                                  |
@@ -2042,12 +2050,6 @@ line of a use case diagram]
 | ディレクティブと空白だけ                                                                                    | `:` の後と 2 つのディレクティブの間の空白は空白 1 つにし、最後のディレクティブの後の空白は取り除きます。接しているディレクティブは接したままで、最初のものは `:` に接したままです。ただし、いずれか 2 つのディレクティブの間と、最後のディレクティブの後の両方に空白があるときは、`:` の後と、`:` に接するディレクティブの間に、空白を 1 つ印字します。                                                                                                                                                                                                                         | `accTitle:%%{x}%% %%{y}%%` は書かれたまま残り、後に空白があると `accTitle: %%{x}%% %%{y}%%` と印字する                                             |
 | 閉じていないディレクティブ                                                                                  | 引数の後の空白はディレクティブの一部です。そのため、同じ行で後にテキストがあるときは、その空白は書かれたまま残り、空白 1 つにはしません。次の行をつなぐときは、行にほかに何があっても、この行の印字は [閉じていないディレクティブがつなぐ行](./compatibility.ja.md#閉じていないディレクティブがつなぐ行) のとおりです。                                                                                                                                                                                                                                                         | `accTitle:%%{wrap foo`、空白 2 つ、`T` は `accTitle: %%{wrap foo`、空白 2 つ、`T` と印字する。`accTitle:%%{wrap foo`、改行、`T` は書かれたまま残る |
 
-[fixture:
-direction-and-accessibility/acctitle-directive-touching-colon-and-percent-text]
-[fixture:
-direction-and-accessibility/acctitle-directive-touching-colon-and-semicolon-text]
-[fixture:
-direction-and-accessibility/acctitle-directives-apart-touching-colon-and-percent-text]
 [fixture: direction-and-accessibility/acctitle-directive-unclosed-argument-space-kept]
 [test: a no-break space before a percent text after a directive that touches the
 colon of an accTitle line of a use case diagram] [test: a no-break space before

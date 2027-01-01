@@ -957,9 +957,10 @@ subgraph の中の `;` と、
 [fixture: statements-one-per-line/direction-before-semicolon-of-verbatim-line]
 
 `A-->click;style A fill:red;` の後の `B:[%%{init: {}}%% %%#z];D` では、
-ラベルの先頭の `%%` をディレクティブに付けて印字します。
-`:` が `#` に届かず、`;` が引き続き `D` の前で文を区切るよう、
-空白はディレクティブの前に置きます。
+ラベルの先頭の `%%` は、英字と同じように、
+ディレクティブの後に空白 1 つを取ります。
+この空白があるので、`:` は `#` に届かず、
+`;` は引き続き `D` の前で文を区切ります。
 
 [fixture: statements-one-per-line/directive-before-percent-label]
 

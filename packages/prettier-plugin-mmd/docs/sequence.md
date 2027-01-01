@@ -1500,6 +1500,12 @@ mermaid.js that counts rejects a line of `title` alone (see
 
 [fixture: title/title-blank-kept]
 
+So does the space after a directive that no text follows: in `title %%{x}%% ;`
+the `;` is dropped and the space stays, since every version of mermaid.js that
+counts rejects `title %%{x}%%`.
+
+[fixture: title/semicolon-after-leading-directive-space]
+
 A directive between the keyword and the one whitespace character after it stays
 against the keyword: `title%%{init: {}}%% U` and `title:%%{init: {}}%% V` are
 not changed. A directive after that character is part of the text, and the

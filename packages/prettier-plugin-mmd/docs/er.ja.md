@@ -4174,12 +4174,21 @@ semicolons-at-the-end-of-a-style-statement/touching-directive-and-comment-line-b
 [fixture:
 semicolons-at-the-end-of-a-style-statement/directive-then-whitespace-before-unit]
 
-そのディレクティブのうち最後のものに、`;` の手前で、
-ノーブレークスペースや U+2028 のような、
-空白とタブと改行以外の空白が接するときは、`;` とスタイルを書かれたまま残します。
+そのディレクティブのうち最後のものの後にある、
+ノーブレークスペースのようなほかの空白は、
+最後のスタイルに接するときと同じく残します。
+`;` は、その間の空白とタブと一緒に削除します。
 
-[test: ER: keeps a no-break space after a directive and the `;` of a style]
+[test: ER: keeps a no-break space after a directive before the dropped `;` of a style]
+[test: ER: keeps a no-break space after two directives before the dropped `;` of a classDef]
+[test: ER: drops a blank after a no-break space after a directive with the `;`]
+
+そのディレクティブのうち最後のものと、
+同じ行の `;` の間に U+2028 か U+2029 があるときは、
+`;` とスタイルを書かれたまま残します。
+
 [test: ER: keeps U+2028 after a directive and the `;` of a style on the same line]
+[test: ER: keeps U+2029 after a no-break space after a directive and the `;` of a style]
 
 削除する `;` が後の行にある場合、
 そのディレクティブのうち最後のものから `;` までの空白と改行は、

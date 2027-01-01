@@ -3181,9 +3181,28 @@ function styleSemicolonsOf(source: Source): StyleSemicolons {
     if (
       findDirectiveEndingAt(source, before) === undefined ||
       (dropsAfterDirectives &&
-        directivesTouch(source, style.range[1], last.range[0]))
+        directivesTouch(source, endOfStyleText(style), last.range[0]))
     )
       terminators.add(last.range[0])
+  }
+
+  /**
+   * The end of the text of `style` before the directives and the whitespace
+   * that end its range, such as a no-break space after a directive. A U+2028
+   * or a U+2029 is not skipped.
+   */
+  function endOfStyleText(style: Node): number {
+    let end = style.range[1]
+    for (;;) {
+      while (
+        isWhitespace(source.text[end - 1]) &&
+        !isLineSeparator(source.text[end - 1])
+      )
+        end--
+      const directive = findDirectiveEndingAt(source, end)
+      if (directive === undefined) return end
+      end = directive.range[0]
+    }
   }
 
   for (const node of findNodes(source.root.body, (candidate) =>
