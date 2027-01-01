@@ -21802,11 +21802,15 @@ U+2028, and `;C   -->   D` keep their spaces. A sequence diagram formats the
 statements of such a line, and the gap that holds the character stays as written
 where a space in its place would change which `;` the rule ignores. At the end
 of a line the character is left out with the `;` beside it (see
-[Line separators](./sequence.md#line-separators)).
+[Line separators](./sequence.md#line-separators)). A Venn diagram prints the
+statements of such a line as those of any other line: `set   A[style:#x];` and
+`set   B["a`, U+2028, `b"]` on one line become two lines (see
+[Statements one per line](./venn.md#statements-one-per-line)).
 
 [test: a state line with a line separator after an ignored semicolon stays as
 written] [corpus fixture:
-sequence/ignored-semicolon-then-separator-line-1902f8c5]
+sequence/ignored-semicolon-then-separator-line-1902f8c5] [test: a venn line with
+a line separator after an ignored semicolon goes to lines of its own]
 
 In an ER diagram, an entity on such a line that holds an attribute block over
 several lines is printed as a block, and the whitespace between the units of the

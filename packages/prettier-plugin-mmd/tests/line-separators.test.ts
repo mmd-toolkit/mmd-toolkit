@@ -60857,3 +60857,14 @@ it("a state line with a line separator after an ignored semicolon stays as writt
     "stateDiagram-v2\n  A   -->   B: style:#x;\u2028;C   -->   D\n",
   )
 })
+
+/**
+ * A Venn diagram splits a line whose ignored `;` stands before a line separator
+ * (docs/compatibility.md, A line that a `;` ends).
+ */
+it("a venn line with a line separator after an ignored semicolon goes to lines of its own", async () => {
+  await expectKept(
+    'venn-beta\nset   A[style:#x]; set   B["a\u2028b"]\n',
+    'venn-beta\n  set A["style:#x"];\n  set B["a\u2028b"]\n',
+  )
+})

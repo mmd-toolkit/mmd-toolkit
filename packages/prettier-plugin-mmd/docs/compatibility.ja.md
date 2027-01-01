@@ -21838,9 +21838,15 @@ sequence 図は、そのような行の文を整形します。
 書かれたまま残します。
 行の終わりでは、その文字を隣の `;` と一緒に外します。
 詳しくは[行区切り](./sequence.ja.md#行区切り)を参照してください。
+Venn 図は、そのような行の文を、ほかの行の文と同じに印字します。
+1 行にある `set   A[style:#x];` と `set   B["a`、U+2028、`b"]` は、
+2 行になります。
+詳しくは [Statements one per line](./venn.ja.md#statements-one-per-line)
+を参照してください。
 
 [test: a state line with a line separator after an ignored semicolon stays as written]
 [corpus fixture: sequence/ignored-semicolon-then-separator-line-1902f8c5]
+[test: a venn line with a line separator after an ignored semicolon goes to lines of its own]
 
 ER 図では、そのような行にある、複数行の属性ブロックを持つ実体は、
 ブロックとして印字し、行の単位の間の空白は通常どおり整形します。
