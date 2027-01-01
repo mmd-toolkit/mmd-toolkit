@@ -49,6 +49,7 @@ import {
 } from "./statement-rules.ts"
 import { findWrittenWhitespaceEnd } from "./gap.ts"
 import type { Source } from "./source.ts"
+import { trimBlanksEnd } from "./padded-text.ts"
 import { findRespellings } from "./spelling.ts"
 import { gapAfterMark } from "./tag-attributes.ts"
 import {
@@ -571,8 +572,14 @@ export function findStyleStatementEnd(
   // `normalizeStyleList`).
   const directiveFollows =
     findTriviaBetween(source, last.range[1], tail).length > 0
+  // A form feed keeps a value from being empty, so the spaces and tabs after
+  // the last one are left out, as at the end of other statements.
+  const blankValueEnd =
+    source.text.charAt(tail) === "\f"
+      ? tail + trimBlanksEnd(source.text.slice(tail, written)).length
+      : written
   if (hasBlankStrokeValue(read)) {
-    return directiveFollows ? tail : written
+    return directiveFollows ? tail : blankValueEnd
   }
   // A form feed is a blank value too, and stays as written where nothing else
   // on the line would keep the value from being empty.
@@ -588,7 +595,7 @@ export function findStyleStatementEnd(
       isCssWhitespace,
     )
     if (findTriviaBetween(source, tail, blankEnd + 1).length === 0) {
-      return written
+      return blankValueEnd
     }
   }
   if (

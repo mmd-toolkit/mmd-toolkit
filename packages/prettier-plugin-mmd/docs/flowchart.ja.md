@@ -8738,12 +8738,19 @@ Prettier は CSS の `a { fill: red\u00a0%% c; }`
 [fixture: style-trailing-whitespace/link-style-blank-stroke-value-escaped-colon-at-end-kept]
 [fixture: style-trailing-whitespace/link-style-blank-stroke-value-after-colon-at-end-kept]
 
-そのような `stroke:` のすぐ後ろの改ページ文字も空白だけの値で、
-書かれたまま残します。
+そのような `stroke:` のすぐ後ろの改ページ文字も空白だけの値です。
+文の中でその後ろに空白、タブ、改ページ文字しか続かないときは、
+改ページ文字を書かれたまま残します。
 落とすと値が空になり、
-mermaid.js は矢じりの色を後ろの `stroke:` から取るようになります。
+mermaid.js は矢じりの色を後ろの `stroke:` から取るようになります
+（[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)を参照）。
+空白だけの値の最後の改ページ文字より後ろの空白とタブは、
+ほかの文の終わりと同じく落とします。
+改ページ文字の前に空白があるときも同じです。
 
 [test: a form feed after a blank linkStyle stroke before a linkStyle]
+[test: a space and a form feed after a blank linkStyle stroke before a space]
+[test: a form feed after a blank linkStyle stroke before a space, a tab, and a ;]
 [test: a form feed after a blank linkStyle stroke before a space]
 [test: a form feed after a blank linkStyle stroke before a ;]
 [test: a form feed after a blank linkStyle stroke before a statement]

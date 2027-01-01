@@ -481,7 +481,7 @@ describe("the whitespace at the end of a style", () => {
       "a form feed after a blank linkStyle stroke before a space",
       "flowchart LR",
       "\u000c \n",
-      "\u000c \n",
+      "\u000c\n",
     ],
     [
       "a form feed after a blank linkStyle stroke before a ;",
@@ -490,10 +490,22 @@ describe("the whitespace at the end of a style", () => {
       "\u000c\n",
     ],
     [
+      "a form feed after a blank linkStyle stroke before a space, a tab, and a ;",
+      "flowchart LR",
+      "\u000c \t;\n",
+      "\u000c\n",
+    ],
+    [
+      "a space and a form feed after a blank linkStyle stroke before a space",
+      "flowchart LR",
+      " \u000c \n",
+      " \u000c\n",
+    ],
+    [
       "a form feed after a blank linkStyle stroke before a statement",
       "flowchart LR",
       "\u000c accDescr {}\n",
-      "\u000c \n  accDescr {}\n",
+      "\u000c\n  accDescr {}\n",
     ],
     [
       "a form feed after a blank linkStyle stroke in swimlane",
