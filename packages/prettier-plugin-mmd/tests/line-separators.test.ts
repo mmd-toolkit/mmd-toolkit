@@ -60060,6 +60060,33 @@ describe("a line separator on an agentflow line with semicolons", () => {
   })
 })
 
+/**
+ * A `click` and an empty string that a name leaves out, before a line
+ * separator: whether an `end` of a later line moves asks how the name ends,
+ * which asks for no printed `;`.
+ */
+describe("an agentflow name with an erased click before a line separator", () => {
+  it.each([
+    [
+      "moves the `end` of a `global` after a U+2028",
+      'agentflow-beta TB\nconnector style:#x click "";end\u2028classDef:#x z;%%{wrap}%%;\nglobal;end\n',
+      'agentflow-beta TB\n  connector style:#x click "";end\u2028classDef:#x z;%%{wrap}%%;\n  global\n  end\n',
+    ],
+    [
+      "moves the `end` of a `global` after a U+2029",
+      'agentflow-beta TB\nconnector style:#x click "";end\u2029classDef:#x z;%%{wrap}%%;\nglobal;end\n',
+      'agentflow-beta TB\n  connector style:#x click "";end\u2029classDef:#x z;%%{wrap}%%;\n  global\n  end\n',
+    ],
+    [
+      "indents the name inside a `flow` block",
+      'agentflow-beta TB\nflow s\nconnector style:#x click "";end\u2028classDef:#x z;%%{wrap}%%;\nend\n',
+      'agentflow-beta TB\n  flow s\n    connector style:#x click "";end\u2028classDef:#x z;%%{wrap}%%;\n  end\n',
+    ],
+  ])("%s", async (_title, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
 describe("a line separator between two statements of a block line", () => {
   it.each([
     [
