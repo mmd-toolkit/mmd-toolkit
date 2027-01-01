@@ -1960,17 +1960,18 @@ export function endsWithClickFragment(
   return lastWasClick
 }
 
-/** Whether a retained form and the following name text already have an exit. */
+/**
+ * Whether a retained form and the following name text already have an exit:
+ * whitespace that no comment or directive holds. How a `;` there is printed is
+ * not asked, since which closings move decides that, and asks here.
+ */
 function hasExitBefore(source: Source, start: number, end: number): boolean {
   let position = start
   while (position < end) {
-    const next = readGapElement(source, position)
-    if (
-      next.element.kind === "whitespace" ||
-      next.element.kind === "lineTerminator"
-    )
-      return true
-    position = next.end
+    const trivia = findTriviaBetween(source, position, position + 1).at(0)
+    if (trivia !== undefined) position = trivia.range[1]
+    else if (isWhitespace(source.text[position])) return true
+    else position++
   }
   return false
 }
