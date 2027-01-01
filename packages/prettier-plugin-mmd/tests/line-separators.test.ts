@@ -4958,6 +4958,21 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     "erDiagram\n  style A a: 1  %%{init: {}}%%  ,  b: 2,\u2028%% c\n  d:3\n",
   ],
   [
+    "a line break beside a comma stays where joining the lines would make a direction line",
+    "erDiagram\nstyle A a:1  ,  \n      b:direction LR\u2028%% c\nA\n",
+    "erDiagram\n  style A a: 1  ,  \n      b: direction LR\u2028%% c\nA\n",
+  ],
+  [
+    "the same for a class definition, where joining the lines would make a direction line",
+    "erDiagram\nclassDef k a:1  ,  \n      b:direction LR\u2028%% c\nA\n",
+    "erDiagram\n  classDef k a: 1  ,  \n      b: direction LR\u2028%% c\nA\n",
+  ],
+  [
+    "a separator printed as a line break before a comment line leaves the styles as with that line break",
+    "erDiagram\nstyle A fill : #F00, \u2028%% c\n      stroke:#ABC\n",
+    "erDiagram\n  style A fill : #f00, \n    %% c\n    stroke:#abc\n",
+  ],
+  [
     "a style that holds a directive on such a line as written",
     "erDiagram\nstyle A border:1px  %%{init: {}}%%  solid\u2028%% c\nA\n",
     "erDiagram\n  style A border:1px  %%{init: {}}%%  solid\u2028%% c\nA\n",

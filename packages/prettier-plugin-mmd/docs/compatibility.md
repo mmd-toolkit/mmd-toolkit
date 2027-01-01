@@ -25155,12 +25155,13 @@ directives. A line break printed
 [inside an empty description before a boundary body](./c4.md#empty-description-blocks)
 also separates the continuation of the call from the line of `} {` when deciding
 their indentation. In an ER diagram, the styles of a `classDef` or `style`
-statement before the first U+2028 or U+2029 after they start are spaced as on
-any other line (see [Attribute spacing](./er.md#attribute-spacing)). In a pie
-chart, a gitGraph, packet, architecture, radar, use case, cynefin, info,
-treemap, wardley, or railroad diagram, a comment that a U+2028 or a U+2029 puts
-on the line of the `{` of an accessibility description block goes to a line of
-its own, and what follows it is placed as under
+statement before the first U+2028 or U+2029 outside comments and directives
+after they start are spaced as on any other line where that character stays (see
+[Attribute spacing](./er.md#attribute-spacing)). In a pie chart, a gitGraph,
+packet, architecture, radar, use case, cynefin, info, treemap, wardley, or
+railroad diagram, a comment that a U+2028 or a U+2029 puts on the line of the
+`{` of an accessibility description block goes to a line of its own, and what
+follows it is placed as under
 [Description block indentation](#description-block-indentation). It stays on the
 line of the `{` where a statement stands before `accDescr` on that line and the
 line rule ignores a `;` of the line. A comment also goes to its own line on the

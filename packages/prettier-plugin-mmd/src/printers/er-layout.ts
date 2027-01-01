@@ -636,8 +636,8 @@ export function layoutErStatement(
   }
   const kept = findKeptStretches(source, statement)
   // On a line that a comment line joins, the styles are spaced up to the first
-  // U+2028 or U+2029 after they start, and what follows it is printed as
-  // written (docs/er.md, Attribute spacing).
+  // U+2028 or U+2029 outside comments and directives after they start, and what
+  // follows it is printed as written (docs/er.md, Attribute spacing).
   const joinedStylesSeparator =
     statement.type === "ErStyleStatement" ||
     statement.type === "ErClassDefStatement"

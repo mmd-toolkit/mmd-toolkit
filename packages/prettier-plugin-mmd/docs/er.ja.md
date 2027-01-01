@@ -750,8 +750,8 @@ mermaid.js は前後の行を 1 行として読みます。
 色をその文字と接する語にします。
 詳しくは [同じに描かれる色](./compatibility.ja.md#同じに描かれる色)
 を参照してください。
-そうした行の `classDef` と `style` の文では、
-スタイルが始まった後の最初の U+2028 か U+2029 より前を、
+そうした行の `classDef` と `style` の文では、スタイルが始まった後の、
+コメントとディレクティブの外の最初の U+2028 か U+2029 より前を、
 ほかの行と同じに空けます。
 コロン、スタイルの語の間の連なり、2 つのスタイルの間の `,` は、
 [スタイルとクラス](#スタイルとクラス)のとおりです。
@@ -761,14 +761,24 @@ mermaid.js は前後の行を 1 行として読みます。
 `,` の直後のように、文の部品の間にコメント行がある文は、
 ほかの所を書かれたまま印字し、横にディレクティブがある `,` は、
 まわりの空白もそのままです。
+文字までの行をつなぐと方向の行になるところでは、
+そうした `,` の横の改行は残します。
+mermaid.js は、方向の行を文の代わりに読むためです。
 文字より後ろの空白は書かれたままです。
-mermaid.js はコメント行の後の行をスタイルの続きとして読むので、文字は残します。
+mermaid.js はコメント行の後の行をスタイルの続きとして読むので、
+この例では文字は残します。
 文字の後ろに `%% c`、改行、`A` が続くとき、11.7.0、11.17.2、12.0.0、12.3.0 は、
 文字を改行にすると別の図を描き、空白にすると `%%` が行頭でなくなるので、
 テキストを拒否します。
 詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照してください。
+改行にしても同じに読まれるところでは、
+文字は改行として印字し
+([U+2028 または U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行))、
+文はそう書いたものと同じに印字します。
+`style A fill : #F00,`、空白、U+2028、`%% c`、改行、`stroke:#ABC` では、
+`fill` のコロンの横の空白は残ります。
 `:` と文字の間に空白は足しません。
 残る `;` を持つ文、そのスタイルの中にディレクティブがある文、そこで、
 スタイルを始める `,` とその `:` の間に、
@@ -787,6 +797,9 @@ mermaid.js はコメント行の後の行をスタイルの続きとして読む
 [test: a U+2028 in a directive before a comma is none of the text of the styles]
 [test: a no-break space beside a comma in a statement that a comment line cuts is left out]
 [test: a directive beside a comma in a statement that a comment line cuts stays with its whitespace]
+[test: a line break beside a comma stays where joining the lines would make a direction line]
+[test: the same for a class definition, where joining the lines would make a direction line]
+[test: a separator printed as a line break before a comment line leaves the styles as with that line break]
 [test: a style that holds a directive on such a line as written]
 [test: the styles of such a line with a directive between a comma and a colon as written]
 [test: er/attribute-spacing/comment-region-continuation-kept]

@@ -226,8 +226,8 @@ export function printStyleUnitSpacing(source: Source, style: Node): Doc {
 
 /**
  * The edits that space the style at `[start, end)`: its `:` touches the name
- * and has one space after it, and each run of spaces and tabs that
- * `styleRunEdits` lists is one space.
+ * and has one space after it, or none where no value follows, and each run of
+ * spaces and tabs that `styleRunEdits` lists is one space.
  */
 export function styleUnitEdits(
   source: Source,

@@ -5,7 +5,12 @@ import type {
   Range,
 } from "@mmd-toolkit/ast"
 import { findNodes } from "./collections.ts"
-import { holdsJoiningRegion, isDroppedSemicolon } from "./kept-lines.ts"
+import {
+  holdsJoiningRegion,
+  isDroppedSemicolon,
+  joinsIntoUnreadDirectionLine,
+  lineEndOf,
+} from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import {
   findTokenEndingBefore,
@@ -23,12 +28,12 @@ import {
 } from "./statement-rules.ts"
 
 /**
- * The first U+2028 or U+2029 after the styles of a `classDef` or `style`
- * statement of an ER diagram start, where what stands before it is spaced on a
- * line that a comment line after such a character joins, or undefined where the
- * statement stays as it is. The character stays, with what follows it, since
- * mermaid.js reads the next line as more of the style (docs/er.md, Attribute
- * spacing).
+ * The first U+2028 or U+2029 outside comments and directives after the styles
+ * of a `classDef` or `style` statement of an ER diagram start, where what
+ * stands before it is spaced on a line that a comment line after such a
+ * character joins, or undefined where the statement stays as it is. The
+ * character stays, with what follows it, since mermaid.js reads the next line
+ * as more of the style (docs/er.md, Attribute spacing).
  */
 export function findJoinedStylesSeparator(
   source: Source,
@@ -52,8 +57,9 @@ export function findJoinedStylesSeparator(
     else separator++
   }
   if (separator >= end) return undefined
-  // A directive between a `,` and a `:` leaves the styles as written, as on
-  // any line (docs/er.md, Styles and classes).
+  // A directive between the `,` that starts a style and its `:`, with only
+  // spaces, tabs, and removed text around it, leaves the styles as written, as
+  // on any line (docs/er.md, Styles and classes).
   const stylesStart = statement.styles[0].range[0]
   if (
     findTriviaBetween(source, stylesStart, separator).some(
@@ -107,7 +113,8 @@ function stylesBefore(
  * statements that `findJoinedStylesSeparator` finds: inside each style as on
  * any other line, and, for a statement that is printed as written, one space
  * after each `,` between two styles where only whitespace and the `,` stand
- * between them.
+ * between them. A line break beside a `,` stays where joining the lines would
+ * make a direction line (docs/er.md, Attribute spacing).
  */
 export function findErJoinedStyleRespellings(
   source: Source,
@@ -117,6 +124,15 @@ export function findErJoinedStyleRespellings(
     const separator = findJoinedStylesSeparator(source, statement)
     if (separator === undefined) continue
     const styles = stylesBefore(statement, separator)
+    const [start] = statement.range
+    // The same question as the layout asks before it joins the lines.
+    const joinsIntoDirection = joinsIntoUnreadDirectionLine(
+      source,
+      [start, separator],
+      styles,
+      new Set(),
+      lineEndOf(source, start),
+    )
     for (const [index, { range }] of styles.entries()) {
       for (const edit of styleUnitEdits(source, range)) {
         const [editStart, editEnd] = edit.range
@@ -140,6 +156,8 @@ export function findErJoinedStyleRespellings(
         if (source.text[offset] === ",") commas++
         else if (!isWhitespace(source.text[offset])) break
       if (offset < to || commas !== 1) continue
+      if (joinsIntoDirection && source.text.slice(range[1], to).includes("\n"))
+        continue
       const followed = to === next.range[0] || isSpaceOrTab(source.text[to - 1])
       record(range[1], to, followed ? ", " : ",")
     }
