@@ -2694,7 +2694,10 @@ function isFollowedByComment(source: Source, offset: number): boolean {
  * Whether a hidden form follows `offset` on its line, after whitespace and
  * directives only.
  */
-function isFollowedByHiddenForm(source: Source, offset: number): boolean {
+export function isFollowedByHiddenForm(
+  source: Source,
+  offset: number,
+): boolean {
   const lineEnd = lineEndOf(source, offset)
   let position = offset
   for (;;) {

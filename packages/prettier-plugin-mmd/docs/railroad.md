@@ -1776,25 +1776,37 @@ first column reads better than the written indentation, for the reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
 gives.
 
-A block comment before a statement on its line has one space after it, also
-where a directive stands between them or formatting moves the statement to a new
-line: `/*a*/r = terminal("x");` is printed `/*a*/ r = terminal("x");`, and
+A block comment before a statement or a value on its line has one space after
+it, also where a directive stands between them or formatting moves the statement
+to a new line: `/*a*/r = terminal("x");` is printed `/*a*/ r = terminal("x");`,
+`r = /*a*/terminal("x");` is printed `r = /*a*/ terminal("x");`, and
 `/*a*/%%{init: {}}%%r` is printed `/*a*/ %%{init: {}}%%r`.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space, as
-Prettier prints `/*a*/x = 1;` as `/*a*/ x = 1;`.
+Prettier prints `x = /*a*/1;` as `x = /*a*/ 1;`.
 
 [fixture: railroad/comments/before-statement-spaced] [fixture:
-railroad/comments/ebnf-before-statement-spaced]
+railroad/comments/ebnf-before-statement-spaced] [fixture:
+railroad/comments/before-value-spaced] [fixture:
+railroad/comments/ebnf-before-value-spaced]
 
 Where a space there would change which `;` mermaid.js ignores, the comment stays
 touching (see [Semicolons](#semicolons)).
 
-[fixture: railroad/comments/before-statement-line-rule-kept]
+[fixture: railroad/comments/before-statement-line-rule-kept] [fixture:
+railroad/comments/before-value-line-rule-kept]
 
-Where a comment stands between a form such as `%%{!x}%%` and a statement on one
-line, the text from the form to the statement is printed as written.
+A block comment between a form such as `%%{!x}%%` and a statement on one line is
+spaced in the same way: `%%{!x}%%   /*a*/r = terminal("x");` is printed
+`%%{!x}%% /*a*/ r = terminal("x");`.
 
-[fixture: railroad/comments/before-statement-after-form-kept]
+[fixture: railroad/comments/before-statement-after-form-spaced] [fixture:
+railroad/comments/ebnf-before-statement-after-form-spaced]
+
+Where nothing stands between `%%{!x}%%` and the text after it, the whole line is
+a `%%` comment and is printed as written: `%%{!x}%%/*a*/r = terminal("x");`
+holds no rule, and a space after `%%{!x}%%` would make one.
+
+[fixture: railroad/comments/after-form-touching-comment-line-kept]
 
 An inline IR argument comment after `(` touches it where no whitespace was
 written before the comment and a space is printed after it, including when
@@ -1949,7 +1961,7 @@ Output
 ```mmd
 railroad-beta
   r = /*first
- second*/terminal("comment");
+ second*/ terminal("comment");
 ```
 
 Input (escaped): `"railroad-ebnf-beta\nr=(*first\n second*)\"comment\";"`.
@@ -1960,7 +1972,7 @@ Output
 ```mmd
 railroad-ebnf-beta
   r = (*first
- second*)"comment";
+ second*) "comment";
 ```
 
 Input (escaped): `"railroad-abnf-beta\nr=\"comment\"; note\n;"`.

@@ -1739,6 +1739,7 @@ Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
 [型タグ](#type-tags)のバッククォート、
 [データの参照](#data-references)の角括弧の横では、それに接します。
 行で文の前に立つコメントにも、この空白があります。
+コメントの前に `%%{!x}%%` のような形があるときも同じです。
 間にディレクティブがあるときや、整形が文を新しい行に移すときも同じです。
 `/*right*/rf 71` は `/*right*/ rf 71`、
 `/*right*/%%{init: {}}%%rf 71` は `/*right*/ %%{init: {}}%%rf 71` と印字します。
@@ -1757,6 +1758,7 @@ Db も持たないためです（詳しくは
 
 [fixture: eventmodeling/comments/slash-comment-before-frame-kept]
 [fixture: eventmodeling/comments/comment-before-directive]
+[fixture: eventmodeling/comments/comment-after-form-spaced]
 [fixture: eventmodeling/comments/title-touching-comment-spaced]
 [fixture: eventmodeling/comments/frame-title-touching-comment-spaced]
 [fixture: eventmodeling/comments/acctitle-touching-comment-kept]

@@ -313,7 +313,10 @@ export function hiddenBlockRules<Statement extends Node>(
     while (offset < end && isSpaceOrTab(source.text[offset])) offset++
     return (
       offset === end ||
-      (source.text.startsWith("%%", offset) && source.text[offset + 2] !== "{")
+      (source.text.startsWith("%%", offset) &&
+        source.text[offset + 2] !== "{") ||
+      source.text.startsWith("/*", offset) ||
+      source.text.startsWith("(*", offset)
     )
   }
 

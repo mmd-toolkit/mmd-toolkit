@@ -6339,15 +6339,30 @@ A form ends a title of a railroad diagram, where a directive is part of it:
 [fixture: railroad/title/form-ends-title] [fixture:
 railroad/title/directive-within-title-kept]
 
-Where spaces or tabs stand between a directive at the end of such a title and
-the form, one space stands there too: `title t %%{x}%%   %%{!x}%%` is printed
-`title t %%{x}%% %%{!x}%%`. Where the form touches the directive, the two stay
-touching. An `accTitle:` line and an `accDescr:` line of a railroad diagram do
-the same.
+Where a title, an `accTitle:` line, or an `accDescr:` line of an architecture,
+cynefin, info, packet, radar, railroad, or Wardley diagram holds a directive and
+a form follows it on the line, one space stands before the form:
+`title t %%{x}%%   %%{!x}%%` is printed `title t %%{x}%% %%{!x}%%`, and
+`title a %%{x}%% b   %%{!x}%%` is printed `title a %%{x}%% b %%{!x}%%`. Where
+the text is directives alone, one space stands before it too:
+`title%%{x}%%   %%{!x}%%` is printed `title %%{x}%% %%{!x}%%`. Where the form
+touches the directive, the two stay touching.
 
-[fixture: railroad/title/form-after-directive-spaced] [fixture:
+[fixture: architecture/title/form-after-directive-spaced] [fixture:
+cynefin/title/form-after-directive-spaced] [fixture:
+info/title/form-after-directive-spaced] [fixture:
+packet/title/form-after-directive-spaced] [fixture:
+radar/title/form-after-directive-spaced] [fixture:
+wardley/title/form-after-directive-spaced] [fixture:
+railroad/title/form-after-directive-spaced] [fixture:
 railroad/title/ebnf-form-after-directive-spaced] [fixture:
 railroad/title/form-after-directive-only-title-spaced] [fixture:
+railroad/title/form-after-spaced-directive-only-title-spaced] [fixture:
+railroad/title/form-after-touching-directive-only-title-spaced] [fixture:
+railroad/title/form-after-directive-only-acc-title-spaced] [fixture:
+railroad/title/form-after-two-directives-spaced] [fixture:
+railroad/title/form-after-directive-before-text-spaced] [fixture:
+railroad/title/form-after-text-after-a-directive-spaced] [fixture:
 railroad/title/form-after-multi-line-directive-spaced] [fixture:
 railroad/title/form-touching-directive-kept]
 

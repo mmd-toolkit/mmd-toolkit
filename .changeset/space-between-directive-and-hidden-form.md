@@ -1,8 +1,9 @@
 ---
-"prettier-plugin-mmd": patch
+"prettier-plugin-mmd": minor
 ---
 
-Keep the space between a directive and a form such as `%%{!x}%%`, which
+Print one space between a directive and a form such as `%%{!x}%%`, which
 mermaid.js does not read as a directive, where the two end the line of a
-statement: `axis a %%{x}%% %%{!x}%%` is no longer printed as
-`axis a %%{x}%%%%{!x}%%`.
+statement, a title, or an accessibility line: `title a %%{x}%%   %%{!x}%%`
+becomes `title a %%{x}%% %%{!x}%%`, and `axis a %%{x}%% %%{!x}%%` is no longer
+printed as `axis a %%{x}%%%%{!x}%%`.

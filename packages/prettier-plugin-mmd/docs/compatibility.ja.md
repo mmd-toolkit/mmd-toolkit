@@ -6389,15 +6389,30 @@ railroad の図では、形はタイトルを終わらせますが、
 [fixture: railroad/title/form-ends-title]
 [fixture: railroad/title/directive-within-title-kept]
 
-そのようなタイトルの終わりのディレクティブと形の間に空白やタブがある場合も、
-空白を 1 つ置きます。
-`title t %%{x}%%   %%{!x}%%` は `title t %%{x}%% %%{!x}%%` と印字します。
+architecture、cynefin、info、packet、radar、railroad、Wardley の図のタイトル、
+`accTitle:` 行、`accDescr:` 行がディレクティブを持ち、
+同じ行で後に形が続く場合は、形の前に空白を 1 つ置きます。
+`title t %%{x}%%   %%{!x}%%` は `title t %%{x}%% %%{!x}%%` と印字し、
+`title a %%{x}%% b   %%{!x}%%` は `title a %%{x}%% b %%{!x}%%` と印字します。
+テキストがディレクティブだけの場合は、その前にも空白を 1 つ置きます。
+`title%%{x}%%   %%{!x}%%` は `title %%{x}%% %%{!x}%%` と印字します。
 形がディレクティブに接している場合は、接したままにします。
-railroad の図の `accTitle:` 行と `accDescr:` 行も同じです。
 
+[fixture: architecture/title/form-after-directive-spaced]
+[fixture: cynefin/title/form-after-directive-spaced]
+[fixture: info/title/form-after-directive-spaced]
+[fixture: packet/title/form-after-directive-spaced]
+[fixture: radar/title/form-after-directive-spaced]
+[fixture: wardley/title/form-after-directive-spaced]
 [fixture: railroad/title/form-after-directive-spaced]
 [fixture: railroad/title/ebnf-form-after-directive-spaced]
 [fixture: railroad/title/form-after-directive-only-title-spaced]
+[fixture: railroad/title/form-after-spaced-directive-only-title-spaced]
+[fixture: railroad/title/form-after-touching-directive-only-title-spaced]
+[fixture: railroad/title/form-after-directive-only-acc-title-spaced]
+[fixture: railroad/title/form-after-two-directives-spaced]
+[fixture: railroad/title/form-after-directive-before-text-spaced]
+[fixture: railroad/title/form-after-text-after-a-directive-spaced]
 [fixture: railroad/title/form-after-multi-line-directive-spaced]
 [fixture: railroad/title/form-touching-directive-kept]
 

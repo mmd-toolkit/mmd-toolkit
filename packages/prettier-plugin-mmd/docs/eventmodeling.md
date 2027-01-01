@@ -1650,8 +1650,9 @@ Prettier prints `x = 1;// c` as `x = 1; // c`. A comment after the dot of a
 one line, a comment has one space after it too, but beside a dot, a backquote of
 a [type tag](#type-tags), and a bracket of a [data reference](#data-references),
 which it touches. A comment before a statement on its line has that space too,
-also where a directive stands between them or formatting moves the statement to
-a new line: `/*right*/rf 71` is printed `/*right*/ rf 71`, and
+also where a form such as `%%{!x}%%` stands before the comment, also where a
+directive stands between them or formatting moves the statement to a new line:
+`/*right*/rf 71` is printed `/*right*/ rf 71`, and
 `/*right*/%%{init: {}}%%rf 71` is printed `/*right*/ %%{init: {}}%%rf 71`. A
 comment that touches an `accTitle:` or an `accDescr:` line, or a directive on
 such a line, stays touching too: mermaid.js reads a space there into the
@@ -1664,6 +1665,7 @@ title, and the Db holds none (see
 
 [fixture: eventmodeling/comments/slash-comment-before-frame-kept] [fixture:
 eventmodeling/comments/comment-before-directive] [fixture:
+eventmodeling/comments/comment-after-form-spaced] [fixture:
 eventmodeling/comments/title-touching-comment-spaced] [fixture:
 eventmodeling/comments/frame-title-touching-comment-spaced] [fixture:
 eventmodeling/comments/acctitle-touching-comment-kept] [fixture:

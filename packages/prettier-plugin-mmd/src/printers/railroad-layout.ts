@@ -559,11 +559,18 @@ function layoutRule(
     )
       joinedBefore.add(atom.start)
   }
+  // A block comment before a value has one space after it (docs/railroad.md,
+  // Comments).
+  const valueStarts = new Set<number>([statement.definition.range[0]])
+  walk(statement.definition, (node) => {
+    valueStarts.add(node.range[0])
+  })
   // Lines are not joined where joining would change which `;` the line rule
   // ignores (docs/railroad.md, Semicolons).
   return {
     atoms,
     rules,
+    spacedAfterComments: valueStarts,
     outdented,
     joinedBefore: joiningChanges ? new Set() : joinedBefore,
     lineBreaks: "kept",
