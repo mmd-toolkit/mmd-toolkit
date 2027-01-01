@@ -114,15 +114,19 @@ const drawnUnderWhiteSpace: ReadonlySet<Ends> = new Set([
  * Whether the text can declare a `white-space` that keeps spaces: it holds
  * `white-space`, and `pre` or `break-spaces`, one of which every value of
  * `white-space` and `white-space-collapse` that keeps spaces holds; in any
- * case. A `\` can write any of these characters in CSS and in JSON. The text
- * is read more widely than the formatter reads a declaration, and not with its
- * functions, so that a declaration that the formatter misses shows as a
- * difference.
+ * case. A `\` before a hexadecimal digit, as in CSS, or a `u`, as in JSON, can
+ * write any of these characters. The text is read more widely than the
+ * formatter reads a declaration, and not with its functions, so that a
+ * declaration that the formatter misses shows as a difference.
  */
 function canKeepBlanks(source: string): boolean {
   const text = source.toLowerCase()
+  const holdsEscape = text
+    .split("\\")
+    .slice(1)
+    .some((after) => after !== "" && "0123456789abcdefu".includes(after[0]))
   return (
-    text.includes("\\") ||
+    holdsEscape ||
     (text.includes("white-space") &&
       (text.includes("pre") || text.includes("break-spaces")))
   )
