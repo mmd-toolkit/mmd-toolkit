@@ -6404,11 +6404,12 @@ export function findBreaksBesideTrivia(
  * adds before the offsets of `spaced`. `stayingBreaks` are those that another
  * reason keeps (see `findKeptBreaks`): lines on two sides of one, of a line
  * break inside a token, or of one beside a comment are never read as one line.
- * The kept lines ask without them, since the breaks that a `~` word of an ER
- * diagram keeps follow from the kept lines.
+ * They are among the line breaks returned.
  *
- * These are the line breaks of `findKeptBreaks` without those that a `~` word
- * of an ER diagram keeps, which are decided after these.
+ * `keepsLineBreakOf`, which the kept lines ask, leaves `stayingBreaks` out: the
+ * breaks that a `~` word of an ER diagram keeps are found from the kept lines,
+ * and the other ones of `findKeptBreaks` are in flowcharts and agentflow
+ * diagrams, which it is not asked for.
  */
 function findKeptBreaksWithoutTildeWords(
   source: Source,
