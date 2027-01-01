@@ -60958,7 +60958,7 @@ describe("a comment line beside an arrow of a flowchart statement", () => {
     [
       "flowchart: a comment line before an arrow on a line that holds a `;` in a label",
       'flowchart LR\nA\u2028%% c\n--> B["#65;"]\n',
-      'flowchart LR\n  A\u2028%% c\n--> B["#65;"]\n',
+      'flowchart LR\n  A\u2028%% c\n    --> B["#65;"]\n',
     ],
     [
       "flowchart: a comment line before an arrow and another before the id of a link",
