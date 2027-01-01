@@ -9,6 +9,7 @@
  * the table of the forms kept, or of the records of drawings, links to.
  */
 import { readdir, readFile, stat } from "node:fs/promises"
+import { sep } from "node:path"
 import { fileURLToPath } from "node:url"
 import { mermaidVersion } from "@mmd-toolkit/tests/mermaid"
 import { marked, type Token, type Tokens } from "marked"
@@ -588,9 +589,23 @@ async function exists(path: string): Promise<boolean> {
   return found?.isFile() ?? false
 }
 
+/**
+ * What the fixtures folder holds, as paths from it with `/` between the names.
+ * A document cites tens of thousands of fixtures, and `compatibility.md` does
+ * not say which diagram each is of, so the folder is read once instead of
+ * looking for each citation in the folder of each diagram.
+ */
+async function readFixturePaths(): Promise<Set<string>> {
+  const paths = await readdir(new URL("tests/fixtures/", packageRoot), {
+    recursive: true,
+  })
+  return new Set(paths.map((name) => name.replaceAll(sep, "/")))
+}
+
 describe("the citations in the documents", async () => {
   const titles = await readCitedTestTitles()
   const diagramFolders = await readdir(new URL("tests/fixtures/", packageRoot))
+  const fixturePaths = await readFixturePaths()
   const citations: string[] = []
   for (const document of await readDocumentNames()) {
     const diagram = document.slice("docs/".length, -".md".length)
@@ -624,14 +639,12 @@ describe("the citations in the documents", async () => {
           "fixture",
         )) {
           if (citation.includes("<")) continue
-          const found = await Promise.all(
-            [...folders.map((folder) => `${folder}/`), ""].map((folder) =>
-              exists(`tests/fixtures/${folder}${citation}-input.mmd`),
-            ),
+          const found = [...folders.map((folder) => `${folder}/`), ""].some(
+            (folder) => fixturePaths.has(`${folder}${citation}-input.mmd`),
           )
           expect
             .soft(
-              found.includes(true),
+              found,
               `${fixtureDocument}: fixture ${citation} does not exist`,
             )
             .toBe(true)

@@ -1053,10 +1053,13 @@ Reuse [arrow spacing](./class.md#arrow-spacing): one ordinary gap on each side
 of the actual complete usecase operator. A complete arrow stands between two
 endpoints, the same kind of mark as Prettier's binary `+`;
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
-spaces and tabs on each side. Keep direction, marker, and every dash/dot,
-including long split closing halves whose Db length is fixed. Semantic operators
-print `..> : include` and `..> : extend`, with one space before and after the
-colon and the keyword in lower case, as the examples in the documentation of
+spaces and tabs on each side. A solid arrow is printed with two dashes, as the
+examples in the documentation of mermaid.js write it, unless the text selects a
+layout that reads the length or the formatter may miss such a setting (see
+[The length of an arrow](./compatibility.md#the-length-of-an-arrow)); direction,
+marker, and the dots of a dotted arrow stay. Semantic operators print
+`..> : include` and `..> : extend`, with one space before and after the colon
+and the keyword in lower case, as the examples in the documentation of
 mermaid.js write it, 7 times and never with the colon touching (counted as under
 [the examples that decide the whitespace before a colon](./compatibility.md#the-examples-that-decide-the-whitespace-before-a-colon);
 see
@@ -1070,21 +1073,21 @@ arrows/arrows-semantic-case-one-form] [fixture: arrows/semantic-colon-gaps]
 
 Never swap endpoints or translate operator families. Swapping two endpoints of a
 relationship changes the drawing. Direction and marker stay as written because
-changing them changes the drawing, with either layout. The dash count and the
-dot count stay as written; in a text that sets `layout: dagre`, changing the
-dash count changes the drawing. `A---->B` printed as `A --> B` changes the
-minimum length, and `A<--B` printed as `B --> A` changes the order of source and
-target. A split arrow keeps its dash counts even where the Db length is fixed.
-In a text that sets `layout: dagre`, `A -- "word" ---- B` is drawn apart from
-`A -- "word" -- B` (see
-[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-The `o` and `x` markers stay as written because replacing them with another
-marker or a markerless arrow changes the drawing, with either layout.
+changing them changes the drawing, with either layout. The dash count of a solid
+arrow is printed as two (`A---->B` becomes `A --> B`, and `A -- "word" ---- B`
+becomes `A -- "word" -- B`), except in a text that selects a layout that reads
+it, where those forms are drawn apart (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
+and in a text in which the formatter may miss such a setting (see
+[The length of an arrow](./compatibility.md#the-length-of-an-arrow)). `A<--B`
+printed as `B --> A` changes the order of source and target. The `o` and `x`
+markers stay as written because replacing them with another marker or a
+markerless arrow changes the drawing, with either layout.
 
 [corpus fixture: usecase/db-arrows]
 
 [fixture: arrows/arrows-solid] [fixture: arrows/arrows-markers] [fixture:
-arrows/arrows-semantic] [fixture: arrows/arrows-length-kept] [fixture:
+arrows/arrows-semantic] [fixture: arrows/arrows-length-shortened] [fixture:
 arrows/arrows-source-order-kept] [fixture: arrows/arrows-semantic-case-one-form]
 [fixture: arrows/arrows-generalization-actors] [fixture:
 arrows/extended-split-lengths]
@@ -1209,8 +1212,8 @@ Output
 usecase-beta
   A -- "likes" --> B
   B <-- "uses" -- C
-  C o-- "part" --- D
-  D x-- "`blocks`" ---- E
+  C o-- "part" -- D
+  D x-- "`blocks`" -- E
 ```
 
 ### Native metadata
