@@ -1290,10 +1290,17 @@ export function printBlock<Statement extends Positioned>(
   ): ItemRun | null {
     if (rules.endsWithSpaceBeforeItems?.(statement) === true)
       return run === null ? null : { ...run, spaceBefore: false }
-    let semicolon = rules.printedEnd(statement)
-    while (isInlineWhitespace(source.text[semicolon])) semicolon++
-    if (run !== null && isIgnoredAtSplitLineEnd(source, semicolon))
-      return { ...run, spaceBefore: false }
+    // The last part of a split line is printed as that part written as a line
+    // of its own, where a text takes the `;` against it and against the
+    // directives before the `;` (see `readInlineRun`).
+    if (run !== null && isIgnoredAtSplitLineEnd(source, run.range[1] - 1)) {
+      const spaceBefore = run.spaceBefore && !run.startsWithIgnoredSemicolon
+      if (
+        isTextLine(rules.onlyStatementOf?.(statement)?.statement ?? statement)
+      )
+        return { ...run, spaceBefore, doc: run.docWithSemicolonsAgainstItems }
+      if (run.startsWithIgnoredSemicolon) return { ...run, spaceBefore }
+    }
     return spaced(run, rules.printedEnd(statement), lineEndedAfter(statement))
   }
 

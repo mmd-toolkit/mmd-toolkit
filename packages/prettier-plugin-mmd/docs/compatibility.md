@@ -20410,7 +20410,10 @@ line without a `;` is, since the rule reads the same after a break there:
 its own. A `;` that the rule ignores stays touching what it follows, at the end
 of its line, so that the rule ignores it there too: the items of
 `complex "style:#x";"B"` are printed as `"style:#x";` and `"B"` on two lines.
-Such a line keeps its statements together
+Where such a `;` is dropped from the line so printed, as after a `}` (said
+below), it goes with the break: `tf 01 evt A {style:#x}; tf 02 evt B` is printed
+as `tf 01 evt A {style:#x}` and `tf 02 evt B`. Such a line keeps its statements
+together
 
 - where breaking it, also before a comment, which moves with what follows it,
   would change which `;` the rule ignores, as in `complex "style:""#x;"`, where
@@ -20456,7 +20459,8 @@ eventmodeling/semicolons/comment-inside-statement-semicolon-kept] [fixture:
 eventmodeling/semicolons/gwt-comment-line-semicolon-split] [fixture:
 eventmodeling/semicolons/gwt-comment-semicolon-after-style-kept] [fixture:
 eventmodeling/semicolons/gwt-comment-line-semicolon-with-style-kept] [fixture:
-cynefin/hidden-boundaries/semicolon-hidden-body-directive]
+cynefin/hidden-boundaries/semicolon-hidden-body-directive] [fixture:
+eventmodeling/semicolons/dropped-ignored-semicolon-after-inline-data-before-statement]
 
 A description block that a statement follows on its line is another exception. A
 flowchart, swimlane, or agentflow line is split as
@@ -20475,12 +20479,12 @@ timeline/statements-one-per-line/description-block-end-line-splits-next-statemen
 [fixture:
 eventmodeling/semicolons/description-block-end-line-splits-next-statement]
 
-A `;` that the rule ignores and that only whitespace follows on such a line is
-printed with no space or tab before it, as where the last of the new lines is
-written alone: `eventmodeling accDescr {d} tf 01 evt A "style:#x" ;` is printed
-as `eventmodeling accDescr {d}` and `tf 01 evt A "style:#x";`. Where a comment
-follows the `;`, or a directive stands before or after it, the space before the
-`;` stays.
+The `;` that the rule ignores on the last of the new lines, and the whitespace
+before it, are printed as where that line is written alone:
+`eventmodeling accDescr {d} tf 01 evt A "style:#x" ;` is printed as
+`eventmodeling accDescr {d}` and `tf 01 evt A "style:#x";`, and
+`eventmodeling accDescr {d} tf 01 evt A {style:#x} ;` as
+`eventmodeling accDescr {d}` and `tf 01 evt A {style:#x}`.
 
 [fixture:
 eventmodeling/semicolons/description-block-split-ignored-semicolon-after-space]
@@ -20488,6 +20492,12 @@ eventmodeling/semicolons/description-block-split-ignored-semicolon-after-space]
 eventmodeling/semicolons/empty-description-block-split-ignored-semicolon-before-line]
 [fixture:
 eventmodeling/semicolons/description-block-split-ignored-semicolon-before-comment]
+[fixture:
+eventmodeling/semicolons/description-block-split-ignored-semicolon-after-inline-data]
+[fixture:
+eventmodeling/semicolons/description-block-split-ignored-semicolon-after-tab]
+[fixture:
+er/statements-one-per-line/description-block-split-ignored-semicolon-after-title-directive]
 [fixture:
 er/statements-one-per-line/description-block-split-ignored-semicolon-after-space]
 [fixture:

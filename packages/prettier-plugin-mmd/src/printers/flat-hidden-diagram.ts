@@ -28,6 +28,7 @@ import {
   withHiddenFormLines,
   keepsIgnoredSemicolons,
   isIgnoredAtSplitLineEnd,
+  isDroppedSemicolon,
 } from "./kept-lines.ts"
 import { findLayoutEnd } from "./layout.ts"
 import { findOpenString, indentationOf, printAsWritten } from "./lines.ts"
@@ -549,7 +550,8 @@ export function createFlatHiddenDiagramPrinter<
      * The offsets of the `;` that follow `end`, where the line rule ignores
      * them on a line that is broken: they are printed touching what they
      * follow, so that the break comes after them and the rule ignores them
-     * there as well (docs/compatibility.md, Lines that hold a `;`).
+     * there as well (docs/compatibility.md, Lines that hold a `;`). Those
+     * that the printer drops from the line so broken are none of them.
      */
     function semicolonsEndingLine(end: number): readonly number[] {
       const found: number[] = []
@@ -558,7 +560,8 @@ export function createFlatHiddenDiagramPrinter<
         while (isInlineWhitespace(source.text[offset])) offset++
         if (
           !source.ignoredSemicolons.has(offset) ||
-          !(isBroken || isIgnoredAtSplitLineEnd(source, offset))
+          !(isBroken || isIgnoredAtSplitLineEnd(source, offset)) ||
+          isDroppedSemicolon(printedSource, offset)
         )
           return found
         found.push(offset)
@@ -745,7 +748,7 @@ export function createFlatHiddenDiagramPrinter<
             options,
           )
         }),
-        source,
+        printedSource,
         {
           statements: [...statements.keys()],
           start,

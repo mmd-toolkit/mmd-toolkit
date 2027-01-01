@@ -20570,6 +20570,10 @@ railroad、Wardley の図では、そうした行も、
 規則が無視する `;` は、直前のものに接したまま行の終わりに残し、
 分けた後も規則が無視するようにします。
 `complex "style:#x";"B"` の項目は、`"style:#x";` と `"B"` の 2 行に印字します。
+下で述べる `}` の後の `;` のように、分けた形の行から除くものは、
+改行とともに除きます。
+`tf 01 evt A {style:#x}; tf 02 evt B` は、
+`tf 01 evt A {style:#x}` と `tf 02 evt B` に印字します。
 次の行は、文をまとめて残します。
 
 - 分けると（後ろに続くものと一緒に移るコメントの前で分ける場合も）、
@@ -20616,7 +20620,8 @@ railroad、Wardley の図では、そうした行も、
 [fixture: eventmodeling/semicolons/gwt-comment-line-semicolon-split]
 [fixture: eventmodeling/semicolons/gwt-comment-semicolon-after-style-kept]
 [fixture: eventmodeling/semicolons/gwt-comment-line-semicolon-with-style-kept]
-[fixture: cynefin/hidden-boundaries/semicolon-hidden-body-directive]
+[fixture: cynefin/hidden-boundaries/semicolon-hidden-body-directive] [fixture:
+eventmodeling/semicolons/dropped-ignored-semicolon-after-inline-data-before-statement]
 
 行で文が後ろに続く説明ブロックも例外です。
 flowchart、swimlane、agentflow の行は、
@@ -20636,13 +20641,12 @@ timeline/statements-one-per-line/description-block-end-line-splits-next-statemen
 [fixture:
 eventmodeling/semicolons/description-block-end-line-splits-next-statement]
 
-このような行で、行の規則が無視し、後ろに空白しかない `;` は、
-分けた最後の行がそれだけで書かれているときと同じに、
-前の空白とタブを除いて印字します。
+分けた最後の行で行の規則が無視する `;` と、その前の空白は、
+その行がそれだけで書かれているときと同じに印字します。
 `eventmodeling accDescr {d} tf 01 evt A "style:#x" ;` は、
 `eventmodeling accDescr {d}` と `tf 01 evt A "style:#x";` に印字します。
-`;` の後ろにコメントがあるときと、前か後ろにディレクティブがあるときは、
-`;` の前の空白を残します。
+`eventmodeling accDescr {d} tf 01 evt A {style:#x} ;` は、
+`eventmodeling accDescr {d}` と `tf 01 evt A {style:#x}` に印字します。
 
 [fixture:
 eventmodeling/semicolons/description-block-split-ignored-semicolon-after-space]
@@ -20650,6 +20654,12 @@ eventmodeling/semicolons/description-block-split-ignored-semicolon-after-space]
 eventmodeling/semicolons/empty-description-block-split-ignored-semicolon-before-line]
 [fixture:
 eventmodeling/semicolons/description-block-split-ignored-semicolon-before-comment]
+[fixture:
+eventmodeling/semicolons/description-block-split-ignored-semicolon-after-inline-data]
+[fixture:
+eventmodeling/semicolons/description-block-split-ignored-semicolon-after-tab]
+[fixture:
+er/statements-one-per-line/description-block-split-ignored-semicolon-after-title-directive]
 [fixture:
 er/statements-one-per-line/description-block-split-ignored-semicolon-after-space]
 [fixture:

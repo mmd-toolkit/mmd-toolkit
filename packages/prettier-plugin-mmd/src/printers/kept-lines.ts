@@ -356,7 +356,8 @@ const printedReadings = new WeakMap<Source, LineReading>()
  * The lines that the printer prints: the lines of the source, cut where a
  * closing or a divider goes to a line of its own (see
  * `findMovedStartsOfLine`). A line also starts where a line is split (see
- * `splitBreaksOf`), and the split itself drops the `;` before that place.
+ * `splitBreaksOf`), and the split itself drops the `;` before that place. A
+ * line starts and ends where a flat diagram breaks it (`printedBreaks`).
  */
 function printedReadingOf(source: Source): LineReading {
   let reading = printedReadings.get(source)
@@ -364,7 +365,7 @@ function printedReadingOf(source: Source): LineReading {
     reading = {
       ignored: printedIgnoredSemicolonsOf(source),
       startOf: (offset) => startOfSplitPart(source, offset),
-      endOf: (offset) => printedLineEndOf(source, offset),
+      endOf: (offset) => endOfSplitPart(source, offset),
     }
     printedReadings.set(source, reading)
   }
@@ -6116,15 +6117,26 @@ function printedLineEndOf(
 }
 
 /**
- * `printedLineStartOf`, or, where the line is split (see `splitBreaksOf`), the
- * start of the part that holds `offset`: a second formatting reads that part as
- * a line of its own.
+ * `printedLineStartOf`, or, where the line is split (see `splitBreaksOf`) or a
+ * flat diagram breaks it, the start of the part that holds `offset`: a second
+ * formatting reads that part as a line of its own.
  */
 function startOfSplitPart(source: Source, offset: number): number {
   const breaks = splitBreaksOf(source, lineStartOf(source, offset)) ?? []
+  const printed = source.printedBreaks ?? []
   return Math.max(
     printedLineStartOf(source, offset),
     breaks[findFirstIndex(breaks, (at) => at > offset) - 1] ?? 0,
+    printed[findFirstIndex(printed, (at) => at > offset) - 1] ?? 0,
+  )
+}
+
+/** Where the part of `offset` ends (see `startOfSplitPart`). */
+function endOfSplitPart(source: Source, offset: number): number {
+  const printed = source.printedBreaks ?? []
+  return Math.min(
+    printedLineEndOf(source, offset),
+    printed[findFirstIndex(printed, (at) => at > offset)] ?? Infinity,
   )
 }
 
