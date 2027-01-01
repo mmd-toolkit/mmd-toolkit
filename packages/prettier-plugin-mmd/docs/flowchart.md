@@ -7255,8 +7255,8 @@ that count and the id itself in 12.x, so the `TD` stays where the above holds
 with either of the two. Where `subgraph P` holds `subgraph  S` and
 `direction TD`, and `subGraph0 --> Z` follows, the link joins `P` to the outside
 only where the id is generated, and where the text sets `layout: dagre`, some of
-the versions that count lay `S` out differently with `TD`. The other values, and
-the text that mermaid.js does not read, stay as written.
+the versions that count lay `S` out differently with `TD`. The other values stay
+as written.
 
 [fixture: direction/statement-td-holding-spaced-titled-name-linked-by-name]
 [fixture: direction/statement-td-holding-spaced-quoted-name-linked-by-name]
@@ -7323,16 +7323,18 @@ direction/swimlane-statement-td-before-another-in-the-outer-subgraph]
 
 In a `direction` statement mermaid.js reads the text before `direction` and
 after the value as text, which may hold labels and strings, and a `;` after the
-value belongs to that text and is no separator. The text is kept as written; the
-whitespace between it and `direction`, and between `direction` and the value,
-becomes one space. For spaces and tabs, the spacing follows the "A keyword
-before what it takes" row of
+value belongs to that text and is no separator. A run of spaces and tabs inside
+the text is printed as one space (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
+and the whitespace between it and `direction`, and between `direction` and the
+value, becomes one space. For spaces and tabs, the spacing follows the "A
+keyword before what it takes" row of
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): `direction` is a
 keyword before the value it takes. A line such as `A[direction TB]` is a
 `direction` statement too, its vertices and links are not read, and it is
 printed so, at the indentation of its level.
 
-[fixture: direction/statement-holds-text-kept]
+[fixture: direction/statement-holds-text-collapsed]
 
 The direction of the header stands after one space, also where a symbol touched
 the keyword: `graph>` is printed `graph LR`. The header is a keyword before the

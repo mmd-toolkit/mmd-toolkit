@@ -4249,7 +4249,10 @@ Indentation can make a line become a direction statement before its
 accessibility text is read (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Keep the written keyword, a direction value other than `TD`, and ignored text
-before and after it. A line break inside the statement is joined, as
+before and after it, with each run of spaces and tabs inside that text printed
+as one space (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+A line break inside the statement is joined, as
 [Multi-line statements](./flowchart.md#multi-line-statements) says; where a
 directive stands in the statement, its line breaks stay. Mermaid chooses a
 direction by its ordered direction alternatives and the last matching occurrence

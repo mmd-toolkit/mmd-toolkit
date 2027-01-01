@@ -4234,7 +4234,8 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
 - 空白でキーワードになる id に接した矢印と `:`。
 
 - U+2028 か U+2029 を含む行。
-  ただし、空白とタブと同じに印字する隙間、`{}` に詰める空の説明ブロックの中、
+  ただし、方向の行の mermaid.js が読まないテキストの中の空白とタブの連なり、
+  空白とタブと同じに印字する隙間、`{}` に詰める空の説明ブロックの中、
   テキストを持つ閉じた `accDescr` のブロックの、
   `{` の前と波かっこの中は除きます。
   詳しくは[行区切り文字](#行区切り文字)を参照してください。
@@ -4248,11 +4249,6 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
   [fixture: statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]
 
 - 注釈を含む隙間の最初の改行の前の空白。
-
-- 方向の行の、`direction` の前と値の後のテキスト。
-
-  [corpus fixture: state/lex-direction-line-same-line-transition]
-  [fixture: whitespace-between-tokens/direction-line-text-kept]
 
 [同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)
 の表で挙げていないキーワードは、大文字小文字を保ちます。

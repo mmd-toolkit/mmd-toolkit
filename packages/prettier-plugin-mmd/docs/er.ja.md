@@ -2448,8 +2448,20 @@ erDiagram
 ### 方向
 
 方向の行は、`direction` とその値と、前後の mermaid.js が読まないテキストです。
-テキストは書かれたまま残します。
-テキストと `direction` の間（離して書かれていれば）と、
+テキストの中の空白とタブの連なりは、
+空白 1 つで印字します（詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照）。
+ただし、対象にする版の一部が引用符で読むテキストの中の連なりは、
+書かれたまま残します。
+`direction` の横と値の横の連なりは、名前の中にある場合だけ残します。
+そうした版は、その行をエンティティとして読みます。
+`"x   y" direction TB` は、そこではエンティティ `x   y` の名前になり、
+空白 1 つにすると、別のエンティティの名前と同じになることがあります。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+名前の外では、テキストと `direction` の間（離して書かれていれば）と、
 `direction` と値の間には空白 1 つを置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 `direction` とその値の間の空白とタブを、空白 1 つにします。
@@ -2464,12 +2476,85 @@ Prettier が `return  x` を `return x;` と印字するのと同じです。
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 
-[fixture: direction/spacing] [fixture: direction/text-kept]
-[fixture: direction/text-inner-whitespace-kept]
-[fixture: direction/text-both-sides-inner-whitespace-kept]
+10.9.8 は、ER 図の `"` を、図の始めから順に組にします。
+ただし、より長い単位に取り込む `"` は別です。
+行末まで続く `accTitle:` と `accDescr:` の値、`}` まで続く `accDescr {` の塊、
+属性の塊の中で `~` を 2 つ以上持つ単語が、その単位です。
+この単語は行の最後の `~` まで続くので、`A { x~y~" }` では、
+単語の後の `"` がコメントを始めます。
+ディレクティブとコメントの中の `"` は読みません。
+mermaid.js が `'` として読むタグの中の `"` は、何とも組になりません。
+1 行の中の組の 2 つの `"` の間の連なりは残します。
+10.9.8 はそこを名前、別名、役、コメントとして読みます。
+`direction` の横と値の横の空白は、名前の中にある場合だけ残します。
+名前は、属性の塊の外にあり、開きの `"` の前が `:` でも `[` でもない組です。
+このため、`"x   direction TB   y"` は書かれたまま印字し、
+`A ||--|| B : "x   y   direction   TB   z"` は
+`A ||--|| B : "x   y direction TB z"` と、
+`"a   b"   direction   TB   "c" ||--|| E : r` は
+`"a   b" direction TB "c" ||--|| E : r` と印字します。
+どれとも組にならない `"` があるテキストは 10.9.8 が拒否するので、
+組のために残す連なりはありません。
+改行をまたぐ組は、名前は改行を含まないので名前ではありませんが、
+その 2 つの `"` を使います。
+対象にする版の一部では、引用符で囲んだ役がそうした組になります。
+`B : "x direction`、コメント行、`TB" "a   b"` では `a   b` が名前なので、
+その中の空白の並びは残ります。
+
+[fixture: direction/quoted-gaps-kept]
+[fixture: direction/quoted-gaps-beside-a-directive-kept]
+[fixture: direction/quoted-line-break-joined]
+[fixture: direction/quoted-name-after-a-quote-that-starts-none-kept]
+[fixture: direction/quoted-gaps-after-quoted-lines-collapsed]
+[fixture: direction/quoted-gaps-after-a-relationship-collapsed]
+[fixture: direction/quoted-gaps-beside-a-tag-mark-collapsed]
+[fixture: direction/quoted-gaps-beside-a-tag-in-a-comment-kept]
+[fixture: direction/quoted-gaps-after-a-dropped-semicolon-collapsed]
+[fixture: direction/quoted-gaps-after-an-unclosed-direction-line-collapsed]
+[fixture: direction/quoted-gaps-after-a-direction-line-with-other-text-kept]
+[fixture: direction/quoted-gaps-beside-a-relationship-on-the-line-collapsed]
+[fixture: direction/quoted-gaps-inside-a-pair-over-a-line-break-collapsed]
+[fixture: direction/quoted-gaps-after-an-attribute-with-a-tilde-and-a-quote-kept]
+[fixture: direction/quote-in-a-directive-or-a-comment-not-counted]
+[fixture: direction/quoted-gaps-beside-a-hyphenated-name-collapsed]
+[fixture: direction/quoted-name-beside-a-letter-outside-ascii-kept]
+[fixture: direction/quoted-gaps-after-a-quote-in-an-accessibility-title-kept]
+[fixture: direction/quoted-gaps-after-a-quote-in-an-accessibility-description-kept]
+[fixture: direction/quoted-gaps-after-a-quote-in-a-description-block-kept]
+[fixture: direction/quoted-gaps-after-a-comment-with-one-tilde-kept]
+[fixture: direction/quoted-gaps-after-many-cardinalities-kept]
+[fixture: direction/quoted-gaps-after-a-zero-or-more-mark-kept]
+[fixture: direction/quoted-gaps-after-a-zero-or-more-keyword-kept]
+[fixture: direction/quoted-gaps-after-a-one-keyword-kept]
+[fixture: direction/quoted-gaps-after-a-block-of-a-hyphenated-name-kept]
+[fixture: direction/quoted-comment-on-a-direction-line-kept]
+[fixture: direction/quoted-gaps-beside-direction-in-a-role-collapsed]
+[fixture: direction/quoted-gaps-beside-direction-in-an-alias-collapsed]
+[fixture: direction/quoted-gaps-beside-direction-in-an-attribute-comment-collapsed]
+[fixture: direction/gaps-outside-quotes-collapsed]
+[test: U+2028 between quotes before the `direction` of an ER direction line]
+[test: U+2028 between direction and its value inside quotes in an ER diagram]
+[test: U+2028 after the value inside quotes on an ER direction line before a later direction line]
+[test: U+2028 before the value inside quotes on an ER direction line before a later direction line]
+[fixture: direction/unclosed-quote-collapsed]
+[fixture: direction/quoted-pair-over-a-joined-line-break]
+[fixture: direction/quoted-pair-over-a-joined-line-break-in-a-subgraph]
+[fixture: direction/quoted-name-after-a-role-over-a-comment-line]
+[fixture: direction/quoted-name-after-a-role-over-a-directive]
+[fixture: direction/quoted-name-after-a-role-over-a-line-break-kept-for-a-tilde-word]
+[fixture: direction/quoted-pair-over-a-line-break-kept-by-a-comment-line]
+[fixture: direction/quoted-pair-over-a-line-break-kept-by-a-directive]
+[fixture: direction/quoted-pair-over-a-line-break-kept-for-a-later-direction]
+[fixture: direction/quoted-pair-over-a-line-break-kept-for-a-tilde-word]
+[test: U+2028 before a joined line break inside quotes on an ER direction line]
+
+[fixture: direction/spacing] [fixture: direction/text-quoted-run-kept]
+[fixture: direction/text-collapsed]
+[fixture: direction/text-inner-whitespace-collapsed]
+[fixture: direction/text-both-sides-inner-whitespace-collapsed]
 [fixture: direction/case-kept] [fixture: direction/case-bt-rl-kept]
 
-`direction` と値の間の U+2028 と U+2029 も、
+残さない連なりでは、`direction` と値の間の U+2028 と U+2029 も、
 [行区切り](./sequence.ja.md#行区切り)の節が残す所を除いて、
 その 1 つの空白として印字します。
 [4 節](./printed-form.ja.md#4-どの決まりも形を決めない所)が、
@@ -2488,6 +2573,7 @@ mermaid.js は大文字小文字を区別せず、`TB`、`BT`、`RL`、`LR` の�
 `[direction TB]` は向きが `TB` になります。
 
 [test: U+2028 in a direction line before a value that is tried first, in an ER diagram]
+[test: U+2028 before the value of an ER direction line with a later direction, before a later direction comment]
 [test: U+2029 in a direction line before a value that is tried first, in an ER diagram]
 [test: U+2028 in a direction line before `BT`, in an ER diagram]
 [test: U+2028 in a direction line before `RL`, in an ER diagram]
@@ -2693,7 +2779,7 @@ U+2028 か U+2029 の後のコメント行がつなぐ行は、書かれたま�
 [test: an empty line after a comment line after U+2029 after direction, and the rest of the statement on the next line]
 
 入力
-([direction/text-kept-input.mmd](../tests/fixtures/er/direction/text-kept-input.mmd)):
+([direction/text-collapsed-input.mmd](../tests/fixtures/er/direction/text-collapsed-input.mmd)):
 
 ```mmd
 erDiagram
@@ -2705,11 +2791,11 @@ direction LRX
 ```
 
 出力
-([direction/text-kept-output.mmd](../tests/fixtures/er/direction/text-kept-output.mmd)):
+([direction/text-collapsed-output.mmd](../tests/fixtures/er/direction/text-collapsed-output.mmd)):
 
 ```mmd
 erDiagram
-  x direction RL y  z
+  x direction RL y z
   A ||--o{ B : x direction LR
   direction LR %% c
   direction LR;

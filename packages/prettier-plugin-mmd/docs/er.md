@@ -2514,9 +2514,17 @@ erDiagram
 ### Direction
 
 A direction line is `direction` and its value, with the text that mermaid.js
-does not read before and after them. The text is kept as written. One space
-stands between it and `direction`, where they were written apart, and between
-`direction` and the value, as
+does not read before and after them. Each run of spaces and tabs inside that
+text is printed as one space (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
+except a run inside a text that a version that counts reads in quotes, which
+stays as written; beside `direction` and beside the value, it stays only in a
+name. Such a version reads the line as entities, so `"x   y" direction TB` names
+the entity `x   y` there, which with one space can be the name of another entity
+(see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Outside a name, one space stands between the text and `direction`, where they
+were written apart, and between `direction` and the value, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs between a keyword and its text (Prettier prints `return  x` as
 `return x;`); the value keeps the case in which it is written (`lr` stays `lr`),
@@ -2525,13 +2533,80 @@ and `direction TB` differently (see
 [Keywords in one case](./compatibility.md#keywords-in-one-case) and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
-[fixture: direction/spacing] [fixture: direction/text-kept] [fixture:
-direction/text-inner-whitespace-kept] [fixture:
-direction/text-both-sides-inner-whitespace-kept] [fixture: direction/case-kept]
-[fixture: direction/case-bt-rl-kept]
+10.9.8 pairs the `"` of an ER diagram in order from its start, except those that
+it reads into something longer: the value of `accTitle:` or `accDescr:`, which
+runs to the end of the line, an `accDescr {` block, which runs to its `}`, and
+in an attribute block a word of two `~` or more, which runs through the last `~`
+of its line, so that in `A { x~y~" }` the `"` after the word starts a comment. A
+`"` in a directive or a comment is not read, and one in a tag that mermaid.js
+reads as `'` pairs with none. A run between the two `"` of a pair on one line
+stays: 10.9.8 reads a name, an alias, a role, or a comment there. The whitespace
+beside `direction` and beside the value stays only in a name, a pair outside an
+attribute block whose first `"` follows neither a `:` nor a `[`. So
+`"x   direction TB   y"` is printed as written,
+`A ||--|| B : "x   y   direction   TB   z"` is printed
+`A ||--|| B : "x   y direction TB z"`, and
+`"a   b"   direction   TB   "c" ||--|| E : r` is printed
+`"a   b" direction TB "c" ||--|| E : r`. Where a `"` pairs with none, 10.9.8
+rejects the text, and no run stays for a pair. A pair over a line break, as a
+role in quotes can be in some of the versions that count, is no name, since no
+name holds a line break, but it takes its two `"`: in `B : "x direction`, a
+comment line, and `TB" "a   b"`, `a   b` is a name and its run stays.
 
-A U+2028 or U+2029 between `direction` and the value is printed as that one
-space too, as
+[fixture: direction/quoted-gaps-kept] [fixture:
+direction/quoted-gaps-beside-a-directive-kept] [fixture:
+direction/quoted-line-break-joined] [fixture:
+direction/quoted-name-after-a-quote-that-starts-none-kept] [fixture:
+direction/quoted-gaps-after-quoted-lines-collapsed] [fixture:
+direction/quoted-gaps-after-a-relationship-collapsed] [fixture:
+direction/quoted-gaps-beside-a-tag-mark-collapsed] [fixture:
+direction/quoted-gaps-beside-a-tag-in-a-comment-kept] [fixture:
+direction/quoted-gaps-after-a-dropped-semicolon-collapsed] [fixture:
+direction/quoted-gaps-after-an-unclosed-direction-line-collapsed] [fixture:
+direction/quoted-gaps-after-a-direction-line-with-other-text-kept] [fixture:
+direction/quoted-gaps-beside-a-relationship-on-the-line-collapsed] [fixture:
+direction/quoted-gaps-inside-a-pair-over-a-line-break-collapsed] [fixture:
+direction/quoted-gaps-after-an-attribute-with-a-tilde-and-a-quote-kept]
+[fixture: direction/quote-in-a-directive-or-a-comment-not-counted] [fixture:
+direction/quoted-gaps-beside-a-hyphenated-name-collapsed] [fixture:
+direction/quoted-name-beside-a-letter-outside-ascii-kept] [fixture:
+direction/quoted-gaps-after-a-quote-in-an-accessibility-title-kept] [fixture:
+direction/quoted-gaps-after-a-quote-in-an-accessibility-description-kept]
+[fixture: direction/quoted-gaps-after-a-quote-in-a-description-block-kept]
+[fixture: direction/quoted-gaps-after-a-comment-with-one-tilde-kept] [fixture:
+direction/quoted-gaps-after-many-cardinalities-kept] [fixture:
+direction/quoted-gaps-after-a-zero-or-more-mark-kept] [fixture:
+direction/quoted-gaps-after-a-zero-or-more-keyword-kept] [fixture:
+direction/quoted-gaps-after-a-one-keyword-kept] [fixture:
+direction/quoted-gaps-after-a-block-of-a-hyphenated-name-kept] [fixture:
+direction/quoted-comment-on-a-direction-line-kept] [fixture:
+direction/quoted-gaps-beside-direction-in-a-role-collapsed] [fixture:
+direction/quoted-gaps-beside-direction-in-an-alias-collapsed] [fixture:
+direction/quoted-gaps-beside-direction-in-an-attribute-comment-collapsed]
+[fixture: direction/gaps-outside-quotes-collapsed] [test: U+2028 between quotes
+before the `direction` of an ER direction line] [test: U+2028 between direction
+and its value inside quotes in an ER diagram] [test: U+2028 after the value
+inside quotes on an ER direction line before a later direction line] [test:
+U+2028 before the value inside quotes on an ER direction line before a later
+direction line] [fixture: direction/unclosed-quote-collapsed] [fixture:
+direction/quoted-pair-over-a-joined-line-break] [fixture:
+direction/quoted-pair-over-a-joined-line-break-in-a-subgraph] [fixture:
+direction/quoted-name-after-a-role-over-a-comment-line] [fixture:
+direction/quoted-name-after-a-role-over-a-directive] [fixture:
+direction/quoted-name-after-a-role-over-a-line-break-kept-for-a-tilde-word]
+[fixture: direction/quoted-pair-over-a-line-break-kept-by-a-comment-line]
+[fixture: direction/quoted-pair-over-a-line-break-kept-by-a-directive] [fixture:
+direction/quoted-pair-over-a-line-break-kept-for-a-later-direction] [fixture:
+direction/quoted-pair-over-a-line-break-kept-for-a-tilde-word] [test: U+2028
+before a joined line break inside quotes on an ER direction line]
+
+[fixture: direction/spacing] [fixture: direction/text-quoted-run-kept] [fixture:
+direction/text-collapsed] [fixture: direction/text-inner-whitespace-collapsed]
+[fixture: direction/text-both-sides-inner-whitespace-collapsed] [fixture:
+direction/case-kept] [fixture: direction/case-bt-rl-kept]
+
+In a run that does not stay, a U+2028 or U+2029 between `direction` and the
+value is printed as that one space too, as
 [section 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives a
 whitespace character between two units, except where
 [Line separators](./sequence.md#line-separators) keeps it.
@@ -2548,23 +2623,24 @@ space in place of the character, `direction LR`, U+2028, and `[direction TB]`
 would give the direction `TB`.
 
 [test: U+2028 in a direction line before a value that is tried first, in an ER
-diagram] [test: U+2029 in a direction line before a value that is tried first,
-in an ER diagram] [test: U+2028 in a direction line before `BT`, in an ER
-diagram] [test: U+2028 in a direction line before `RL`, in an ER diagram] [test:
-U+2028 in a direction line before a value in lower case, in an ER diagram]
-[test: U+2028 in a direction line before a `direction` whose value stands after
-another U+2028, in an ER diagram] [test: U+2028 in a direction line before a
-`direction` that holds a directive, in an ER diagram] [test: U+2028 in a
-direction line before a value that is tried later, in an ER diagram] [test:
-U+2028 in a direction line before the same value, in an ER diagram] [test:
-U+2028 in a direction line before a value past the next U+2028, in an ER
-diagram] [test: U+2028 in a direction line before a `direction` whose value
-stands after a U+2029, in an ER diagram] [test: U+2028 in a direction line
-before a value past the next U+2029, in an ER diagram] [test: U+2028 in a
-direction line before a value past the next line break, in an ER diagram] [test:
-U+2028 in a direction line of a subgraph before a value that is tried first, in
-an ER diagram] [test: U+2028 in a direction line before a `direction` whose
-value stands after a line break, in an ER diagram]
+diagram] [test: U+2028 before the value of an ER direction line with a later
+direction, before a later direction comment] [test: U+2029 in a direction line
+before a value that is tried first, in an ER diagram] [test: U+2028 in a
+direction line before `BT`, in an ER diagram] [test: U+2028 in a direction line
+before `RL`, in an ER diagram] [test: U+2028 in a direction line before a value
+in lower case, in an ER diagram] [test: U+2028 in a direction line before a
+`direction` whose value stands after another U+2028, in an ER diagram] [test:
+U+2028 in a direction line before a `direction` that holds a directive, in an ER
+diagram] [test: U+2028 in a direction line before a value that is tried later,
+in an ER diagram] [test: U+2028 in a direction line before the same value, in an
+ER diagram] [test: U+2028 in a direction line before a value past the next
+U+2028, in an ER diagram] [test: U+2028 in a direction line before a `direction`
+whose value stands after a U+2029, in an ER diagram] [test: U+2028 in a
+direction line before a value past the next U+2029, in an ER diagram] [test:
+U+2028 in a direction line before a value past the next line break, in an ER
+diagram] [test: U+2028 in a direction line of a subgraph before a value that is
+tried first, in an ER diagram] [test: U+2028 in a direction line before a
+`direction` whose value stands after a line break, in an ER diagram]
 
 The value of a direction line is taken where no other direction line follows it
 among the statements of the diagram, or of the subgraph that holds it, not
@@ -2770,7 +2846,7 @@ after U+2028 after direction, and the rest of the statement on the next line]
 rest of the statement on the next line]
 
 Input
-([direction/text-kept-input.mmd](../tests/fixtures/er/direction/text-kept-input.mmd)):
+([direction/text-collapsed-input.mmd](../tests/fixtures/er/direction/text-collapsed-input.mmd)):
 
 ```mmd
 erDiagram
@@ -2782,11 +2858,11 @@ direction LRX
 ```
 
 Output
-([direction/text-kept-output.mmd](../tests/fixtures/er/direction/text-kept-output.mmd)):
+([direction/text-collapsed-output.mmd](../tests/fixtures/er/direction/text-collapsed-output.mmd)):
 
 ```mmd
 erDiagram
-  x direction RL y  z
+  x direction RL y z
   A ||--o{ B : x direction LR
   direction LR %% c
   direction LR;

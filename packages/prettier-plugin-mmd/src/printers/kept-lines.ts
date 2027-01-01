@@ -55,7 +55,7 @@ import {
   separatorEndsTildeWord,
   withoutTildeWords,
 } from "./er-kept-lines.ts"
-import { layoutErStatement } from "./er-layout.ts"
+import { isInQuotedDirectionName, layoutErStatement } from "./er-layout.ts"
 import { directionsKeptAsTD, directionsTaken } from "./flowchart-clusters.ts"
 import {
   findFlowchartKeptLines,
@@ -8010,7 +8010,12 @@ function directionAsPrinted(
     return statement.direction
   const { kept, written } = printed()
   const [from, to] = directionValueGap(source, statement)
+  // A line break is answered for above and by the two below.
+  const separatorStays =
+    !holdsLineBreakReadAsOne(source, from, to) &&
+    staysBeforeValue(source, statement.range, from, to, false)
   return written().some(([start, end]) => start <= from && to <= end) ||
+    separatorStays ||
     findErTildeBreaks(source, from, to, kept).length > 0
     ? statement.direction
     : joined
@@ -8148,6 +8153,7 @@ function spacedDirection(
       kept,
     ) ||
     written().some(([start, end]) => start <= from && to <= end) ||
+    isInQuotedDirectionName(source, statement, from, to) ||
     staysBeforeValue(source, range, keyword.range[1], value.range[0], false)
   ) {
     return direction

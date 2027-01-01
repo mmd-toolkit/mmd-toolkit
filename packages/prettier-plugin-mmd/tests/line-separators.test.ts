@@ -3970,6 +3970,36 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     'erDiagram\n  A {\n    int a "x;y"\n  }\n  "b~c"\n  \u2029\n  "d~e"\n',
   ],
   [
+    "U+2028 between quotes before the `direction` of an ER direction line",
+    'erDiagram\n"x\u2028direction TB   y" ||--|| Z : r\n',
+    'erDiagram\n  "x\u2028direction TB   y" ||--|| Z : r\n',
+  ],
+  [
+    "U+2028 between direction and its value inside quotes in an ER diagram",
+    'erDiagram\n"x direction\u2028TB   y" ||--|| Z : r\n',
+    'erDiagram\n  "x direction\u2028TB   y" ||--|| Z : r\n',
+  ],
+  [
+    "U+2028 after the value inside quotes on an ER direction line before a later direction line",
+    'erDiagram\n"x direction LR\u2028" direction TB\nA ||--|| B : r\nC {\n} %% direction TB\n',
+    'erDiagram\n  "x direction LR\u2028" direction TB\n  A ||--|| B : r\n  C {\n  } %% direction TB\n',
+  ],
+  [
+    "U+2028 before the value inside quotes on an ER direction line before a later direction line",
+    'erDiagram\n"x direction\u2028LR direction TB"\nA ||--|| B : r\nC {\n} %% direction TB\n',
+    'erDiagram\n  "x direction\u2028LR direction TB"\n  A ||--|| B : r\n  C {\n  } %% direction TB\n',
+  ],
+  [
+    "U+2028 before the value of an ER direction line with a later direction, before a later direction comment",
+    "erDiagram\nx direction\u2028LR direction TB\nA ||--|| B : r\nC {\n} %% direction TB\n",
+    "erDiagram\n  x direction\u2028LR direction TB\n  A ||--|| B : r\n  C {\n  } %% direction TB\n",
+  ],
+  [
+    "U+2028 before a joined line break inside quotes on an ER direction line",
+    'erDiagram\n"x direction\u2028\nLR"  y"z"\n',
+    'erDiagram\n  "x direction LR" y"z"\n',
+  ],
+  [
     "U+2029 inside an empty attribute block before a `~` on its closing line",
     'erDiagram\n"style:#x" AC {\nVec~c~ a\n"style:#p;" } BC {\u2029\n} accTitle: tail~;\n',
     'erDiagram\n  "style:#x"\n  AC {\nVec~c~ a\n"style:#p;" } BC {\u2029\n  } accTitle: tail~;\n',
