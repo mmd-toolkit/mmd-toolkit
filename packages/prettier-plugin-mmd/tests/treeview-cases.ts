@@ -256,9 +256,9 @@ export const treeviewCases: readonly TreeviewCase[] = [
     options: {},
   },
   {
-    name: "treeview/accessibility-lines/accdescr-directive-then-text-kept",
+    name: "treeview/accessibility-lines/accdescr-directive-then-text-runs-one-space",
     input: "treeView-beta\naccDescr:   t  v  %%{x}%% u  \nR\n",
-    output: "treeView-beta\n  accDescr:   t  v %%{x}%% u\n  R\n",
+    output: "treeView-beta\n  accDescr: t v %%{x}%% u\n  R\n",
     options: {},
   },
   {

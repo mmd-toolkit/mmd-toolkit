@@ -896,7 +896,9 @@ async function expectRunsOfATabAndAnotherColumn(
           const kept = textFollows(row)
             ? keyword === "accTitle:"
               ? run
-              : withATabAloneAtTheEndAsASpace(run)
+              : keyword === "title"
+                ? withATabAloneAtTheEndAsASpace(run)
+                : withEachRunOfSpacesAndTabsAsOneSpace(run)
             : keyword === "accTitle:"
               ? withTheLastRunOfSpacesAndTabsAsOneSpace(
                   withEachRunButASingleTabAsOneSpace(run),

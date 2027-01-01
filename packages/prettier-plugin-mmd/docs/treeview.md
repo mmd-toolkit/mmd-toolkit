@@ -2462,7 +2462,7 @@ treeview/accessibility-lines/accdescr-directive-end-u00a0] [test:
 treeview/accessibility-lines/accdescr-directive-end-text-after-space] [test:
 treeview/accessibility-lines/accdescr-directive-only-two-spaces-kept] [test:
 treeview/accessibility-lines/acctitle-directive-u3000-dropped] [test:
-treeview/accessibility-lines/accdescr-directive-then-text-kept] [test:
+treeview/accessibility-lines/accdescr-directive-then-text-runs-one-space] [test:
 treeview/accessibility-lines/acctitle-directive-end-tab] [test:
 treeview/accessibility-lines/acctitle-directive-end-two-directives] [test:
 treeview/accessibility-lines/acctitle-directive-end-u3000] [test:

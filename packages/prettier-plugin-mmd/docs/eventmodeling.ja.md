@@ -1301,12 +1301,14 @@ mermaid.js が読む `accDescr:` の行の説明は、書かれたテキスト�
 が定める種類の Db の違いです。
 `accDescr { }` ブロックの各行は、
 [Description blocks](#description-blocks) の形にします。
-ディレクティブを含む `title` や `accDescr:` の行の空白の連なりも、
-書かれたまま印字します。
+ディレクティブを含む `title` の行の空白の連なりは、書かれたまま印字します。
+`accDescr:` の行の連なりは、閉じたディレクティブがあっても空白 1 つにします。
+mermaid.js が行を読む前にディレクティブを取り除くからです。
 
 [fixture: eventmodeling/title/header-line-title-inner-spaces-one-space]
 [fixture:
-eventmodeling/title/header-line-directive-inner-runs-kept]
+eventmodeling/title/header-line-title-directive-runs-kept-description-runs-one-space]
+[fixture: eventmodeling/title/header-line-accdescr-runs-beside-directive-and-at-line-end-one-space]
 [fixture: eventmodeling/title/header-line-accdescr-runs-before-directive-one-space]
 [fixture: eventmodeling/title/header-line-title-inner-tabs-one-space]
 [fixture: eventmodeling/title/frame-line-title-inner-spaces-one-space]

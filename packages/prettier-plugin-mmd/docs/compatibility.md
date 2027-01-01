@@ -8143,6 +8143,19 @@ pie/accessibility-lines/acc-descr-trailing-directive-white-space-theme-css-one-s
 c4/title-and-accdescription/acc-title-directive-white-space-theme-css-kept]
 [fixture: architecture/title/title-directives-white-space-theme-css-one-space]
 
+A `<` in the text of an `accDescr:` line and a `;` that stays on the line keep
+no run of that line where its directives are closed: the runs are one space, as
+[Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+says. In a sequence diagram, `accDescr: a style:#x;  %%{y}%%  b;` is printed
+`accDescr: a style:#x; %%{y}%% b;`. The `:` of an `accDescr:` line that has no
+directive before its text has one space after it also where one of the cases
+above holds.
+
+[fixture: sequence/title/acc-descr-semicolons-beside-a-directive-kept] [fixture:
+pie/accessibility-lines/description-runs-beside-directive-angle-bracket-one-space]
+[test: a U+2028 inside a title or accessibility line that two spaced directives
+end]
+
 Where the formatter leaves out a `;` that mermaid.js ignores, the line is
 printed as the line without it: in a quadrant chart,
 `title style:#x  %%{x}%%  b;` is printed `title style:#x %%{x}%% b`. A `;` in a
@@ -8608,8 +8621,9 @@ changes with one space in place of a form feed before a comment after the text
 of a title]
 
 An eventmodeling diagram leaves out the spaces and tabs at the end of a `title`
-line that holds a directive too, and keeps those of an `accTitle:` and an
-`accDescr:` line as written (see [Title](./eventmodeling.md#title) and
+line that holds a directive too, and of an `accDescr:` line that holds closed
+directives, and keeps those of an `accTitle:` line as written (see
+[Title](./eventmodeling.md#title) and
 [Accessibility lines](./eventmodeling.md#accessibility-lines)).
 
 [fixture: eventmodeling/title/title-directive-only-end-blanks-dropped] [fixture:
@@ -11202,7 +11216,7 @@ These stay as written:
   printed as one space; a `%%` after text on the line is a character of the
   text; the comment lines and the empty lines around the statement change
   nothing; and a directive inside the text keeps the whole text as written, as
-  for every text.
+  for every text but that of an `accDescr`.
 
   [fixture: sequence/whitespace-between-tokens/wrap-text-directive-runs-kept]
   [fixture:
@@ -11256,6 +11270,69 @@ These stay as written:
   statement with a U+2028 in a string] [test: runs inside the text of a details
   statement with a U+2028 in it] [test: runs inside the text of a details
   statement with a U+2029 in it]
+
+  A closed directive in the text of an `accDescr` is no such mark. mermaid.js
+  removes it before it reads the text, so the runs beside it are drawn as one
+  space, and [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+  one space there: `accDescr:   a  b  %%{x}%%  c` is printed
+  `accDescr: a b %%{x}%% c`.
+
+  [fixture: agentflow/accessibility/description-runs-beside-directive-one-space]
+  [fixture:
+  architecture/accessibility-lines/description-runs-beside-directive-one-space]
+  [fixture: c4/accessibility-lines/description-runs-beside-directive-one-space]
+  [fixture: class/directives/description-runs-beside-directive-one-space]
+  [fixture:
+  cynefin/accessibility-lines/description-runs-beside-directive-one-space]
+  [fixture:
+  er/accessibility-statements/description-runs-beside-directive-one-space]
+  [fixture:
+  flowchart/accessibility-lines/description-runs-beside-directive-one-space]
+  [fixture:
+  gantt/accessibility-statements/description-runs-beside-directive-one-space]
+  [fixture:
+  gitgraph/title-and-common-values/description-runs-beside-directive-one-space]
+  [fixture:
+  info/accessibility-lines/description-runs-beside-directive-one-space]
+  [fixture:
+  journey/accessibility-statements/description-runs-beside-directive-one-space]
+  [fixture:
+  packet/accessibility-lines/description-runs-beside-directive-one-space]
+  [fixture: pie/accessibility-lines/description-runs-beside-directive-one-space]
+  [fixture:
+  quadrant/titles-and-accessibility-statements/description-runs-beside-directive-one-space]
+  [fixture:
+  radar/accessibility-lines/description-runs-beside-directive-one-space]
+  [fixture:
+  railroad/accessibility-lines/description-runs-beside-directive-one-space]
+  [fixture:
+  requirement/accessibility-statements/description-runs-beside-directive-one-space]
+  [fixture: sequence/title/description-runs-beside-directive-one-space]
+  [fixture: state/directives/description-runs-beside-directive-one-space]
+  [fixture:
+  timeline/accessibility-statements/description-runs-beside-directive-one-space]
+  [fixture:
+  treemap/accessibility-lines/description-runs-beside-directive-one-space]
+  [fixture:
+  treeview/accessibility-lines/description-runs-beside-directive-one-space]
+  [fixture:
+  usecase/direction-and-accessibility/description-runs-beside-directive-one-space]
+  [fixture: wardley/accessibility/description-runs-beside-directive-one-space]
+  [fixture:
+  xychart/accessibility-statements/description-runs-beside-directive-one-space]
+  [fixture:
+  flowchart/accessibility-lines/swimlane-description-runs-beside-directive-one-space]
+  [fixture:
+  pie/accessibility-lines/description-colon-touching-text-with-directive-spaced]
+  [fixture:
+  pie/accessibility-lines/description-runs-after-starting-directive-one-space]
+  [fixture:
+  pie/accessibility-lines/description-runs-beside-multiline-directives-one-space]
+  [fixture:
+  pie/accessibility-lines/description-runs-beside-directive-before-comment-one-space]
+  [fixture: pie/description-blocks/block-runs-beside-directive-one-space]
+  [fixture:
+  pie/accessibility-lines/description-runs-beside-directive-angle-bracket-one-space]
 
 - The name and the URL of a `link` of a sequence diagram, and the strings of the
   JSON of `links` and `properties`: a run of spaces and tabs inside one stays as
@@ -17176,11 +17253,11 @@ spaces between them in the others (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
 A block with a `;` that the line rule ignores at the end of its text has forms
-that the sentences above leave out, and the formatter prints them as follows. A
-directive inside the text keeps the runs of the text as they are, as it does in
-a line, and the whitespace before the `;` is not printed:
+that the sentences above leave out, and the formatter prints them as follows.
+With a directive inside the text, the runs of the text are one space, as in a
+line, and the whitespace before the `;` is not printed:
 `accDescr { a   b %%{x}%% c style:#x  ; }` is printed
-`accDescr: a   b %%{x}%% c style:#x;`. A directive that stands between the text
+`accDescr: a b %%{x}%% c style:#x;`. A directive that stands between the text
 and the `;`, with only spaces and tabs around it, is a directive at the end of
 the text, as it is in a line: the runs of the text are one space, the directive
 is one space after the text where the source has whitespace there, its own text
@@ -21392,9 +21469,10 @@ that the line rule does not ignore is part of the text and stays where it is.
 What follows it on its line does not decide the runs inside the text either: a
 pie title `a   b;  c` followed by `%%{x}%%` and two spaces is printed
 `a b; c %%{x}%%`, as it is with nothing after the text. A directive inside the
-text before the `;` keeps the runs of the text, as it does in a line where
-nothing follows the `;`, and a directive that stands between the text and the
-`;` is a directive at the end of the text, whatever follows the `;`: a pie title
+text before the `;` keeps the runs of a title or an `accTitle:` line, as it does
+in a line where nothing follows the `;`, while those of an `accDescr:` line are
+one space there too, and a directive that stands between the text and the `;` is
+a directive at the end of the text, whatever follows the `;`: a pie title
 `a   b %%{x}%% c style:#x  ;  %%{y}%%` is printed
 `a   b %%{x}%% c style:#x; %%{y}%%`, and `a   b style:#x  %%{x}%%  ;  %%{y}%%`
 is printed `a b style:#x %%{x}%%; %%{y}%%`, as they are with nothing after the

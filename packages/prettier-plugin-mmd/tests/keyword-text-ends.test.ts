@@ -2836,9 +2836,16 @@ describe("a whitespace character that is no space or tab beside the text of a ti
 /**
  * The text of a title or accessibility line with directives that holds a
  * character that no fixture file holds, as written after the keyword and as
- * printed (docs/radar.md, docs/architecture.md, and docs/wardley.md, Title).
+ * printed (docs/radar.md, docs/architecture.md, and docs/wardley.md, Title). A
+ * fourth value is what an `accDescr:` line prints where it differs: its `:` has
+ * one space also where the text stays as written.
  */
-const directiveLineExamples: readonly (readonly [string, string, string])[] = [
+const directiveLineExamples: readonly (readonly [
+  string,
+  string,
+  string,
+  string?,
+])[] = [
   [
     "a U+2028 inside a title or accessibility line that one directive ends",
     "    A\u2028B   %%{x}%%  ",
@@ -2848,6 +2855,7 @@ const directiveLineExamples: readonly (readonly [string, string, string])[] = [
     "a U+2028 inside a title or accessibility line that two spaced directives end",
     "    A\u2028B   %%{x}%%  %%{y}%%  ",
     "    A\u2028B   %%{x}%%  %%{y}%%",
+    " A\u2028B   %%{x}%%  %%{y}%%",
   ],
   [
     "a no-break space before two spaced directives of a title or accessibility line",
@@ -2858,6 +2866,7 @@ const directiveLineExamples: readonly (readonly [string, string, string])[] = [
     "wide spaces after the first directive that ends a title or accessibility text with a U+2028",
     "    A\u2028B   %%{x}%%\u00a0%%{y}%%  ",
     "    A\u2028B   %%{x}%%\u00a0%%{y}%%",
+    " A\u2028B   %%{x}%%\u00a0%%{y}%%",
   ],
   [
     "wide spaces before and after a directive of a title or accessibility line of directives only",
@@ -2902,7 +2911,8 @@ const directiveLineExamples: readonly (readonly [string, string, string])[] = [
 ]
 
 describe("a title or accessibility line with directives in a radar chart, an architecture diagram, and a Wardley map", () => {
-  it.each(directiveLineExamples)("%s", async (_name, written, printed) => {
+  it.each(directiveLineExamples)("%s", async (_name, written, ...forms) => {
+    const [printed, description = printed] = forms
     for (const [header, statement] of [
       ["radar-beta", "axis a"],
       ["architecture-beta", "service a(server)[A]"],
@@ -2911,7 +2921,7 @@ describe("a title or accessibility line with directives in a radar chart, an arc
       for (const keyword of ["title", "accTitle:", "accDescr:"])
         await expectKept(
           `${header}\n${keyword}${written}\n${statement}\n`,
-          `${header}\n  ${keyword}${printed}\n  ${statement}\n`,
+          `${header}\n  ${keyword}${keyword === "accDescr:" ? description : printed}\n  ${statement}\n`,
         )
   })
 
@@ -6024,6 +6034,8 @@ const semicolonThenSeparatorRows: readonly {
   readonly accTitle: string
   readonly accDescr: string
   readonly usecase?: { readonly accTitle: string; readonly accDescr: string }
+  /** A directive inside the text keeps the runs of every `accTitle:` line. */
+  readonly holdsDirective?: true
 }[] = [
   {
     name: "U+2028 after an ignored semicolon at the end of an accessibility line",
@@ -6065,7 +6077,8 @@ const semicolonThenSeparatorRows: readonly {
     name: "a directive inside the text, an ignored semicolon, and U+2028 at the end of an accessibility line",
     written: "a   b %%{x}%% c style:#x  ;\u2028",
     accTitle: "a   b %%{x}%% c style:#x;",
-    accDescr: "a   b %%{x}%% c style:#x;",
+    accDescr: "a b %%{x}%% c style:#x;",
+    holdsDirective: true,
   },
   {
     name: "another semicolon before an ignored semicolon and U+2028 at the end of an accessibility line",
@@ -6155,7 +6168,8 @@ const semicolonThenSeparatorRows: readonly {
     name: "a directive before an ignored semicolon, U+200B and U+2028, then a directive and a space at the end of an accessibility line",
     written: "a   b style:#x  %%{w}%%  ;\u200b\u2028%%{x}%% ",
     accTitle: "a   b style:#x  %%{w}%%  ;\u200b %%{x}%%",
-    accDescr: "a   b style:#x  %%{w}%%  ;\u200b %%{x}%%",
+    accDescr: "a b style:#x %%{w}%% ;\u200b %%{x}%%",
+    holdsDirective: true,
   },
   {
     name: "U+200B and U+2028 after an ignored semicolon at the end of an accessibility line",
@@ -6177,7 +6191,7 @@ describe.each([
           (diagram.header === "usecase-beta" ? row.usecase : undefined) ?? row
         await expectKept(
           `${diagram.header}\n${line} ${row.written}\n${diagram.body}\n`,
-          `${diagram.header}\n  ${line} ${line === "accTitle:" && keepsAccTitleRuns(diagram.header) ? printed.accTitle : printed.accDescr}\n  ${diagram.body}\n`,
+          `${diagram.header}\n  ${line} ${line === "accTitle:" && (row.holdsDirective === true || keepsAccTitleRuns(diagram.header)) ? printed.accTitle : printed.accDescr}\n  ${diagram.body}\n`,
         )
       })
     })
@@ -6301,7 +6315,8 @@ const semicolonLineTypes: readonly {
 
 /**
  * What a text that ends with a `;` that the line rule ignores is printed as: a
- * directive inside the text keeps the runs of the text, a directive between
+ * directive inside the text keeps the runs of a `title` and an `accTitle:`
+ * line, a directive between
  * the text and the `;` is a directive at the end of the text, whatever
  * follows the `;`, and the spaces and tabs before the `;` are not printed. A
  * `title` and an `accDescr:` line print a run of spaces as one space, and so
@@ -6314,20 +6329,24 @@ const semicolonLineRows: readonly {
   readonly title: string
   readonly accTitle: string
   readonly accDescr: string
+  /** A directive inside the text keeps the runs of every `accTitle:` line. */
+  readonly holdsDirective?: true
 }[] = [
   {
     name: "a directive inside the text and an ignored semicolon at the end of a line",
     written: "a   b %%{x}%% c style:#x  ;",
     title: "a   b %%{x}%% c style:#x;",
     accTitle: "a   b %%{x}%% c style:#x;",
-    accDescr: "a   b %%{x}%% c style:#x;",
+    accDescr: "a b %%{x}%% c style:#x;",
+    holdsDirective: true,
   },
   {
     name: "a directive inside the text, an ignored semicolon, and a directive at the end of a line",
     written: "a   b %%{x}%% c style:#x  ;  %%{y}%%",
     title: "a   b %%{x}%% c style:#x; %%{y}%%",
     accTitle: "a   b %%{x}%% c style:#x; %%{y}%%",
-    accDescr: "a   b %%{x}%% c style:#x; %%{y}%%",
+    accDescr: "a b %%{x}%% c style:#x; %%{y}%%",
+    holdsDirective: true,
   },
   {
     name: "a directive before an ignored semicolon at the end of a line",
@@ -6353,7 +6372,8 @@ describe.each(semicolonLineTypes)(
         const printed =
           keyword === "title"
             ? row.title
-            : keyword === "accTitle:" && keepsAccTitleRuns(header)
+            : keyword === "accTitle:" &&
+                (row.holdsDirective === true || keepsAccTitleRuns(header))
               ? row.accTitle
               : row.accDescr
         await expectKept(

@@ -466,7 +466,16 @@ export function collapsedRunsAtom(
       ? collapsedTextOfAtom(source, atom, textEnd, options)
       : atom
   }
-  if (readRunsOfText(source, atom.start, atom.end).cut.length > 0)
+  // A directive inside a description is printed as written, so the runs outside
+  // the directives are printed by edits. The edits print a U+2028 or a U+2029
+  // before a directive as a space, which this change of the runs leaves alone.
+  if (
+    readRunsOfText(source, atom.start, atom.end).cut.length > 0 ||
+    (isDescriptionText(source, atom.start, atom.end) &&
+      findDirectiveRangesBetween(source, atom.start, atom.end).length > 0 &&
+      !text.includes("\u2028") &&
+      !text.includes("\u2029"))
+  )
     return collapsedTextOfAtom(source, atom, textEnd, options)
   const drawn = findHtmlTexts(source, atom.start, atom.end)
   const html: HtmlMargins | undefined =
@@ -949,9 +958,16 @@ function readRunsOfText(
   // The runs of a description that can name what a subgraph holds stay.
   if (holdsKeptMemberText(source, start, end))
     return { textEnd, headEnd, keeps: true, keepsHead: false, cut: [] }
-  const keepsHead =
-    holdsRemovedBesidesSemicolons(source, start, headEnd) ||
-    findTriviaBetween(source, start, headEnd).length > 0
+  // mermaid.js removes the directives of a description before it reads the
+  // text, so they are no mark of it, and the runs beside them are drawn as one
+  // space, as the other runs are (docs/compatibility.md, Runs of whitespace in
+  // a text that are drawn the same).
+  const keepsHead = isDescriptionText(source, start, textEnd)
+    ? findTriviaBetween(source, start, headEnd).some(
+        (item) => item.type !== "Directive" || !item.closed,
+      )
+    : holdsRemovedBesidesSemicolons(source, start, headEnd) ||
+      findTriviaBetween(source, start, headEnd).length > 0
   const keepsCharacters =
     keepsRunsByTag(source, start, textEnd) ||
     (!apartFromWhiteSpace && isReachedByWhiteSpace(source, start, textEnd)) ||
@@ -972,6 +988,19 @@ function readRunsOfText(
     keepsHead: cut.length === 0 && !keepsCharacters && keepsHead,
     cut,
   }
+}
+
+/** Whether the text at `[start, end)` is that of an `accDescr`. */
+function isDescriptionText(
+  source: Source,
+  start: number,
+  end: number,
+): boolean {
+  const { ranges, descriptions } = findTexts(source)
+  const text =
+    findCoveringRange(ranges, start, end) ??
+    findCoveringRange(ranges, findStartAfterDirectives(source, start, end), end)
+  return text !== undefined && descriptions.has(text[0])
 }
 
 /**
@@ -1358,7 +1387,11 @@ export function collapseRunEdits(
   // head is, where the runs are kept.
   const directiveEnds = new Map([
     ...cut,
-    ...findDirectiveRangesBetween(source, headEnd, textEnd),
+    ...findDirectiveRangesBetween(
+      source,
+      isDescriptionText(source, start, textEnd) ? start : headEnd,
+      textEnd,
+    ),
   ])
   const texts = findTexts(source)
   const covering = findCoveringRange(texts.ranges, start, textEnd)
@@ -1730,6 +1763,8 @@ interface FoundText {
    * are printed as one space.
    */
   readonly endsDrawnTheSame?: boolean
+  /** The text of an `accDescr`, which mermaid.js reads without its directives. */
+  readonly description?: boolean
 }
 
 interface Texts {
@@ -1774,6 +1809,7 @@ interface Texts {
   readonly markdowns: ReadonlySet<number>
   /** The starts of the ranges of the texts whose ends a `white-space` leaves. */
   readonly endsDrawnTheSame: ReadonlySet<number>
+  readonly descriptions: ReadonlySet<number>
   /**
    * The ranges of the texts that mermaid.js draws as HTML (`KeepingTags.html`),
    * in source order: of two nested ones, the outer one.
@@ -1810,6 +1846,7 @@ function findTexts(source: Source): Texts {
     const keptHeads = new Map<number, number>()
     const markdowns = new Set<number>()
     const endsDrawnTheSame = new Set<number>()
+    const descriptions = new Set<number>()
     const htmlRanges: Range[] = []
     for (const {
       range,
@@ -1824,6 +1861,7 @@ function findTexts(source: Source): Texts {
       keptHead,
       markdown,
       endsDrawnTheSame: isEndsDrawnTheSame,
+      description,
     } of found) {
       if (keepingTags !== undefined) tags.set(range[0], keepingTags)
       if (
@@ -1853,6 +1891,7 @@ function findTexts(source: Source): Texts {
         if (keptHead !== undefined) keptHeads.set(range[0], keptHead)
         if (markdown === true) markdowns.add(range[0])
         if (isEndsDrawnTheSame === true) endsDrawnTheSame.add(range[0])
+        if (description === true) descriptions.add(range[0])
       } else {
         // A second entry of a text of `ranges` says nothing about its runs.
         if (
@@ -1886,6 +1925,7 @@ function findTexts(source: Source): Texts {
       keptHeads,
       markdowns,
       endsDrawnTheSame,
+      descriptions,
       htmlRanges,
     }
     textsOfSource.set(source, texts)
@@ -2118,6 +2158,9 @@ function collectTexts(
   const classFields = classAttributeSlots[node.type] ?? []
   const unreachedFields = unreachedTextSlots[node.type] ?? []
   const inheritingFields = inheritingTextSlots[node.type] ?? []
+  const isDescription =
+    node.type.endsWith("AccDescrStatement") ||
+    node.type.endsWith("AccDescrBlockStatement")
   for (const key of visitorKeys[node.type]) {
     const value = (node as unknown as Record<string, unknown>)[key]
     for (const child of Array.isArray(value) ? value : [value]) {
@@ -2175,6 +2218,7 @@ function collectTexts(
           unreached:
             accessibilityFields.includes(key) || unreachedFields.includes(key),
           inheriting: inheritingFields.includes(key),
+          description: isDescription && accessibilityFields.includes(key),
           ...describeTags(tags, item),
           ...(textKeeps === undefined ? {} : { keeps: textKeeps }),
           ...(keptHead === undefined ? {} : { keptHead }),
@@ -2184,6 +2228,7 @@ function collectTexts(
           range: item.range,
           blank: false,
           unreached: true,
+          description: isDescription,
           ...(textKeeps === undefined ? {} : { keeps: textKeeps }),
         })
       else if (unreachedFields.includes(key))

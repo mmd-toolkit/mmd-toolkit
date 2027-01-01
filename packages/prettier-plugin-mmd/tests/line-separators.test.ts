@@ -19729,7 +19729,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "the gap before the colon of an accDescr line with U+2028 after its last directive of an architecture diagram",
     "accDescr :   T  %%{x}%%\u2028",
-    "accDescr:   T %%{x}%%\u2028",
+    "accDescr: T %%{x}%%\u2028",
   ],
   [
     "a space, a tab, and U+2029 after the last directive of an accDescr line of an architecture diagram",
@@ -19739,7 +19739,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "the gap before the colon of an accDescr line with U+2029 after its last directive of an architecture diagram",
     "accDescr :   T  %%{x}%%\u2029",
-    "accDescr:   T %%{x}%%\u2029",
+    "accDescr: T %%{x}%%\u2029",
   ],
   [
     "a semicolon before the directive of an accDescr line of an architecture diagram, spaces after it",
@@ -29840,7 +29840,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "the gap before the colon of an accDescr line with U+2028 after its last directive of a radar chart",
     "accDescr :   T  %%{x}%%\u2028",
-    "accDescr:   T %%{x}%%\u2028",
+    "accDescr: T %%{x}%%\u2028",
   ],
   [
     "a space, a tab, and U+2029 after the last directive of an accDescr line of a radar chart",
@@ -29850,7 +29850,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "the gap before the colon of an accDescr line with U+2029 after its last directive of a radar chart",
     "accDescr :   T  %%{x}%%\u2029",
-    "accDescr:   T %%{x}%%\u2029",
+    "accDescr: T %%{x}%%\u2029",
   ],
   [
     "a semicolon before the directive of an accDescr line of a radar chart, spaces after it",
@@ -38689,7 +38689,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "the gap before the colon of an accDescr line with U+2028 after its last directive of a Wardley map",
     "accDescr :   T  %%{x}%%\u2028",
-    "accDescr:   T %%{x}%%\u2028",
+    "accDescr: T %%{x}%%\u2028",
   ],
   [
     "a space, a tab, and U+2029 after the last directive of an accDescr line of a Wardley map",
@@ -38699,7 +38699,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "the gap before the colon of an accDescr line with U+2029 after its last directive of a Wardley map",
     "accDescr :   T  %%{x}%%\u2029",
-    "accDescr:   T %%{x}%%\u2029",
+    "accDescr: T %%{x}%%\u2029",
   ],
   [
     "a semicolon before the directive of an accDescr line of a Wardley map, spaces after it",
