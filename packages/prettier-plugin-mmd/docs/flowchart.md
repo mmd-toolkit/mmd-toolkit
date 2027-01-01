@@ -5292,10 +5292,10 @@ multi-line-statements/click-comment-after-keyword] [fixture:
 multi-line-statements/click-line-rule-after-id-kept]
 
 A line break inside a string is part of the string, which is printed as written,
-and no later line of the statement is indented. Indenting a later line inside a
-string would change what a click does: in every version that counts, the link of
-`click C "x`, a line break, and `y"` goes to `xy`, and with four spaces before
-`y"` to `x`, four spaces, and `y` (see
+and a later line that goes on inside it is not indented. Indenting a later line
+inside a string would change what a click does: in every version that counts,
+the link of `click C "x`, a line break, and `y"` goes to `xy`, and with four
+spaces before `y"` to `x`, four spaces, and `y` (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A line break at the start or the end of an argument of a call is joined with the
 whitespace there, and a line break inside an argument stays: the function gets
@@ -8028,18 +8028,17 @@ documentation of mermaid.js write it, 53 times without quotes and once in quotes
 (see [The quotes of a text](./compatibility.md#the-quotes-of-a-text)):
 `subgraph "Group A"` is printed `subgraph Group A`. mermaid.js reads the name in
 both forms as the same text, and the id of a name of several words is generated
-in both. A name is printed without quotes where it is words of ASCII letters,
-digits, and `_` with one space between them, whose parts may be joined by a
-single `-` (`my-group`) and which may end with one (`a-`), none of them one of
-`_blank`, `_parent`, `_self`, `_top`, `call`, `click`, `default`, `direction`,
-`end`, `href`, and `interpolate`, which the lexer reads as a unit of its own and
-which are compared by the part before the first `-`, since a `-` ends a keyword
-(`end-x` is `end` and `-x`). So `"end"`, `"x end"`, `"click"`, `"end-x"`,
-`"x _self"`, `"direction"`, a name with a `-` at its start or two together
-(`"-a"`, `"a--b"`), a name with a `.` or a letter outside ASCII, and a markdown
-string stay as written. A word that starts another statement (`class`,
+in both. A name is printed without quotes where it is made of ASCII letters,
+digits, `_`, `-`, spaces, and characters outside ASCII that are no whitespace,
+has no space at its start or its end, and mermaid.js reads it without quotes as
+the same name. So `"end"`, `"x end"`, `"click"`, `"x _self"`, `"_self-x"`,
+`"1end"`, `"組end"`, `"default組"`, and `"a--b"` stay in quotes, since without
+the quotes mermaid.js rejects them or draws another figure, and `my-group`,
+`a-`, `end組`, `call組`, `end-x`, and `call-x` are printed without them. A name
+with a `.`, a name with another character, such as `&` or an emoji, and a
+markdown string stay as written. A word that starts another statement (`class`,
 `classDef`, `style`, `linkStyle`, `subgraph`, `graph`, `flowchart`, `accTitle`,
-and `accDescr`) is not one of those words: `subgraph "class"` is printed
+and `accDescr`) is read as a name there: `subgraph "class"` is printed
 `subgraph class`, as [rule 3](./printed-form.md#3-a-spelling) gives, and the
 versions that count draw the name the same in both forms (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
@@ -8096,35 +8095,40 @@ stays in quotes where the name of a direction follows it, after whitespace, line
 breaks, `;`, and directives: the lexer reads `direction`, white space (a line
 break too), and `TB`, `BT`, `RL`, `LR`, or `TD` as one line, which
 `subgraph xdirection` and a next line `TB --> C` would form. Elsewhere it loses
-them, as `subgraph "xdirection"` before a line `A` does. A word of that list
-that is only a part of a longer word, or stands after a `-`, a `_`, or a digit,
-does not keep a name in quotes: the versions of mermaid.js that count draw
-`x-end`, `x_end`, `x1click`, and `x_self` the same with and without quotes, so
-`subgraph "x_self"` is printed `subgraph x_self` (see
+them, as `subgraph "xdirection"` before a line `A` does. A word such as `end`
+that stands after a `-` or a `_` does not keep a name in quotes: the versions of
+mermaid.js that count draw `x-end` and `x_end` the same with and without quotes.
+They also draw `x1click` and `x_self` the same, so `subgraph "x_self"` is
+printed `subgraph x_self` (see
 [Versions of mermaid.js that count](./compatibility.md#versions-of-mermaidjs-that-count)
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A name that stays touched by a word on the printed line
 (`subgraph "S"accDescr {} accDescr {}`) keeps its quotes, since a text without
-quotes would take the word into itself, as does a name of two spaces in a
-subgraph that has a title, since there the name is an id, and two ids that
-differ by a run are two ids (see
-[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
-A name that touches such a block also keeps its quotes where its line is printed
-as written, since the block stays on it, as in `subgraph "S"accDescr {` followed
-by `};;B` and `end;%%z`. A name whose first part is in quotes, with a space or a
-tab after it, is printed without them where that part and the words after it are
-words of the names above, or a `%%` starts what follows, which is then part of
-the name and no comment: `subgraph "A" B` is printed `subgraph A B`, and
-`subgraph "C" %% note` `subgraph C %% note`, since mermaid.js reads the same
-name without the quotes, as [rule 3](./printed-form.md#3-a-spelling) gives. Any
-other name that is partly in quotes, such as `"A"B`, is printed as written. A
-`;` or a directive after a name takes nothing into it, so a name that is printed
-without quotes loses them there: `subgraph "D"%%{init: {}}%%` is printed
-`subgraph D%%{init: {}}%%`. A name that keeps its quotes keeps them there too:
-`subgraph "f.g"%%{init: {}}%%` stays as written.
+quotes would take the word into itself. The name of a subgraph that has a title
+is its id, and the printer keeps its runs of spaces (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)):
+`subgraph "A  B"[Title]` is printed `subgraph A  B[Title]`, and the id stays the
+same. A name that touches such a block also keeps its quotes where its line is
+printed as written, since the block stays on it, as in `subgraph "S"accDescr {`
+followed by `};;B` and `end;%%z`. A name whose first part is in quotes, with a
+space or a tab after it, is printed without them where that part and the words
+after it are words of the names above, or a `%%` starts what follows, which is
+then part of the name and no comment: `subgraph "A" B` is printed
+`subgraph A B`, and `subgraph "C" %% note` `subgraph C %% note`, since
+mermaid.js reads the same name without the quotes, as
+[rule 3](./printed-form.md#3-a-spelling) gives. Any other name that is partly in
+quotes, such as `"A"B`, is printed as written. A `;` or a directive after a name
+takes nothing into it, so a name that is printed without quotes loses them
+there: `subgraph "D"%%{init: {}}%%` is printed `subgraph D%%{init: {}}%%`. A
+name that keeps its quotes keeps them there too: `subgraph "f.g"%%{init: {}}%%`
+stays as written.
 
-[fixture: subgraph-header/name-before-kept-block-line-quotes-kept] [fixture:
+[fixture: quotes/subgraph-ids-with-runs-without-quotes] [fixture:
+quotes/subgraph-names-with-letters-outside-ascii] [fixture:
+quotes/subgraph-names-with-a-keyword-unit-kept] [fixture:
+quotes/subgraph-names-with-a-keyword-in-a-name] [fixture:
+subgraph-header/name-before-kept-block-line-quotes-kept] [fixture:
 subgraph-header/name-before-kept-end-line-quotes-kept] [fixture:
 subgraph-header/name-inside-kept-subgraph-quotes-kept] [fixture:
 subgraph-header/name-before-joined-end-line-quotes-kept] [fixture:
@@ -8154,10 +8158,11 @@ against 1, and 6 titles against none (see
 `A["Start here"]` is printed `A[Start here]`, `A -->|"Is it ready?"| B` is
 printed `A -->|Is it ready?| B`, and `subgraph S ["Title"]` is printed
 `subgraph S[Title]`. A text is printed without quotes where it starts with a
-letter or a digit, has no space at its end, and holds ASCII letters, digits,
-spaces, and `_`, `-`, `.`, `,`, `:`, `!`, and `?`. mermaid.js reads `A["x"]` as
-a string and `A[x]` as a text, and its Db holds the `labelType` `string` for the
-first and `text` for the second, but it draws the same figure (see
+letter, a digit, or `_`, has no space at its end, and holds ASCII letters,
+digits, spaces, and `_`, `-`, `.`, `,`, `:`, `!`, and `?`. mermaid.js reads
+`A["x"]` as a string and `A[x]` as a text, and its Db holds the `labelType`
+`string` for the first and `text` for the second, but it draws the same figure
+(see
 [Labels that are drawn the same](./compatibility.md#labels-that-are-drawn-the-same)).
 A `.` stays in quotes in a label between two dotted arrows (`-. "a.b" .->`),
 which a `.` ends, and a `--` in a label between two solid arrows
@@ -8167,19 +8172,19 @@ outside a label loses its quotes like any other: the versions that count draw a
 `click` or `call` before a space, and `accTitle` the same with and without
 quotes (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-Any other text stays in quotes (`"x (y)"`, `"a/b"`, `"a & b"`, `"_x"`, `"x "`,
-`" x"`), and so does a markdown string, and a label on a line that the printer
-writes as it is, such as a line that the line rule of mermaid.js reads whole
-(see [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). A label
-written without quotes stays without them. A `%%` in the label of a link starts
-no comment, and the conditions above are on the text without it:
+Any other text stays in quotes (`"x (y)"`, `"a/b"`, `"a & b"`, `"x "`, `" x"`),
+and so does a markdown string, and a label on a line that the printer writes as
+it is, such as a line that the line rule of mermaid.js reads whole (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). A label written
+without quotes stays without them. A `%%` in the label of a link starts no
+comment, and the conditions above are on the text without it:
 `A -- "x%%y" --> B` is printed `A -- x%%y --> B`, while `"%%"` keeps its quotes.
 
-[fixture: quotes/shape-labels-without-quotes] [fixture:
-quotes/link-labels-without-quotes] [fixture:
-quotes/subgraph-titles-without-quotes] [fixture: quotes/labels-that-need-quotes]
-[fixture: quotes/labels-next-to-trivia] [fixture:
-quotes/labels-that-look-like-other-tokens] [fixture:
+[fixture: quotes/labels-starting-with-underscore] [fixture:
+quotes/shape-labels-without-quotes] [fixture: quotes/link-labels-without-quotes]
+[fixture: quotes/subgraph-titles-without-quotes] [fixture:
+quotes/labels-that-need-quotes] [fixture: quotes/labels-next-to-trivia]
+[fixture: quotes/labels-that-look-like-other-tokens] [fixture:
 quotes/labels-with-two-dashes-between-arrows] [fixture:
 quotes/swimlane-labels-with-two-dashes-between-arrows] [fixture:
 quotes/swimlane-labels-without-quotes] [fixture:
