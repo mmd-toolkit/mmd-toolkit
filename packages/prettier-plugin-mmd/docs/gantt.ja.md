@@ -986,6 +986,10 @@ mermaid.js は両端の空白とタブがあってもなくても同じに適用
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 キーワードの後に空白 1 つを置き、行の終わりには何も置かないからです。
 空白とタブだけの値は、書かれたままです。
+空白とタブを除くと `todayMarker` が次の行を値として読み、
+空行の前とテキストの末尾では対象の全版が拒否するためです（詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
 
 [fixture: settings/trailing-whitespace-by-setting]
 [fixture: settings/today-marker-other-value-blanks-dropped]
@@ -994,10 +998,12 @@ mermaid.js は両端の空白とタブがあってもなくても同じに適用
 [fixture: settings/today-marker-value-on-next-line]
 [fixture: settings/today-marker-before-comment-line]
 [fixture: settings/today-marker-at-end-of-text]
+[fixture: settings/today-marker-before-an-empty-line]
 [fixture: settings/today-marker-tab-before-value]
 [fixture: settings/today-marker-declared-white-space]
 [test: U+00A0 after the off of a today marker]
 [fixture: settings/today-marker-blank-value-directive-kept]
+[fixture: settings/today-marker-blank-value-at-end-kept]
 
 `todayMarker` の値は `#` を含み、どの値も `%%` をテキストの文字として含みます。
 `todayMarker` の値は `;` で終わり、`dateFormat`、`axisFormat`、
