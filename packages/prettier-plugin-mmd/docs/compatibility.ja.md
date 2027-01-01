@@ -13114,8 +13114,7 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   連なりを残すタグを持たない題では、
   空白 1 つで印字します（詳しくは
   [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
-  ただし、ほかの種類の題で、宣言も届かないものは、
-  タグの属性の値の中の連なりを残します。
+  タグの属性の値の中にあっても同じです。
 
   [fixture: agentflow/containers/escaped-swimlane-title-runs-kept]
   [fixture: agentflow/containers/agentflow-key-layout-swimlane-title-runs-kept]
@@ -13132,6 +13131,7 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: agentflow/containers/white-space-theme-css-flow-title-end-runs-collapsed]
   [fixture: agentflow/containers/flow-title-tag-end-runs-kept]
   [fixture: agentflow/containers/flow-title-attribute-value-runs-kept]
+  [fixture: agentflow/containers/flow-title-attribute-value-end-runs-collapsed]
 
   データブロックのキーは読みません。
   flow の id に書かれたブロックは、どれも題を書かれたままにします。

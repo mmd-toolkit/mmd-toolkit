@@ -428,6 +428,10 @@ function findCollapse(
     return (text) => collapseRunsOutsideParts(text, findLinkParts)
   if (options.inParts === "JSON strings")
     return (text) => collapseRunsOutsideParts(text, findJsonStrings)
+  // The runs at the ends of such a text are one space also in the value of an
+  // attribute, as in the title of a subgraph.
+  if (options.endsDrawnTheSame === true)
+    return (text) => collapseEndRuns(collapseRuns(text, html), false)
   return (text) => collapseRuns(text, html)
 }
 

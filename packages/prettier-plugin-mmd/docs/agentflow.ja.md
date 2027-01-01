@@ -210,10 +210,8 @@ mermaid.js が折り返すのは、Markdown 文字列、
 1 つだけのディレクティブのキー `config` に与える図です。
 mermaid.js は `config` の設定を `agentflow` の下へ移します。
 
-そのようなタグを持たないタイトルの端の連なりは、
+そのようなタグを持たないタイトルの端の連なりは、タグの属性の値の中にあっても、
 対象にするどの版も空白 1 つと同じに描くので、空白 1 つにして印字します。
-ただし、mermaid.js が折り返さず、宣言も届かないタイトルでは、
-端の連なりがタグの属性の値の中にあれば残します。
 Markdown 文字列の端は、バッククォートの内側です。
 
 データブロックは flow の id に書きます。
@@ -272,6 +270,7 @@ Markdown 文字列ではバッククォートの間の文字です。
 [fixture: containers/flow-title-tag-end-runs-kept]
 [fixture: containers/flow-title-tag-runs-kept]
 [fixture: containers/flow-title-attribute-value-runs-kept]
+[fixture: containers/flow-title-attribute-value-end-runs-collapsed]
 
 入力（エスケープ表記）: `"agentflow-beta TB\nglobal\t \nA\nend B"`。
 

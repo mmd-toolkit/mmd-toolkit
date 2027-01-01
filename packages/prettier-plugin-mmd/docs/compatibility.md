@@ -13116,8 +13116,7 @@ These stay as written:
   run at an end of a title of any kind, the three kinds above and the flow that
   a declaration reaches included, was drawn the same as one space in every
   version that counts, and is printed as one space where the title holds no tag
-  that keeps its runs, save in the value of an attribute of a tag in a title of
-  any other kind that no declaration reaches (see
+  that keeps its runs, also in the value of an attribute of a tag (see
   [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
   [fixture: agentflow/containers/escaped-swimlane-title-runs-kept] [fixture:
@@ -13139,7 +13138,8 @@ These stay as written:
   [fixture:
   agentflow/containers/white-space-theme-css-flow-title-end-runs-collapsed]
   [fixture: agentflow/containers/flow-title-tag-end-runs-kept] [fixture:
-  agentflow/containers/flow-title-attribute-value-runs-kept]
+  agentflow/containers/flow-title-attribute-value-runs-kept] [fixture:
+  agentflow/containers/flow-title-attribute-value-end-runs-collapsed]
 
   A data block is not read for its keys: any block written for the id of the
   flow keeps its title. The id of a flow named by a string is the text between
