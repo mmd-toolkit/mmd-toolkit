@@ -113,9 +113,8 @@ Prettier が YAML の `a:\n    b: 1` を `a:\n  b: 1` と印字する形です�
 ノードの前の空白文字は、タブ、U+00A0、U+3000、U+FEFF も含め、
 どれも字下げの 1 文字で（[空白文字](#空白文字)を参照）、
 印字はオプションの文字だけを書くので、どの行の字下げも 1 種類の文字になります。
-2 つのディレクティブの間にそれだけで立つ空白 1 つは、
-mindmap
-と同じく別です（[ディレクティブ](./mindmap.ja.md#ディレクティブ)を参照）。
+mindmap と同じく、2 つのディレクティブの間にそれだけで立つ空白は別です。
+詳しくは [ディレクティブ](./mindmap.ja.md#ディレクティブ) を参照してください。
 
 [fixture: indentation/tab-width-4] [fixture: indentation/use-tabs]
 [fixture: directives/touching-each-other-use-tabs-spaced]
