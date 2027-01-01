@@ -539,6 +539,23 @@ export function splitBreaksOf(
   return splitBreaks(source, line) ?? undefined
 }
 
+/**
+ * Whether at `offset` stands a `;` that the line rule ignores and that only
+ * whitespace follows, on a line that is split (see `splitBreaksOf`). It is then
+ * printed against what stands before it, as on the last part written as a line
+ * of its own (docs/compatibility.md, Lines that hold a `;`).
+ */
+export function isIgnoredAtSplitLineEnd(
+  source: Source,
+  offset: number,
+): boolean {
+  return (
+    source.ignoredSemicolons.has(offset) &&
+    source.text.slice(offset + 1, lineEndOf(source, offset)).trim() === "" &&
+    splitBreaksOf(source, lineStartOf(source, offset)) !== undefined
+  )
+}
+
 /** What `splitBreaksOf` returns, found anew. */
 function findSplitBreaks(
   source: Source,

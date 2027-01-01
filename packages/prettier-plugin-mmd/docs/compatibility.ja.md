@@ -20636,6 +20636,33 @@ timeline/statements-one-per-line/description-block-end-line-splits-next-statemen
 [fixture:
 eventmodeling/semicolons/description-block-end-line-splits-next-statement]
 
+このような行で、行の規則が無視し、後ろに空白しかない `;` は、
+分けた最後の行がそれだけで書かれているときと同じに、
+前の空白とタブを除いて印字します。
+`eventmodeling accDescr {d} tf 01 evt A "style:#x" ;` は、
+`eventmodeling accDescr {d}` と `tf 01 evt A "style:#x";` に印字します。
+`;` の後ろにコメントがあるときと、前か後ろにディレクティブがあるときは、
+`;` の前の空白を残します。
+
+[fixture:
+eventmodeling/semicolons/description-block-split-ignored-semicolon-after-space]
+[fixture:
+eventmodeling/semicolons/empty-description-block-split-ignored-semicolon-before-line]
+[fixture:
+eventmodeling/semicolons/description-block-split-ignored-semicolon-before-comment]
+[fixture:
+er/statements-one-per-line/description-block-split-ignored-semicolon-after-space]
+[fixture:
+er/statements-one-per-line/description-block-split-ignored-semicolon-after-directive]
+[fixture:
+er/statements-one-per-line/description-block-split-ignored-semicolon-before-directive]
+[fixture:
+state/statements-one-per-line/description-block-split-ignored-semicolon-after-space]
+[fixture:
+gantt/statements-one-per-line/description-block-split-ignored-semicolon-after-space]
+[fixture:
+c4/statements-one-per-line/description-block-split-ignored-semicolon-after-space]
+
 行の規則が 1 行では無視し、分けた行のどれかでは読むことになる `;` は、
 改行とともに除きます。
 mermaid.js は行を読む前にその `;` を取り除くので、読むものは何も失われません。

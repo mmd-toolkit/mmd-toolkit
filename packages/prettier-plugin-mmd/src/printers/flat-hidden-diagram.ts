@@ -27,6 +27,7 @@ import {
   spansLines,
   withHiddenFormLines,
   keepsIgnoredSemicolons,
+  isIgnoredAtSplitLineEnd,
 } from "./kept-lines.ts"
 import { findLayoutEnd } from "./layout.ts"
 import { findOpenString, indentationOf, printAsWritten } from "./lines.ts"
@@ -39,6 +40,7 @@ import {
   findTokensBetween,
   findTriviaBetween,
   isHiddenForm,
+  isInlineWhitespace,
   isSpaceOrTab,
   isWhitespace,
 } from "./source.ts"
@@ -551,10 +553,14 @@ export function createFlatHiddenDiagramPrinter<
      */
     function semicolonsEndingLine(end: number): readonly number[] {
       const found: number[] = []
-      if (!brokenLines.has(lineStartOf(source, end))) return found
+      const isBroken = brokenLines.has(lineStartOf(source, end))
       for (let offset = end; ; offset++) {
-        while (isSpaceOrTab(source.text[offset])) offset++
-        if (!source.ignoredSemicolons.has(offset)) return found
+        while (isInlineWhitespace(source.text[offset])) offset++
+        if (
+          !source.ignoredSemicolons.has(offset) ||
+          !(isBroken || isIgnoredAtSplitLineEnd(source, offset))
+        )
+          return found
         found.push(offset)
       }
     }

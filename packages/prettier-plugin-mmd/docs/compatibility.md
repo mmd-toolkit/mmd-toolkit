@@ -20475,6 +20475,32 @@ timeline/statements-one-per-line/description-block-end-line-splits-next-statemen
 [fixture:
 eventmodeling/semicolons/description-block-end-line-splits-next-statement]
 
+A `;` that the rule ignores and that only whitespace follows on such a line is
+printed with no space or tab before it, as where the last of the new lines is
+written alone: `eventmodeling accDescr {d} tf 01 evt A "style:#x" ;` is printed
+as `eventmodeling accDescr {d}` and `tf 01 evt A "style:#x";`. Where a comment
+follows the `;`, or a directive stands before or after it, the space before the
+`;` stays.
+
+[fixture:
+eventmodeling/semicolons/description-block-split-ignored-semicolon-after-space]
+[fixture:
+eventmodeling/semicolons/empty-description-block-split-ignored-semicolon-before-line]
+[fixture:
+eventmodeling/semicolons/description-block-split-ignored-semicolon-before-comment]
+[fixture:
+er/statements-one-per-line/description-block-split-ignored-semicolon-after-space]
+[fixture:
+er/statements-one-per-line/description-block-split-ignored-semicolon-after-directive]
+[fixture:
+er/statements-one-per-line/description-block-split-ignored-semicolon-before-directive]
+[fixture:
+state/statements-one-per-line/description-block-split-ignored-semicolon-after-space]
+[fixture:
+gantt/statements-one-per-line/description-block-split-ignored-semicolon-after-space]
+[fixture:
+c4/statements-one-per-line/description-block-split-ignored-semicolon-after-space]
+
 A `;` that the line rule ignores on the one line, and would read on one of the
 new lines, is left out with the break: mermaid.js removes it before it reads the
 line, so nothing that it reads is lost. `accDescr { style:#x } A;B: 5` in a user

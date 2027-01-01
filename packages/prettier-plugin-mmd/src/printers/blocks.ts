@@ -49,6 +49,7 @@ import {
   directionStretchesOf,
   isIgnoredAfterPrintedText,
   isIgnoredOnPrintedLineEndingAt,
+  isIgnoredAtSplitLineEnd,
 } from "./kept-lines.ts"
 import {
   type DescriptionBlockStatement,
@@ -1289,6 +1290,10 @@ export function printBlock<Statement extends Positioned>(
   ): ItemRun | null {
     if (rules.endsWithSpaceBeforeItems?.(statement) === true)
       return run === null ? null : { ...run, spaceBefore: false }
+    let semicolon = rules.printedEnd(statement)
+    while (isInlineWhitespace(source.text[semicolon])) semicolon++
+    if (run !== null && isIgnoredAtSplitLineEnd(source, semicolon))
+      return { ...run, spaceBefore: false }
     return spaced(run, rules.printedEnd(statement), lineEndedAfter(statement))
   }
 
