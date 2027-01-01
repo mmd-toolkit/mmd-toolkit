@@ -952,13 +952,10 @@ function commentsAfterAllowed(source: Source, end: number): boolean {
   const endsTextAtPercent =
     diagramTypesEndingTextAtPercent.has(source.root.diagramType) &&
     !diagramTypesWithJisonAccessibilityLines.has(source.root.diagramType)
-  // The comments after a statement that follows the block on its line stay
-  // with that statement, which goes to a line of its own.
-  return findTriviaBetween(
-    source,
-    end,
-    findStatementAfter(source, end) ?? lineEndOf(source, end),
-  ).every(
+  // A statement that follows the block on its line goes to a line of its own,
+  // with the comments right before it and after it.
+  if (findStatementAfter(source, end) !== undefined) return true
+  return findTriviaBetween(source, end, lineEndOf(source, end)).every(
     (item) =>
       item.type === "Directive" ||
       textRead(source, ...item.range) === "" ||

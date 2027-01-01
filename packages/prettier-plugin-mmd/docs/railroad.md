@@ -1673,6 +1673,19 @@ railroad/description-blocks/ebnf-percent-comment-after-block] [fixture:
 railroad/description-blocks/ir-percent-comment-after-block] [fixture:
 railroad/description-blocks/peg-percent-comment-after-block]
 
+Where a statement follows such a comment on that line, the comment goes to the
+line of the statement and does not follow the block, which takes the form with
+the colon: `accDescr {d} /* c */ r = terminal("x");` is printed `accDescr: d`
+and, on the next line, `/* c */ r = terminal("x");`.
+
+[fixture: railroad/description-blocks/ir-comment-before-a-statement-converted]
+[fixture:
+railroad/description-blocks/ir-comment-and-directive-before-a-statement-converted]
+[fixture:
+railroad/description-blocks/ebnf-iso-comment-before-a-statement-converted]
+[fixture:
+railroad/description-blocks/ebnf-c-comment-before-a-statement-converted]
+
 Directives keep their complete source, since mermaid.js does not parse their
 content (see
 [Embedded data is not checked](./compatibility.md#embedded-data-is-not-checked)).

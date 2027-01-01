@@ -1767,6 +1767,17 @@ railroad 図では `/* c */`）。
 [fixture: railroad/description-blocks/ir-percent-comment-after-block]
 [fixture: railroad/description-blocks/peg-percent-comment-after-block]
 
+同じ行で、そのコメントの後に文が続く場合、
+コメントは文の行に移ってブロックの後には残らないので、
+ブロックはコロンの形になります。
+`accDescr {d} /* c */ r = terminal("x");` は、`accDescr: d` と、
+次の行の `/* c */ r = terminal("x");` になります。
+
+[fixture: railroad/description-blocks/ir-comment-before-a-statement-converted]
+[fixture: railroad/description-blocks/ir-comment-and-directive-before-a-statement-converted]
+[fixture: railroad/description-blocks/ebnf-iso-comment-before-a-statement-converted]
+[fixture: railroad/description-blocks/ebnf-c-comment-before-a-statement-converted]
+
 ディレクティブは原文全体を保ちます。
 mermaid.js が中身を解析しないからです。
 詳しくは
