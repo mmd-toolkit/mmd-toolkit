@@ -6413,6 +6413,24 @@ The `;` stays in these places:
   the `;`] [test: block semicolon: left out after a U+2028 on a line where an
   earlier one stays]
 
+- Where a directive without `}%%` stands before it and, with the `;` gone, would
+  go on over the whitespace after it, a line break included, or take a `}%%`
+  there (see
+  [Where a directive is](../../spec/docs/common.md#where-a-directive-is)):
+  `style:#x %%{x y;` with `next` on the following line stays as written, while
+  the `;` of `%%{x y;}`, which the `}` follows, is left out.
+
+  [fixture:
+  pie/description-blocks/block-semicolon-after-unclosed-directive-kept]
+  [fixture:
+  pie/description-blocks/block-semicolon-after-unclosed-directive-and-space-kept]
+  [fixture:
+  pie/description-blocks/block-semicolon-after-unclosed-directive-before-brace-dropped]
+  [fixture:
+  flowchart/multi-line-values/accdescr-block-semicolon-after-unclosed-directive-kept]
+  [fixture:
+  flowchart/multi-line-values/accdescr-block-two-semicolons-after-unclosed-directive-kept]
+
 - In a C4 block between the header or a boundary call and its body, which stays
   as written (see [Description blocks](./c4.md#description-blocks)).
 - In an eventmodeling diagram, which keeps every `;` (see

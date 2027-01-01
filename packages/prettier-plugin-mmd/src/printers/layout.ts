@@ -13,7 +13,7 @@ import { findErTildeBreaks, separatorEndsTildeWord } from "./er-kept-lines.ts"
 import { findTimelineHeaderLineStatements } from "./timeline-header-line.ts"
 import {
   keepsLineTogether,
-  findBlockBraces,
+  findDescriptionBlockBraces,
   findDescriptionBlockAt,
   findLinesEndedBySemicolon,
   findSemicolonLines,
@@ -1430,7 +1430,8 @@ function standsBeforeBody(source: Source, block: Node): boolean {
 /**
  * Whether the `;` at `offset` is left out of a description block: the line rule
  * ignores it, would ignore no other `;` of its line without it, and it stands
- * before the `{`, or ends its line or the text before the `}`. One after the
+ * before the `{`, or ends its line or the text before the `}`. It stays where
+ * a directive would go on without it (`holdsBackDirective`). One after the
  * `}` is no part of the block. A block in a C4 header, or between a boundary
  * call and its body, stays as written (docs/c4.md, Description blocks), and an
  * event modeling diagram keeps every `;` (docs/eventmodeling.md, Semicolons).
@@ -1438,16 +1439,41 @@ function standsBeforeBody(source: Source, block: Node): boolean {
 function isLeftOutBlockSemicolon(source: Source, offset: number): boolean {
   if (
     source.root.body.type === "EventmodelingDiagram" ||
-    !isAloneIgnoredSemicolon(source, offset)
+    !isAloneIgnoredSemicolon(source, offset) ||
+    holdsBackDirective(source, offset)
   )
     return false
   const block = findDescriptionBlockAt(source, offset)
   if (block === undefined || standsBeforeBody(source, block)) return false
-  const { open, close } = findBlockBraces(source, block)
+  const { open, close } = findDescriptionBlockBraces(source, block)
   if (close !== undefined && offset > close.range[0]) return false
   return (
     (open !== undefined && offset < open.range[0]) ||
     endsBlockLine(source, offset)
+  )
+}
+
+/**
+ * Whether a directive without `}%%` ends before the `;` at `offset` and would
+ * go on without it, taking what follows: the whitespace after its argument,
+ * line breaks included, and a `}%%` after that (common.md, Where a directive
+ * is). The other `;` that the line rule ignores beside this one go with it.
+ */
+function holdsBackDirective(source: Source, offset: number): boolean {
+  const { ignoredSemicolons, text } = source
+  // The tree leaves the whitespace that a directive takes out of its range.
+  let end = offset
+  while (isWhitespace(text[end - 1]) || ignoredSemicolons.has(end - 1)) end--
+  const { directives } = source.root
+  const directive = directives.at(
+    findFirstIndex(directives, ({ range }) => range[1] >= end),
+  )
+  if (directive?.range[1] !== end || directive.closed) return false
+  let next = offset + 1
+  while (ignoredSemicolons.has(next)) next++
+  return (
+    (next < text.length && isWhitespace(text[next])) ||
+    text.startsWith("}%%", next)
   )
 }
 
@@ -1466,13 +1492,16 @@ function endsBlockLine(source: Source, offset: number): boolean {
 /**
  * Whether the line rule ignores the `;` at `offset` and would ignore no other
  * `;` of its line without it: it takes the last one that stands after what it
- * looks for, so the nearest `;` before decides.
+ * looks for, so the nearest `;` before decides. It reads no further than a
+ * U+2028 or a U+2029, so one before such a character does not count.
  */
 function isAloneIgnoredSemicolon(source: Source, offset: number): boolean {
   if (!source.ignoredSemicolons.has(offset)) return false
   const start = lineStartOf(source, offset)
   for (let earlier = offset - 1; earlier >= start; earlier--) {
-    if (textRead(source, earlier, earlier + 1) === ";")
+    const character = textRead(source, earlier, earlier + 1)
+    if (isLineSeparator(character)) break
+    if (character === ";")
       return !isIgnoredByLineRule(source, earlier, start, earlier + 1)
   }
   return true

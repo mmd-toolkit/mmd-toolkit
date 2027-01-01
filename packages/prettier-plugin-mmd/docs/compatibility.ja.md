@@ -6443,6 +6443,24 @@ the end of a line]
   [test: block semicolon: U+2029 before a comment keeps the `;`]
   [test: block semicolon: left out after a U+2028 on a line where an earlier one stays]
 
+- その前に `}%%` のないディレクティブがあり、`;` を取ると、
+  ディレクティブが後ろの空白（改行を含む）まで伸びるか、
+  そこの `}%%` を取り込む所（詳しくは
+  [ディレクティブの位置](../../spec/docs/common.ja.md#ディレクティブの位置)
+  を参照）。
+  `style:#x %%{x y;` の次の行に `next` がある形は書かれたまま残り、
+  直後に `}` がある `%%{x y;}` の `;` は落とします。
+
+  [fixture: pie/description-blocks/block-semicolon-after-unclosed-directive-kept]
+  [fixture:
+  pie/description-blocks/block-semicolon-after-unclosed-directive-and-space-kept]
+  [fixture:
+  pie/description-blocks/block-semicolon-after-unclosed-directive-before-brace-dropped]
+  [fixture:
+  flowchart/multi-line-values/accdescr-block-semicolon-after-unclosed-directive-kept]
+  [fixture:
+  flowchart/multi-line-values/accdescr-block-two-semicolons-after-unclosed-directive-kept]
+
 - C4 の、見出しか境界の呼び出しと本体の間のブロック。
   書かれたまま残ります（詳しくは [説明ブロック](./c4.ja.md#説明ブロック)
   を参照）。

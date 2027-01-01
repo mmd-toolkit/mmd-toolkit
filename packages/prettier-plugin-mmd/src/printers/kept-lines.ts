@@ -1780,7 +1780,7 @@ export function findDescriptionBlockAt(
  * break inside a directive being none (see `spansLines`).
  */
 export function spansBraceLines(source: Source, block: Node): boolean {
-  const { open, close } = findBlockBraces(source, block)
+  const { open, close } = findDescriptionBlockBraces(source, block)
   return (
     open !== undefined &&
     spansLines(source, open.range[1], close?.range[1] ?? block.range[1])
@@ -1796,7 +1796,7 @@ const blockBraces = new WeakMap<
  * The `{` and the `}` of an `accDescr` block, found once per block. The range
  * of a block can go on past its `}`, over a hidden yaml block.
  */
-export function findBlockBraces(
+export function findDescriptionBlockBraces(
   source: Source,
   block: Node,
 ): { readonly open?: Token; readonly close?: Token } {
