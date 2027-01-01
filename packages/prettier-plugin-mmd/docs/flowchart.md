@@ -1961,14 +1961,16 @@ semicolons/kept-in-subgraph-repeated]
 What this document says of a `;` that is, or would become, a member of a
 subgraph is about a diagram where a subgraph has the id `;`. In any other
 diagram, a `;` that formatting would take from the members keeps no line as
-written and no spacing. A line is compared with the `;` that stand alone still
-in their places. Where its formatting would then give a subgraph a `;` that it
-does not list as written, the line and its spacing are kept as this document
-says, in a swimlane diagram too: formatting gives no `;` member to a diagram
-that has none (see
+written and no spacing. In a diagram with a `;` member, one that formatting
+would add keeps none either, as where spacing a line of one subgraph makes
+mermaid.js list a `;` in it after the line of another is split. Only where no
+subgraph has a `;` member as written are a line and its spacing kept for one
+that formatting would add, in a swimlane diagram too: formatting gives no `;`
+member to a diagram that has none (see
 [Semicolons inside a subgraph or a flow](./compatibility.md#semicolons-inside-a-subgraph-or-a-flow)).
 
 [fixture: semicolons/end-moved-after-a-lost-member-semicolon] [fixture:
+semicolons/spacing-gives-another-subgraph-the-member] [fixture:
 semicolons/spacing-kept-where-it-would-add-the-first-member-semicolon] [fixture:
 statements-one-per-line/empty-description-before-semicolon-in-a-swimlane-kept]
 [fixture: subgraph-header/block-kept-in-a-swimlane] [fixture:
@@ -7634,19 +7636,20 @@ flowchart] [test: U+2028 after the `;` and a directive after an empty
 description block that touches a subgraph name, in a flowchart]
 
 A block stays with the header if moving it would turn the `;` that ends the
-header into a new member of the subgraph. In `subgraph "S"accDescr {` followed
-by `};B;%%x`, the second line stays together because `%%x` is a vertex. A line
-break before `accDescr` would end the header and make the `;` after `}` a member
-of the subgraph. Some of the versions that count reject that form (see
+header into a member of the subgraph in a diagram that has no `;` member. In
+`subgraph "S"accDescr {` followed by `};B;%%x`, the second line stays together
+because `%%x` is a vertex. A line break before `accDescr` would end the header
+and make the `;` after `}` a member of the subgraph. Some of the versions that
+count reject that form (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: subgraph-header/multiline-block-before-kept-statement]
 
-Moving the block adds no member where mermaid.js leaves every `;` out of the
-subgraph, or where the first member that it keeps, those of a later `subgraph`
-of the same id included, is a `;` already. It leaves out the id of the subgraph
-and the members that a subgraph closed before it has, which does not have its
-own id as one. The block then stands on a line of its own.
+The block stands on a line of its own where the diagram has a `;` member as it
+is written, in this subgraph or in another one, and where mermaid.js leaves
+every `;` out of the subgraph. It leaves out the id of the subgraph and the
+members that a subgraph closed before it has, which does not have its own id as
+one.
 
 [fixture: subgraph-header/multiline-block-after-closed-member-semicolon]
 [fixture: subgraph-header/multiline-block-after-earlier-member-semicolon-first]

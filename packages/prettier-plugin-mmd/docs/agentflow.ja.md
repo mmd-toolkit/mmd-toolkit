@@ -2717,14 +2717,20 @@ id が `;` の flow か connector がなければ、何も描きません。
 flow からそうしたメンバーを外す `;` について述べることは、そうした図の話です。
 ほかの図では、整形でメンバーから失う `;` のために、行を書かれたままに残したり、
 間隔を残したりはしません。
-行は、[flowchart と同じく](./flowchart.ja.md#セミコロン)比べ、行の整形が、
-書かれたままでは載らない `;` を `flow` のメンバーに加える場合は残します。
+書かれた形で `flow` か `global` に `;` のメンバーがある図では、
+整形で加わる `;` のためにも残しません。
+それ以外の図では、[flowchart と同じく](./flowchart.ja.md#セミコロン)、
+行の整形が `flow` のメンバーに `;` を加える場合は行を残します。
+
+[fixture: semicolons/spacing-kept-where-it-would-add-the-first-member-semicolon]
 
 [flowchart と同じく](./flowchart.ja.md#セミコロン)、
-mermaid.js がそのメンバーをほかの `flow` に与えることになる場合も落とします。
-`;` を落とした `global` を囲む `flow` に与える場合がそうです。
+mermaid.js がそのメンバーを `flow` に与えることになる場合も落とします。
+どの `flow` からも `;` を外す `global` の `;` を落とした場合がそうです。
 
 [fixture: semicolons/dropped-in-global-where-spacing-gives-the-flow-the-member]
+[fixture:
+semicolons/dropped-in-global-where-spacing-gives-another-flow-the-member]
 [fixture: semicolons/dropped-after-a-split-end-where-the-member-moves]
 
 [fixture: semicolons/dropped-in-flow] [fixture: semicolons/dropped-in-global]

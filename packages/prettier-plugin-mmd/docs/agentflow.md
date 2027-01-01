@@ -2506,15 +2506,21 @@ In a diagram that has one, as `flow ";"` or `connector ";"`, the EmptyStatements
 of the bodies stay on their own lines. What this document says of a `;` that is,
 or would become, a member of a `flow`, or that takes such a member out of one,
 is about such a diagram. In any other diagram, no line is kept as written and no
-spacing is kept for a `;` that formatting would take from the members. A line is
-compared, and kept where its formatting would give a `flow` a `;` that it does
-not list as written, as [in a flowchart](./flowchart.md#semicolons).
+spacing is kept for a `;` that formatting would take from the members. In a
+diagram where a `flow` or a `global` has a `;` member as written, none is kept
+for one that formatting would add either. In any other, a line is kept where its
+formatting would give a `flow` a `;`, as
+[in a flowchart](./flowchart.md#semicolons).
+
+[fixture: semicolons/spacing-kept-where-it-would-add-the-first-member-semicolon]
 
 As [in a flowchart](./flowchart.md#semicolons), they are dropped also where
-mermaid.js then gives the member to another `flow`, as to the `flow` around a
-`global` whose `;` is dropped.
+mermaid.js then gives the member to a `flow`, as where the `;` of a `global`,
+which takes `;` out of every `flow`, is dropped.
 
 [fixture: semicolons/dropped-in-global-where-spacing-gives-the-flow-the-member]
+[fixture:
+semicolons/dropped-in-global-where-spacing-gives-another-flow-the-member]
 [fixture: semicolons/dropped-after-a-split-end-where-the-member-moves]
 
 [fixture: semicolons/dropped-in-flow] [fixture: semicolons/dropped-in-global]
