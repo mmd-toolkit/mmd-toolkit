@@ -3677,7 +3677,7 @@ const classLineSeparatorExamples: readonly (readonly [
   [
     "U+2028 between a class name and an empty generic type",
     "classDiagram\nclass A\u2028~~\n",
-    "classDiagram\n  class A ~~\n",
+    "classDiagram\n  class A~~\n",
   ],
   [
     "U+2028 between a class name and its generic type in a relation",

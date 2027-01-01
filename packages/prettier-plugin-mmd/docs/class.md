@@ -1815,15 +1815,17 @@ generic-types/whitespace-before-collapsed-inside-kept] [fixture:
 generic-types/empty-kept]
 
 The first `~` of a generic type touches the name before it, whatever whitespace
-was written there: `class A ~T~` is printed `class A~T~`, and `A ~T~ --> B ~U~`
-is printed `A~T~ --> B~U~`. The whitespace between the name and the `~` is not
-in the Db. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no
-space before the opening mark of type arguments for spaces and tabs, as Prettier
-prints `Array <string>` as `Array<string>`.
+was written there, also where nothing stands between its two `~`: `class A ~T~`
+is printed `class A~T~`, `A ~T~ --> B ~U~` is printed `A~T~ --> B~U~`, and
+`class A ~~` is printed `class A~~`. The whitespace between the name and the `~`
+is not in the Db. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives no space before the opening mark of type arguments for spaces and tabs, as
+Prettier prints `Array <string>` as `Array<string>`.
 
 [fixture: generic-types/touches-name] [fixture: generic-types/touches-name-tab]
-[fixture: generic-types/whitespace-before-collapsed-inside-kept] [test: U+2029
-between a class name and its generic type]
+[fixture: generic-types/whitespace-before-collapsed-inside-kept] [fixture:
+generic-types/empty-touches-name] [test: U+2029 between a class name and its
+generic type] [test: U+2028 between a class name and an empty generic type]
 
 Input
 ([generic-types/kept-input.mmd](../tests/fixtures/class/generic-types/kept-input.mmd)):
@@ -2265,10 +2267,9 @@ without them:
 - `namespace`: except right after `class`.
 - `classDef`, `classDiagram`, and `style`: except right after `class` or
   `namespace` and in the body of a namespace.
-- `accTitle` and `accDescr` before a `:`, and `call` where no `~` touches the
-  printed name, with the same exceptions as `style`. The printer puts no space
-  before the `~` of a generic type, and keeps whether whitespace is written
-  before two `~` with nothing between them.
+- `accTitle` and `accDescr` before a `:`, and `call` where the name has no
+  generic type, with the same exceptions as `style`. The printer puts no space
+  before the first `~` of a generic type.
 - Outside the body of a namespace, a word that ends with `direction` where the
   next text starts with `TB`, `BT`, `RL`, or `LR` as written, and a word that
   starts with one of these where the printed text before it ends with

@@ -2048,8 +2048,9 @@ classDiagram
 
 ジェネリック型の最初の `~` は、そこにどんな空白が書かれていても、
 前の名前に接します。
-`class A ~T~` は `class A~T~` に、
-`A ~T~ --> B ~U~` は `A~T~ --> B~U~` と印字します。
+2 つの `~` の間に何もないときも同じです。
+`class A ~T~` は `class A~T~` に、`A ~T~ --> B ~U~` は `A~T~ --> B~U~` に、
+`class A ~~` は `class A~~` と印字します。
 名前と `~` の間の空白は Db に入りません。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、空白とタブについて、
 型引数を開く印の前に空白を置きません。
@@ -2057,7 +2058,9 @@ Prettier が `Array <string>` を `Array<string>` と印字するのと同じで
 
 [fixture: generic-types/touches-name] [fixture: generic-types/touches-name-tab]
 [fixture: generic-types/whitespace-before-collapsed-inside-kept]
+[fixture: generic-types/empty-touches-name]
 [test: U+2029 between a class name and its generic type]
+[test: U+2028 between a class name and an empty generic type]
 
 入力
 ([generic-types/kept-input.mmd](../tests/fixtures/class/generic-types/kept-input.mmd)):
@@ -2528,10 +2531,9 @@ printer は間に空白を足さず、
 - `classDef`、`classDiagram`、`style`: `class` と `namespace` の直後、
   および namespace の本体を除く所。
 - `accTitle` と `accDescr` は `:` の前で、
-  `call` は印字した名前に `~` が接しない所で残します。
+  `call` は名前にジェネリック型がない所で残します。
   除く所は `style` と同じです。
-  printer は総称型の `~` の前には空白を置かず、間に何もない 2 つの `~` の前は、
-  空白の有無を書いたとおりに残します。
+  printer は、ジェネリック型の最初の `~` の前に空白を置きません。
 - namespace の本体の外で、`direction` で終わる語は、
   次のテキストが書いたとおりの `TB`、`BT`、`RL`、`LR` で始まる所。
   これらで始まる語は、前の印字したテキストが `direction` で終わる所。

@@ -773,6 +773,22 @@ function findGenericStretches(source: Source, node: Node, end: number): Atom[] {
   return stretches
 }
 
+/**
+ * The start of the generic type of each class name of a node before `end`, its
+ * first `~`, also where nothing stands between its two `~`.
+ */
+function findGenericStarts(source: Source, node: Node, end: number): number[] {
+  const starts: number[] = []
+  walk(node, (child) => {
+    if (child.type !== "ClassName" || child.range[1] > end) return
+    const opening = findTokensBetween(source, ...child.range).find(
+      (token) => token.value === "~",
+    )
+    if (opening !== undefined) starts.push(opening.range[0])
+  })
+  return starts
+}
+
 /** Whether a stretch contains the range of a node. */
 function containsRange(stretch: Atom, node: Node): boolean {
   return stretch.start <= node.range[0] && node.range[1] <= stretch.end
@@ -876,9 +892,8 @@ function addGenericRules(
   end: number,
   rules: Map<number, GapRule>,
 ): void {
-  for (const stretch of findGenericStretches(source, node, end)) {
-    rules.set(stretch.start, "none")
-  }
+  for (const start of findGenericStarts(source, node, end))
+    rules.set(start, "none")
 }
 
 /**
@@ -909,17 +924,7 @@ function findSpacedSeparatorGaps(
   node: ClassSimpleStatement | ClassDeclaration | ClassNamespaceStatement,
   end: number,
 ): ReadonlySet<number> {
-  // The two `~` of a generic type with nothing between them make no stretch
-  // (see `findGenericStretches`), so the first `~` is found among the tokens
-  // of each class name.
-  const starts: number[] = []
-  walk(node, (child) => {
-    if (child.type !== "ClassName" || child.range[1] > end) return
-    const tilde = findTokensBetween(source, ...child.range).find(
-      (token) => token.value === "~",
-    )
-    if (tilde !== undefined) starts.push(tilde.range[0])
-  })
+  const starts = findGenericStarts(source, node, end)
   if (node.type === "ClassDeclaration") {
     if (node.annotation !== null) starts.push(node.annotation.range[0])
     if (node.members !== null)
