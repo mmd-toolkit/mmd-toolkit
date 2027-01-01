@@ -122,6 +122,13 @@ export function treemapStatementRange(item: TreemapBodyItem): Range {
 }
 
 /**
+ * Which directives between two statements of one line of a treemap stay on the
+ * line of the first: up to the last one that is not closed (see
+ * `BlockRules.keepsInlineDirectivesWithPrevious`).
+ */
+export const treemapDirectivesWithPrevious = "unclosed"
+
+/**
  * Where the whitespace that the planned indentation of the next line supplies
  * starts, after a line that ends with `statement` (see
  * `relocatedWhitespaceStart`). A title whose text is followed, with only
@@ -142,6 +149,7 @@ export function treemapRelocatedWhitespaceStart(
   source: Source,
   statement: TreemapBodyItem,
   end: number,
+  next: number,
   kept: KeptLines,
 ): number {
   const line = lineStartOf(source, treemapStatementRange(statement)[0])
@@ -161,7 +169,13 @@ export function treemapRelocatedWhitespaceStart(
     )
       return end
   }
-  return relocatedWhitespaceStart(source, statement, end)
+  return relocatedWhitespaceStart(
+    source,
+    statement,
+    end,
+    next,
+    treemapDirectivesWithPrevious,
+  )
 }
 
 /**

@@ -87,6 +87,7 @@ import type { Source } from "./source.ts"
 import {
   isSeparatedComment,
   printsDescriptionLine,
+  staysOnPreviousLine,
   takesSpaceAtLineEnd,
 } from "./gap.ts"
 import {
@@ -265,32 +266,42 @@ export function commonValueTextEnd(
  * run starts after the last of those items (docs/treemap.md and
  * docs/treeview.md, Title). A title or an accessibility line that ends before a
  * U+2028 or U+2029 (see `findValueLineEnd`) has the run start there, as at a
- * line break, or after the directives that follow the character.
+ * line break, or after the directives that follow the character. The directives
+ * after a description block that is printed as an `accDescr:` line are on that
+ * line too. Where the statement at `next` follows them on their line, they
+ * leave it for a later line, except those that stay with the block by
+ * `keepsInlineDirectivesWithPrevious` (see `staysOnPreviousLine`).
  */
 export function relocatedWhitespaceStart(
   source: Source,
   statement: Node,
   end: number,
+  next: number,
+  keepsInlineDirectivesWithPrevious: boolean | "unclosed" = false,
 ): number {
   const valueLineEnd = findValueLineEnd(source, statement.range[0])
   const endsAtSeparator = valueLineEnd !== undefined && valueLineEnd < end
+  const describes = !endsAtSeparator && printsDescriptionLine(source, statement)
   if (
     !endsAtSeparator &&
     !statement.type.endsWith("TitleStatement") &&
-    !printsDescriptionLine(source, statement)
+    !describes
   )
     return end
   const isBlank = endsAtSeparator ? isSeparatorGapCharacter : isSpaceOrTab
   let position = endsAtSeparator ? valueLineEnd : end
   let after = position
+  let staying = position
   for (;;) {
     while (isBlank(source.text.charAt(position))) position++
     const item = findTriviaBetween(source, position, position + 1)[0]
     // A comment after the character goes on a line of its own.
     if (item === undefined || (endsAtSeparator && item.type !== "Directive"))
-      return after
+      return describes && position === next ? staying : after
     position = item.range[1]
     after = position
+    if (staysOnPreviousLine(item, keepsInlineDirectivesWithPrevious))
+      staying = position
   }
 }
 

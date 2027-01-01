@@ -212,8 +212,8 @@ header to the line after it, and a line joined this way is kept as written (see
 also with a `;` or a directive on it. A root on such a line stays there where no
 node stands below it, or where the whitespace between the keyword and the root,
 as mermaid.js reads it with the comment line removed, is already as wide as the
-indentation of the root in the output and formatting adds no space between
-directives there (see
+indentation of the root in the output and formatting does not change that width
+(see
 [Directives that touch each other](./compatibility.md#directives-that-touch-each-other)).
 Elsewhere it moves to a line of its own like any root on the line of the header:
 where it stayed, the nodes below it would not keep their steps beyond it, so

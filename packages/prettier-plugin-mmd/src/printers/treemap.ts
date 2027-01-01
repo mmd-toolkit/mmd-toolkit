@@ -23,6 +23,7 @@ import {
   hasTrailingIndentation,
   layoutTreemapStatement,
   treemapLines,
+  treemapDirectivesWithPrevious,
   treemapPrintedDepth,
   treemapRelocatedWhitespaceStart,
   treemapStatementRange,
@@ -181,6 +182,7 @@ export function printTreemap(
             source,
             lines[index - 1].statements.at(-1)!,
             lines[index - 1].range[1],
+            line.range[0],
             keptWithJoinedLines,
           )
     return rangesAroundDirectiveCommentLines(source, start, line.range[0])
@@ -270,7 +272,7 @@ export function printTreemap(
       joiningRegionsPrintedAsWritten: true,
       keepsWhitespaceLineAfterComment: false,
       keepsDirectiveLinesUnindented: false,
-      keepsInlineDirectivesWithPrevious: "unclosed",
+      keepsInlineDirectivesWithPrevious: treemapDirectivesWithPrevious,
       keepsTrailingWhitespaceInKeptTrivia: true,
       writtenIndentationOf: (line) => placements.get(line)!.indentation,
       keptIndentationOf: (line) => placements.get(line)!.indentation,

@@ -1067,6 +1067,20 @@ function indentationBefore(source: Source, line: ScannedLine): string {
 }
 
 /**
+ * Whether `item`, before a statement on the line of the one before it, stays on
+ * the line of that one when the two go to lines of their own, by
+ * `BlockRules.keepsInlineDirectivesWithPrevious`.
+ */
+export function staysOnPreviousLine(
+  item: GapItem,
+  keepsInlineDirectivesWithPrevious: boolean | "unclosed",
+): boolean {
+  return keepsInlineDirectivesWithPrevious === "unclosed"
+    ? isUnclosedDirective(item)
+    : keepsInlineDirectivesWithPrevious && item.type === "Directive"
+}
+
+/**
  * A gap within one line, such as between two statements written on the same
  * line: the items after its last `;` stand with the thing after the gap, the
  * others with the thing before it.
@@ -1078,13 +1092,10 @@ function readSingleLine(
   keepsInlineDirectivesWithPrevious: boolean | "unclosed",
   dropsSeparatorsBeforeComments: boolean,
 ): Gap {
-  const keepsWithPrevious =
-    keepsInlineDirectivesWithPrevious === "unclosed"
-      ? isUnclosedDirective
-      : (item: GapItem) => item.type === "Directive"
-  const lastDirective = keepsInlineDirectivesWithPrevious
-    ? line.parts.findLastIndex(({ item }) => keepsWithPrevious(item)) + 1
-    : 0
+  const lastDirective =
+    line.parts.findLastIndex(({ item }) =>
+      staysOnPreviousLine(item, keepsInlineDirectivesWithPrevious),
+    ) + 1
   const split = endsText
     ? line.parts.length
     : Math.max(line.afterLastSeparator, lastDirective)
