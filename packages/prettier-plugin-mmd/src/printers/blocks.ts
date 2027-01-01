@@ -488,8 +488,9 @@ export interface BlockRules<Statement extends Positioned> {
   /** Whether separator semicolons before real comments can be dropped. */
   readonly dropsSeparatorsBeforeComments?: boolean
   /**
-   * Whether a block comment at the start of the line of a statement has a space
-   * before the statement (docs/eventmodeling.md, Comments).
+   * Whether a block comment before a statement on its line has a space after it,
+   * also where a directive follows the comment (docs/eventmodeling.md,
+   * Comments).
    */
   readonly spacesLeadingComment?: boolean
   /**

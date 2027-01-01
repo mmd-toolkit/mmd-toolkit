@@ -198,13 +198,16 @@ decides, as [er](./er.md#statements-one-per-line),
 [gantt](./gantt.md#statements-one-per-line), and
 [journey](./journey.md#statements-one-per-line) print each statement on a line
 of its own, where no other rule keeps it as written (a common successor and
-greedy inline data, below; a line that holds a hidden form, see
+greedy inline data, below; a hidden form that starts a line, see
 [Hidden forms](#hidden-forms), and a line with a `;` whose statements stay
 together, see [Semicolons](#semicolons)). Swapping two top-level `tf` statements
 or two top-level `rf` statements changes the drawing. Swapping two `accTitle`
 lines, two `accDescr` lines, or two `accDescr` blocks changes the accessible
 text. The grammar needs no visible EOL between complete units, so this does not
-change the Db. A common successor keeps its connection to the preceding unit.
+change the Db. A common successor keeps its connection to the preceding unit. A
+hidden form between the two on that line keeps it as well, as a directive there
+does: `tf 01 evt Alpha %%{!x}%% accDescr {D}` and
+`eventmodeling %%{!x}%% title T` keep their lines.
 `eventmodeling accDescr {}  title Next` stays on one line, since every version
 of mermaid.js that counts rejects `title Next` on a line of its own (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
@@ -219,6 +222,10 @@ when it stands on a line of its own (see
 [fixture: eventmodeling/statements-one-per-line/description-followed-by-common]
 [fixture:
 eventmodeling/statements-one-per-line/do-not-manufacture-statement-from-greedy-data]
+[fixture:
+eventmodeling/statements-one-per-line/form-before-accessibility-statement-kept]
+[fixture:
+eventmodeling/statements-one-per-line/form-before-title-on-header-line-kept]
 
 [fixture: eventmodeling/statements-one-per-line/frame-metadata-adjacency]
 
@@ -1518,8 +1525,8 @@ that it follows, with one space before it, and the clauses and items go on lines
 of their own, as [Gwt clauses and items](#gwt-clauses-and-items) says. That
 holds also where the form ends the line of `gwt 01` or of a clause keyword.
 Comments, directives, and other such forms may follow that form. A hidden form
-that a statement follows on a line without a `;` holds no line together either
-(see
+that a statement other than a common successor follows on a line without a `;`
+holds no line together either (see
 [Where a hidden form stands](./compatibility.md#where-a-hidden-form-stands)).
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) leaves the form
 behind its text, as Prettier keeps a comment that is written after a statement
@@ -1643,17 +1650,20 @@ Prettier prints `x = 1;// c` as `x = 1; // c`. A comment after the dot of a
 one line, a comment has one space after it too, but beside a dot, a backquote of
 a [type tag](#type-tags), and a bracket of a [data reference](#data-references),
 which it touches. A comment before a statement on its line has that space too,
-also where formatting moves the statement to a new line: `/*right*/rf 71` is
-printed `/*right*/ rf 71`. A comment that touches an `accTitle:` or an
-`accDescr:` line, or a directive on such a line, stays touching too: mermaid.js
-reads a space there into the accessibility text, which changes the `<title>` or
-the `<desc>` of the figure, as a space before a directive does (see
+also where a directive stands between them or formatting moves the statement to
+a new line: `/*right*/rf 71` is printed `/*right*/ rf 71`, and
+`/*right*/%%{init: {}}%%rf 71` is printed `/*right*/ %%{init: {}}%%rf 71`. A
+comment that touches an `accTitle:` or an `accDescr:` line, or a directive on
+such a line, stays touching too: mermaid.js reads a space there into the
+accessibility text, which changes the `<title>` or the `<desc>` of the figure,
+as a space before a directive does (see
 [Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)).
 A comment that touches a `title` line has the space: eventmodeling draws no
 title, and the Db holds none (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
 
 [fixture: eventmodeling/comments/slash-comment-before-frame-kept] [fixture:
+eventmodeling/comments/comment-before-directive] [fixture:
 eventmodeling/comments/title-touching-comment-spaced] [fixture:
 eventmodeling/comments/frame-title-touching-comment-spaced] [fixture:
 eventmodeling/comments/acctitle-touching-comment-kept] [fixture:

@@ -6304,17 +6304,43 @@ the whole form of its block, the ends of its lines included.
 
 A hidden `---` block or a form such as `%%{!x}%%` that mermaid.js does not read
 as a directive is laid out as a closed directive is, outside a pie chart and a
-gitGraph. A form between the header and a statement, or between two statements,
-stands on a line of its own, as
+gitGraph. Where mermaid.js reads the form and the text after it on its line as a
+comment, the line is not split: `sequenceDiagram %%{!x}%% A->>B: x` is printed
+as written.
+
+[fixture: sequence/comments/form-on-header-line] [fixture:
+venn/comments/form-after-statement]
+
+A form between the header and a statement, or between two statements, stands on
+a line of its own, as
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4) says
 of a directive there, so the statements go to lines of their own as they do
 elsewhere: `cynefin-beta %%{!x}%% complex "a"` is printed with `cynefin-beta`,
 `%%{!x}%%`, `complex`, and `"a"` each on a line of its own. A form that ends the
 line of a statement stays behind it, and one that starts a line with a statement
-after it stays on that line. Forms side by side share a line, while a directive
-and a form between the header and a statement each take a line. Every version
-that counts draws the broken lines as it draws the one line. A hidden form on a
-line that holds a `;` keeps that line together, as
+after it stays on that line. Forms, and the closed directives written on one
+line, that stand beside each other share a line:
+`radar-beta %%{x}%% %%{!x}%% axis a` is printed with `%%{x}%% %%{!x}%%` on a
+line between `radar-beta` and `axis a`. At the end of the line of a statement,
+one space stands between a form and a directive before it that was written apart
+from it and is no part of the statement's text: `axis a%%{x}%%   %%{!x}%%` is
+printed `axis a %%{x}%% %%{!x}%%`.
+
+[fixture: radar/hidden-boundaries/directives-beside-forms] [fixture:
+radar/hidden-boundaries/multi-line-directive-beside-form] [fixture:
+radar/hidden-boundaries/directives-around-form-moved] [fixture:
+radar/hidden-boundaries/directive-apart-before-form-ending-line] [fixture:
+radar/hidden-boundaries/directive-on-accessibility-line-before-form]
+
+A form ends a title of a railroad diagram, where a directive is part of it:
+`title t %%{!x}%% accTitle: u` is two statements, each on a line of its own, and
+`title t %%{y}%% accTitle: u` is one title.
+
+[fixture: railroad/title/form-ends-title] [fixture:
+railroad/title/directive-within-title-kept]
+
+Every version that counts draws the broken lines as it draws the one line. A
+hidden form on a line that holds a `;` keeps that line together, as
 [Lines that hold a `;`](#lines-that-hold-a-) says of the line. A `;` inside a
 directive keeps nothing, since mermaid.js removes the directive before it reads
 the line.

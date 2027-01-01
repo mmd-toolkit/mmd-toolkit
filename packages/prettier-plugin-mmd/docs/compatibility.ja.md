@@ -6353,6 +6353,13 @@ eventmodeling 図も表にありません。
 隠れた `---` ブロックや、
 `%%{!x}%%` のように mermaid.js がディレクティブとして読まない形は、
 pie の図と gitGraph のほかでは、閉じたディレクティブと同じように配置します。
+mermaid.js が形とその行の後ろの文章をコメントとして読むところでは、
+行を分けません。
+`sequenceDiagram %%{!x}%% A->>B: x` は書いたまま印字します。
+
+[fixture: sequence/comments/form-on-header-line]
+[fixture: venn/comments/form-after-statement]
+
 ヘッダーと文の間や、2 つの文の間にある形は、それだけの行に置きます。
 [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形) が、
 その場所のディレクティブについて述べるとおりです。
@@ -6361,8 +6368,27 @@ pie の図と gitGraph のほかでは、閉じたディレクティブと同じ
 `"a"` をそれぞれの行に印字します。
 文の行の終わりにある形は、その文の後ろに残り、
 行の始めにあって後ろに文が続く形は、その行に残ります。
-隣り合う形は 1 行に並べます。
-ヘッダーと文の間に並ぶディレクティブと形は、それぞれの行に置きます。
+隣り合う形と、1 行で書いた閉じたディレクティブは、1 行に並べます。
+`radar-beta %%{x}%% %%{!x}%% axis a` は、`%%{x}%% %%{!x}%%` を、
+`radar-beta` と `axis a` の間の 1 行に印字します。
+文の行の終わりで、形と、その前に離して書かれたディレクティブのうち、
+文の本文でないものとの間には、空白を 1 つ置きます。
+`axis a%%{x}%%   %%{!x}%%` は `axis a %%{x}%% %%{!x}%%` と印字します。
+
+[fixture: radar/hidden-boundaries/directives-beside-forms]
+[fixture: radar/hidden-boundaries/multi-line-directive-beside-form]
+[fixture: radar/hidden-boundaries/directives-around-form-moved]
+[fixture: radar/hidden-boundaries/directive-apart-before-form-ending-line]
+[fixture: radar/hidden-boundaries/directive-on-accessibility-line-before-form]
+
+railroad の図では、形はタイトルを終わらせますが、
+ディレクティブはタイトルの一部です。
+`title t %%{!x}%% accTitle: u` は 2 つの文で、それぞれの行に置き、
+`title t %%{y}%% accTitle: u` は 1 つのタイトルです。
+
+[fixture: railroad/title/form-ends-title]
+[fixture: railroad/title/directive-within-title-kept]
+
 行を分けた形は、対象のどの版も 1 行の形と同じに描きます。
 `;` を含む行にある隠れた形は、その行をまとめて残します。
 その行の扱いは [`;` を含む行](./compatibility.ja.md#-を含む行) にあります。

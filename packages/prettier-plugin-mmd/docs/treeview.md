@@ -1285,6 +1285,14 @@ treeview/semicolons/rows-kept-with-a-separator-after-an-ignored-semicolon]
 [fixture:
 treeview/statements-one-per-line/review159-box-quoted-protected-semicolon]
 
+In a tree with branch characters, a `;` that stays on the line of the node
+before it takes no branch, and the branches of the other nodes are drawn as if
+it were not there: `└─ "a" "b";` is printed as `├── "a"` and `└── "b";`. A node
+that mermaid.js reads as the child of that `;` stands one level under its line.
+
+[fixture: treeview/semicolons/box-rows-split-without-a-root] [fixture:
+treeview/semicolons/box-rows-split-with-children-of-a-semicolon]
+
 A node that follows a description block written on one line, with a character of
 a box drawing (`─`, `━`, `│`, `┃`, `└`, `┗`, `├`, or `┣`) after the block, stays
 on that line, and the block keeps its braces. mermaid.js does not look for these

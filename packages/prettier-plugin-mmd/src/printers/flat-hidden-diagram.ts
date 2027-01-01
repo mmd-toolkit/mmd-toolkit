@@ -33,7 +33,7 @@ import {
 } from "./kept-lines.ts"
 import { findLayoutEnd } from "./layout.ts"
 import { findOpenString, indentationOf, printAsWritten } from "./lines.ts"
-import type { Source } from "./source.ts"
+import type { Source, Trivia } from "./source.ts"
 import {
   findDirectiveEndingAt,
   findDirectiveRangesBetween,
@@ -41,6 +41,7 @@ import {
   findTriviaAt,
   findTokensBetween,
   findTriviaBetween,
+  isClosedDirective,
   isHiddenForm,
   isSpaceOrTab,
   isWhitespace,
@@ -208,10 +209,13 @@ export function createFlatHiddenDiagramPrinter<
       byEnd: new Map(everyForm.map((item) => [item.range[1], item])),
       byStart: new Map(everyForm.map((item) => [item.range[0], item])),
     }
-    const splitHidden = keepsHiddenFormLines(source)
+    const endingForms = keepsHiddenFormLines(source)
       ? new Set<Node>()
-      : findSplitForms(source, allHidden)
+      : findFormsEndingLines(source, allHidden)
     const startingForms = new Set(findFormsThatStartLines(source, allHidden))
+    // The forms at the end of their lines that stand apart from a directive
+    // before them (see `placeDirectivesBesideForms`).
+    const formsAfterDirectives = new Set<Node>()
     // Only leading forms attached to the header belong to its edge. A
     // statement's textAfter remains a body boundary even when a kept segment
     // leaves that statement on the header's line (docs/packet.md, Blank lines).
@@ -451,9 +455,8 @@ export function createFlatHiddenDiagramPrinter<
       if (needsSpaceBefore(source, item)) return "space"
       const rule = layouts.inlineGapBefore?.(item)
       if (rule !== undefined) return rule
-      return item === firstItem && colon?.followsDirective === true
-        ? "none"
-        : undefined
+      if (item === firstItem && colon?.followsDirective === true) return "none"
+      return formsAfterDirectives.has(item) ? "space" : undefined
     }
 
     /**
@@ -491,14 +494,90 @@ export function createFlatHiddenDiagramPrinter<
     }
 
     /**
-     * Whether `item` is a hidden form with only spaces and tabs between it and
-     * a hidden form before it.
+     * Whether `item` is a hidden form with only spaces and tabs between
+     * `start`, where what is printed of it starts, and a hidden form before it.
      */
-    function followsBesideForm(item: Node): boolean {
+    function followsBesideForm(item: Node, start: number): boolean {
       if (forms.byStart.get(item.range[0]) !== item) return false
-      let end = item.range[0]
-      while (isSpaceOrTab(source.text[end - 1])) end--
-      return forms.byEnd.has(end)
+      return forms.byEnd.has(skipSpacesBefore(start))
+    }
+
+    /** Where the spaces and tabs before `offset` start. */
+    function skipSpacesBefore(offset: number): number {
+      let start = offset
+      while (isSpaceOrTab(source.text[start - 1])) start--
+      return start
+    }
+
+    /**
+     * Whether a directive can share the line of a hidden form: it is closed and
+     * written on one line.
+     */
+    function sharesLine(directive: Trivia | undefined): directive is Trivia {
+      return (
+        directive !== undefined &&
+        isClosedDirective(directive) &&
+        !source.text.slice(...directive.range).includes("\n")
+      )
+    }
+
+    /**
+     * Places each hidden form and the closed directives written on one line
+     * beside it (docs/compatibility.md, Where a hidden form stands). Where a
+     * statement or a part of one follows the form on its line, the directives
+     * become a part of what is printed for the form, so that they move with it
+     * to a line they share. Where none does, they stay behind the text that
+     * they follow, and a form that stands apart from one keeps one space.
+     * `statements` is in the order of the text.
+     */
+    function placeDirectivesBesideForms(
+      statements: Map<Node, AtomLayout>,
+    ): void {
+      const entries = [...statements]
+      for (const [index, [item, layout]] of entries.entries()) {
+        if (forms.byStart.get(item.range[0]) !== item) continue
+        const previousEnd = entries[index - 1]?.[1].atoms.at(-1)!.end ?? 0
+        const before: Atom[] = []
+        let start = item.range[0]
+        for (;;) {
+          const directive = findDirectiveEndingAt(
+            source,
+            skipSpacesBefore(start),
+          )
+          if (!sharesLine(directive) || directive.range[0] < previousEnd) break
+          start = directive.range[0]
+          before.unshift({ start, end: directive.range[1] })
+        }
+        if (endingForms.has(item)) {
+          const end = before.at(-1)?.end
+          if (end !== undefined && end < item.range[0])
+            formsAfterDirectives.add(item)
+          continue
+        }
+        const after: Atom[] = []
+        let read = item.range[1]
+        for (;;) {
+          while (isSpaceOrTab(source.text[read])) read++
+          const directive = findTriviaAt(source, read)
+          if (directive?.type !== "Directive" || !sharesLine(directive)) break
+          after.push({ start: read, end: (read = directive.range[1]) })
+        }
+        // The directives before another form are that form's.
+        if (
+          entries[index + 1]?.[1].atoms[0].start !== read ||
+          forms.byStart.has(read)
+        )
+          after.length = 0
+        const atoms = [...before, ...layout.atoms, ...after]
+        const rules = new Map(layout.rules)
+        for (let at = 1; at < atoms.length; at++) {
+          if (at > before.length && at < before.length + layout.atoms.length)
+            continue
+          const touches = atoms[at - 1].end === atoms[at].start
+          rules.set(atoms[at].start, touches ? "none" : "space")
+        }
+        statements.set(item, { ...layout, atoms, rules })
+      }
     }
 
     /** Only authored body boundaries join lines; inner component gaps do not. */
@@ -534,6 +613,40 @@ export function createFlatHiddenDiagramPrinter<
           if (findTriviaAt(source, end)?.type !== "Comment") breaks.push(end)
         }
       }
+    }
+
+    /**
+     * The forms that keep the gap before them as written, as the statement
+     * that follows them on their line keeps the gap before it: both then stay
+     * on the line that they follow, as they do with a directive in the place of
+     * the form (docs/eventmodeling.md, Statements one per line). A form that
+     * starts its line keeps nothing. `entries` is in the order of the text.
+     */
+    function findFormsBeforeWrittenGaps(
+      entries: readonly (readonly [Node, AtomLayout])[],
+      bodyStatements: ReadonlyMap<Node, Statement>,
+    ): ReadonlySet<Node> {
+      const found = new Set<Node>()
+      // Right to left, so that the form that follows is decided first.
+      for (let index = entries.length - 2; index >= 0; index--) {
+        const [item, layout] = entries[index]
+        const [next, nextLayout] = entries[index + 1]
+        if (
+          forms.byStart.get(item.range[0]) !== item ||
+          startingForms.has(item) ||
+          lineStartOf(source, layout.atoms[0].start) !==
+            lineStartOf(source, nextLayout.atoms[0].start)
+        )
+          continue
+        const statement = bodyStatements.get(next)
+        if (
+          found.has(next) ||
+          (statement !== undefined &&
+            layouts.writtenGapBefore?.(source, statement) === true)
+        )
+          found.add(item)
+      }
+      return found
     }
 
     /**
@@ -673,7 +786,7 @@ export function createFlatHiddenDiagramPrinter<
         const outside =
           "end" in selected &&
           suffixes.length > 0 &&
-          !splitHidden.has(suffixes.at(-1)!)
+          !endingForms.has(suffixes.at(-1)!)
             ? suffixes
             : []
         if ("body" in selected) {
@@ -724,8 +837,13 @@ export function createFlatHiddenDiagramPrinter<
           })
         }
       }
+      if (!keepsHiddenFormLines(source)) placeDirectivesBesideForms(statements)
       for (const [item, layout] of statements)
         statements.set(item, withSemicolonsEndingLine(layout))
+      const formsBeforeWrittenGaps = findFormsBeforeWrittenGaps(
+        [...statements],
+        bodyStatements,
+      )
       for (const [item, layout] of nested)
         nested.set(item, {
           ...layout,
@@ -815,18 +933,21 @@ export function createFlatHiddenDiagramPrinter<
           writtenGapBefore: (item) => {
             const statement = bodyStatements.get(item)
             if (statement === undefined) return false
-            if (layouts.writtenGapBefore?.(source, statement) === true)
+            if (
+              layouts.writtenGapBefore?.(source, statement) === true ||
+              formsBeforeWrittenGaps.has(item)
+            )
               return true
             if (!rangeEnded || statement !== body[0]) return false
-            // The lines of split forms are laid out as other lines are.
+            // A form that stays behind is laid out as other lines are.
             const prefix = layouts.prefixes?.(statement).at(-1)
-            return prefix !== undefined && !splitHidden.has(prefix)
+            return prefix !== undefined && !endingForms.has(prefix)
           },
           // A form that ends its line stays behind the text that it follows,
           // and forms side by side share a line.
           joinsPreviousLine: (item) =>
-            (splitHidden.has(item) && !startingForms.has(item)) ||
-            followsBesideForm(item),
+            (endingForms.has(item) && !startingForms.has(item)) ||
+            followsBesideForm(item, statements.get(item)!.atoms[0].start),
           inlineGapBefore,
           holdsStatements: (item) => nested.has(item),
           ...(isTopLevel && splitsHeaderLine
@@ -1104,16 +1225,17 @@ function textBesideDirectives(printed: Doc): string {
 }
 
 /**
- * Of the forms in bodies whose lines are split, those that no statement follows
- * on their line; comments, directives, and other such forms may follow. A form
- * that a statement follows keeps the line whole.
+ * Of the hidden forms, those that no statement follows on their line, and that
+ * therefore stay behind what stands before them there; comments, directives,
+ * and other such forms may follow (docs/compatibility.md, Where a hidden form
+ * stands).
  */
-function findSplitForms(
+function findFormsEndingLines(
   source: Source,
   forms: readonly Node[],
 ): ReadonlySet<Node> {
-  const split = new Set<Node>()
-  const splitEnds = new Map<number, number>()
+  const ending = new Set<Node>()
+  const endsByStart = new Map<number, number>()
   // Right to left, so that a form that follows is decided first.
   for (const form of forms.toSorted((a, b) => b.range[0] - a.range[0])) {
     const end = lineEndOf(source, form.range[1])
@@ -1123,13 +1245,13 @@ function findSplitForms(
     while (read < end) {
       if (isSpaceOrTab(source.text[read])) read++
       else if (trivia[next]?.range[0] === read) read = trivia[next++].range[1]
-      else if (splitEnds.has(read)) read = splitEnds.get(read)!
+      else if (endsByStart.has(read)) read = endsByStart.get(read)!
       else break
       while (next < trivia.length && trivia[next].range[0] < read) next++
     }
     if (source.text.slice(read, lineEndOf(source, read)).trim() !== "") continue
-    split.add(form)
-    splitEnds.set(form.range[0], form.range[1])
+    ending.add(form)
+    endsByStart.set(form.range[0], form.range[1])
   }
-  return split
+  return ending
 }

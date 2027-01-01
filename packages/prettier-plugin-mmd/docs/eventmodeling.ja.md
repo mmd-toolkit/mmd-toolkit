@@ -215,7 +215,7 @@ note 01 {
 [journey](./journey.ja.md#1-行に-1-文)も、各文を自分の行に印字します。
 ほかの規則が書かれたまま残す所は別です。
 共通の後続文と、後続の文字を取り込む行内データは、下で述べます。
-隠れた形を含む行は [Hidden forms](#hidden-forms) を、
+行の始めにある隠れた形は [Hidden forms](#hidden-forms) を、
 `;` があって文をまとめて残す行は [Semicolons](#semicolons) を参照してください。
 最上位の `tf` 文 2 つ、または最上位の `rf` 文 2 つを入れ替えると、
 図が変わります。
@@ -224,6 +224,10 @@ note 01 {
 アクセシビリティのテキストが変わります。
 完全な単位の間に可視の EOL を要しない文法なので、Db は変わりません。
 次が共通文なら先行単位との接続を保ちます。
+同じ行でその 2 つの間にある隠れた形も、その場所のディレクティブと同じく、
+接続を保ちます。
+`tf 01 evt Alpha %%{!x}%% accDescr {D}` と `eventmodeling %%{!x}%% title T` は、
+行を分けません。
 `eventmodeling accDescr {}  title Next` は 1 行のまま残します。
 対象にする版の mermaid.js のすべてが、
 `title Next` を自分の行にした形を拒否するためです。
@@ -242,6 +246,8 @@ note 01 {
 [fixture: eventmodeling/statements-one-per-line/adjacent-frame-reset-entity]
 [fixture: eventmodeling/statements-one-per-line/description-followed-by-common]
 [fixture: eventmodeling/statements-one-per-line/do-not-manufacture-statement-from-greedy-data]
+[fixture: eventmodeling/statements-one-per-line/form-before-accessibility-statement-kept]
+[fixture: eventmodeling/statements-one-per-line/form-before-title-on-header-line-kept]
 
 [fixture: eventmodeling/statements-one-per-line/frame-metadata-adjacency]
 
@@ -1606,7 +1612,7 @@ Prettier も、ブロックコメントの 2 行目以降を、
 形が `gwt 01` の行や節キーワードの行を終えるときも同じです。
 その形の後ろに、コメント、ディレクティブ、
 ほかの同じような形があってもかまいません。
-`;` のない行では、後ろに文が続く隠れた形も、
+`;` のない行では、後ろに共通文でない文が続く隠れた形も、
 行をまとめて保ちません（詳しくは
 [隠れた形の置き場所](./compatibility.ja.md#隠れた形の置き場所) を参照）。
 形の位置は、[規則 1](./printed-form.ja.md#1-記号の横の空白) が決めます。
@@ -1733,8 +1739,9 @@ Prettier が `x = 1;// c` を `x = 1; // c` と印字するのと同じです。
 [型タグ](#type-tags)のバッククォート、
 [データの参照](#data-references)の角括弧の横では、それに接します。
 行で文の前に立つコメントにも、この空白があります。
-整形が文を新しい行に移すときも同じで、
-`/*right*/rf 71` は `/*right*/ rf 71` と印字します。
+間にディレクティブがあるときや、整形が文を新しい行に移すときも同じです。
+`/*right*/rf 71` は `/*right*/ rf 71`、
+`/*right*/%%{init: {}}%%rf 71` は `/*right*/ %%{init: {}}%%rf 71` と印字します。
 `accTitle:` か `accDescr:` の行、
 またはその行のディレクティブに接するコメントも、接したまま残します。
 mermaid.js はそこの空白をアクセシビリティのテキストに読み込むので、
@@ -1749,6 +1756,7 @@ Db も持たないためです（詳しくは
 を参照）。
 
 [fixture: eventmodeling/comments/slash-comment-before-frame-kept]
+[fixture: eventmodeling/comments/comment-before-directive]
 [fixture: eventmodeling/comments/title-touching-comment-spaced]
 [fixture: eventmodeling/comments/frame-title-touching-comment-spaced]
 [fixture: eventmodeling/comments/acctitle-touching-comment-kept]

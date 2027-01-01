@@ -1279,6 +1279,14 @@ mermaid.js は `;` を字下げのないノードとして読むため、その�
 [test: treeview/semicolons/rows-kept-with-a-separator-after-an-ignored-semicolon]
 [fixture: treeview/statements-one-per-line/review159-box-quoted-protected-semicolon]
 
+分岐の罫線文字がある木では、前のノードの行に残る `;` には分岐を付けず、
+ほかのノードの分岐は、その `;` がないものとして描きます。
+`└─ "a" "b";` は `├── "a"` と `└── "b";` に印字します。
+mermaid.js がその `;` の子として読むノードは、その行の 1 段下に置きます。
+
+[fixture: treeview/semicolons/box-rows-split-without-a-root]
+[fixture: treeview/semicolons/box-rows-split-with-children-of-a-semicolon]
+
 1 行で書いた説明ブロックの後ろに続くノードで、ブロックの後ろに罫線の文字（`─`、
 `━`、`│`、`┃`、`└`、`┗`、`├`、`┣`）があるものは、その行に残し、
 ブロックは波括弧のままにします。

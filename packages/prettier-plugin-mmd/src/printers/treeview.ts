@@ -187,6 +187,11 @@ function readTreeviewLayout(
         originalLines,
         keyword.range[1],
         protectedRows,
+        new Set(
+          [...semicolonFollowers].filter(
+            (node) => !keptRules.joined.has(lineStartOf(source, node.range[0])),
+          ),
+        ),
       )
     : undefined
   const layout = {

@@ -551,9 +551,7 @@ export function readGap(
     whitespaceLineSeen = false
   }
   const leading = readLine(
-    spacesLeadingComment && endsWithBlockComment(last.parts)
-      ? { ...last, spaceAfter: true }
-      : last,
+    spacesLeadingComment ? spacedAsLeadingComments(last) : last,
   )
   const gap: Gap = {
     trailing,
@@ -1091,11 +1089,11 @@ function readSingleLine(
     : Math.max(line.afterLastSeparator, lastDirective)
   const before = line.parts.slice(0, split)
   const after = line.parts.slice(split)
-  const leading = toRun(
-    source,
-    after,
-    line.spaceAfter || (spacesLeadingComment && endsWithBlockComment(after)),
-  )
+  const afterLine = { ...line, parts: after }
+  const spaced = spacesLeadingComment
+    ? spacedAsLeadingComments(afterLine)
+    : afterLine
+  const leading = toRun(source, spaced.parts, spaced.spaceAfter)
   return {
     trailing: toRun(source, before, after.length > 0 || line.spaceAfter, {
       keepsSeparatorsBeforeItems: true,
@@ -3839,10 +3837,26 @@ export function printAbsentItems(
   return { doc, spaced }
 }
 
-/** Whether the last of `parts` is a block comment. */
-function endsWithBlockComment(parts: ScannedLine["parts"]): boolean {
-  const item = parts.at(-1)?.item
-  return item?.type === "Comment" && item.mark === "/*"
+/**
+ * `line`, the items before a statement on its line, with a space after each
+ * block comment in it that a directive or the statement follows (see
+ * `BlockRules.spacesLeadingComment`).
+ */
+function spacedAsLeadingComments(line: ScannedLine): ScannedLine {
+  return {
+    ...line,
+    parts: line.parts.map((part, index) =>
+      part.item.type === "Directive" && isBlockComment(line.parts[index - 1])
+        ? { ...part, spaceBefore: true }
+        : part,
+    ),
+    spaceAfter: line.spaceAfter || isBlockComment(line.parts.at(-1)),
+  }
+}
+
+/** Whether `part` is a block comment. */
+function isBlockComment(part: Part | undefined): boolean {
+  return part?.item.type === "Comment" && part.item.mark === "/*"
 }
 
 /** Where the first node of the diagram starts, or infinity without one. */
