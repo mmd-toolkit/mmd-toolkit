@@ -775,23 +775,39 @@ export function writtenTextKeptUpToSeparators(
   })
   const beforeRoot = parse(written)
   const afterRoot = parse(printed)
-  const source = createSource(
-    written,
-    beforeRoot,
-    diagramTextRules[beforeRoot.body.type]?.keepsCommentLines,
-  )
-  // The printer selects one set of spellings for the entire diagram. A mix
-  // of the sets of two layouts does not count as keeping the written text.
-  return [source, { ...source, keepsOpenYaml: true }].some(
-    (layout) =>
-      matchesRespellings(layout, printed, afterRoot) ||
-      (respellingsOf(layout).movesOrRemovesQuotes &&
-        matchesRespellings(
-          { ...layout, keepsWrittenQuotes: true },
-          printed,
-          afterRoot,
-        )),
-  )
+  // The formatter reads the text without the `;` that its description blocks
+  // leave out, so the spellings of that text count too (docs/compatibility.md,
+  // A `;` at the end of a line of a description block).
+  const blocks = accessibilityNodesOf(beforeRoot)
+  const droppable = droppableSemicolonsOf(written, beforeRoot)
+  const read = written
+    .split("")
+    .filter(
+      (_, offset) =>
+        !droppable.has(offset) ||
+        !blocks.some(({ range }) => range[0] <= offset && offset < range[1]),
+    )
+    .join("")
+  return [written, read].some((text) => {
+    const root = parse(text)
+    const source = createSource(
+      text,
+      root,
+      diagramTextRules[root.body.type]?.keepsCommentLines,
+    )
+    // The printer selects one set of spellings for the entire diagram. A mix
+    // of the sets of two layouts does not count as keeping the written text.
+    return [source, { ...source, keepsOpenYaml: true }].some(
+      (layout) =>
+        matchesRespellings(layout, printed, afterRoot) ||
+        (respellingsOf(layout).movesOrRemovesQuotes &&
+          matchesRespellings(
+            { ...layout, keepsWrittenQuotes: true },
+            printed,
+            afterRoot,
+          )),
+    )
+  })
 }
 
 /**
