@@ -1,6 +1,7 @@
 import type {
   ErAttribute,
   ErClassDefStatement,
+  ErDirectionStatement,
   ErEntityReference,
   ErEntityStatement,
   ErLiteral,
@@ -15,6 +16,7 @@ import type {
 import type { MermaidAst } from "../parser.ts"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import {
+  changesIgnoredSemicolonsWithout,
   findKeptBreaks,
   findStyleTerminator,
   gapKeepsLineBreak,
@@ -53,8 +55,9 @@ import {
   startsLikeRuleEleven,
 } from "./er-kept-lines.ts"
 import { sharesLinesWithSemicolonOrPercents } from "./accessibility-lines.ts"
-import { findNodes, readOnce } from "./collections.ts"
+import { findNodes, readOnce, readOnceEach } from "./collections.ts"
 import type { Source } from "./source.ts"
+import { findQuotesReadAsSingle } from "./tag-attributes.ts"
 import { isWordKeptAfterNumber, printedToken } from "./spelling.ts"
 import {
   accessibilityRules,
@@ -69,6 +72,7 @@ import {
 } from "./statement-rules.ts"
 import {
   findFirstIndex,
+  isDigit,
   findStructuralToken,
   findStructuralTokenEndingBefore,
   previousRead,
@@ -83,6 +87,7 @@ import {
   isWhitespace,
   isWordCharacter,
   textRead,
+  findCoveringRange,
 } from "./source.ts"
 
 /**
@@ -631,6 +636,32 @@ export function layoutBlockOpening(
 }
 
 /**
+ * The line on which the styles of the statement that starts at `start` begin,
+ * where they stay as written for a `;`: one on the statement's lines that the
+ * line rule ignores and that the printer keeps, which the rule could ignore no
+ * longer with a space added after a `:`. A `;` that stays on a line of which
+ * the rule ignores none is read the same whatever spaces the styles get
+ * (docs/er.md, Styles and classes).
+ */
+function findLinesKeepingStyles(
+  source: Source,
+  start: number,
+  styles: readonly Node[],
+): ReadonlySet<number> {
+  const end = lineEndOf(source, styles[styles.length - 1].range[1])
+  for (let at = lineStartOf(source, start); at < end; at++) {
+    // One whose removal would let the rule ignore another `;` stays, too.
+    if (
+      source.ignoredSemicolons.has(at) &&
+      (!isDroppedSemicolon(source, at) ||
+        changesIgnoredSemicolonsWithout(source, at))
+    )
+      return new Set([lineStartOf(source, styles[0].range[0])])
+  }
+  return new Set()
+}
+
+/**
  * The layout of a statement that is printed on one line, from its start to
  * `end` (the end of its range): a statement that holds no other, and an
  * entity statement without an attribute block (see `hasAttributeBlock`).
@@ -731,6 +762,9 @@ export function layoutErStatement(
         styles[0].range[0],
         styles[styles.length - 1].range[1],
         styles,
+        false,
+        undefined,
+        findLinesKeepingStyles(source, start, styles),
       ))
   if (printsStyles)
     for (const [index, style] of styles.entries()) {
@@ -776,8 +810,216 @@ export function layoutErStatement(
     writtenGapsBefore:
       statement.type === "ErClassStatement"
         ? ignoredKeywordGaps(source, atoms)
-        : undefined,
+        : statement.type === "ErDirectionStatement"
+          ? quotedDirectionGaps(source, statement, atoms)
+          : undefined,
   }
+}
+
+/**
+ * The pairs of `"` on one line of an ER diagram as the oldest version that
+ * counts reads it: `all` of them, which hold a name, an alias, a role, or a
+ * comment of an attribute, and the `names` among them, outside an attribute
+ * block and after neither `:` nor `[`. It pairs the
+ * `"` in order from the start of the diagram, except those that it reads into
+ * something longer: the value of `accTitle:` and of `accDescr:`, which runs to
+ * the end of the line, an `accDescr {` block, which runs to its `}`, and in an
+ * attribute block a word of two `~` or more, which runs through the last `~` of
+ * its line. A `"` that is read as `'` pairs with none (docs/er.md, Direction).
+ */
+const findOneLinePairsOfOldest = readOnceEach(
+  (
+    source: Source,
+    diagram: Node,
+  ): { readonly all: readonly Range[]; readonly names: readonly Range[] } => {
+    const single = findQuotesReadAsSingle(source)
+    const offsets: number[] = []
+    for (let at = diagram.range[0]; at < source.text.length; at++)
+      if (findCoveringRange(source.removed, at) === undefined) offsets.push(at)
+    const text = offsets
+      .map((at) => (single.has(at) ? "'" : source.text.charAt(at)))
+      .join("")
+    const all: Range[] = []
+    const names: Range[] = []
+    // The last unit outside an attribute block that is not whitespace.
+    let previous = ""
+    let inBlock = false
+    // Where the part of a line of an attribute block that is left to read
+    // starts: its start, or what follows a `{` or a comment on it.
+    let blockLine = 0
+    let at = 0
+    while (at < text.length) {
+      const character = text.charAt(at)
+      // A word of `~` matters here only where it takes a `"` or a `}`.
+      if (
+        inBlock &&
+        (character === '"' || character === "}") &&
+        isInTildeWord(text, blockLine, at)
+      ) {
+        at++
+      } else if (character === '"') {
+        const close = text.indexOf('"', at + 1)
+        // The oldest version rejects a `"` that pairs with none, and so
+        // draws no name.
+        if (close < 0) return { all: [], names: [] }
+        if (!text.slice(at, close).includes("\n")) {
+          const pair: Range = [offsets[at], offsets[close] + 1]
+          all.push(pair)
+          if (!inBlock && previous !== ":" && previous !== "[") names.push(pair)
+        }
+        if (inBlock) blockLine = close + 1
+        else previous = character
+        at = close + 1
+      } else if (inBlock) {
+        if (character === "}") inBlock = false
+        at++
+        if (endsOldestLine(character)) blockLine = at
+      } else {
+        const end = endOfOldestUnit(text, at)
+        const unit = text.slice(at, end)
+        if (unit === "{") {
+          inBlock = true
+          blockLine = end
+        }
+        if (!isWhitespace(character)) previous = unit
+        at = end
+      }
+    }
+    return { all, names }
+  },
+)
+
+/**
+ * Whether the character at `at` of an attribute block belongs to a word that
+ * the oldest version that counts reads through the last `~` of its line, which
+ * needs two `~` from `from` on.
+ */
+function isInTildeWord(text: string, from: number, at: number): boolean {
+  let end = at
+  while (end < text.length && !endsOldestLine(text.charAt(end))) end++
+  const line = text.slice(from, end)
+  const last = line.lastIndexOf("~")
+  return last > at - from && line.indexOf("~") < last
+}
+
+/** Whether a word of an attribute block stops before a character. */
+function endsOldestLine(character: string): boolean {
+  return character === "\n" || character === "\r" || isLineSeparator(character)
+}
+
+/**
+ * The units of two characters that the oldest version that counts reads before
+ * a word and that hold or end before a `{`, which alone opens an attribute
+ * block.
+ */
+const oldestMarks = ["}|", "||", "o|", "o{", "|{"]
+
+/**
+ * The cardinalities and relationship types that the oldest version that counts
+ * reads before a word, where no ASCII letter, digit, or `_` follows: it reads
+ * `one--o{` as `one`, `--`, and `o{`, not as a word and a `{`. A longer one
+ * stands before a shorter one that it starts with.
+ */
+const oldestKeywords = [
+  "one or zero",
+  "one or more",
+  "one or many",
+  "zero or one",
+  "zero or more",
+  "zero or many",
+  "only one",
+  "optionally to",
+  "many",
+  "one",
+  "to",
+  "u",
+  "}o",
+  "|o",
+]
+
+/**
+ * Where the unit that the oldest version that counts reads at `at`, outside an
+ * attribute block and a pair of `"`, ends: an accessibility statement with its
+ * value, a mark or a keyword of a relationship, a word, or one character.
+ */
+function endOfOldestUnit(text: string, at: number): number {
+  const keyword = toAsciiLowerCase(text.slice(at, at + "accTitle".length))
+  if (keyword === "acctitle" || keyword === "accdescr") {
+    let mark = at + keyword.length
+    while (mark < text.length && isWhitespace(text.charAt(mark))) mark++
+    if (text.charAt(mark) === ":") {
+      let value = mark + 1
+      while (value < text.length && isWhitespace(text.charAt(value))) value++
+      const end = text.indexOf("\n", value)
+      return end < 0 ? text.length : end
+    }
+    if (keyword === "accdescr" && text.charAt(mark) === "{") {
+      const close = text.indexOf("}", mark + 1)
+      return close < 0 ? text.length : close + 1
+    }
+  }
+  const head = toAsciiLowerCase(text.slice(at, at + "optionally to".length))
+  const unit =
+    oldestMarks.find((mark) => head.startsWith(mark)) ??
+    oldestKeywords.find(
+      (word) =>
+        head.startsWith(word) && !isWordCharacter(text[at + word.length]),
+    )
+  if (unit !== undefined) return at + unit.length
+  const first = text.charAt(at)
+  if (!isWordCharacter(first) || isDigit(first)) return at + 1
+  let end = at + 1
+  while (isWordCharacter(text[end]) || text[end] === "-") end++
+  return end
+}
+
+/**
+ * Whether the stretch from `from` to `to` of a direction line of an ER diagram,
+ * which the oldest version that counts reads as entities, lies between two `"`
+ * there, so that a run of its text stays as written (see
+ * `findOneLinePairsOfOldest`).
+ */
+export function isInQuotedDirectionText(
+  source: Source,
+  statement: Node,
+  from: number,
+  to: number,
+): boolean {
+  if (statement.type !== "ErDirectionStatement") return false
+  const { all } = findOneLinePairsOfOldest(source, source.root.body)
+  return findCoveringRange(all, from, to) !== undefined
+}
+
+/**
+ * Whether the stretch is part of a name there. Beside `direction` and beside
+ * its value, whitespace stays only in a name.
+ */
+export function isInQuotedDirectionName(
+  source: Source,
+  statement: Node,
+  from: number,
+  to: number,
+): boolean {
+  if (statement.type !== "ErDirectionStatement") return false
+  const { names } = findOneLinePairsOfOldest(source, source.root.body)
+  return findCoveringRange(names, from, to) !== undefined
+}
+
+/** The gaps of a direction line that can be part of a name. */
+function quotedDirectionGaps(
+  source: Source,
+  statement: ErDirectionStatement,
+  atoms: readonly Atom[],
+): ReadonlySet<number> {
+  // The first atom is the text before `direction`.
+  return new Set(
+    atoms
+      .slice(1)
+      .filter(({ start }, index) =>
+        isInQuotedDirectionName(source, statement, atoms[index].end, start),
+      )
+      .map(({ start }) => start),
+  )
 }
 
 /**
