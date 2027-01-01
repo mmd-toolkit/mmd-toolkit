@@ -410,8 +410,8 @@ export function isDigit(character: string | undefined): boolean {
  * that is a character of the text is neither, and takes the space.
  */
 export function standsAgainst(source: Source, offset: number): boolean {
-  if (source.text.charAt(offset) !== ";")
-    return findTriviaAt(source, offset)?.type === "Comment"
+  if (findTriviaAt(source, offset)?.type === "Comment") return true
+  if (source.text.charAt(offset) !== ";") return false
   const type = findTokenStartingAt(source, offset)?.type
   return type === "Punctuator" || type === "IgnoredSemicolon"
 }

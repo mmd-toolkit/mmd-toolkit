@@ -4263,14 +4263,17 @@ semicolons-at-the-end-of-a-style-statement/directive-touching-before-unit]
 [fixture:
 semicolons-at-the-end-of-a-style-statement/directive-then-whitespace-before-unit]
 
-Other whitespace after the last of those directives, such as a no-break space,
-stays, as where it touches the last style, and the `;` is dropped, with the
-blanks between them.
+Other whitespace that touches the last of those directives, such as a no-break
+space, stays, as where it touches the last style. The `;` is dropped, with the
+whitespace from the first blank to it: where a blank touches that directive,
+none of the whitespace stays.
 
 [test: ER: keeps a no-break space after a directive before the dropped `;` of a
 style] [test: ER: keeps a no-break space after two directives before the dropped
 `;` of a classDef] [test: ER: drops a blank after a no-break space after a
-directive with the `;`]
+directive with the `;`] [test: ER: drops a no-break space after a blank after a
+directive with the `;`] [test: ER: drops a no-break space after a blank that
+follows one after a directive]
 
 Where U+2028 or U+2029 stands between the last of those directives and a `;` on
 the same line, the `;` and the styles stay as written.

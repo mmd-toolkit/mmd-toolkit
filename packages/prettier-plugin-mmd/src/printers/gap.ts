@@ -3785,9 +3785,9 @@ export function printAbsentItems(
   }
   // A text that starts with whitespace has its own after the directives: a
   // space or a tab becomes the one space, and any other character stays the
-  // first character of the text. A `;` or a comment that starts it stands
-  // against the directive, as it stands against the text (docs/compatibility.md,
-  // Lines that hold a `;`).
+  // first character of the text. A comment, and a `;` that ends the statement
+  // or that the line rule ignores, stand against the directive instead
+  // (`standsAgainst`; docs/compatibility.md, Lines that hold a `;`).
   const textStart = place.textStart ?? end
   // Before an accessibility line that stays on the line of the statement before
   // it, the whitespace after the directives is kept, as before any other text of
