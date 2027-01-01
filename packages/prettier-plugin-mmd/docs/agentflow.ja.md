@@ -214,6 +214,8 @@ Markdown 文字列の端は、バッククォートの内側です。
 タイトルは空白 1 つで印字します。
 
 [fixture: containers/flow-title-runs-collapsed]
+[fixture: containers/flow-title-runs-outside-attribute-values-collapsed]
+[fixture: containers/flow-title-runs-generated-id-block-collapsed]
 [fixture: containers/flow-title-collapsed-runs-kept]
 [fixture: containers/flow-quoted-name-title-collapsed-runs-kept]
 [fixture: containers/flow-spaced-quoted-name-title-collapsed-runs-kept]
@@ -395,6 +397,38 @@ mermaid.js はディレクティブと行の規則が無視する `;` を読み�
 [fixture: names-and-headings/name-heading-click-id-dropped-separator]
 [fixture: names-and-headings/name-heading-click-id-kept-separator]
 [test: agentflow: no-break space that a printed space stands for after a click id]
+
+ディレクティブの前と、印字する行の終わりでは、
+複数の部分からなる名前のテキストの後のスペースとタブを除きます。
+名前がディレクティブを持たず、テキストがあり、click の id で終わらないときです。
+間に、印字で落とす `;` があっても同じです。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)の形で、
+mermaid.js もそこの空白を削ります。
+`connector I click F x ;%%{x}%%` は `connector I click F x %%{x}%%` と、
+`connector I click F x ;` は `connector I click F x` と印字し、
+どちらも `;` がないときと同じです。
+印字する行の終わりでは、`end` か `global` で終わる名前は、
+下に述べるとおり空白を残します。
+click の id で終わる名前と、ほかにテキストのない名前は、
+mermaid.js が読むのに要る分だけを残します。
+次の行が `B` のとき、
+`connector click F  ` の 2 つのスペースのうち 1 つを残します。
+空白だけの名前は、空白をすべて残します。
+
+[fixture: names-and-headings/name-heading-multi-part-semicolon-before-directive]
+[fixture: names-and-headings/name-heading-multi-part-line-end-spaces]
+[test: agentflow: a dropped semicolon and a directive after a name of several
+parts at the end of the text]
+[test: agentflow: U+2028 between a dropped semicolon and a directive after a
+name of several parts]
+[test: agentflow: U+2029 between a dropped semicolon and a directive after a
+name of several parts]
+[test: agentflow: spaces after a name of several parts at the end of the text]
+[test: agentflow: a no-break space and spaces after a name of several parts at
+the end of a line]
+[test: agentflow: U+2028 after spaces after a name of several parts]
+[test: agentflow: U+2029 after spaces after a name of several parts]
+[test: agentflow: spaces after a click id at the end of the text]
 
 click の id にディレクティブが接し、
 残る区切りの手前の U+2028 や改行しない空白が id を終わらせるときは、
@@ -2068,24 +2102,21 @@ agentflow-beta TB
 辺IDは@と矢印に接します。
 矢印や辺IDの横のディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。
-Dbの上限を超えるものも含め、ダッシュとドットの数を保ちます。
-テキストが `layout: dagre` を設定するときは、
-上限未満の矢印を短くしても長くしても図が変わります（`A---->B` を `A --> B`
-にする場合）。
-そのテキストでは、上限を超える矢印も短くしません。
-`A ----------------> B` を、例が書く形の `A --> B` にすると、別の図になります。
-詳しくは
-[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
-を参照してください。
-これを設定しないテキストでも、数は書かれたまま保ちます。
+矢印は、mermaid.js の文書の例が書く長さの `-->`、`--x`、
+`-.-` で印字します（[規則 3](./printed-form.ja.md#3-綴り)）。
+配置がリンクの長さを読まないところでは、延長形も同じ図になります。
+長さを読む配置を選ぶテキストでは、
+数を保ちます（詳しくは [矢印の長さ](./compatibility.ja.md#矢印の長さ)）。
 agentflowの矢印は`-->`、`--x`、`-.-`とその延長形だけです。
 参照辺の長さはドット数です。
 後続のxは頂点の文字になり、未対応の矢印を補いません。
 
 [fixture: arrows/arrow-cap-spelling]
-[fixture: arrows/arrow-length-change-unsafe] [fixture: arrows/arrow-lengths]
-[fixture: arrows/edge-id] [fixture: arrows/marker-letter-vertex]
-[fixture: arrows/three-kinds] [fixture: arrows/directive-beside-arrow]
+[fixture: arrows/arrow-length-change-shortened]
+[fixture: arrows/arrow-lengths-long-label-between-pipes]
+[fixture: arrows/arrow-lengths] [fixture: arrows/edge-id]
+[fixture: arrows/marker-letter-vertex] [fixture: arrows/three-kinds]
+[fixture: arrows/directive-beside-arrow]
 
 データブロックの後の辺IDは、ブロックに接します。
 vertex 文は、矢印が読む空白を除き、データブロックの後に空白を取りません。
@@ -2185,6 +2216,20 @@ mermaid.js が別の矢印と読むことがあるからです（`--%%{init: {}}
 [fixture: edge-labels/pipes-to-arrows-line-rule-kept]
 [fixture: edge-labels/pipes-to-arrows-line-rule-same-reading]
 [fixture: edge-labels/pipes-to-arrows-line-rule-two-links]
+
+複数行に書いた文は、印字でつなぐ行だけをつないで比べます。
+文字列の中の改行は残るので、`A["style:#x`、改行、
+`style:"]-->|text|B["#65;"]` は書かれたまま残ります。
+書いたまま印字する文でも、
+ラベルの書き方を変えると行の規則が無視する `;` が変わる所では、
+リンクは残ります。
+例は、タブで字下げするときの、複数行のデータブロックを持つ文です。
+
+[fixture: edge-labels/pipes-to-arrows-value-line-break-kept]
+[fixture: edge-labels/pipes-to-arrows-markdown-value-line-break-kept]
+[fixture: edge-labels/pipes-to-arrows-statement-as-written-kept]
+[fixture: edge-labels/pipes-to-arrows-statement-as-written-same-reading]
+[fixture: edge-labels/pipes-to-arrows-after-unclosed-directive-line]
 
 ほかのラベルは、書かれたパイプ形式か分割形式を保ちます。
 分割形式のテキストはパイプを含められ、空白だけのラベルは、
@@ -2912,6 +2957,20 @@ mermaid.js はそれを読みません。
 [fixture: semicolons/line-rule-comment-after-open-directive-read]
 [fixture: semicolons/line-rule-comment-after-connector-end-read]
 
+整形ツールは、`;` の前の空白とタブと、
+`end` か `global` で終わる 1 部分の名前の後ろの空白とタブを取ります。
+それらがない行で行の規則がコメントの中の `;` を無視する場合、
+その `;` は文を 1 行に残さず、行はその `;` がないときと同じように印字します。
+`A-->B; connector style:end %%#x;` は 2 つの文をそれぞれの行に印字し、
+`connector style:x ;%%#x;` ではコメントの前の `;` を落とします。
+`connector style:x %%#x;` のように空白を保つ名前は、行を残します。
+`connector style:x; ;%%#x;` のように 2 つの `;` の間にある空白も、行を残します。
+
+[fixture: semicolons/line-rule-comment-after-end-name-split]
+[fixture: semicolons/line-rule-comment-after-spaced-semicolon-split]
+[fixture: semicolons/line-rule-comment-after-spaced-name-kept]
+[fixture: semicolons/line-rule-comment-after-two-spaced-semicolons-kept]
+
 文が同じ行に残るとき、
 U+2028 と U+2029 には
 [フローチャートの規則](./flowchart.ja.md#セミコロン)を当てます。
@@ -2956,7 +3015,11 @@ U+2028 と U+2029 には
 同じ id の flow のうち `direction` 文を持つものでは、
 `end` が最後に来る flow の文の値が使われます。
 入れ子の 2 つでは、外側の flow です。
-id は、`#x;` のような実体参照を変換せず、書かれたとおりに比べます。
+id は mermaid.js が比べるとおりに比べ、`#x;` のような実体参照は、
+置き換え後の文字列と同じです。
+HTML のタグの中の `="v"` と `='v'` は、同じとみます。
+mermaid.js が HTML の属性の引用符を `'` に書き換えるからです（詳しくは
+[HTML 属性の引用符](../../spec/docs/common.ja.md#html-属性の引用符)）。
 1 つの flow の中では、後の文の値が使われます。
 値の使われない文と、`flow` の外の文には当たりません。
 `direction` と値の間に、ディレクティブの外の改行か、
@@ -2980,7 +3043,8 @@ id は、`#x;` のような実体参照を変換せず、書かれたとおり�
 [test: U+2028 in a direction statement outside a flow, in an agentflow diagram]
 [test: U+2028 in a direction statement after a line break before its value, in an agentflow diagram]
 [test: U+2028 in a direction statement after a U+2028 before its value that is printed as a space, in an agentflow diagram]
-[test: U+2028 in a direction statement of a flow whose id an entity alone tells from that of a later one, in an agentflow diagram]
+[test: U+2028 in a direction statement of a flow whose id a later one writes as its placeholder, in an agentflow diagram]
+[test: U+2028 in a direction statement of a flow whose id a later one writes with the other attribute quotes, in an agentflow diagram]
 [test: U+2028 in a direction statement of a flow before one of the same id without a `direction` and one with it, in an agentflow diagram]
 [test: U+2028 in a direction statement after a kept U+2028 before its value, in an agentflow diagram]
 [test: U+2028 in a direction statement after a line break in a directive before its value, in an agentflow diagram]
@@ -4488,6 +4552,10 @@ direction/statement-td-member-released-by-global-title]
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 語と、`TD` 以外の方向の値と、前後の無視される文字を保ちます。
+その文字の中の空白とタブの連なりは、
+空白 1 つで印字します（詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照）。
 文の中の改行は、[複数行の文](./flowchart.ja.md#複数行の文)のとおりにつなぎます。
 文の中にディレクティブがあるときは、改行を残します。
 Mermaidは順に試す方向の選択肢と、その選択肢内の最後の出現で方向を決めます。
@@ -5032,6 +5100,13 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 [fixture: multiline-statements-and-values/direction-line-after-direction-joined]
 [fixture: multiline-statements-and-values/callback-name-line-break-kept]
 [fixture: multiline-statements-and-values/click-line-rule-after-id-kept]
+
+[flowchart](./flowchart.ja.md#複数行の文) と同じく、
+行の規則が別の `;` を無視するかは、つないだ行を書かれたまま読み、
+空白なしでも読んで決めます。
+`A["style:"]-->`、改行、`|text|B["#x;"]` は改行を残します。
+
+[fixture: multiline-statements-and-values/line-rule-match-across-lines-kept]
 
 [複数行の値](./flowchart.ja.md#複数行の値)を再利用します。
 [アクセシビリティ](#accessibility) の説明本文の字下げを除き、

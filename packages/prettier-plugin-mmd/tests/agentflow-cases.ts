@@ -2597,4 +2597,44 @@ export const agentflowCases: readonly AgentflowCase[] = [
     input: "agentflow-beta TB\nA[style:]-->B\u00a0%% #x;\n",
     output: "agentflow-beta TB\n  A[style:] --> B %% #x;\n",
   },
+  {
+    name: "agentflow: a dropped semicolon and a directive after a name of several parts at the end of the text",
+    input: "agentflow-beta TB\nconnector I click F x ;%%{x}%%",
+    output: "agentflow-beta TB\n  connector I click F x %%{x}%%\n",
+  },
+  {
+    name: "agentflow: U+2028 between a dropped semicolon and a directive after a name of several parts",
+    input: "agentflow-beta TB\nconnector I click F x ;\u2028%%{x}%%\n",
+    output: "agentflow-beta TB\n  connector I click F x %%{x}%%\n",
+  },
+  {
+    name: "agentflow: U+2029 between a dropped semicolon and a directive after a name of several parts",
+    input: "agentflow-beta TB\nconnector I click F x ;\u2029%%{x}%%\n",
+    output: "agentflow-beta TB\n  connector I click F x %%{x}%%\n",
+  },
+  {
+    name: "agentflow: spaces after a name of several parts at the end of the text",
+    input: "agentflow-beta TB\nconnector I click F x  ",
+    output: "agentflow-beta TB\n  connector I click F x\n",
+  },
+  {
+    name: "agentflow: spaces after a click id at the end of the text",
+    input: "agentflow-beta TB\nconnector click F  ",
+    output: "agentflow-beta TB\n  connector click F\n",
+  },
+  {
+    name: "agentflow: a no-break space and spaces after a name of several parts at the end of a line",
+    input: "agentflow-beta TB\nconnector I click F x \u00a0 \n",
+    output: "agentflow-beta TB\n  connector I click F x \u00a0\n",
+  },
+  {
+    name: "agentflow: U+2028 after spaces after a name of several parts",
+    input: "agentflow-beta TB\nconnector I click F x  \u2028  \n",
+    output: "agentflow-beta TB\n  connector I click F x  \u2028\n",
+  },
+  {
+    name: "agentflow: U+2029 after spaces after a name of several parts",
+    input: "agentflow-beta TB\nconnector I click F x  \u2029  \n",
+    output: "agentflow-beta TB\n  connector I click F x  \u2029\n",
+  },
 ]

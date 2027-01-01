@@ -719,22 +719,22 @@ const closingsAfterKeptStyleLines: readonly Case[] = [
   [
     "a subgraph whose line with a description block is printed as written",
     'flowchart LR\nsubgraph P\nA-->click;\nend\nsubgraph S\nstyle A fill:red\u00a0accDescr {\n};A-->click;\nend\nsubgraph S\nA["style:#x"]-->click;; %%{init: {}}%% end;\nsubgraph ";"\nend\n',
-    'flowchart LR\n  subgraph P\n    A --> click;\n  end\n  subgraph S\n    style A fill:red\u00a0accDescr {\n};A-->click;\n  end\n  subgraph S\n    A["style:#x"] --> click;; %%{init: {}}%% end;\n  subgraph ";"\n  end\n',
+    'flowchart LR\n  subgraph P\n    A --> click;\n  end\n  subgraph S\n    style A fill:red\u00a0accDescr {\n    };A-->click;\n  end\n  subgraph S\n    A["style:#x"] --> click;; %%{init: {}}%% end;\n  subgraph ";"\n  end\n',
   ],
   [
     "a `;` that becomes a member on a line kept for a style",
     'flowchart LR\nsubgraph P\nA-->click;\nend\nsubgraph "S"accDescr {\n};style A fill:red\u000b\nend\nsubgraph S\nA["style:#x"]-->click;; %%{init: {}}%% end;\n',
-    'flowchart LR\n  subgraph P\n    A --> click;\n  end\n  subgraph S\n    accDescr {\n};style A fill:red\u000b\n  end\n  subgraph S\n    A["style:#x"] --> click;; %%{init: {}}%%\n  end\n',
+    'flowchart LR\n  subgraph P\n    A --> click;\n  end\n  subgraph S\n    accDescr {\n    };style A fill:red\u000b\n  end\n  subgraph S\n    A["style:#x"] --> click;; %%{init: {}}%%\n  end\n',
   ],
   [
     "such a `;` in a subgraph inside another",
     'flowchart LR\nsubgraph P\nA-->click;\nend\nsubgraph O\nsubgraph "S"accDescr {\n};style A fill:red\u000b\nend\nend\nsubgraph S\nA["style:#x"]-->click;; %%{init: {}}%% end;\n',
-    'flowchart LR\n  subgraph P\n    A --> click;\n  end\n  subgraph O\n    subgraph S\n      accDescr {\n};style A fill:red\u000b\n    end\n  end\n  subgraph S\n    A["style:#x"] --> click;; %%{init: {}}%%\n  end\n',
+    'flowchart LR\n  subgraph P\n    A --> click;\n  end\n  subgraph O\n    subgraph S\n      accDescr {\n      };style A fill:red\u000b\n    end\n  end\n  subgraph S\n    A["style:#x"] --> click;; %%{init: {}}%%\n  end\n',
   ],
   [
     "such a `;` in a `global` of an agentflow diagram",
     'agentflow-beta TB\nglobal accDescr {\n};classDef c fill:red\u000b\nend\nflow S\naccDescr %%{x}%%{style:#x}accDescr {};end\nflow ";"\nend\n',
-    'agentflow-beta TB\n  global\n    accDescr {\n};classDef c fill:red\u000b\n  end\n  flow S\n    accDescr %%{x}%%: style:#x\n    accDescr {}\n    ;\n  end\n  flow ";"\n  end\n',
+    'agentflow-beta TB\n  global\n    accDescr {\n    };classDef c fill:red\u000b\n  end\n  flow S\n    accDescr %%{x}%%: style:#x\n    accDescr {}\n    ;\n  end\n  flow ";"\n  end\n',
   ],
   [
     "such a `;` of a `global` in a `flow` printed as written",

@@ -191,6 +191,8 @@ id `F G`, and a data block written for `F` or for `G` reaches no flow, so its
 title is printed with one space.
 
 [fixture: containers/flow-title-runs-collapsed] [fixture:
+containers/flow-title-runs-outside-attribute-values-collapsed] [fixture:
+containers/flow-title-runs-generated-id-block-collapsed] [fixture:
 containers/flow-title-collapsed-runs-kept] [fixture:
 containers/flow-quoted-name-title-collapsed-runs-kept] [fixture:
 containers/flow-spaced-quoted-name-title-collapsed-runs-kept] [fixture:
@@ -360,6 +362,31 @@ names-and-headings/name-heading-click-id-split] [fixture:
 names-and-headings/name-heading-click-id-dropped-separator] [fixture:
 names-and-headings/name-heading-click-id-kept-separator] [test: agentflow:
 no-break space that a printed space stands for after a click id]
+
+Before a directive and at the end of a printed line, the spaces and tabs after
+the text of a name of several parts are left out where the name holds no
+directive, has text, and does not end with a click id, also where a `;` that the
+printer drops stands among them, since mermaid.js trims the whitespace there
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)):
+`connector I click F x ;%%{x}%%` is printed `connector I click F x %%{x}%%`, and
+`connector I click F x ;` is printed `connector I click F x`, each as it is
+without the `;`. At the end of a printed line, a name that ends with `end` or
+`global` keeps them, as said below, and a name that ends with a click id, or has
+no other text, keeps only what mermaid.js needs to read it: before `B` on the
+next line, `connector click F  ` keeps one of its two spaces. A name of
+whitespace alone keeps all of it.
+
+[fixture: names-and-headings/name-heading-multi-part-semicolon-before-directive]
+[fixture: names-and-headings/name-heading-multi-part-line-end-spaces] [test:
+agentflow: a dropped semicolon and a directive after a name of several parts at
+the end of the text] [test: agentflow: U+2028 between a dropped semicolon and a
+directive after a name of several parts] [test: agentflow: U+2029 between a
+dropped semicolon and a directive after a name of several parts] [test:
+agentflow: spaces after a name of several parts at the end of the text] [test:
+agentflow: a no-break space and spaces after a name of several parts at the end
+of a line] [test: agentflow: U+2028 after spaces after a name of several parts]
+[test: agentflow: U+2029 after spaces after a name of several parts] [test:
+agentflow: spaces after a click id at the end of the text]
 
 When a directive touches a click id and U+2028 or a no-break space ends the id
 before a separator that stays, the printer keeps that character as written. With
@@ -1940,21 +1967,21 @@ One exterior space stands on each side of an arrow, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for spaces and
 tabs beside another mark between two things (Prettier prints `x = a+b` as
 `x = a + b;`). An edge id touches its @ and arrow. A directive beside an arrow
-or an edge id is placed as under [Directives](./flowchart.md#directives). Keep
-exact dash/dot counts, including counts beyond the Db cap. In a text that sets
-`layout: dagre`, shortening or lengthening an arrow below the cap changes the
-drawing (`A---->B` printed as `A --> B`), and beyond the cap an arrow is not
-shortened either there: printed as `A --> B`, the form that the examples write,
-`A ----------------> B` draws another figure (see
-[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-A text that does not set it keeps its counts too. Agentflow has only sequence
-`-->`, failure `--x`, and reference `-.-`, with their extensions. Reference
-length counts dots. A following x may be vertex text; no unsupported arrow
-family is introduced.
+or an edge id is placed as under [Directives](./flowchart.md#directives). An
+arrow is printed with the length that the examples in the documentation of
+mermaid.js write, `-->`, `--x`, and `-.-`
+([rule 3](./printed-form.md#3-a-spelling)): the extensions draw the same figure
+where the layout does not read the length of a link. A text that selects a
+layout that reads it keeps the counts (see
+[The length of an arrow](./compatibility.md#the-length-of-an-arrow)). Agentflow
+has only sequence `-->`, failure `--x`, and reference `-.-`, with their
+extensions. Reference length counts dots. A following x may be vertex text; no
+unsupported arrow family is introduced.
 
 [fixture: arrows/arrow-cap-spelling] [fixture:
-arrows/arrow-length-change-unsafe] [fixture: arrows/arrow-lengths] [fixture:
-arrows/edge-id] [fixture: arrows/marker-letter-vertex] [fixture:
+arrows/arrow-length-change-shortened] [fixture:
+arrows/arrow-lengths-long-label-between-pipes] [fixture: arrows/arrow-lengths]
+[fixture: arrows/edge-id] [fixture: arrows/marker-letter-vertex] [fixture:
 arrows/three-kinds] [fixture: arrows/directive-beside-arrow]
 
 An edge id after a data block touches it: a vertex statement takes no whitespace
@@ -2043,6 +2070,19 @@ their spaces at other places: `A["style:"]-->|text|B["#x;"]` stays.
 [fixture: edge-labels/pipes-to-arrows-line-rule-kept] [fixture:
 edge-labels/pipes-to-arrows-line-rule-same-reading] [fixture:
 edge-labels/pipes-to-arrows-line-rule-two-links]
+
+A statement written on several lines is compared with only the lines joined that
+the printer joins. A line break inside a string stays, so `A["style:#x`, a line
+break, and `style:"]-->|text|B["#65;"]` stays. In a statement that is printed as
+written, as one with a data block of several lines where the printer indents
+with tabs, a link also stays where writing its label otherwise would change
+which `;` the line rule ignores.
+
+[fixture: edge-labels/pipes-to-arrows-value-line-break-kept] [fixture:
+edge-labels/pipes-to-arrows-markdown-value-line-break-kept] [fixture:
+edge-labels/pipes-to-arrows-statement-as-written-kept] [fixture:
+edge-labels/pipes-to-arrows-statement-as-written-same-reading] [fixture:
+edge-labels/pipes-to-arrows-after-unclosed-directive-line]
 
 Any other label keeps the pipe/split form it is written in, since split text can
 contain a pipe, a label of blanks only is rejected between the arrows in every
@@ -2707,6 +2747,20 @@ semicolons/line-rule-comment-at-the-start-of-the-text] [fixture:
 semicolons/line-rule-comment-after-open-directive-read] [fixture:
 semicolons/line-rule-comment-after-connector-end-read]
 
+The printer takes the spaces and tabs before a `;`, and those after a name of
+one part that ends with `end` or `global`. Where the line rule ignores a `;` of
+a comment on the line without them, that `;` keeps no statements together, and
+the line is printed as it is without it: `A-->B; connector style:end %%#x;` is
+printed as two statements on lines of their own, and in
+`connector style:x ;%%#x;` the `;` before the comment is dropped. A name that
+keeps its space keeps the line, as `connector style:x %%#x;` does, and so does a
+space between two `;`, as in `connector style:x; ;%%#x;`.
+
+[fixture: semicolons/line-rule-comment-after-end-name-split] [fixture:
+semicolons/line-rule-comment-after-spaced-semicolon-split] [fixture:
+semicolons/line-rule-comment-after-spaced-name-kept] [fixture:
+semicolons/line-rule-comment-after-two-spaced-semicolons-kept]
+
 On a line whose statements stay together, a U+2028 or U+2029 follows the
 [flowchart rule](./flowchart.md#semicolons). Within a statement, it stays if the
 line holds `style` or `classDef`, `:`, `#`, and `;` in that order. Between two
@@ -2748,10 +2802,14 @@ change the direction, as inside a
 [subgraph](./flowchart.md#statements-one-per-line). One of a `global` changes
 nothing, also inside a `flow`. Of the flows with one id that have a `direction`
 statement, the one whose `end` comes last gives the value: of two nested ones,
-the outer flow. Ids are compared as written, without converting an entity such
-as `#x;`. Within one flow, the later statement gives it. This does not apply to
-a statement whose value is not taken or to one outside a `flow`, nor where a
-line break outside a directive, or a U+2028 or U+2029 that stays, stands between
+the outer flow. Ids are compared as mermaid.js compares them: an entity such as
+`#x;` is the same as the text that it puts in its place. Inside an HTML tag,
+`="v"` and `='v'` are taken as the same, since mermaid.js writes the quotes of
+an HTML attribute as `'` (see
+[HTML attribute quotes](../../spec/docs/common.md#html-attribute-quotes)).
+Within one flow, the later statement gives it. This does not apply to a
+statement whose value is not taken or to one outside a `flow`, nor where a line
+break outside a directive, or a U+2028 or U+2029 that stays, stands between
 `direction` and the value. Where later flows have the same id and none of them
 has a `direction` statement, the separator of the earlier statement stays with
 any configuration: with `flowchart.inheritDir: true` a later flow gives the
@@ -2779,12 +2837,14 @@ outside a flow, in an agentflow diagram] [test: U+2028 in a direction statement
 after a line break before its value, in an agentflow diagram] [test: U+2028 in a
 direction statement after a U+2028 before its value that is printed as a space,
 in an agentflow diagram] [test: U+2028 in a direction statement of a flow whose
-id an entity alone tells from that of a later one, in an agentflow diagram]
-[test: U+2028 in a direction statement of a flow before one of the same id
-without a `direction` and one with it, in an agentflow diagram] [test: U+2028 in
-a direction statement after a kept U+2028 before its value, in an agentflow
-diagram] [test: U+2028 in a direction statement after a line break in a
-directive before its value, in an agentflow diagram]
+id a later one writes as its placeholder, in an agentflow diagram] [test: U+2028
+in a direction statement of a flow whose id a later one writes with the other
+attribute quotes, in an agentflow diagram] [test: U+2028 in a direction
+statement of a flow before one of the same id without a `direction` and one with
+it, in an agentflow diagram] [test: U+2028 in a direction statement after a kept
+U+2028 before its value, in an agentflow diagram] [test: U+2028 in a direction
+statement after a line break in a directive before its value, in an agentflow
+diagram]
 
 Within a statement, agentflow also keeps the separator as the other diagram
 types do: where reading the parts it separates as one line would change which
@@ -4208,7 +4268,10 @@ Indentation can make a line become a direction statement before its
 accessibility text is read (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Keep the written keyword, a direction value other than `TD`, and ignored text
-before and after it. A line break inside the statement is joined, as
+before and after it, with each run of spaces and tabs inside that text printed
+as one space (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+A line break inside the statement is joined, as
 [Multi-line statements](./flowchart.md#multi-line-statements) says; where a
 directive stands in the statement, its line breaks stay. Mermaid chooses a
 direction by its ordered direction alternatives and the last matching occurrence
@@ -4725,6 +4788,13 @@ multiline-statements-and-values/direction-line-label-kept] [fixture:
 multiline-statements-and-values/direction-line-after-direction-joined] [fixture:
 multiline-statements-and-values/callback-name-line-break-kept] [fixture:
 multiline-statements-and-values/click-line-rule-after-id-kept]
+
+As in a [flowchart](./flowchart.md#multi-line-statements), whether the line rule
+could ignore another `;` is decided on the joined lines as written and also with
+no whitespace: `A["style:"]-->`, a line break, and `|text|B["#x;"]` keeps its
+break.
+
+[fixture: multiline-statements-and-values/line-rule-match-across-lines-kept]
 
 Reuse [Multi-line values](./flowchart.md#multi-line-values): later value columns
 are characters except for the description-body indentation described in
