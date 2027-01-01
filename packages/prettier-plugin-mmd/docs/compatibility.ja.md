@@ -11568,11 +11568,16 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
   リストの波括弧は調べません。
 
-  `theme` があると、`themeVariables` の中のリストは、
-  mermaid.js が文字列にかける確認を受けずにスタイルシートに届き、
-  最上位の `fontFamily` のリストは `themeVariables` に写されます。
+  `themeVariables` の中のリストは、mermaid.js が文字列にかける確認を受けずに、
+  スタイルシートに届くことがあります。
+  最上位の `fontFamily` のリストは `themeVariables` に写され、
+  `theme` があるとスタイルシートに届きます。
   `"theme": "forest"` の下では、
-  `fontFamily` の `["arial; white-space: pre"]` で、題の連なりが描かれます。
+  `fontFamily` の `["arial; white-space: pre"]` で、対象にする版の一部が、
+  Gantt 図の題の連なりを描きます。
+  その一部では、`"gantt": {"theme": "forest"}` のような、
+  図の種類ごとの `theme` でも同じです。
+  どの `theme` が数えられるかと、
   こうしたリストがスタイルシートのどの規則に届くかは読まないので、
   設定にリストがあるときは、`theme` がなくても、連なりを書かれたまま残します。
 

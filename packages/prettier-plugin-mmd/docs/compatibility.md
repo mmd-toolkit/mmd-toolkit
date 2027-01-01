@@ -11480,12 +11480,15 @@ These stay as written:
   [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
   It does not check the braces of a list.
 
-  Under a `theme`, a list in `themeVariables` reaches the style sheet, without
-  the check that mermaid.js makes of a string there, and a `fontFamily` list at
-  the top level is copied into `themeVariables`: under `"theme": "forest"`, a
-  `fontFamily` of `["arial; white-space: pre"]` draws the runs of a title. Which
-  rules of the style sheet such a list reaches is not read, so where the
-  settings hold one, also without a `theme`, the runs stay as written.
+  A list in `themeVariables` can reach the style sheet, without the check that
+  mermaid.js makes of a string there, and a `fontFamily` list at the top level
+  is copied into `themeVariables` and reaches it under a `theme`: under
+  `"theme": "forest"`, a `fontFamily` of `["arial; white-space: pre"]` draws the
+  runs of a Gantt title in some versions that count. In some of them, the
+  `theme` of one diagram type, as in `"gantt": {"theme": "forest"}`, does so
+  too. Which `theme` counts and which rules of the style sheet such a list
+  reaches is not read, so where the settings hold one, the runs stay as written,
+  also without a `theme`.
 
   [fixture:
   gantt/titles-and-sections/title-runs-under-a-list-of-font-family-kept]
