@@ -13216,9 +13216,11 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   文字列で名前を書く flow の id は、
   引用符の間の文字から両端の空白を除いたもので、
   Markdown 文字列ではバッククォートの間の文字です。
-  `subGraph0` のような生成された id
-  にブロックが書かれた場合も題を書かれたままにし、レーンを描く図は、
-  すべての題を書かれたままにします。
+  mermaid.js が `subGraph0` のような id を生成するのは、
+  名前のない flow だけです。
+  その flow には題がないので、そのような id に書いたブロックは、
+  どの題も書かれたままにしません。
+  レーンを描く図は、すべての題を書かれたままにします。
   2 語で名前を書く flow（`flow "F" G[…]`）の id は、
   2 語を空白 1 つでつないだ `F G` です。
   `F` や `G` に書いたブロックは別のノードで、どの flow にも届かないので、
@@ -13226,6 +13228,8 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   mermaid.js を使う側の設定は、テキストの外にあるので読みません。
 
   [fixture: agentflow/containers/flow-title-runs-collapsed]
+  [fixture: agentflow/containers/flow-title-runs-outside-attribute-values-collapsed]
+  [fixture: agentflow/containers/flow-title-runs-generated-id-block-collapsed]
   [fixture: agentflow/containers/flow-title-collapsed-runs-kept]
   [fixture: agentflow/containers/flow-quoted-name-title-collapsed-runs-kept]
   [fixture: agentflow/containers/flow-spaced-quoted-name-title-collapsed-runs-kept]
