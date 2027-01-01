@@ -1825,17 +1825,32 @@ export function takesSpaceBetweenDirectives(
 }
 
 /**
+ * The closed directives of a gap that only whitespace parts: where the first of
+ * them starts, and where the gap ends, up to which its line feeds are joined.
+ */
+interface JoinedRun {
+  start: number
+  readonly end: number
+}
+
+/**
  * Whether one space stands between the directives of the run that holds the one
  * at `offset`. With `apart`, the printed text puts whitespace before the run.
+ * The run reads on over the line feeds before `joinedEnd`, which are joined.
  */
-function isSpacedRun(source: Source, offset: number, apart: boolean): boolean {
+function isSpacedRun(
+  source: Source,
+  offset: number,
+  apart: boolean,
+  joinedEnd = 0,
+): boolean {
   const first = findRunStart(source, offset)
   let runs = spacedRunsBySource.get(source)
   if (runs === undefined) spacedRunsBySource.set(source, (runs = new Map()))
-  const key = `${first[0]} ${apart}`
+  const key = `${first[0]} ${apart} ${joinedEnd}`
   let spaced = runs.get(key)
   if (spaced === undefined)
-    runs.set(key, (spaced = spacesRunAt(source, first, apart)))
+    runs.set(key, (spaced = spacesRunAt(source, first, apart, joinedEnd)))
   return spaced
 }
 
@@ -1843,20 +1858,23 @@ function isSpacedRun(source: Source, offset: number, apart: boolean): boolean {
  * Whether one space is printed before the closed directive at `offset`, which a
  * gap prints after a closed one: between those of a run as the run takes it,
  * also where whitespace parts them, which the gap prints nothing for. With
- * `keepsWritten`, such whitespace is one space whatever the run takes.
+ * `keepsWritten`, such whitespace is one space whatever the run takes. Where
+ * the gap joins a line feed between two of its directives, `joined` gives the
+ * run that they are on the printed line.
  */
 function takesSpaceInRun(
   source: Source,
   offset: number,
   apart: boolean,
   keepsWritten: boolean,
+  joined: JoinedRun | undefined,
 ): boolean {
   const previous = findPreviousDirectiveOfRun(source, offset)
-  return (
-    previous !== undefined &&
-    ((keepsWritten && previous[1] < offset) ||
-      isSpacedRun(source, offset, apart))
-  )
+  if (keepsWritten && previous !== undefined && previous[1] < offset)
+    return true
+  if (joined !== undefined)
+    return isSpacedRun(source, joined.start, apart, joined.end)
+  return previous !== undefined && isSpacedRun(source, offset, apart)
 }
 
 /** The first directive of the run that holds the closed one at `offset`. */
@@ -1963,7 +1981,12 @@ function findKeywordBefore(source: Source, offset: number): string {
  * run inside a line only where it stands apart from what precedes it, in the
  * source or, with `apart`, in the printed text.
  */
-function spacesRunAt(source: Source, first: Range, apart: boolean): boolean {
+function spacesRunAt(
+  source: Source,
+  first: Range,
+  apart: boolean,
+  joinedEnd: number,
+): boolean {
   const [offset, end] = first
   const { body } = source.root
   // mermaid.js ends a line at a U+2028 or a U+2029 too.
@@ -1977,7 +2000,8 @@ function spacesRunAt(source: Source, first: Range, apart: boolean): boolean {
     let next = last
     while (
       isSpaceOrTab(source.text[next] ?? "") ||
-      isLeftOutColon(source, next)
+      isLeftOutColon(source, next) ||
+      (next < joinedEnd && isWhitespace(source.text.charAt(next)))
     )
       next++
     const directive = findClosedDirectiveRangeStartingAt(source, next)
@@ -3826,7 +3850,25 @@ export function printAbsentItems(
   // printed with it, so that whitespace is what stands before the next one.
   let endsWithTaken = false
   let followsUnclosed = false
+  const joined: JoinedRun | undefined = items.some(
+    (item, index) =>
+      index > 0 &&
+      source.text
+        .slice(items[index - 1].range[1], item.range[0])
+        .includes("\n"),
+  )
+    ? { start, end }
+    : undefined
+  let previousEnd = start
   for (const item of items) {
+    // A run starts here unless only whitespace parts it from a closed one.
+    if (
+      joined !== undefined &&
+      (!followsClosed ||
+        !isWhitespace(source.text.slice(previousEnd, item.range[0])))
+    )
+      joined.start = item.range[0]
+    previousEnd = item.range[1]
     let moved = false
     if (
       !item.isSemicolon &&
@@ -3862,6 +3904,7 @@ export function printAbsentItems(
             item.range[0],
             movedBefore,
             keepsWrittenSpaces,
+            joined,
           )
         : takesSpaceBetweenDirectives(source, item.range[0]))
     ) {
