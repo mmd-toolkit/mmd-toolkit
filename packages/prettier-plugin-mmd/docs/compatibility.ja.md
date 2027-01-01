@@ -12501,7 +12501,8 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   `cluster`、`clusters`、`cluster-label`、`nodeLabel`、`nodes`、
   `root` がそれで、これらの `classDef` は、
   `class` 文も `:::` もなしにすべての flow に届きます。
-  `nodes` を要素に与えるのは dagre の配置だけなので、`class` 文も `:::` もこのクラスを与えていなければ、
+  `nodes` を要素に与えるのは dagre の配置だけなので、
+  `class` 文も `:::` もこのクラスを与えていなければ、
   このクラスが flow に届くのは、dagre を選ぶテキストだけです。
   `agentflow` の下の `layout` があればそれ、なければ最上位の `layout` が、
   `dagre` か、mermaid.js が登録していない名前の場合です。
