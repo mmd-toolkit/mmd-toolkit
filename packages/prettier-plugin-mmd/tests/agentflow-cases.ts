@@ -75,6 +75,23 @@ export const agentflowCases: readonly AgentflowCase[] = [
     output: "agentflow-beta TB\n  connector style:#x@{ shape: rect }\n",
   },
   {
+    name: "agentflow: U+00A0 between an ignored `;` after a directive and the title of a connector",
+    input: "agentflow-beta TB\nconnector style:#x %%{a}%%;\u00a0[T]\n",
+    output: "agentflow-beta TB\n  connector style:#x %%{a}%%;[T]\n",
+  },
+  {
+    name: "agentflow: U+00A0 between an ignored `;` after a directive and the data block of a connector",
+    input:
+      "agentflow-beta TB\nconnector style:#x %%{a}%%;\u00a0@{ shape: rect }\n",
+    output:
+      "agentflow-beta TB\n  connector style:#x %%{a}%%;@{ shape: rect }\n",
+  },
+  {
+    name: "agentflow: U+2028 between an ignored `;` after a directive and the title of a connector",
+    input: "agentflow-beta TB\nconnector style:#x %%{a}%%;\u2028[T]\n",
+    output: "agentflow-beta TB\n  connector style:#x %%{a}%%;\u2028[T]\n",
+  },
+  {
     name: "agentflow: U+2028 between an ignored `;` and the title of a connector",
     input: "agentflow-beta TB\nconnector style:#x ;\u2028[T]\n",
     output: "agentflow-beta TB\n  connector style:#x ;\u2028[T]\n",

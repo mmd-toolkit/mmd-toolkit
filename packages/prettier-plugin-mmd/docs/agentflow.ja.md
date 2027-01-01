@@ -806,6 +806,9 @@ names-and-headings/title-after-spaced-ignored-semicolon-after-directive]
 [test: agentflow: U+2028 between an ignored `;` and the title of a connector]
 [test: agentflow: U+2028 before the title of a flow after an ignored `;`]
 [test: agentflow: U+2028 within the title of a flow after an ignored `;`]
+[test: agentflow: U+00A0 between an ignored `;` after a directive and the title of a connector]
+[test: agentflow: U+00A0 between an ignored `;` after a directive and the data block of a connector]
+[test: agentflow: U+2028 between an ignored `;` after a directive and the title of a connector]
 
 タイトルもデータブロックもない通常の 1 つの部分からなる名前では、
 末尾の空白も同じように落とします。

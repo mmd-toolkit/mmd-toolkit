@@ -758,7 +758,11 @@ names-and-headings/title-after-touching-ignored-semicolon-after-a-quoted-name]
 names-and-headings/title-after-ignored-semicolon-in-a-flow-body] [test:
 agentflow: U+2028 between an ignored `;` and the title of a connector] [test:
 agentflow: U+2028 before the title of a flow after an ignored `;`] [test:
-agentflow: U+2028 within the title of a flow after an ignored `;`]
+agentflow: U+2028 within the title of a flow after an ignored `;`] [test:
+agentflow: U+00A0 between an ignored `;` after a directive and the title of a
+connector] [test: agentflow: U+00A0 between an ignored `;` after a directive and
+the data block of a connector] [test: agentflow: U+2028 between an ignored `;`
+after a directive and the title of a connector]
 
 The whitespace at the end of an ordinary single-part name that has neither a
 title nor a data block is dropped in the same way: `flow F` followed by two
