@@ -1035,6 +1035,14 @@ this form.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/hash-terminators]
 
+It stays where dropping it would make the line rule ignore an earlier `;` of its
+printed line. `set A["style:#x;y"] style A color:#f00;` keeps it, since without
+it mermaid.js reads the label as `style:#xy`.
+
+[fixture: semicolons-at-the-end-of-a-style-statement/earlier-semicolon-kept]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/earlier-semicolon-kept-before-a-break]
+
 Whitespace immediately before a dropped `;` is dropped with it. Dropping an
 ignored `;` leaves the whitespace before it at the end of the line. Prettier
 removes the spaces and tabs there, and
@@ -1189,6 +1197,17 @@ separates.
 
 [fixture: venn/line-rule-and-kept-lines/line-rule-split-equal-control] [fixture:
 venn/line-rule-and-kept-lines/markers-across-statements]
+
+Where a line is broken after a `;` that the rule ignores, that `;` stays on the
+line before the break and is treated as one at the end of a written line:
+`set A[style:#x]; set B` is printed as `set A["style:#x"];` and `set B`, and the
+`;` of a `style` statement is dropped.
+
+[fixture: venn/line-rule-and-kept-lines/ignored-semicolon-before-a-break]
+[fixture: venn/line-rule-and-kept-lines/style-semicolon-before-a-break]
+[fixture: venn/line-rule-and-kept-lines/semicolon-before-a-break-and-a-comment]
+[fixture: venn/line-rule-and-kept-lines/directive-then-semicolon-before-a-break]
+[fixture: venn/line-rule-and-kept-lines/semicolon-then-directive-before-a-break]
 
 The shared rule's segments can end inside a diagram comment, while the printer's
 protected stretch retains that whole comment. Crossing values appear once, and

@@ -1342,6 +1342,14 @@ function scanLines(
           current.afterLastSeparator = current.parts.length
         } else {
           addPart(element.item, false)
+          // A `;` before a printed break ends its line, so it stands with the
+          // thing before the gap (docs/venn.md, Line rule and kept lines).
+          if (
+            !keepsSeparators &&
+            source.text[position] === ";" &&
+            source.printedBreaks?.some((at) => position < at && at <= end)
+          )
+            current.afterLastSeparator = current.parts.length
         }
         break
       case "separator": {

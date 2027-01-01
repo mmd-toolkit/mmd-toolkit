@@ -32,6 +32,7 @@ import {
 } from "./source.ts"
 import {
   findVennKeptLines,
+  findVennLineCuts,
   vennDiagramLineEnd,
   vennKeptGapEnd,
 } from "./venn-kept-lines.ts"
@@ -54,17 +55,19 @@ export function printVenn(
   path: AstPath<MermaidAst>,
   options: ParserOptions<MermaidAst>,
   _print: (path: AstPath<MermaidAst>) => Doc,
-  source: Source,
+  written: Source,
 ): Doc {
   const diagram = path.node
   if (diagram.type !== "VennDiagram")
     throw new Error(`prettier-plugin-mmd: ${diagram.type} is no venn diagram`)
   const keyword = expectToken(
-    findTokenStartingAt(source, diagram.range[0]),
+    findTokenStartingAt(written, diagram.range[0]),
     "the venn header",
   )
-  const units = groupVennUnits(source, diagram.body)
-  const kept = findVennKeptLines(source)
+  const units = groupVennUnits(written, diagram.body)
+  const kept = findVennKeptLines(written)
+  // The statements and the gaps are laid out for the lines that are printed.
+  const source = { ...written, printedBreaks: findVennLineCuts(written) }
 
   /**
    * Where the printed line of a statement of the unit at `position` ends in the

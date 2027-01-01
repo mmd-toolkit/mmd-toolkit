@@ -1137,6 +1137,14 @@ venn-beta
 
 [fixture: semicolons-at-the-end-of-a-style-statement/hash-terminators]
 
+この `;` を除くと行の規則が印字する行の前の `;` を無視する所では、残します。
+`set A["style:#x;y"] style A color:#f00;` は残します。
+この `;` がないと、mermaid.js はラベルを `style:#xy` と読むからです。
+
+[fixture: semicolons-at-the-end-of-a-style-statement/earlier-semicolon-kept]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/earlier-semicolon-kept-before-a-break]
+
 削除する `;` の直前の空白も一緒に削除します。
 無視される `;` を除くと、直前の空白とタブは行末の外側の空白になります。
 Prettier は行末の外側の空白とタブを除き、
@@ -1285,6 +1293,17 @@ venn-beta
 
 [fixture: venn/line-rule-and-kept-lines/line-rule-split-equal-control]
 [fixture: venn/line-rule-and-kept-lines/markers-across-statements]
+
+規則が無視する `;` の後ろで行を分ける所では、その `;` は分けた前の行に残り、
+書かれた行の末尾にある `;` と同じに扱います。
+`set A[style:#x]; set B` は `set A["style:#x"];` と `set B` に印字します。
+`style` 文の `;` は削除します。
+
+[fixture: venn/line-rule-and-kept-lines/ignored-semicolon-before-a-break]
+[fixture: venn/line-rule-and-kept-lines/style-semicolon-before-a-break]
+[fixture: venn/line-rule-and-kept-lines/semicolon-before-a-break-and-a-comment]
+[fixture: venn/line-rule-and-kept-lines/directive-then-semicolon-before-a-break]
+[fixture: venn/line-rule-and-kept-lines/semicolon-then-directive-before-a-break]
 
 共通の行規則の区間は図コメントの途中でも終わりますが、
 プリンターはそのコメント全体を保護します。
