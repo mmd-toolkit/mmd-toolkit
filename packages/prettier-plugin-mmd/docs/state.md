@@ -581,9 +581,9 @@ text: `%%%{init: {}}%% a` is read as `% a`.
 Braces are an exception where the `{` of a composite state, or of an alias
 definition with a body, stands on the line of a `%` statement of the top level:
 those versions read the `{` as a part of the comment, and the lines of the body
-as lines of the top level, so a line of the body with a `%` statement stays as
-written too. The same holds for each body nested in it whose `{` stands on that
-line.
+as lines of the top level, so a line of the body stays as written too where a
+statement that starts with a `%` word stands before one that starts with no `%`
+word. The same holds for each body nested in it whose `{` stands on that line.
 
 [fixture: statements-one-per-line/percent-word-before-brace-kept] [fixture:
 statements-one-per-line/percent-word-before-nested-brace-kept] [fixture:
