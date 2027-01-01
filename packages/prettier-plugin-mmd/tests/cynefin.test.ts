@@ -15,31 +15,40 @@ import { cynefinCases } from "./cynefin-cases.ts"
 import { loadFormatFixtures } from "./fixtures.ts"
 import { withoutOpeningPadding } from "./hidden-forms.ts"
 
-/** Owner paths and source text must survive moving ordinary domain/item lines. */
-function hiddenOwners(text: string): readonly (readonly [string, string])[] {
-  const owners: [string, string][] = []
+/**
+ * The hidden texts, each with the number of other nodes that start before it,
+ * which moving ordinary domain/item lines must not change. The field that holds
+ * a hidden text follows from the line that it stands on, so it changes where a
+ * line is broken beside it.
+ */
+function hiddenPlaces(text: string): readonly (readonly [number, string])[] {
+  const starts: number[] = []
+  const hidden: (readonly [number, string])[] = []
   const normalized = parserText(text)
     .replaceAll("\r\n", "\n")
     .replaceAll("\r", "\n")
 
   /** Follow the authored child fields without reconstructing effective values. */
-  function visit(node: Node, path: string): void {
+  function visit(node: Node): void {
     if (node.type === "CynefinIgnoredText")
-      owners.push([
-        path,
+      hidden.push([
+        node.range[0],
         withoutOpeningPadding(normalized.slice(...node.range)),
       ])
+    else starts.push(node.range[0])
     for (const key of visitorKeys[node.type]) {
       const value = (node as unknown as Record<string, unknown>)[key]
       if (Array.isArray(value))
-        for (const [index, child] of (value as Node[]).entries())
-          visit(child, `${path}.${key}[${index}]`)
-      else if (value !== null) visit(value as Node, `${path}.${key}`)
+        for (const child of value as Node[]) visit(child)
+      else if (value !== null) visit(value as Node)
     }
   }
 
-  visit(parse(normalized), "root")
-  return owners
+  visit(parse(normalized))
+  return hidden.map(([at, written]) => [
+    starts.filter((start) => start < at).length,
+    written,
+  ])
 }
 
 /** The source Prettier gives the parser, without a leading byte order mark. */
@@ -61,20 +70,20 @@ describe("cynefin escaped cases", () => {
     expect(writtenEmbeddedTexts(after)).toEqual(writtenEmbeddedTexts(before))
     expect(await describeFrontmatterChange(before, after, options)).toBeNull()
     expect(writtenTextKeptUpToSeparators(before, after)).toBe(true)
-    expect(hiddenOwners(output)).toEqual(hiddenOwners(input))
+    expect(hiddenPlaces(output)).toEqual(hiddenPlaces(input))
   })
 })
 
-describe("cynefin authored owners", async () => {
+describe("cynefin authored places", async () => {
   const fixtures = await loadFormatFixtures("cynefin")
   it.each(fixtures)("$id", (fixture) => {
-    const before = hiddenOwners(fixture.input)
-    const after = hiddenOwners(fixture.output!)
+    const before = hiddenPlaces(fixture.input)
+    const after = hiddenPlaces(fixture.output!)
     // The lines of a directive inside a hidden text move as they do elsewhere.
     const texts = dataBlockEmbeddedForFormattingComparison(
       before.map(([, text]) => text),
       after.map(([, text]) => text),
     )
-    expect(after.map(([owner], index) => [owner, texts[index]])).toEqual(before)
+    expect(after.map(([place], index) => [place, texts[index]])).toEqual(before)
   })
 })
