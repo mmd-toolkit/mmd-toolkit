@@ -1362,7 +1362,7 @@ statements-one-per-line/style-on-kept-line-with-harmless-ignored-semicolon]
 `B["style:#x"]` の後が `;;` なら、
 `a` の後で行を分けても最初の `;` が区切りとして残ります。
 最上位では、
-`A-->click;B["style:#x"];;accDescr %%{x}%%: a` と `accDescr: d`
+`A --> click;B["style:#x"];;accDescr %%{x}%%: a` と `accDescr: d`
 を別々の行に印字します。
 
 [fixture: statements-one-per-line/two-descriptions-after-double-semicolon]
@@ -1896,6 +1896,8 @@ mermaid.js ではコメントを始めません。
 テキストの始まりで、頂点 `%%x` になります。
 単独の行に移すと、対象にするどの版でも図が変わるので、
 その行は書かれたとおりにトークンを保ち、文は単独の行に移しません。
+別の `;` に接する無視される `;` もある行では、
+[`;` を含む行](./compatibility.ja.md#-を含む行) が挙げる隙間は印字します。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。

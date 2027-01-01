@@ -4095,6 +4095,8 @@ U+2028 か U+2029 で始まる行は、最初の文の前の空白も含めて�
 閉じていないディレクティブの後の `;`、別の `;` に接する無視される `;`、
 U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは、
 [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)を参照）。
+別の `;` に接する無視される `;` がある行でも、
+[`;` を含む行](./compatibility.ja.md#-を含む行) が挙げる隙間は印字します。
 
 [test: a semicolon after a directive that is not closed]
 [test: an ignored semicolon next to another semicolon]

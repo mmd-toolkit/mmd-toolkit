@@ -1342,7 +1342,7 @@ is in the tooltip.
 
 With `;;` after `B["style:#x"]`, ending the line after `a` leaves the first `;`
 as the separator. At the top level the formatter prints
-`A-->click;B["style:#x"];;accDescr %%{x}%%: a` and `accDescr: d` on separate
+`A --> click;B["style:#x"];;accDescr %%{x}%%: a` and `accDescr: d` on separate
 lines.
 
 [fixture: statements-one-per-line/two-descriptions-after-double-semicolon]
@@ -1920,7 +1920,9 @@ in `A;%%x`, `A; %%x`, and `accDescr {y}%%z`, starts no comment in mermaid.js,
 with or without whitespace before it: it is the start of a text, a vertex `%%x`.
 Moving it to a line of its own changes the drawing in every version that counts,
 so the line keeps its tokens as written, and the statement does not move to a
-line of its own (see
+line of its own. On a line that also holds an ignored `;` next to another `;`,
+the gaps that [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)
+names are still printed (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: statements-one-per-line/glued-percent-after-label-kept] [fixture:

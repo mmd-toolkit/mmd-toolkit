@@ -2045,7 +2045,10 @@ classDiagram
 A line that dropping a `;` would change the `;` that the line rule ignores in is
 printed as written: a `;` after a directive that a word argument ends
 (`%%{wrap foo;`) and an ignored `;` next to another `;` (see
-[A line that a `;` ends](./compatibility.md#a-line-that-a--ends)).
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends)). On a line
+with the latter, the gaps that
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) names are still
+printed.
 
 [fixture: directives/semicolon-after-word-argument-directive-kept] [fixture:
 directives/ignored-semicolon-next-to-another-kept]

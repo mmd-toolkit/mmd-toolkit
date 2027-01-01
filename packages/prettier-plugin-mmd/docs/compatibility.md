@@ -11110,12 +11110,12 @@ These stay as written:
 - A text before an ignored `;` that stands next to another `;` (see
   [A line that a `;` ends](#a-line-that-a--ends)), in a statement that is no
   title and no accessibility line, of a diagram type that prints such a line as
-  written: in a state diagram, `A : a  style:#b;;` is not changed. A sequence
-  diagram formats the statements of such a line, and `A->>B: a  style:#b;;` is
-  printed `A ->> B: a style:#b;;`. A `;` keeps no run by itself, whether the
-  rule ignores it or not, except in the places of the next item:
-  `title a  b;  c` is printed `title a b; c`, `title a  style:#x;  c` is printed
-  `title a style:#x; c`, and `title a  style:#b;;` is printed
+  written: in a state diagram, `A : a  style:#b;;` keeps its run and is printed
+  `A: a  style:#b;;`. A sequence diagram formats the statements of such a line,
+  and `A->>B: a  style:#b;;` is printed `A ->> B: a style:#b;;`. A `;` keeps no
+  run by itself, whether the rule ignores it or not, except in the places of the
+  next item: `title a  b;  c` is printed `title a b; c`, `title a  style:#x;  c`
+  is printed `title a style:#x; c`, and `title a  style:#b;;` is printed
   `title a style:#b;;`. In a flowchart, `accDescr: a  b;c  d` is printed
   `accDescr: a b;c d`, and `accDescr: a  b %%{x;y}%%` is printed
   `accDescr: a b %%{x;y}%%`. Where a `#` starts a comment, the text ends before
@@ -16001,7 +16001,8 @@ written, not what a pair encloses: the same value between two other `"` is a
 change. It is compared on the printed text, with the spaces that the formatter
 adds. An architecture diagram prints `a:B >--<T:b` as `a:B <--> T:b`, where the
 `<` starts no tag; where that changes how a `"` is read, the diagram stays as
-written. A line printed as written gets no such space: in a swimlane diagram
+written. A statement printed as written gets no such space: a swimlane diagram
+prints a statement with a link on a line with `;;` that way, so
 `C =="x"==> D["style:#y"];;F` stays as written, and moving the label of
 ``A -- "`<a`" --> B`` before it past the `>` would bring `="x"` into a tag, so
 that label stays between the arrows.
@@ -21667,16 +21668,26 @@ below says so. That is the case on a line that holds
   [fixture:
   state/statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]
 
-  On such a line of a flowchart, agentflow, state, or class diagram that is
-  printed as written for these `;` alone, the gaps between the parts of a
-  statement are still printed as on any other line:
-  `A   -->   B :   style:#x;  ;` in a state diagram is printed
-  `A --> B : style:#x;  ;`. Every `;` stays, and so do the text of each part,
-  the line breaks, the whitespace around the `;` and the directives and between
-  two statements, and the gap where a space would come between a `:` and a `#`
-  after it. A statement that holds others or goes on to a later line stays as
-  written, and so does a swimlane line, since the form of a link label reads the
-  whitespace after its arrow there.
+  On a line of a flowchart, agentflow, state, or class diagram that holds such a
+  `;`, whatever else the line is printed as written for, the gaps between the
+  parts of a statement and between two statements are still printed as on any
+  other line: `A   -->   B :   style:#x;  ;` in a state diagram is printed
+  `A --> B : style:#x;  ;`, and `A["style:#x"]   ;;   B` in a flowchart is
+  printed `A["style:#x"] ;; B`. Every `;` stays, and so do the text of each part
+  and the line breaks. These stay as written too:
+
+  - the whitespace around a `;` that no statement follows on the line;
+  - a gap between two statements that holds a comment, a directive, or a
+    whitespace character other than a space and a tab, or that follows a
+    `style`, `classDef`, or `linkStyle` statement, since the whitespace before
+    the `;` there is part of the style;
+  - a gap where another spacing would change what the line rule reads, as where
+    a space would come between a `:` and a `#` after it;
+  - a statement that holds others or goes on to a later line;
+  - in a swimlane diagram, a statement with a link, since the form of a link
+    label reads the whitespace after its arrow there;
+  - a line on which a `;` also decides where the line ends, as one after a
+    directive that is not closed or before a U+2028 or U+2029.
 
   [fixture:
   state/statements-one-per-line/adjacent-semicolons-transition-spacing]
@@ -21688,6 +21699,15 @@ below says so. That is the case on a line that holds
   [fixture: flowchart/statements-one-per-line/adjacent-semicolons-swimlane-kept]
   [fixture:
   flowchart/statements-one-per-line/adjacent-semicolons-statement-over-lines-kept]
+  [fixture:
+  flowchart/statements-one-per-line/adjacent-semicolons-swimlane-node-line]
+  [fixture:
+  flowchart/statements-one-per-line/adjacent-semicolons-style-gap-kept]
+  [fixture:
+  flowchart/statements-one-per-line/adjacent-semicolons-percent-statement]
+  [fixture:
+  flowchart/statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]
+  [test: an ignored semicolon next to another semicolon on a line with U+2028]
   [fixture:
   ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-next-to-semicolon-runs-collapsed]
   [fixture:

@@ -3818,7 +3818,10 @@ formatting that read the line without it would read it as any other line.
 A line that dropping a `;` would change the end of, or the `;` that the line
 rule ignores in, is printed as written: a `;` after a directive that is not
 closed, an ignored `;` next to another `;`, and one before a U+2028 or U+2029
-(see [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)).
+(see [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)). On a
+line with an ignored `;` next to another `;`, the gaps that
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) names are still
+printed.
 
 [test: a semicolon after a directive that is not closed] [test: an ignored
 semicolon next to another semicolon] [test: an ignored semicolon and a semicolon

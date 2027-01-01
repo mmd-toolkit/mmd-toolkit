@@ -2288,6 +2288,8 @@ classDiagram
 語の引数で終わるディレクティブの後の `;`（`%%{wrap foo;`）、
 別の `;` に接する無視される `;` がある行です（詳しくは、
 [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)を参照）。
+後者の行でも、
+[`;` を含む行](./compatibility.ja.md#-を含む行) が挙げる隙間は印字します。
 
 [fixture: directives/semicolon-after-word-argument-directive-kept]
 [fixture: directives/ignored-semicolon-next-to-another-kept]

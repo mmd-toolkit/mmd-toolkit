@@ -11215,7 +11215,8 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   title でもアクセシビリティの行でもない文で、
   その行を書かれたまま印字する図種のものは、変えません。
   詳しくは[`;` が終わらせる行](#-が終わらせる行)を参照してください。
-  state 図の `A : a  style:#b;;` がその例です。
+  state 図の `A : a  style:#b;;` は、
+  連なりを保って `A: a  style:#b;;` と印字します。
   シーケンス図はその行の文を整形するので、
   `A->>B: a  style:#b;;` は `A ->> B: a style:#b;;` と印字します。
   `;` があるだけでは、規則が無視するかどうかによらず、次の項目の場所を除いて、
@@ -16119,8 +16120,9 @@ Wardley の図は、[名前と引用](./wardley.ja.md#名前と引用)のとお�
 architecture 図は `a:B >--<T:b` を `a:B <--> T:b` と印字し、
 この `<` はタグを始めません。
 それで `"` の読み方が変わる図は、書かれたままにします。
-書かれたまま印字する行には、この空白が入りません。
-swimlane 図の `C =="x"==> D["style:#y"];;F` は、書かれたままです。
+書かれたまま印字する文には、この空白が入りません。
+swimlane 図は `;;` のある行のリンクを持つ文をそう印字するので、
+`C =="x"==> D["style:#y"];;F` は書かれたままです。
 その前の ``A -- "`<a`" --> B`` のラベルを `>` の後ろへ動かすと `="x"`
 がタグに入るので、このラベルは矢印の間に残します。
 
@@ -21704,18 +21706,28 @@ ishikawa 図と sankey 図、use case 図の `accTitle:` と `accDescr:` の行�
   [fixture: flowchart/statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]
   [fixture: state/statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]
 
-  フローチャート、agentflow、状態遷移図、クラス図のこうした行のうち、
-  この `;` だけが理由で書かれたまま印字するものでも、文の部分どうしの隙間は、
-  ほかの行と同じに印字します。
-  状態遷移図の `A   -->   B :   style:#x;  ;` は `A --> B : style:#x;  ;`
+  フローチャート、agentflow、状態遷移図、クラス図で、こうした `;` がある行は、
+  ほかにどんな理由で書かれたまま印字する行でも、文の部分どうしの隙間と、
+  文と文の間の隙間を、ほかの行と同じに印字します。
+  状態遷移図の `A   -->   B :   style:#x;  ;` は `A --> B : style:#x;  ;` と、
+  フローチャートの `A["style:#x"]   ;;   B` は `A["style:#x"] ;; B`
   と印字します。
-  `;` はすべて残ります。
-  各部分の文字、改行、`;` とディレクティブの前後の空白、
-  文と文の間の空白も書かれたままです。
-  `:` とその後ろの `#` の間に空白が入ることになる隙間も、同じです。
-  ほかの文を持つ文と、後の行へ続く文は、書かれたまま印字します。
-  swimlane の行も同じです。
-  swimlane では、リンクのラベルの形が、矢印の後の空白で決まるためです。
+  `;` はすべて残り、各部分の文字と改行も変わりません。
+  次のものも書かれたままです。
+
+  - 行の後ろに文が続かない `;` の前後の空白。
+  - 文と文の間の隙間のうち、コメント、ディレクティブ、
+    空白とタブ以外の空白文字のいずれかがあるものと、`style`、`classDef`、
+    `linkStyle` の文に続くもの。
+    後者では、`;` の前の空白がスタイルの一部だからです。
+  - 空白を変えると行の規則の読むものが変わる隙間。
+    `:` とその後ろの `#` の間に空白が入る場合がその例です。
+  - ほかの文を持つ文と、後の行へ続く文。
+  - swimlane 図のリンクを持つ文。
+    リンクのラベルの形が、矢印の後の空白で決まるためです。
+  - `;` が行の終わりも決める行。
+    閉じていないディレクティブの後の `;` や、
+    U+2028 か U+2029 の前の `;` がある行です。
 
   [fixture:
   state/statements-one-per-line/adjacent-semicolons-transition-spacing]
@@ -21727,6 +21739,11 @@ ishikawa 図と sankey 図、use case 図の `accTitle:` と `accDescr:` の行�
   flowchart/statements-one-per-line/adjacent-semicolons-link-spacing] [fixture:
   flowchart/statements-one-per-line/adjacent-semicolons-swimlane-kept] [fixture:
   flowchart/statements-one-per-line/adjacent-semicolons-statement-over-lines-kept]
+  [fixture: flowchart/statements-one-per-line/adjacent-semicolons-swimlane-node-line]
+  [fixture: flowchart/statements-one-per-line/adjacent-semicolons-style-gap-kept]
+  [fixture: flowchart/statements-one-per-line/adjacent-semicolons-percent-statement]
+  [fixture: flowchart/statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]
+  [test: an ignored semicolon next to another semicolon on a line with U+2028]
   [fixture: ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-next-to-semicolon-runs-collapsed]
   [fixture: ishikawa/line-rule-and-kept-lines/title-ignored-semicolon-directive-and-semicolon-runs-collapsed]
   [fixture: ishikawa/line-rule-and-kept-lines/node-ignored-semicolon-next-to-semicolon-runs-collapsed]
