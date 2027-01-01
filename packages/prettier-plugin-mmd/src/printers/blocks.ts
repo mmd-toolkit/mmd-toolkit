@@ -66,6 +66,7 @@ import {
   joinLines,
   lineBreakBetween,
   printAsWritten,
+  printWrittenLines,
   printRunAsWritten,
   printTextGap,
   withLineStart,
@@ -94,7 +95,6 @@ import { findTimelineHeaderLineStatements } from "./timeline-header-line.ts"
 import { isTextLine } from "./text-runs.ts"
 
 const { indent } = builders
-const { replaceEndOfLine } = utils
 
 /**
  * What the printing of a block needs of a statement: where it lies in the
@@ -443,6 +443,11 @@ export interface BlockRules<Statement extends Positioned> {
    * top level, such as a `;` of its own in flowchart.
    */
   readonly isDroppedAtTopLevel: (statement: Statement) => boolean
+  /**
+   * Whether `isDroppedAtTopLevel` holds in blocks too, as for a `;` of its own
+   * in a flowchart or an agentflow whose figure shows no `;` member.
+   */
+  readonly dropsInBlocks?: boolean
   /**
    * Whether U+2028 and U+2029 at the end of a kept stretch are whitespace, as
    * after the `end` of a subgraph, and are dropped with the whitespace at the
@@ -859,14 +864,19 @@ export function printBlock<Statement extends Positioned>(
 
   const unreadSemicolons = findUnreadSemicolons()
 
+  /** Whether the `;` of its own of this block are dropped at all. */
+  function dropsSemicolons(): boolean {
+    return bounds.isTopLevel || rules.dropsInBlocks === true
+  }
+
   /**
-   * Whether a statement of a `;` of its own is dropped: at the top level, and
-   * where it does not start a stretch or the printed text reads no statement of
-   * it (see `BlockRules.isDroppedAtTopLevel`).
+   * Whether a statement of a `;` of its own is dropped: where the block drops
+   * such statements, and where it does not start a stretch or the printed text
+   * reads no statement of it (see `BlockRules.isDroppedAtTopLevel`).
    */
   function isDropped(statement: Statement): boolean {
     return (
-      bounds.isTopLevel &&
+      dropsSemicolons() &&
       rules.isDroppedAtTopLevel(statement) &&
       (!startsStretchAt(statement) || unreadSemicolons.has(statement))
     )
@@ -883,7 +893,7 @@ export function printBlock<Statement extends Positioned>(
    */
   function findUnreadSemicolons(): Set<Statement> {
     const unread = new Set<Statement>()
-    if (!bounds.isTopLevel) return unread
+    if (!dropsSemicolons()) return unread
     for (const [index, statement] of statements.entries()) {
       if (!rejectsLineRightAfter(statement)) continue
       // Directives that touch the statement stay on its line.
@@ -1059,7 +1069,7 @@ export function printBlock<Statement extends Positioned>(
     let before = lineStartOf(source, start) - 1
     while (isLineBreak(source.text[before])) before--
     return (
-      bounds.isTopLevel ||
+      dropsSemicolons() ||
       !rules.isDroppedAtTopLevel(statement) ||
       !isWhitespace(source.text[before])
     )
@@ -1746,9 +1756,9 @@ export function printBlock<Statement extends Positioned>(
    * closing, and the closing goes to a line of its own (see
    * `startOfSplitClosing`) that holds no `;` of its own. The line that the
    * source has does not stay together then: the statement is on the line of the
-   * closing, where it is printed as it is on any line of its own, dropped at the
-   * top level and on a line of its own in a block, so a second formatting
-   * changes nothing.
+   * closing, where it is printed as it is on any line of its own: dropped where
+   * the block drops such statements (see `dropsSemicolons`), and on a line of
+   * its own where it does not, so a second formatting changes nothing.
    */
   function followsSplitClosing(index: number): boolean {
     if (!rules.isDroppedAtTopLevel(statements[index])) return false
@@ -1769,11 +1779,12 @@ export function printBlock<Statement extends Positioned>(
   /**
    * The position of the statement that the block prints after a stretch: the
    * statements that follow a split closing on its line, `;` of their own, are
-   * dropped at the top level, as they are on any line of their own; in a block
-   * they are statements like the others, printed on lines of their own.
+   * dropped where the block drops such statements, as they are on any line of
+   * their own; elsewhere they are statements like the others, printed on lines
+   * of their own.
    */
   function nextAfter(stretch: Stretch): number {
-    return bounds.isTopLevel && stretch.leftOutEnd !== undefined
+    return dropsSemicolons() && stretch.leftOutEnd !== undefined
       ? stretch.leftOutEnd
       : stretch.after
   }
@@ -1840,15 +1851,13 @@ export function printBlock<Statement extends Positioned>(
   /**
    * The part of the printed line of `stretch`, whose last statement is `last`,
    * that the line rule is read on. The line ends with the stretch where the
-   * closing of the block moves off it. On the opening line of a container it
-   * is read from the first statement: the spacing of the header is not planned
-   * here, and the rule that ignores a `;` of this part ignores it on the whole
-   * line.
+   * closing of the block moves off it. It is read from its start, also on the
+   * opening line of a container: the spacing of a statement before the header
+   * on that line can make the line rule ignore the `;`.
    */
   function lineRuleRangeOf(stretch: Stretch, last: Statement): Range {
-    const opensBlock = !bounds.isTopLevel && stretch.start === bounds.start
     return [
-      opensBlock ? stretch.start : lineStartOf(source, last.range[0]),
+      lineStartOf(source, last.range[0]),
       movesClosingOff(stretch) ? stretch.end : lineEndOf(source, last.range[0]),
     ]
   }
@@ -2124,7 +2133,13 @@ export function printBlock<Statement extends Positioned>(
       }
       if (written.trimEnd() !== written) spacedWrittenEnd = stretch.end
       return {
-        doc: replaceEndOfLine(written),
+        doc: printWrittenLines(
+          source,
+          stretch.start,
+          stretch.end,
+          written,
+          followsOpening,
+        ),
         blankBefore: false,
         endsWithWhitespace: endsWithSpaceOrTab(written),
         endsAtTitleWord:
