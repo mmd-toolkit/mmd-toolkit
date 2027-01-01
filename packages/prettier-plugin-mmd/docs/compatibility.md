@@ -23387,8 +23387,8 @@ flowchart/accessibility-lines/empty-block-touching-keyword]
 A block that holds only spaces, tabs, and line feeds can stand over lines in
 what is printed as written, as beside a `%%` that mermaid.js reads as a vertex.
 There its `}` stands at the level of the line that holds its `{`, and no empty
-line stays between the braces. Where that line goes on from inside a string, a
-directive, or a comment, the level is that of the line that started it.
+line stays between the braces. Where that line goes on from inside a string or a
+directive, the level is that of the line that started it.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level, as
 Prettier prints the closing line at the level of the line that opens a block:
 mermaid.js reads nothing of the whitespace between the braces.

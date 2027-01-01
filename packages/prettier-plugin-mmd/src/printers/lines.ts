@@ -280,22 +280,14 @@ export function printWrittenLines(
   written: string,
   followsOpening = false,
 ): Doc {
-  /** A break to the level of the first line, before `line`. */
-  function toFirstLine(line: Doc): Doc {
-    return followsOpening ? dedent([hardline, line]) : [hardline, line]
-  }
-
-  const { levelLines, isBetween } = readEmptyBlockLines(source, start, end)
   const statementEnd = findEndOfSemicolonStatement(source, start, end)
+  // A `;` keeps one statement alone, which is no description block and holds
+  // none.
   if (statementEnd === undefined) {
-    return levelLines.size === 0
+    const blocks = readEmptyBlockLines(source, start, end)
+    return blocks.levelLines.size === 0
       ? replaceEndOfLine(written)
-      : printWithBlockClosers(
-          written.split("\n"),
-          levelLines,
-          isBetween,
-          toFirstLine,
-        )
+      : printWithBlockClosers(written.split("\n"), blocks, followsOpening)
   }
   const [first, ...later] = written.split("\n")
   let lineBreak = source.text.indexOf("\n", start)
@@ -316,10 +308,6 @@ export function printWrittenLines(
   for (const [index, writtenLine] of later.entries()) {
     const lineStart = lineBreak + 1
     const nextBreak = source.text.indexOf("\n", lineStart)
-    if (isBetween(index + 1)) {
-      lineBreak = nextBreak
-      continue
-    }
     // The end of the last line is what follows the statement.
     const line =
       index === later.length - 1
@@ -361,10 +349,7 @@ export function printWrittenLines(
         previous.endsWith(" ") || previous.endsWith("\t")
           ? markAsRoot([literalline, replaceEndOfLine(rest)])
           : [hardline, replaceEndOfLine(rest)]
-      if (level !== 0) parts.push(indent(printed))
-      else if (followsOpening && levelLines.has(index + 1))
-        parts.push(toFirstLine(replaceEndOfLine(rest)))
-      else parts.push(printed)
+      parts.push(level === 0 ? printed : indent(printed))
     }
     lineStarts.push(lineStart)
     levels.push(level)
@@ -374,32 +359,46 @@ export function printWrittenLines(
   return parts
 }
 
+/** The lines of a text that its empty description blocks over lines concern. */
+interface EmptyBlockLines {
+  /** For the line of each `}`, the line whose level it takes. */
+  readonly levelLines: ReadonlyMap<number, number>
+  /** The lines between the two braces of a block. */
+  readonly linesBetween: ReadonlySet<number>
+}
+
 /**
  * The empty description blocks over lines whose braces both stand in
- * `[start, end)`, as numbers of the lines of that range: `levelLines` gives,
- * for the line of each `}`, the line whose level it takes, and `isBetween`
- * tells the lines between the two braces. That is the line of the `{`, or the
- * line that started it where it goes on inside a token or a comment, or the
- * line whose level it takes where it holds the `}` of another block.
+ * `[start, end)`, by the numbers of the lines of that range. A `}` takes the
+ * level of the line of its `{`, or of the line that started it where it goes on
+ * inside a token or a comment, or the level that this line takes where it holds
+ * the `}` of another block.
  */
 function readEmptyBlockLines(
   source: Source,
   start: number,
   end: number,
-): {
-  readonly levelLines: ReadonlyMap<number, number>
-  readonly isBetween: (line: number) => boolean
-} {
-  /** The number of the line that holds `offset`. */
+): EmptyBlockLines {
+  // The blocks stand in source order and apart, so those of the range are
+  // next to each other.
+  const all = findEmptyBlocks(source)
+  const blocks = all.slice(
+    findFirstIndex(all, ([open]) => open >= start),
+    findFirstIndex(all, ([, close]) => close >= end),
+  )
+  const levelLines = new Map<number, number>()
+  const linesBetween = new Set<number>()
+  if (blocks.length === 0) return { levelLines, linesBetween }
+  const lineBreaks: number[] = []
+  for (let at = start; at < end; at++)
+    if (source.text[at] === "\n") lineBreaks.push(at)
+
+  /** The number of the line of the range that holds `offset`. */
   function lineOf(offset: number): number {
-    return source.text.slice(start, offset).split("\n").length - 1
+    return findFirstIndex(lineBreaks, (at) => at >= offset)
   }
 
-  const blocks = findEmptyBlocks(source)
-    .filter(([open, close]) => open >= start && close < end)
-    .map(([open, close]) => ({ open, openLine: lineOf(open), close }))
-  const levelLines = new Map<number, number>()
-  for (const { open, openLine, close } of blocks) {
+  for (const [open, close] of blocks) {
     let at = open
     let lineBreak = source.text.lastIndexOf("\n", at)
     while (lineBreak >= start) {
@@ -408,16 +407,13 @@ function readEmptyBlockLines(
       at = covering
       lineBreak = source.text.lastIndexOf("\n", at)
     }
-    const line = at === open ? openLine : lineOf(at)
-    levelLines.set(lineOf(close), levelLines.get(line) ?? line)
+    const line = lineOf(at)
+    const closeLine = lineOf(close)
+    levelLines.set(closeLine, levelLines.get(line) ?? line)
+    for (let between = lineOf(open) + 1; between < closeLine; between++)
+      linesBetween.add(between)
   }
-  return {
-    levelLines,
-    isBetween: (line) =>
-      blocks.some(
-        ({ openLine, close }) => openLine < line && line < lineOf(close),
-      ),
-  }
+  return { levelLines, linesBetween }
 }
 
 /** The blocks that `findEmptyBlocks` finds in each source. */
@@ -425,7 +421,7 @@ const emptyBlocks = new WeakMap<Source, readonly Range[]>()
 
 /**
  * The offsets of the `{` and the `}` of each description block that holds only
- * spaces, tabs, and line feeds, over more than one line.
+ * spaces, tabs, and line feeds, over more than one line, in source order.
  */
 function findEmptyBlocks(source: Source): readonly Range[] {
   let found = emptyBlocks.get(source)
@@ -443,7 +439,7 @@ function findEmptyBlocks(source: Source): readonly Range[] {
       )
         blocks.push([brace.range[0], close])
     })
-    found = blocks
+    found = blocks.sort(([first], [second]) => first - second)
     emptyBlocks.set(source, found)
   }
   return found
@@ -451,21 +447,21 @@ function findEmptyBlocks(source: Source): readonly Range[] {
 
 /**
  * `lines`, each at its source column but for the `}` of an empty description
- * block, which takes the level of another line (see `readEmptyBlockLines`):
- * the level of the first line, or the column of a later one.
+ * block, which takes the level of another line (see `EmptyBlockLines`): the
+ * level of the first line, or the column of a later one. `followsOpening` is as
+ * for `printWrittenLines`.
  */
 function printWithBlockClosers(
   lines: readonly string[],
-  levelLines: ReadonlyMap<number, number>,
-  isBetween: (line: number) => boolean,
-  toFirstLine: (line: Doc) => Doc,
+  { levelLines, linesBetween }: EmptyBlockLines,
+  followsOpening: boolean,
 ): Doc {
   const parts: Doc[] = []
   for (const [index, line] of lines.entries()) {
-    if (isBetween(index)) continue
+    if (linesBetween.has(index)) continue
     // The blanks after the `{` of such a block go with those inside it.
     const written =
-      isBetween(index + 1) || levelLines.has(index + 1)
+      linesBetween.has(index + 1) || levelLines.has(index + 1)
         ? line.slice(0, line.lastIndexOf("{") + 1)
         : line
     const levelLine = levelLines.get(index)
@@ -477,8 +473,10 @@ function printWithBlockClosers(
     let from = 0
     while (isSpaceOrTab(written[from])) from++
     const rest = written.slice(from)
-    if (levelLine === 0) parts.push(toFirstLine(replaceEndOfLine(rest)))
-    else {
+    if (levelLine === 0) {
+      const closing = [hardline, replaceEndOfLine(rest)]
+      parts.push(followsOpening ? dedent(closing) : closing)
+    } else {
       let column = 0
       while (isSpaceOrTab(lines[levelLine][column])) column++
       parts.push(
