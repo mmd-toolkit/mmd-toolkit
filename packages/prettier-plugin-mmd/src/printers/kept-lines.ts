@@ -1482,15 +1482,16 @@ function endsGraphLine(
 
 /**
  * Whether a directive that is not closed stands on the line of `offset` before
- * it. The `;` after one stays, or the directive would take what follows.
+ * it, or from `lineStart` on. The `;` after one stays, or the directive would
+ * take what follows.
  */
 function followsUnclosedDirectiveOnItsLine(
   source: Source,
   offset: number,
+  lineStart: number = lineStartOf(source, offset),
 ): boolean {
-  const line = lineStartOf(source, offset)
   return source.root.directives.some(
-    ({ closed, range }) => !closed && range[1] > line && range[0] < offset,
+    ({ closed, range }) => !closed && range[1] > lineStart && range[0] < offset,
   )
 }
 
@@ -2755,8 +2756,15 @@ function isLoneRemovedAtLineEnd(
     )
       return false
   }
+  // The statements after the colon of a radar header start on a line below it,
+  // so a directive before the colon is not on the line of this `;` as printed.
+  const colon = tokens.find(({ type }) => type === "Punctuator")
+  const lineStart =
+    body.type === "RadarDiagram" && colon?.value === ":"
+      ? Math.max(line, colon.range[1])
+      : line
   return (
-    !followsUnclosedDirectiveOnItsLine(source, offset) &&
+    !followsUnclosedDirectiveOnItsLine(source, offset, lineStart) &&
     !changesIgnoredSemicolonsWithout(source, offset)
   )
 }

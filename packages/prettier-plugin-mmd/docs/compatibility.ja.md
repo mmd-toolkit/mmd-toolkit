@@ -21456,7 +21456,7 @@ class 図や state 図の `mystyle --> B :#z;` は `mystyle --> B : #z`、
 radar 図の `axis A["style:#x"];` は `axis A["style:#x"]` と印字します。
 次の `;` は残します。
 行の後ろにコメントかディレクティブが続く `;`、
-同じ行の閉じていないディレクティブの後の `;`、
+印字する行で前に閉じていないディレクティブがある `;`、
 2 つ目の説明に `#` がある state の別名の末尾の `;` です。
 別名では `#` の前の空白が描かれます。
 詳しくは[別名](./state.ja.md#別名)を参照してください。
@@ -21468,6 +21468,7 @@ radar 図の `axis A["style:#x"];` は `axis A["style:#x"]` と印字します�
 [fixture: radar/semicolons/line-end-ignored-semicolon-dropped]
 [fixture: radar/semicolons/line-end-ignored-semicolon-on-header-line-dropped]
 [fixture: radar/semicolons/line-end-ignored-semicolon-after-the-header-colon-dropped]
+[fixture: radar/semicolons/line-end-ignored-semicolon-after-unclosed-directive-and-header-colon-dropped]
 [fixture: class/whitespace-between-tokens/line-rule-line-end-semicolon-before-comment-kept]
 [fixture: state/whitespace-between-tokens/line-rule-line-end-semicolon-before-comment-kept]
 [fixture: class/whitespace-between-tokens/line-rule-line-gap-between-colon-and-hash-touching-kept]

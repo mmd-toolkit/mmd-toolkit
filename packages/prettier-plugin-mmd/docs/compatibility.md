@@ -21400,10 +21400,10 @@ before it reads the line, so the line is printed as one without a `;`.
 `mystyle --> B :#z;` of a class or a state diagram is printed
 `mystyle --> B : #z`, and `axis A["style:#x"];` of a radar diagram
 `axis A["style:#x"]`. It stays where a comment or a directive follows it on its
-line, after a directive that is not closed on its line, and at the end of a
-state alias whose second description holds a `#`, before which a space is drawn
-(see [Aliases](./state.md#aliases)). A title, an accessibility line, and a
-description block keep to the rules below.
+line, after a directive that is not closed on the line that it is printed on,
+and at the end of a state alias whose second description holds a `#`, before
+which a space is drawn (see [Aliases](./state.md#aliases)). A title, an
+accessibility line, and a description block keep to the rules below.
 
 [fixture: class/whitespace-between-tokens/line-rule-line-end-semicolon-dropped]
 [fixture: state/whitespace-between-tokens/line-rule-line-end-semicolon-dropped]
@@ -21411,6 +21411,8 @@ description block keep to the rules below.
 radar/semicolons/line-end-ignored-semicolon-dropped] [fixture:
 radar/semicolons/line-end-ignored-semicolon-on-header-line-dropped] [fixture:
 radar/semicolons/line-end-ignored-semicolon-after-the-header-colon-dropped]
+[fixture:
+radar/semicolons/line-end-ignored-semicolon-after-unclosed-directive-and-header-colon-dropped]
 [fixture:
 class/whitespace-between-tokens/line-rule-line-end-semicolon-before-comment-kept]
 [fixture:
