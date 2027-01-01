@@ -18,6 +18,7 @@ import {
   findTriviaAt,
   isSpaceOrTab,
   isWhitespace,
+  skipRemoved,
 } from "./source.ts"
 import { writtenWithRespellings } from "./spelling.ts"
 
@@ -311,9 +312,7 @@ export function printWrittenLines(
       lineStart + from >= statementEnd && !isOnlySemicolons(rest)
     const columnBeforeValue = columnsBeforeValues.get(lineStart)
     if (columnBeforeValue !== undefined) {
-      // The printer of the diagram may have moved the line already.
-      const text = line.trimStart()
-      parts.push(literalline, replaceEndOfLine(columnBeforeValue + text))
+      parts.push(literalline, replaceEndOfLine(columnBeforeValue + rest))
     } else if (
       rest === "" ||
       isAfterStatement ||
@@ -543,15 +542,18 @@ function findCoveringStart(source: Source, at: number): number | undefined {
 /**
  * Whether the column of the line that starts at `lineStart`, with `from` blanks,
  * is part of a value: the value starts with the line, as a title does after
- * `title` and a line break, or holds the blanks.
+ * `title` and a line break, or after a directive that starts the line, or it
+ * holds the blanks.
  */
 function isColumnOfValue(
   source: Source,
   lineStart: number,
   from: number,
 ): boolean {
+  const { valueStarts } = leavesOf(source)
   return (
-    leavesOf(source).valueStarts.has(lineStart) ||
+    valueStarts.has(lineStart) ||
+    valueStarts.has(skipRemoved(source, lineStart)) ||
     (from > 0 && isCovered(source, lineStart))
   )
 }

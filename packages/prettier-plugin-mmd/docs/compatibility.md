@@ -21856,7 +21856,10 @@ it is printed as written]
 A line also keeps its column where the blanks that start it are part of a value:
 the value of a title, a section name, or a setting written on the line after its
 keyword in a `gantt`, `journey`, `sequence`, `C4`, or `timeline` diagram, and an
-event of a `timeline` written on the line after its `:`.
+event of a `timeline` written on the line after its `:`. Where a directive
+starts the line of such a value, the blanks before the directive are part of the
+value too, so the line where the directive starts keeps its column, also where
+the value follows on its last line.
 
 [fixture: gantt/multi-line-statements/title-on-the-next-line-kept] [fixture:
 gantt/multi-line-statements/title-on-the-next-line-at-column-one-kept] [fixture:
@@ -21871,7 +21874,12 @@ sequence/multi-line-statements/title-after-colon-on-the-next-line-kept]
 [fixture: c4/line-rule-and-semicolons/title-on-the-next-line-kept] [fixture:
 timeline/multi-line-statements/event-on-the-next-line-kept] [fixture:
 timeline/multi-line-statements/title-on-the-next-line-kept] [fixture:
-timeline/multi-line-statements/line-rule-first-hash-after-colon-kept]
+timeline/multi-line-statements/line-rule-first-hash-after-colon-kept] [fixture:
+gantt/multi-line-statements/directive-touching-the-line-start-before-a-value-at-its-column]
+[fixture:
+gantt/multi-line-statements/directive-over-lines-before-a-value-on-its-last-line-at-its-column]
+[fixture:
+journey/multi-line-statements/directive-over-lines-before-a-value-on-its-last-line-at-its-column]
 
 A line of comments and directives that stands between the keyword, or the `:` of
 an event, and such a value takes the column of the line of the value, as

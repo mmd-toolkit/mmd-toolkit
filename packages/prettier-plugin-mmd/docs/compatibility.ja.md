@@ -21889,6 +21889,9 @@ eventmodeling 図は、
 `gantt`、`journey`、`sequence`、`C4`、`timeline` の図で、
 キーワードの次の行に書いたタイトル、セクション名、設定の値と、
 `timeline` で `:` の次の行に書いたイベントがこれに当たります。
+値の行がディレクティブで始まるときは、ディレクティブの前の空白も値の一部です。
+そのため、値がディレクティブの最後の行に続くときも、
+ディレクティブが始まる行は桁を保ちます。
 
 [fixture: gantt/multi-line-statements/title-on-the-next-line-kept]
 [fixture: gantt/multi-line-statements/title-on-the-next-line-at-column-one-kept]
@@ -21904,6 +21907,9 @@ eventmodeling 図は、
 [fixture: timeline/multi-line-statements/event-on-the-next-line-kept]
 [fixture: timeline/multi-line-statements/title-on-the-next-line-kept]
 [fixture: timeline/multi-line-statements/line-rule-first-hash-after-colon-kept]
+[fixture: gantt/multi-line-statements/directive-touching-the-line-start-before-a-value-at-its-column]
+[fixture: gantt/multi-line-statements/directive-over-lines-before-a-value-on-its-last-line-at-its-column]
+[fixture: journey/multi-line-statements/directive-over-lines-before-a-value-on-its-last-line-at-its-column]
 
 キーワードかイベントの `:` と、このような値の間にある、
 コメントとディレクティブだけの行は、値の行の桁に置きます。
