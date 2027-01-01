@@ -520,14 +520,18 @@ one that stays, as `B: # d`, since the diagram does not show how many there are
 ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)). Where another
 character follows on the line, the line is printed as written, since the
 whitespace is read together with it. A `%%` that starts no directive is data, so
-`A:   %% e` is printed `A: %% e`.
+`A:   %% e` is printed `A: %% e`. A closed directive that touches the colon,
+with only spaces, tabs, and directives after it on the line, takes that one
+space before it: `A:%%{x}%%` with a space at its end is printed `A: %%{x}%%`,
+which every version that counts draws the same.
 
 [fixture: task-data/whitespace-only-data] [fixture:
 task-data/whitespace-only-data-then-comment] [fixture:
 task-data/whitespace-only-data-then-directive] [fixture:
 task-data/whitespace-only-data-then-unclosed-directive-kept] [fixture:
 task-data/whitespace-only-data-then-percent-text] [fixture:
-task-data/whitespace-then-comment-mark-in-score-kept]
+task-data/whitespace-then-comment-mark-in-score-kept] [fixture:
+task-data/whitespace-only-data-after-a-directive]
 
 Data of whitespace only that holds a whitespace character that is no space or
 tab, such as a no-break space, U+3000, U+2028, or U+2029, is printed as one
