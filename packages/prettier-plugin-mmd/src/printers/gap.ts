@@ -3564,16 +3564,17 @@ function holdsLineRuleText(source: Source, from: number, to: number): boolean {
 }
 
 /**
- * Where the `accTitle:` and `accDescr:` statements of the diagram start, not
- * those with a `{ … }` block.
+ * Where the `title`, `accTitle`, and `accDescr` statements of the diagram
+ * start, the description blocks among them.
  */
-const findAccessibilityStatementStarts = readOnce((diagram) => {
+const findTitleAndAccessibilityStarts = readOnce((diagram) => {
   const starts = new Set<number>()
   traverseNodes(diagram, {
     enterNode(node) {
       if (
-        node.type.endsWith("AccTitleStatement") ||
-        node.type.endsWith("AccDescrStatement")
+        node.type.endsWith("TitleStatement") ||
+        node.type.endsWith("AccDescrStatement") ||
+        node.type.endsWith("AccDescrBlockStatement")
       )
         starts.add(node.range[0])
     },
@@ -3603,9 +3604,9 @@ const findAccessibilityStatementStarts = readOnce((diagram) => {
  * there is no directive, and the directives touch each other and what follows
  * them: the unit after the gap reads exactly one whitespace character, so a
  * space after the directive would leave two (docs/flowchart.md, Directives).
- * Where it has no rule and an accessibility line follows on the line, the space
- * written after the directives stays too (docs/er.md, Accessibility
- * statements).
+ * Where it has no rule and a title or an accessibility statement follows on the
+ * line, the space written after the directives stays too (docs/sequence.md,
+ * Directives; docs/er.md, Accessibility statements).
  * Where the rule is `none`, the items touch what is on both sides.
  *
  * The gap from `start` to `end` stays as written where the line rule may read
@@ -3797,15 +3798,15 @@ export function printAbsentItems(
   // against the directive, as it stands against the text (docs/compatibility.md,
   // Lines that hold a `;`).
   const textStart = place.textStart ?? end
-  // Before an accessibility line that stays on the line of the statement before
-  // it, the whitespace after the directives is kept, as before any other text of
-  // a line (docs/er.md and docs/requirement.md, Accessibility statements).
+  // Before a title or an accessibility statement that stays on the line of what
+  // is before it, the whitespace after the directives is kept, as before any
+  // other text of a line (docs/sequence.md, Directives; docs/er.md and
+  // docs/requirement.md, Accessibility statements).
   const staysSpaced =
     rule === undefined &&
     run.spaceAfter &&
     hasDirective &&
-    !items.some((item) => item.isSemicolon) &&
-    findAccessibilityStatementStarts(source.root).has(end)
+    findTitleAndAccessibilityStarts(source.root).has(end)
   if (
     !place.atLineEnd &&
     (beforeLeftOutColon
