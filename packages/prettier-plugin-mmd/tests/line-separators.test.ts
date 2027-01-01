@@ -60959,6 +60959,11 @@ describe("a U+2028 outside a string on the line that a join would make", () => {
       'classDiagram\nclick mystyle\u2028`X` call cb(\n":#x;")\n',
       'classDiagram\n  click mystyle X call cb(\n":#x;")\n',
     ],
+    [
+      "class: U+2028 between a dot and a name that keeps its backquotes leaves the line break of call arguments",
+      'classDiagram\nclick mystyle.\u2028`a b` call cb(\n":#x;")\n',
+      'classDiagram\n  click mystyle.`a b` call cb(\n":#x;")\n',
+    ],
   ])("%s", async (_name, input, expected) => {
     await expectKept(input, expected)
   })
