@@ -323,6 +323,7 @@ export function printTreeview(
             source,
             lines[index - 1].item,
             lines[index - 1].range[1],
+            line.range[0],
           )
     return rangesAroundDirectiveCommentLines(source, start, line.range[0])
   })

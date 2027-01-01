@@ -13469,7 +13469,7 @@ Venn diagram の `title` について `white-space` を宣言する図では、
 | treeView の `accDescr:` の行                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%%\u00a0A b`  | `%%{x}%%\u2028A b`  | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
 | mindmap のノードのテキスト                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   | 書かれたまま   | `%%{x}%% A  b`  | `%%{x}%% A  b`  | 書かれたまま        | 書かれたまま        | `%%{x}%% A  b`  | 書かれたまま           | `%%{x}%% %%{y}%% A  b`  | 書かれたまま            | 書かれたまま             |
 | ishikawa diagram の `accDescr:` の行                                                                                                                                                                                                                                                                                                                                                                                                                                                                         | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%%\u00a0A b`  | 書かれたまま        | `%%{x}%%A b`    | `%%{x}%% %%{y}%% A b`  | `%%{x}%%%%{y}%%A b`     | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
-| Wardley map のリンクのテキスト                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `%%{x}%% A b`  | `%%{x}%%  A b`  | `%%{x}%%\tA b`  | `%%{x}%%\u00a0A b`  | `%%{x}%%\u2028A b`  | `%%{x}%%A b`    | `%%{x}%% %%{y}%% A b`  | `%%{x}%%%%{y}%%A b`     | 書かれたまま            | `%%{init: {a;b}}%% A b`  |
+| Wardley map のリンクのテキスト                                                                                                                                                                                                                                                                                                                                                                                                                                                                               | `%%{x}%% A b`  | `%%{x}%%  A b`  | `%%{x}%%\tA b`  | `%%{x}%%\u00a0A b`  | `%%{x}%%\u2028A b`  | `%%{x}%%A b`    | `%%{x}%% %%{y}%% A b`  | `%%{x}%%%%{y}%%A b`     | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
 | ishikawa diagram のリテラルのテキスト                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%% A b`       | `%%{x}%% A b`       | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
 | kanban のカードのテキスト                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | 書かれたまま   | `%%{x}%% A  b`  | `%%{x}%% A  b`  | `%%{x}%% A  b`      | `%%{x}%% A  b`      | `%%{x}%% A  b`  | 書かれたまま           | `%%{x}%% %%{y}%% A  b`  | 書かれたまま            | 書かれたまま             |
 | treeView のノードのテキスト                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  | 書かれたまま   | `%%{x}%% A  b`  | `%%{x}%% A  b`  | 書かれたまま        | 書かれたまま        | `%%{x}%% A  b`  | 書かれたまま           | `%%{x}%%%%{y}%% A  b`   | 書かれたまま            | 書かれたまま             |
@@ -20009,12 +20009,26 @@ treemap と、字下げで読む treeView 図では、
 [fixture: venn/directives/declaration-trailing-directive]
 [fixture: venn/directives/closed-directive-before-an-unclosed-one]
 [fixture: treemap/directives/closed-before-unclosed-directive-between-rows-kept]
+[fixture: treemap/directives/split-directives-after-a-description-block]
+[fixture: treemap/directives/split-directives-after-a-description-block-before-a-title]
+[fixture: treemap/directives/split-directives-after-a-description-block-with-a-tab]
+[fixture: treeview/directives/split-directives-after-a-description-block]
+[fixture: treeview/directives/split-directives-after-a-description-block-before-a-title]
+[fixture: treeview/directives/split-unclosed-directive-after-a-description-block]
 
 [fixture: flowchart/directives/same-line-as-statements] [fixture:
 gantt/statements-one-per-line/directive-after-statement] [fixture:
 state/composite-states/split-directive-in-body] [fixture:
 er/attribute-spacing/directive-between-attributes-on-a-line] [fixture:
 sequence/directives/split-directive-gap]
+
+Venn 図では、
+同じ所で閉じていないディレクティブの後にある閉じたディレクティブも、
+独立した行に置きます。
+`set A %%{wrap x %%{init: {}}%% set B` は `set A %%{wrap x`、`%%{init: {}}%%`、
+`set B` の 3 行になります。
+
+[fixture: venn/directives/closed-directive-after-an-unclosed-one]
 
 文を区切る `;` の前のディレクティブは、文の間にはありません。
 前の文の行末に残り、`;` が改行になります。
