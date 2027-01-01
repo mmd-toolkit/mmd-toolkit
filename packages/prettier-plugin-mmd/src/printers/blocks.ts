@@ -2867,7 +2867,7 @@ export function printDiagramBlock(
 ): Doc {
   const indentation = indentationOf(options, bodyDepth)
   // Without a line after it, mermaid.js would read a line that holds `%%}%%`.
-  const semicolonLine = {
+  const semicolonLine: Line = {
     doc: ";",
     blankBefore: false,
     endsWithWhitespace: false,
