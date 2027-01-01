@@ -104,7 +104,6 @@ import {
   findTriviaBetween,
   textRead,
   findTokenEndingBefore,
-  isDigit,
 } from "./source.ts"
 
 export type GraphStatement = FlowchartStatement | AgentflowStatement
@@ -677,26 +676,27 @@ function holdsOtherSemicolon(
  * statement context), so `directiondirection ; TB` is two vertices, while
  * `directiondirection` and `TB` on two lines is a direction statement.
  * `fill:click` and `v*click` end with a `click` unit; `xclick`, `x-click`, and
- * `_click` do not. After a number, as in `1accDescr`, `accTitle` and
- * `accDescr` take the line break only where a `:` follows the text, which ends
- * at `end`: with the lines `1accDescr` and `B` the line break ends a statement
- * as the `;` did. Nor do they take it inside an `accTitle:` or `accDescr:`
- * value, which mermaid.js reads to the end of its line.
+ * `_click` do not. `accTitle` and `accDescr` take the line break only where a
+ * `:` follows the text, which ends at `end`, as `isFollowed` says: with the
+ * lines `accTitle` and `B` the line break ends a statement as the `;` did. Nor
+ * do they take it inside an
+ * `accTitle:` or `accDescr:` value, which mermaid.js reads to the end of its
+ * line.
  */
 export function endsWithWordReadWithLineBreaks(
   source: Source,
   last: LastText,
   words: readonly string[],
   end: number,
+  isFollowed: (source: Source, end: number) => boolean = isFollowedByColon,
 ): boolean {
   if (last.text.endsWith(DIRECTION)) return true
   return words.some((word) => {
     if (!endsWithLastUnit(source, last, word)) return false
     return (
       (word !== "accTitle" && word !== "accDescr") ||
-      !isDigit(last.text[last.text.length - word.length - 1]) ||
       (!nodesAt(source, end - 1).some(isAccessibilityLineStatement) &&
-        isFollowedByColon(source, end))
+        isFollowed(source, end))
     )
   })
 }
@@ -726,30 +726,50 @@ function endsWithLastUnit(
 }
 
 /**
- * Whether the first token from `offset`, the end of a word, that is no `;` and
- * no directive begins with a `:`. A `;` that is an empty statement of a block
- * and is printed (see `isEmptyStatementInBlock`) is that first token. Nor does
- * a `:` follow where a directive on the line of the word stands between two `;`:
- * it stays on the printed line with the first. A directive on a later line does
- * not stay on the line of the word, so the `;` there change nothing.
+ * Whether a `:` is the next text after `offset`, the end of a word (see
+ * `findNextText`), once the statements stand on lines of their own. Where a
+ * directive on the line of the word stands between two `;`, none is: it stays on
+ * the printed line with the first.
  */
 function isFollowedByColon(source: Source, offset: number): boolean {
+  const { character, directiveStaysOnLine } = findNextText(source, offset)
+  return character === ":" && !directiveStaysOnLine
+}
+
+/**
+ * The first character of the first token from `offset`, the end of a word, that
+ * is no `;` and no directive, undefined where there is none. A `;` that is an
+ * empty statement of a block and is printed (see `isEmptyStatementInBlock`) is
+ * that token. `directiveStaysOnLine` says whether a directive on the line of the
+ * word stands between two `;` before it. A directive on a later line does not
+ * stay on the line of the word, so the `;` there change nothing.
+ */
+function findNextText(
+  source: Source,
+  offset: number,
+): {
+  readonly character: string | undefined
+  readonly directiveStaysOnLine: boolean
+} {
   const { tokens }: Root = source.root
   let followsSemicolon = false
+  let followsDirective = false
   let directiveStaysOnLine = false
   let index = findFirstIndex(tokens, (token) => token.range[0] >= offset)
   for (; index < tokens.length; index++) {
     const { type, value, range } = tokens[index]
     if (type === "Directive") {
-      directiveStaysOnLine ||=
+      followsDirective ||=
         followsSemicolon &&
         lineStartOf(source, offset) === lineStartOf(source, range[0])
     } else if (value === ";" && !isEmptyStatementInBlock(source, range)) {
-      if (directiveStaysOnLine) return false
+      directiveStaysOnLine ||= followsDirective
       followsSemicolon = true
-    } else return source.text[range[0]] === ":"
+    } else {
+      return { character: source.text[range[0]], directiveStaysOnLine }
+    }
   }
-  return false
+  return { character: undefined, directiveStaysOnLine }
 }
 
 /**
@@ -1086,9 +1106,8 @@ function findLastWordBefore(source: Source, offset: number): Range {
 }
 
 /**
- * Whether the text before the `;` at `offset` ends with one of `words` or with
- * `direction`, as a unit of its own, after which the lexer can read a line
- * break with the word.
+ * Whether the text before the `;` at `offset` ends with one of `words` that
+ * takes a line break in its place (see `endsWithWordReadWithLineBreaks`).
  */
 export function followsWord(
   source: Source,
@@ -1096,9 +1115,12 @@ export function followsWord(
   words: readonly string[],
 ): boolean {
   const last = textOfLastNode(source, findLastWordBefore(source, offset))
-  return (
-    last.text.endsWith(DIRECTION) ||
-    words.some((word) => endsWithLastUnit(source, last, word))
+  return endsWithWordReadWithLineBreaks(
+    source,
+    last,
+    words,
+    offset,
+    (_, end) => findNextText(source, end).character === ":",
   )
 }
 

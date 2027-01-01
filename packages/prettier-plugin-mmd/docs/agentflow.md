@@ -3593,6 +3593,7 @@ The letters `end` at the end of a click id are no such keyword:
 `connector J click end ;%%{y}%%` is not changed.
 
 [fixture: semicolons/touching-directive-dropped] [fixture:
+semicolons/before-directive-after-accessibility-word] [fixture:
 semicolons/before-directive-after-heading-title-kept] [fixture:
 semicolons/before-directive-after-heading-name-dropped] [fixture:
 semicolons/before-directive-after-end-name-dropped] [fixture:
@@ -3832,40 +3833,41 @@ before a statement and the last `end`] [test: agentflow: U+2029 after the `;`
 after the inner `end` of nested flows, before a statement and the last `end`]
 [fixture: semicolons/dropped-between-nested-closings]
 
-Keep a separating semicolon after a statement or name ending in `accTitle`,
-`accDescr`, `click`, `call` or `href`, and, where a direction value (`TB`, `BT`,
-`RL`, `LR`, or `TD`) is the next text after it, after one ending in `direction`,
-since with a line break there mermaid.js would read a direction line. Without a
-value, `A --> direction; B` puts `B` on a line of its own. The `;` is kept also
-where only the digits of a number, a `v` and a `*`, or a string stand before the
-word, as in `A --> 1click`, `A --> v*click`, and `flow "a"click`, but not where
-the word is part of a longer id, as in `A --> a-click`: in every version that
+Keep a separating semicolon after a statement or name ending in `click`, `call`
+or `href`, and, where a direction value (`TB`, `BT`, `RL`, `LR`, or `TD`) is the
+next text after it, after one ending in `direction`, since with a line break
+there mermaid.js would read a direction line. Without a value,
+`A --> direction; B` puts `B` on a line of its own. The `;` is kept also where
+only the digits of a number, a `v` and a `*`, or a string stand before the word,
+as in `A --> 1click`, `A --> v*click`, and `flow "a"click`, but not where the
+word is part of a longer id, as in `A --> a-click`: in every version that
 counts, a line break in place of the separating semicolon changes the drawing of
-`A --> direction; TB` and of `accTitle ; :`, and `call` and `B` on lines of
-their own are rejected (see
+`A --> direction; TB`, and `call` and `B` on lines of their own are rejected
+(see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-After the digits of a number, `accTitle` and `accDescr` keep it only where the
-next statement starts with `:`: `A --> 1accDescr;:` stays on one line, and
-`A --> 1accDescr; B` is split. Inside an `accTitle:` or `accDescr:` value they
-do not count, since mermaid.js reads the value to the end of its line. In a
-`flow` or a `global` of a diagram where a flow or a connector has the id `;`,
-the second `;` of `A --> 1accDescr;;:` is an empty statement, which stays
-printed, so the line is split there. Outside both, `A --> 1accDescr;%%{x}%%;:`
-is split too: the directive between the two `;` stays on the line of the word,
-and so does the `;` before it. A directive on a later line does not, so the
-first `;` that mermaid.js reads after the word stays, whatever stands before the
-directive on its line. A name that holds `click` reads the id after it whole, up
-to a space or a `,`, digits included: the line of `flow click 1click ;A` is
-split, and that of `flow click click ;A` is kept. Keep a style statement whose
-final style is empty together with following empty description blocks that start
-on its line. A `linkStyle` statement that names links by number and holds
-`interpolate` and no other style, as in
-`linkStyle 0 interpolate basis accDescr {} ;`, stays on one line for what is
-drawn: mermaid.js reads the space after the block as a style of whitespace only
-and adds `fill:none` to the link, and with the block on a line of its own the
-link takes the fill that `themeCSS` gives the links.
+After `accTitle` and `accDescr`, keep it only where the next statement starts
+with `:`, since a line break there changes the drawing of `accTitle ; :`:
+`A --> accDescr;:` stays on one line, and `A --> accDescr; B` is split. Inside
+an `accTitle:` or `accDescr:` value they do not count, since mermaid.js reads
+the value to the end of its line. In a `flow` or a `global` of a diagram where a
+flow or a connector has the id `;`, the second `;` of `A --> 1accDescr;;:` is an
+empty statement, which stays printed, so the line is split there. Outside both,
+`A --> 1accDescr;%%{x}%%;:` is split too: the directive between the two `;`
+stays on the line of the word, and so does the `;` before it. A directive on a
+later line does not, so the first `;` that mermaid.js reads after the word
+stays, whatever stands before the directive on its line. A name that holds
+`click` reads the id after it whole, up to a space or a `,`, digits included:
+the line of `flow click 1click ;A` is split, and that of `flow click click ;A`
+is kept. Keep a style statement whose final style is empty together with
+following empty description blocks that start on its line. A `linkStyle`
+statement that names links by number and holds `interpolate` and no other style,
+as in `linkStyle 0 interpolate basis accDescr {} ;`, stays on one line for what
+is drawn: mermaid.js reads the space after the block as a style of whitespace
+only and adds `fill:none` to the link, and with the block on a line of its own
+the link takes the fill that `themeCSS` gives the links.
 
-[fixture: kept-lines/word-separator-kept] [fixture:
+[fixture: kept-lines/accessibility-word-separator-split] [fixture:
+kept-lines/word-separator-kept] [fixture:
 kept-lines/direction-before-other-text] [fixture:
 kept-lines/word-after-a-number-separator-kept] [fixture:
 kept-lines/word-after-a-v-separator-kept] [fixture:

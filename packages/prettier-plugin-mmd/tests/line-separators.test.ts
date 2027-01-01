@@ -60017,8 +60017,8 @@ describe("a line separator on an agentflow line with semicolons", () => {
     ],
     [
       "agentflow: keeps U+2028 when only a space would hide a `;`",
-      'agentflow-beta TB\nA["style"]-->\u2028B[":#x"] --> accDescr; %%{init: {}}%%\n',
-      'agentflow-beta TB\n  A["style"] -->\u2028B[":#x"] --> accDescr; %%{init: {}}%%\n',
+      'agentflow-beta TB\nA["style"]-->\u2028B[":#x"] --> click; %%{init: {}}%%\n',
+      'agentflow-beta TB\n  A["style"] -->\u2028B[":#x"] --> click; %%{init: {}}%%\n',
     ],
     [
       "agentflow: joins U+2028 where the `;` before a directive is left out",
