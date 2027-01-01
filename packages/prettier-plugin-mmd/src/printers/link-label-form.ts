@@ -180,12 +180,12 @@ export function findLinkLabelRespellings(
       while (tokens[arrowIndex].type === "Directive") arrowIndex--
       const stretch = tokens.slice(arrowIndex, index + 2)
       const parts = [stretch[0], ...stretch.slice(-3)]
-      const arrows = labelledArrows[textOf(source, parts[0])]
+      const printedArrow =
+        found.get(arrow.range[0])?.text ?? textOf(source, parts[0])
+      const arrows = labelledArrows[printedArrow]
       if (
         arrows === undefined ||
-        !arrowsBetween[source.root.diagramType].includes(
-          textOf(source, parts[0]),
-        ) ||
+        !arrowsBetween[source.root.diagramType].includes(printedArrow) ||
         parts.length !== 4 ||
         parts[0].range[0] !== arrow.range[0] ||
         textOf(source, parts[1]) !== "|" ||

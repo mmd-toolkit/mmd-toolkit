@@ -1427,6 +1427,8 @@ are:
   [Notes](./state.md#notes);
 - the case of the position `RIGHT OF` of a note of a state diagram, which is
   printed `right of`, defined in [Keyword case](./state.md#keyword-case);
+- the length of an arrow of an agentflow and a use case diagram, defined in
+  [The length of an arrow](./compatibility.md#the-length-of-an-arrow);
 - the whitespace around the colon of a key and the `,` of styles, the runs of
   spaces and tabs between the words of a style, which become one space, and the
   whitespace at the end of a style, defined in
