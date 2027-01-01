@@ -10524,8 +10524,8 @@ ishikawa 図のリテラル、
 クラス名の `:` の後の注釈のうち mermaid.js が HTML
 のタグとして読むもの（[メンバーの行](./class.ja.md#メンバーの行)を参照）、
 packet 図のフィールドのラベル（位置 1 つ、範囲、長さのどの書き方でも）、
-Venn 図の `set`、`union`、`text` のラベル、
-Wardley マップのリンクと、accelerator、deaccelerator、
+Venn 図の `set`、`union`、`text` のラベル、Wardley マップのリンクと、
+accelerator、deaccelerator、
 evolution の段階の名前（引用符の中の両端の空白とタブも。
 [名前と引用](./wardley.ja.md#名前と引用)を参照）、treemap の名前、
 sankey 図のリンクの値、railroad 図の文字列と特殊シーケンス、
