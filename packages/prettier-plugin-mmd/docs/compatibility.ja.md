@@ -11598,6 +11598,10 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   キー `[x]` を持つものなど）は、
   ここで読まない設定を mermaid.js が読むかもしれないので、
   連なりを書かれたままにします。
+  その設定は `flowchart.htmlLabels` を false にしていることもありうるので、
+  そのときに残すものも残します。
+  フロントマターのリストやマッピングのうち、YAML の別名で自分の中にあるものは、
+  そこでは何も足しません。
   ほかの名前のディレクティブは、設定を与えません。
   ディレクティブのどれかが JSON ではないとき、
   どのディレクティブも設定を与えません。
@@ -11621,12 +11625,21 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: block/shapes/white-space-other-directive-theme-css-runs-collapsed]
   [fixture: block/shapes/white-space-unreadable-frontmatter-runs-kept]
   [fixture: gantt/titles-and-sections/title-runs-under-frontmatter-not-read-here-kept]
+  [fixture:
+  class/member-lines/mark-gap-kept-under-frontmatter-not-read-here] [fixture:
+  class/member-lines/mark-gap-kept-where-a-mapping-stands-over-a-list] [fixture:
+  gantt/titles-and-sections/title-runs-beside-a-mapping-that-holds-itself-collapsed]
   [fixture: block/shapes/white-space-unreadable-directive-theme-css-runs-collapsed]
   [fixture: block/shapes/white-space-unclosed-directive-theme-css-runs-kept]
 
   ディレクティブは、フロントマターの上に設定を重ねます。
-  マッピングはマッピングにキーごとに合わせ、ほかの値は、
+  マッピングはマッピングにキーごとに合わせ、
+  リストはリストに同じ位置の項目ごとに合わせ、ほかの値は、
   そこにある値を置き換えます。
+  ディレクティブのマッピングがフロントマターのリストの上にあるとき、
+  mermaid.js はそれをリストの中に合わせます。
+  整形器はこれを追わないので、こうした設定は、
+  読み込めないフロントマターの設定と同じく、ここで読まない設定です。
   ディレクティブどうしは、先に mermaid.js と同じように合わせます。
   マッピングはマッピングに合わせ、値は値を置き換えますが、
   マッピングと値は互いを置き換えず、先にあるほうが残ります。
@@ -11643,6 +11656,9 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: block/shapes/white-space-frontmatter-theme-css-replaced-by-directive-runs-collapsed]
   [fixture: block/shapes/white-space-theme-css-replacing-comment-start-runs-kept]
   [fixture: block/shapes/white-space-theme-css-map-over-string-runs-kept]
+  [fixture: gantt/titles-and-sections/title-runs-under-a-list-of-theme-css-over-a-list-kept]
+  [fixture: gantt/titles-and-sections/title-runs-under-a-list-of-theme-css-under-a-mapping-kept]
+  [fixture: gantt/titles-and-sections/title-runs-beside-a-list-that-holds-itself-collapsed]
 
   ディレクティブのキー `config` は、図の種類の設定を持ちます。
   ディレクティブがそれ 1 つだけのとき、mermaid.js は、
@@ -11663,7 +11679,6 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   `themeCSS` はリストで書けます。
   mermaid.js が `<`、`>`、`url(data:` を含むものを消した後の、
   残りの文字列を `,` で区切って読みます。
-  自分の中にある同じリストは、そこでは何も足しません。
   最上位より下にあるこの名前のキー（`flowchart: {themeCSS: …}`）、
   文字列で書いた `themeVariables` の `fontFamily`、`title`、
   プロパティの名前のキー（`white-space`）は、スタイルシートを与えません。
@@ -11677,8 +11692,11 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
   リストの波括弧は調べません。
 
-  `themeVariables` の中のリストは、mermaid.js が文字列にかける確認を受けずに、
+  `themeVariables` の中のリストと、`cynefin` の `textColor` のような、
+  その中のマッピングにある文字列は、
+  `themeVariables` のすぐ下の文字列に mermaid.js がかける確認を受けずに、
   スタイルシートに届くことがあります。
+  その確認は、英字、数字、空白、`"#%(),.;` のほかの文字を持つ文字列を捨てます。
   最上位の `fontFamily` のリストは `themeVariables` に写され、
   `theme` があるとスタイルシートに届きます。
   `"theme": "forest"` の下では、
@@ -11687,12 +11705,14 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   その一部では、`"gantt": {"theme": "forest"}` のような、
   図の種類ごとの `theme` でも同じです。
   どの `theme` が数えられるかと、
-  こうしたリストがスタイルシートのどの規則に届くかは読まないので、
-  設定にリストがあるときは、`theme` がなくても、連なりを書かれたまま残します。
+  こうしたリストと文字列がスタイルシートのどの規則に届くかは読まないので、
+  設定にこうしたリストか、その確認なら捨てられる文字列があるときは、
+  `theme` がなくても、連なりを書かれたまま残します。
 
   [fixture: gantt/titles-and-sections/title-runs-under-a-list-of-font-family-kept]
   [fixture: gantt/titles-and-sections/title-runs-under-a-list-of-font-family-with-a-theme-kept]
   [fixture: gantt/titles-and-sections/title-runs-under-a-list-of-theme-variables-kept]
+  [fixture: cynefin/domains-and-items/item-runs-under-a-nested-theme-variable-kept]
 
   最上位の `fontFamily` がプロパティを宣言するときは、
   その隣に `themeVariables` の `fontFamily` があっても、
@@ -14650,16 +14670,19 @@ mermaid.js は、クラスのテキストを、中の空白とタブの連なり
 [同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)
 と [同じに描かれる mindmap のテキスト](#同じに描かれる-mindmap-のテキスト)
 を参照してください。
-設定が `themeVariables` の中のリストか `fontFamily` のリストを持つときは、
-そこにセレクターがありうるので、セレクターがあるときと同じく、
-クラスのテキストを書かれたまま残します。
-そのリストについては、
+設定がここで読めないとき（フロントマターのキー `[x]` や、
+リストの上のマッピング）や、
+設定が `themeVariables` の中のリストか `fontFamily` のリストのような、
+ここで読まない CSS を持つときは、そこにセレクターがありうるので、
+セレクターがあるときと同じく、クラスのテキストを書かれたまま残します。
+読まない CSS については、
 [同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)
 を参照してください。
 対象にする版は、`[class*="c d"]` の下で、block 図を、
 2 つのテキストで違って描きます（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
 
+[fixture: block/shapes/class-names-with-spaces-kept-under-frontmatter-not-read-here]
 [fixture: block/styles/class-name-runs-kept-under-a-list-of-theme-variables]
 
 次のテキストが、次の版で属性に入ります。
@@ -15212,10 +15235,14 @@ Venn 図の `style` では、セレクターが `stroke` 属性を比べると�
 値の引用符を外すときも、その場で同じ色の決まりを適用します。
 そのようなセレクターがなければ、
 `style A fill: "#ABC"` は最初の整形で `style A fill: #abc` と印字します。
-設定が `themeVariables` の中のリストか `fontFamily` のリストを持つときは、
-そこにセレクターがありうるので、セレクターがあるときと同じく、
-色を書かれたまま残します。
+設定がここで読めないとき（フロントマターのキー `[x]` や、
+リストの上のマッピング）や、
+設定が `themeVariables` の中のリストか `fontFamily` のリストのような、
+ここで読まない CSS を持つときは、そこにセレクターがありうるので、
+セレクターがあるときと同じく、色を書かれたまま残します。
 
+[fixture: sequence/colors/rect-color-kept-under-frontmatter-not-read-here]
+[fixture: flowchart/colors/colors-kept-under-frontmatter-not-read-here]
 [fixture: sequence/colors/rect-color-kept-under-a-list-of-theme-variables]
 [fixture: venn/colors/hex-colors-kept-where-css-reads-stroke]
 [fixture: venn/colors/quoted-color-in-lower-case]
@@ -16513,7 +16540,7 @@ agentflow で `-->` を 26 回、`-.-` を 7 回、usecase で `-->` を 49 回�
 または `elk.layered` のように mermaid.js が登録していない（dagre
 で描く）名前の場合です。
 整形ツールが設定を読み落とすかもしれないテキスト（読み込めない frontmatter
-のあるもの）でも、数を保ちます。
+のあるものと、リストの上にマッピングを書くもの）でも、数を保ちます。
 矢印の長さは、辺の `minlen` として配置に渡ります。
 agentflow 図で渡すのは
 [`agentflowDb`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/agentflow/agentflowDb.ts#L1873)
@@ -16547,6 +16574,8 @@ ELK は、
 [fixture: usecase/arrows/arrows-length-unregistered-layout-kept]
 [fixture: agentflow/arrows/arrow-lengths-unloadable-frontmatter-kept]
 [fixture: usecase/arrows/arrows-length-unloadable-frontmatter-kept]
+[fixture: agentflow/arrows/arrow-lengths-mapping-over-list-kept]
+[fixture: usecase/arrows/arrows-length-mapping-over-list-kept]
 [fixture: agentflow/arrows/arrow-lengths-removed-line]
 [fixture: agentflow/arrows/arrow-lengths-removed-last-line]
 

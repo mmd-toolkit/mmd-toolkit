@@ -18,7 +18,7 @@ import {
   isDirectlyInRuleOfText,
 } from "./css-reading.ts"
 import type { Source } from "./source.ts"
-import { isWordCharacter, readArgument } from "./source.ts"
+import { isDigit, isWordCharacter, readArgument } from "./source.ts"
 import { findTags, readAttributeQuotes } from "./tag-attributes.ts"
 
 /** A mapping of the configuration: the keys and values that a setting writes. */
@@ -87,6 +87,29 @@ function loadFrontmatter(source: Source): unknown {
 }
 
 /**
+ * The value with `null` where a list or a mapping stands inside itself, as an
+ * alias of YAML writes it (`&a [*a]`), so that the readers of the configuration
+ * can walk it. `holders` are the lists and mappings that hold the value.
+ */
+function withoutCycles(
+  value: unknown,
+  holders: ReadonlySet<unknown> = new Set(),
+): unknown {
+  if (!Array.isArray(value) && !isMapping(value)) return value
+  if (holders.has(value)) return null
+  const inside = new Set(holders).add(value)
+  if (Array.isArray(value)) {
+    return value.map((item) => withoutCycles(item, inside))
+  }
+  return Object.fromEntries(
+    Object.entries(value).map(([key, item]) => [
+      key,
+      withoutCycles(item, inside),
+    ]),
+  )
+}
+
+/**
  * The `config` that the frontmatter writes, read as YAML as mermaid.js reads
  * it. A frontmatter that cannot be loaded, or whose YAML has no `config`
  * mapping, writes no setting here (see `mayMisreadSettings`).
@@ -94,7 +117,7 @@ function loadFrontmatter(source: Source): unknown {
 function readFrontmatterConfig(source: Source): unknown {
   try {
     const loaded = loadFrontmatter(source)
-    return isMapping(loaded) ? loaded.config : undefined
+    return isMapping(loaded) ? withoutCycles(loaded.config) : undefined
   } catch {
     return undefined
   }
@@ -178,23 +201,36 @@ function filtered(mapping: Mapping): Mapping {
 }
 
 /**
- * Merges the entries of the mapping into the target, as the merge of
- * mermaid.js does: a mapping into a mapping entry by entry, and any other
- * value replaces the entry that is there.
+ * Merges the entries of the mapping into the target, as mermaid.js merges the
+ * init directives over the frontmatter: each value as `merged` says.
  */
 function mergeInto(target: Record<string, unknown>, source: unknown): void {
   if (!isMapping(source)) return
   for (const [key, value] of Object.entries(source)) {
-    if (isUnsafeKey(key)) continue
-    if (isMapping(value)) {
-      const entry: Record<string, unknown> = {}
-      mergeInto(entry, target[key])
-      mergeInto(entry, value)
-      target[key] = entry
-    } else {
-      target[key] = value
-    }
+    if (!isUnsafeKey(key)) target[key] = merged(target[key], value)
   }
+}
+
+/**
+ * The value that stands where `value` is merged over `current`: a mapping is
+ * merged into a mapping entry by entry, a list into a list item by item at the
+ * same place, and any other value replaces the one that is there. mermaid.js
+ * merges a mapping over a list into the list, which is not followed here (see
+ * `writesMappingOverList`).
+ */
+function merged(current: unknown, value: unknown): unknown {
+  if (Array.isArray(value)) {
+    const list: unknown[] = Array.isArray(current) ? [...current] : []
+    for (const [index, item] of value.entries()) {
+      list[index] = merged(list[index], item)
+    }
+    return list
+  }
+  if (!isMapping(value)) return value
+  const mapping: Record<string, unknown> = {}
+  mergeInto(mapping, current)
+  mergeInto(mapping, value)
+  return mapping
 }
 
 /** The value of the own entry of the mapping, or undefined where it has none. */
@@ -292,8 +328,7 @@ function withoutKey(mapping: Mapping, key: string): Mapping {
 
 /**
  * The configuration that the diagram writes: the frontmatter, then what the init
- * directives give together over it, a mapping merged key by key and any other
- * value replacing the one that is there.
+ * directives give together over it (see `merged`).
  */
 function readConfiguration(source: Source): Mapping {
   const configuration: Record<string, unknown> = {}
@@ -346,20 +381,11 @@ function readAsWritten(value: unknown): string | undefined {
   return Array.isArray(value) ? joinItems(value) : undefined
 }
 
-/**
- * The strings of a list and of the lists in it, joined as `String` joins them: a
- * list inside itself, as an alias of YAML writes it, gives nothing there.
- * `holders` are the lists that hold `items`.
- */
-function joinItems(
-  items: readonly unknown[],
-  holders: ReadonlySet<unknown> = new Set(),
-): string {
-  if (holders.has(items)) return ""
-  const inside = new Set(holders).add(items)
+/** The strings of a list and of the lists in it, joined as `String` joins them. */
+function joinItems(items: readonly unknown[]): string {
   return items
     .map((item) => {
-      if (Array.isArray(item)) return joinItems(item, inside)
+      if (Array.isArray(item)) return joinItems(item)
       return typeof item === "string" && !isRemovedFromSettings(item)
         ? item
         : ""
@@ -401,23 +427,54 @@ export function readStyleSheets(source: Source): readonly StyleSheet[] {
   return sheets
 }
 
-/** Whether the value is a list, or a mapping that holds one at any depth. */
-function holdsList(value: unknown): boolean {
-  if (Array.isArray(value)) return true
-  return isMapping(value) && Object.values(value).some(holdsList)
+/**
+ * Whether mermaid.js keeps a string that stands right in `themeVariables`: one
+ * of ASCII letters, digits, and the marks of a color or a length.
+ */
+function isCheckedThemeVariable(value: string): boolean {
+  return [...value].every(
+    (character) =>
+      isDigit(character) ||
+      (character >= "a" && character <= "z") ||
+      (character >= "A" && character <= "Z") ||
+      ' "#%(),.;'.includes(character),
+  )
+}
+
+/**
+ * Whether a theme variable holds CSS that mermaid.js writes into the style
+ * sheet without the check that it makes of a string right in `themeVariables`:
+ * a list, or a string inside a mapping that would not pass that check.
+ */
+function holdsUncheckedCss(variable: unknown): boolean {
+  if (Array.isArray(variable)) return true
+  return (
+    isMapping(variable) &&
+    Object.values(variable).some((value) =>
+      typeof value === "string"
+        ? !isCheckedThemeVariable(value)
+        : holdsUncheckedCss(value),
+    )
+  )
 }
 
 /**
  * Whether the settings can give the figure CSS that `readStyleSheets` does not
- * read: a list in `themeVariables`, whose items mermaid.js writes into the
- * style sheet without the check that it makes of a string, and a `fontFamily`
- * list, which mermaid.js copies into `themeVariables` and keeps there under a
- * `theme` (docs/compatibility.md, Runs of whitespace in a text that are drawn
- * the same).
+ * read: settings that are not read here (see `mayMisreadSettings`), theme
+ * variables that mermaid.js does not check (see `holdsUncheckedCss`), and a
+ * `fontFamily` list, which mermaid.js copies into `themeVariables` and keeps
+ * there under a `theme` (docs/compatibility.md, Runs of whitespace in a text
+ * that are drawn the same).
  */
 export function mayHoldUnreadCss(source: Source): boolean {
+  if (mayMisreadSettings(source)) return true
   const { fontFamily, themeVariables } = findConfiguration(source)
-  return Array.isArray(fontFamily) || holdsList(themeVariables)
+  return (
+    Array.isArray(fontFamily) ||
+    Array.isArray(themeVariables) ||
+    (isMapping(themeVariables) &&
+      Object.values(themeVariables).some(holdsUncheckedCss))
+  )
 }
 
 /**
@@ -440,9 +497,9 @@ const declarationsBySource = new WeakMap<Source, DeclaredWhiteSpace>()
  * `findWhiteSpaceDeclarations`). The styles of a statement reach some texts only
  * (see `findStyledTexts`), and no accessibility statement reaches a text that
  * is drawn (see `accessibilityTextSlots`) (docs/compatibility.md, Runs of
- * whitespace in a text that are drawn the same). Where mermaid.js may read
- * settings that are not read here (see `mayMisreadSettings`), or CSS that is
- * not read (see `mayHoldUnreadCss`), a declaration may stand anywhere.
+ * whitespace in a text that are drawn the same). Where the settings can give
+ * CSS that is not read (see `mayHoldUnreadCss`), a declaration may stand
+ * anywhere.
  */
 export function settingsDeclareWhiteSpace(source: Source): DeclaredWhiteSpace {
   let declared = declarationsBySource.get(source)
@@ -451,7 +508,6 @@ export function settingsDeclareWhiteSpace(source: Source): DeclaredWhiteSpace {
       findWhiteSpaceDeclarations(css, { startsIn, readsStylisComments: true }),
     )
     if (
-      mayMisreadSettings(source) ||
       mayHoldUnreadCss(source) ||
       places.some((place) => !isDirectlyInRuleOfText(place))
     ) {
@@ -483,13 +539,16 @@ const htmlLabelsBySource = new WeakMap<Source, boolean>()
 /**
  * Whether the settings set `flowchart.htmlLabels` to false, the one key that
  * the diagrams that print differently for it read (docs/compatibility.md, Runs
- * of whitespace in a text that are drawn the same).
+ * of whitespace in a text that are drawn the same). Where mermaid.js may read
+ * settings that are not read here (see `mayMisreadSettings`), it may be false.
  */
 export function settingsDisableHtmlLabels(source: Source): boolean {
   let disabled = htmlLabelsBySource.get(source)
   if (disabled === undefined) {
     const { flowchart } = findConfiguration(source)
-    disabled = isMapping(flowchart) && isFalseHtmlLabels(flowchart.htmlLabels)
+    disabled =
+      mayMisreadSettings(source) ||
+      (isMapping(flowchart) && isFalseHtmlLabels(flowchart.htmlLabels))
     htmlLabelsBySource.set(source, disabled)
   }
   return disabled
@@ -513,18 +572,34 @@ function writesList(config: unknown, key: string): boolean {
   return isMapping(config) && Array.isArray(config[key])
 }
 
+/** Whether `over` holds a mapping where `under` holds a list. */
+function writesMappingOverList(under: unknown, over: unknown): boolean {
+  if (!isMapping(over)) return false
+  if (Array.isArray(under)) return true
+  return (
+    isMapping(under) &&
+    Object.entries(over).some(([key, value]) =>
+      writesMappingOverList(entryOf(under, key), value),
+    )
+  )
+}
+
 /**
  * Whether mermaid.js can read settings that are not read here: the frontmatter
  * cannot be loaded here, where some versions of mermaid.js load a key such as
- * `[flowchart]`.
+ * `[flowchart]`, or the directives write a mapping over a list of the
+ * frontmatter.
  */
 function mayMisreadSettings(source: Source): boolean {
   try {
     loadFrontmatter(source)
-    return false
   } catch {
     return true
   }
+  return writesMappingOverList(
+    readFrontmatterConfig(source),
+    readDirectiveSettings(source),
+  )
 }
 
 /**

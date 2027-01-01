@@ -11502,14 +11502,16 @@ These stay as written:
   `initialize`, `myinit`), holds JSON, which mermaid.js reads with each `'`
   written as `"`. Where the formatter cannot load the frontmatter, such as one
   with a key `[x]`, which some versions of mermaid.js load, mermaid.js may read
-  settings that are not read here, and the runs stay as written. A directive of
-  another name gives no setting; when one of the directives is no JSON, none of
-  them gives a setting. A directive that is not closed counts as one that is,
-  since mermaid.js reads it (`%%{init: {"themeCSS": "* { white-space: pre }"}`
-  at the end of the text). A comment or a title of the frontmatter is no part of
-  a setting, so a `/*` in it starts no comment of CSS, and the `fontFamily` of
-  `themeVariables` written as a string is no style sheet, so a `/*` in it starts
-  none either.
+  settings that are not read here, and the runs stay as written; such settings
+  may also set `flowchart.htmlLabels` to false, so what is kept for that stays
+  too. A list or a mapping of the frontmatter that stands inside itself, as a
+  YAML alias writes it, adds nothing there. A directive of another name gives no
+  setting; when one of the directives is no JSON, none of them gives a setting.
+  A directive that is not closed counts as one that is, since mermaid.js reads
+  it (`%%{init: {"themeCSS": "* { white-space: pre }"}` at the end of the text).
+  A comment or a title of the frontmatter is no part of a setting, so a `/*` in
+  it starts no comment of CSS, and the `fontFamily` of `themeVariables` written
+  as a string is no style sheet, so a `/*` in it starts none either.
 
   [fixture: block/shapes/white-space-indented-frontmatter-runs-kept] [fixture:
   block/shapes/white-space-html-attribute-frontmatter-runs-kept] [fixture:
@@ -11524,19 +11526,27 @@ These stay as written:
   block/shapes/white-space-other-directive-theme-css-runs-collapsed] [fixture:
   block/shapes/white-space-unreadable-frontmatter-runs-kept] [fixture:
   gantt/titles-and-sections/title-runs-under-frontmatter-not-read-here-kept]
+  [fixture: class/member-lines/mark-gap-kept-under-frontmatter-not-read-here]
+  [fixture: class/member-lines/mark-gap-kept-where-a-mapping-stands-over-a-list]
+  [fixture:
+  gantt/titles-and-sections/title-runs-beside-a-mapping-that-holds-itself-collapsed]
   [fixture:
   block/shapes/white-space-unreadable-directive-theme-css-runs-collapsed]
 
   [fixture: block/shapes/white-space-unclosed-directive-theme-css-runs-kept]
 
   A directive sets over the frontmatter: a mapping is merged into a mapping key
-  by key, and any other value replaces the one that is there. The directives are
-  put together first, as mermaid.js puts them: a mapping is merged into a
-  mapping and a value replaces a value, but a mapping and a value never replace
-  each other, so the one that stands first stays. The items of a later list that
-  an earlier list does not hold are added to it. So the `themeCSS` string of a
-  later directive replaces an earlier one, a `themeCSS` that is a mapping leaves
-  one that is a string, and a `theme` beside it leaves it.
+  by key, a list into a list item by item at the same place, and any other value
+  replaces the one that is there. mermaid.js merges a mapping of a directive
+  over a list of the frontmatter into the list, which is not followed here, so
+  such settings are ones that are not read here, as those of a frontmatter that
+  cannot be loaded. The directives are put together first, as mermaid.js puts
+  them: a mapping is merged into a mapping and a value replaces a value, but a
+  mapping and a value never replace each other, so the one that stands first
+  stays. The items of a later list that an earlier list does not hold are added
+  to it. So the `themeCSS` string of a later directive replaces an earlier one,
+  a `themeCSS` that is a mapping leaves one that is a string, and a `theme`
+  beside it leaves it.
 
   [fixture: block/shapes/white-space-two-directives-merged-runs-kept] [fixture:
   block/shapes/white-space-later-directive-theme-css-runs-kept] [fixture:
@@ -11549,6 +11559,12 @@ These stay as written:
   [fixture:
   block/shapes/white-space-theme-css-replacing-comment-start-runs-kept]
   [fixture: block/shapes/white-space-theme-css-map-over-string-runs-kept]
+  [fixture:
+  gantt/titles-and-sections/title-runs-under-a-list-of-theme-css-over-a-list-kept]
+  [fixture:
+  gantt/titles-and-sections/title-runs-under-a-list-of-theme-css-under-a-mapping-kept]
+  [fixture:
+  gantt/titles-and-sections/title-runs-beside-a-list-that-holds-itself-collapsed]
 
   A key `config` of a directive holds the settings of the type of the diagram.
   Where it is the only directive, mermaid.js moves the settings under the key of
@@ -11568,27 +11584,30 @@ These stay as written:
   the `fontFamily` at the top level of the settings, which mermaid.js writes
   into the style sheet of the figure (a Wardley map has no `fontFamily` there).
   A `themeCSS` may be a list, which is read as its strings with `,` between
-  them, after mermaid.js has removed those that hold `<`, `>`, or `url(data:`; a
-  list inside itself adds nothing there. A key of one of these names below the
-  top level (`flowchart: {themeCSS: …}`), the `fontFamily` of `themeVariables`
-  written as a string, a `title`, and a key named for the property
-  (`white-space`) give none. mermaid.js does not use a style sheet written as a
-  string whose braces do not balance, counted wherever they stand, in a comment
-  or a string too (`* { white-space: pre !important } /* { */`), nor one that
-  holds `<`, `>`, or `url(data:`. The figure was the same with a run in a label
-  and with one space, in every version that counts, for each of these (see
+  them, after mermaid.js has removed those that hold `<`, `>`, or `url(data:`. A
+  key of one of these names below the top level (`flowchart: {themeCSS: …}`),
+  the `fontFamily` of `themeVariables` written as a string, a `title`, and a key
+  named for the property (`white-space`) give none. mermaid.js does not use a
+  style sheet written as a string whose braces do not balance, counted wherever
+  they stand, in a comment or a string too
+  (`* { white-space: pre !important } /* { */`), nor one that holds `<`, `>`, or
+  `url(data:`. The figure was the same with a run in a label and with one space,
+  in every version that counts, for each of these (see
   [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
   It does not check the braces of a list.
 
-  A list in `themeVariables` can reach the style sheet, without the check that
-  mermaid.js makes of a string there, and a `fontFamily` list at the top level
-  is copied into `themeVariables` and reaches it under a `theme`: under
-  `"theme": "forest"`, a `fontFamily` of `["arial; white-space: pre"]` draws the
-  runs of a Gantt title in some versions that count. In some of them, the
-  `theme` of one diagram type, as in `"gantt": {"theme": "forest"}`, does so
-  too. Which `theme` counts and which rules of the style sheet such a list
-  reaches is not read, so where the settings hold one, the runs stay as written,
-  also without a `theme`.
+  A list in `themeVariables`, or a string in a mapping there, as `textColor` of
+  `cynefin`, can reach the style sheet without the check that mermaid.js makes
+  of a string right in `themeVariables`, which drops one with a character other
+  than an ASCII letter, a digit, a space, and `"#%(),.;`. A `fontFamily` list at
+  the top level is copied into `themeVariables` and reaches it under a `theme`:
+  under `"theme": "forest"`, a `fontFamily` of `["arial; white-space: pre"]`
+  draws the runs of a Gantt title in some versions that count. In some of them,
+  the `theme` of one diagram type, as in `"gantt": {"theme": "forest"}`, does so
+  too. Which `theme` counts and which rules of the style sheet such a list or
+  string reaches is not read, so where the settings hold such a list, or such a
+  string that the check would drop, the runs stay as written, also without a
+  `theme`.
 
   [fixture:
   gantt/titles-and-sections/title-runs-under-a-list-of-font-family-kept]
@@ -11596,6 +11615,8 @@ These stay as written:
   gantt/titles-and-sections/title-runs-under-a-list-of-font-family-with-a-theme-kept]
   [fixture:
   gantt/titles-and-sections/title-runs-under-a-list-of-theme-variables-kept]
+  [fixture:
+  cynefin/domains-and-items/item-runs-under-a-nested-theme-variable-kept]
 
   A top-level `fontFamily` that declares the property keeps the runs as written
   also where the settings give a `themeVariables.fontFamily` beside it: with
@@ -14650,13 +14671,17 @@ matches is not read, so the sections that print a run as one space do not apply
 to it
 ([Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
 [Mindmap texts that are drawn the same](#mindmap-texts-that-are-drawn-the-same)).
-Where the settings hold a list in `themeVariables` or a `fontFamily` list
+Where the settings cannot be read here (a frontmatter key `[x]`, or a mapping
+over a list), or the settings hold CSS that is not read, as a list in
+`themeVariables` or a `fontFamily` list
 ([Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-a selector may stand in it, so the class texts are kept as where one stands. The
-versions that count draw a block differently for the two texts under
+a selector may stand in them, so the class texts are kept as where one stands.
+The versions that count draw a block differently for the two texts under
 `[class*="c d"]` (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
+[fixture:
+block/shapes/class-names-with-spaces-kept-under-frontmatter-not-read-here]
 [fixture: block/styles/class-name-runs-kept-under-a-list-of-theme-variables]
 
 These texts reach the attribute, in these versions (the attribute that each
@@ -15171,9 +15196,13 @@ of the drawing that the color can go into (see below). In a Venn `style`, these
 are the colors of `stroke` and `fill` where the selector compares the `stroke`
 attribute. The same rule applies when a value loses its quotes. Without such a
 selector, `style A fill: "#ABC"` is printed `style A fill: #abc` on the first
-pass. Where the settings hold a list in `themeVariables` or a `fontFamily` list,
-a selector may stand in it, so the colors are kept as where one stands.
+pass. Where the settings cannot be read here (a frontmatter key `[x]`, or a
+mapping over a list), or the settings hold CSS that is not read, as a list in
+`themeVariables` or a `fontFamily` list, a selector may stand in them, so the
+colors are kept as where one stands.
 
+[fixture: sequence/colors/rect-color-kept-under-frontmatter-not-read-here]
+[fixture: flowchart/colors/colors-kept-under-frontmatter-not-read-here]
 [fixture: sequence/colors/rect-color-kept-under-a-list-of-theme-variables]
 [fixture: venn/colors/hex-colors-kept-where-css-reads-stroke] [fixture:
 venn/colors/quoted-color-in-lower-case]
@@ -16362,8 +16391,9 @@ settings select one keeps the counts: the `layout` under `agentflow` or
 `usecase` where it has one, and the `layout` at the top level otherwise, that is
 `dagre`, `elk.sporeOverlap`, or a name that mermaid.js does not register, such
 as `elk.layered`, which it draws with dagre. A text keeps the counts too where
-the formatter may miss a setting of it, that is, frontmatter that it cannot
-load. The length of an arrow reaches the layout as `minlen` of the edge
+the formatter may miss a setting of it: frontmatter that it cannot load, or a
+mapping over a list. The length of an arrow reaches the layout as `minlen` of
+the edge
 ([`agentflowDb`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/agentflow/agentflowDb.ts#L1873),
 [`usecaseDb`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/usecase/usecaseDb.ts#L478)):
 dagre is given the edge with it
@@ -16389,6 +16419,8 @@ agentflow/arrows/arrow-lengths-elk-sporeoverlap-kept] [fixture:
 usecase/arrows/arrows-length-unregistered-layout-kept] [fixture:
 agentflow/arrows/arrow-lengths-unloadable-frontmatter-kept] [fixture:
 usecase/arrows/arrows-length-unloadable-frontmatter-kept] [fixture:
+agentflow/arrows/arrow-lengths-mapping-over-list-kept] [fixture:
+usecase/arrows/arrows-length-mapping-over-list-kept] [fixture:
 agentflow/arrows/arrow-lengths-removed-line] [fixture:
 agentflow/arrows/arrow-lengths-removed-last-line]
 
