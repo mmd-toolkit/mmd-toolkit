@@ -90,6 +90,7 @@ import {
 } from "./source.ts"
 import { trimBlanksEnd } from "./padded-text.ts"
 import { writtenWithRespellings } from "./spelling.ts"
+import { keepsRemovedLine } from "./settings.ts"
 import { findTimelineHeaderLineStatements } from "./timeline-header-line.ts"
 import { isTextLine } from "./text-runs.ts"
 
@@ -2865,7 +2866,15 @@ export function printDiagramBlock(
   bodyDepth: 0 | 1 = 1,
 ): Doc {
   const indentation = indentationOf(options, bodyDepth)
-  const lines = linesWithEndLeading(block)
+  // Without a line after it, mermaid.js would read a line that holds `%%}%%`.
+  const semicolonLine = {
+    doc: ";",
+    blankBefore: false,
+    endsWithWhitespace: false,
+  }
+  const lines = keepsRemovedLine(source)
+    ? [...linesWithEndLeading(block), semicolonLine]
+    : linesWithEndLeading(block)
   const { openBlockFrom } = block
   const placed =
     openBlockFrom === undefined
@@ -2875,10 +2884,10 @@ export function printDiagramBlock(
             ? line
             : { ...line, extraIndentation: indentationOf(options, 1) },
         )
-  const last = placed.at(-1) ?? header
+  const endLine = placed.at(-1) ?? header
   const endOfText =
     block.writtenEnd ??
-    (findOpenString(source) !== null ? "" : breakAfter(last, ""))
+    (findOpenString(source) !== null ? "" : breakAfter(endLine, ""))
   if (placed.length === 0) return [header.doc, endOfText]
   const headerBreak = block.continuesOpeningLine
     ? ""

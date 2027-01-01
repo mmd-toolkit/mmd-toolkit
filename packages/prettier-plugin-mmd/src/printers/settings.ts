@@ -344,12 +344,42 @@ function findConfiguration(source: Source): Mapping {
  * one that holds `<`, `>`, or `url(data:`.
  */
 function isKeptByMermaid(css: string): boolean {
+  return hasBalancedBraces(css) && !isRemovedFromSettings(css)
+}
+
+/**
+ * Whether mermaid.js removes a string from the settings, wherever it stands in
+ * them: one that holds `<`, `>`, or `url(data:`.
+ */
+function isRemovedFromSettings(value: string): boolean {
   return (
-    hasBalancedBraces(css) &&
-    !css.includes("<") &&
-    !css.includes(">") &&
-    !css.includes("url(data:")
+    value.includes("<") || value.includes(">") || value.includes("url(data:")
   )
+}
+
+/**
+ * The text that mermaid.js writes into the style sheet for a value of the
+ * configuration: a string that it keeps (see `isKeptByMermaid`), or a list,
+ * whose items other than strings and lists hold no CSS. Nothing for any other
+ * value.
+ */
+function readAsWritten(value: unknown): string | undefined {
+  if (typeof value === "string") {
+    return isKeptByMermaid(value) ? value : undefined
+  }
+  return Array.isArray(value) ? joinItems(value) : undefined
+}
+
+/** The strings of a list and of the lists in it, joined as `String` joins them. */
+function joinItems(items: readonly unknown[]): string {
+  return items
+    .map((item) => {
+      if (Array.isArray(item)) return joinItems(item)
+      return typeof item === "string" && !isRemovedFromSettings(item)
+        ? item
+        : ""
+    })
+    .join(",")
 }
 
 /** A text of CSS that the configuration gives to the diagram. */
@@ -363,19 +393,18 @@ export interface StyleSheet {
  * The style sheets that the configuration gives to the diagram: the values of
  * `themeCSS` and of `fontFamily` at the top level, which mermaid.js writes into
  * the style sheet of the figure, the second one as the value of the property
- * `font-family`. A Wardley map has no `fontFamily` there.
+ * `font-family`. A Wardley map has no `fontFamily` there. mermaid.js writes a
+ * list as its items with `,` between them, after the strings that it removes.
  */
 export function readStyleSheets(source: Source): readonly StyleSheet[] {
-  const { themeCSS, fontFamily } = findConfiguration(source)
+  const configuration = findConfiguration(source)
+  const themeCSS = readAsWritten(configuration.themeCSS)
+  const fontFamily = readAsWritten(configuration.fontFamily)
   const sheets: StyleSheet[] = []
-  if (typeof themeCSS === "string" && isKeptByMermaid(themeCSS)) {
+  if (themeCSS !== undefined) {
     sheets.push({ css: themeCSS, startsIn: "sheet" })
   }
-  if (
-    source.root.diagramType !== "wardley" &&
-    typeof fontFamily === "string" &&
-    isKeptByMermaid(fontFamily)
-  ) {
+  if (source.root.diagramType !== "wardley" && fontFamily !== undefined) {
     sheets.push({ css: fontFamily, startsIn: "value" })
   }
   return sheets
@@ -401,7 +430,9 @@ const declarationsBySource = new WeakMap<Source, DeclaredWhiteSpace>()
  * `findWhiteSpaceDeclarations`). The styles of a statement reach some texts only
  * (see `findStyledTexts`), and no accessibility statement reaches a text that
  * is drawn (see `accessibilityTextSlots`) (docs/compatibility.md, Runs of
- * whitespace in a text that are drawn the same).
+ * whitespace in a text that are drawn the same). Where mermaid.js may read
+ * settings that are not read here (see `mayMisreadSettings`), a declaration may
+ * stand anywhere.
  */
 export function settingsDeclareWhiteSpace(source: Source): DeclaredWhiteSpace {
   let declared = declarationsBySource.get(source)
@@ -409,7 +440,10 @@ export function settingsDeclareWhiteSpace(source: Source): DeclaredWhiteSpace {
     const places = readStyleSheets(source).flatMap(({ css, startsIn }) =>
       findWhiteSpaceDeclarations(css, { startsIn, readsStylisComments: true }),
     )
-    if (places.some((place) => !isDirectlyInRuleOfText(place))) {
+    if (
+      mayMisreadSettings(source) ||
+      places.some((place) => !isDirectlyInRuleOfText(place))
+    ) {
       declared = "everywhere"
     } else if (places.length > 0) {
       declared = "figure"
@@ -466,6 +500,30 @@ function leavesDirectiveConfig(source: Source): boolean {
  */
 function writesList(config: unknown, key: string): boolean {
   return isMapping(config) && Array.isArray(config[key])
+}
+
+/**
+ * Whether a `;` stays on a line after the body because dropping the `;` that end
+ * the text would change what mermaid.js removes before it reads the directives: it removes a line that holds `%%}%%`
+ * only where another line follows, which can be a line of `;` alone
+ * (docs/compatibility.md, Lines that hold a `;`).
+ */
+export function keepsRemovedLine(source: Source): boolean {
+  let end = source.text.length
+  while (end > 0) {
+    const character = source.text.charAt(end - 1)
+    if (character !== ";" && character.trim() !== "") break
+    end--
+  }
+  // A `;` that a value holds, as a state and an `accDescr` block that is not
+  // closed do, is printed with the value.
+  const last = source.root.tokens.at(-1)
+  if (last !== undefined && last.type !== "Punctuator" && last.range[1] > end)
+    return false
+  return (
+    findRemovedRanges(source.text).length >
+    findRemovedRanges(source.text.slice(0, end)).length
+  )
 }
 
 /**
