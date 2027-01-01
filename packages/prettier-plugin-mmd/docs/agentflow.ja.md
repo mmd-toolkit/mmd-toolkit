@@ -2921,6 +2921,20 @@ mermaid.js はそれを読みません。
 [fixture: semicolons/line-rule-comment-after-open-directive-read]
 [fixture: semicolons/line-rule-comment-after-connector-end-read]
 
+整形ツールは、`;` の前の空白とタブと、
+`end` か `global` で終わる 1 部分の名前の後ろの空白とタブを取ります。
+それらがない行で行の規則がコメントの中の `;` を無視する場合、
+その `;` は文を 1 行に残さず、行はその `;` がないときと同じように印字します。
+`A-->B; connector style:end %%#x;` は 2 つの文をそれぞれの行に印字し、
+`connector style:x ;%%#x;` ではコメントの前の `;` を落とします。
+`connector style:x %%#x;` のように空白を保つ名前は、行を残します。
+`connector style:x; ;%%#x;` のように 2 つの `;` の間にある空白も、行を残します。
+
+[fixture: semicolons/line-rule-comment-after-end-name-split]
+[fixture: semicolons/line-rule-comment-after-spaced-semicolon-split]
+[fixture: semicolons/line-rule-comment-after-spaced-name-kept]
+[fixture: semicolons/line-rule-comment-after-two-spaced-semicolons-kept]
+
 文が同じ行に残るとき、
 U+2028 と U+2029 には
 [フローチャートの規則](./flowchart.ja.md#セミコロン)を当てます。

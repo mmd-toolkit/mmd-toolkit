@@ -22,7 +22,11 @@ import {
   findAgentflowKeptLines,
 } from "./agentflow-kept-lines.ts"
 import { agentflowLayouts } from "./agentflow.ts"
-import { agentflowStatements, keepsNameTerminator } from "./agentflow-layout.ts"
+import {
+  agentflowStatements,
+  endsWithSpaceTakingKeyword,
+  keepsNameTerminator,
+} from "./agentflow-layout.ts"
 import { keepsLineBreakBefore, type AtomLayout } from "./atoms.ts"
 import { findBlockKeptLines } from "./block-kept-lines.ts"
 import { findContentStart, holdsVerbatimLine } from "./blocks.ts"
@@ -1204,8 +1208,10 @@ export function commentHasIgnoredSemicolonThatNeedsItsLine(
 }
 
 /**
- * The `;` that the line rule ignores on the line as written and that ends the
- * comment at `range`, with only spaces and tabs after it, or undefined.
+ * The `;` that the line rule ignores and that ends the comment at `range`, with
+ * only spaces and tabs after it, or undefined. The line is read as written, save
+ * for the spaces and tabs that the printer takes from before the comment of an
+ * agentflow (see `findBlanksTakenBeforeComment`).
  */
 function ignoredSemicolonEndingComment(
   source: Source,
@@ -1222,10 +1228,61 @@ function ignoredSemicolonEndingComment(
         source,
         lineStartOf(source, semicolon),
         lineEndOf(source, semicolon),
+        { edits: findBlanksTakenBeforeComment(source, range[0]) },
       ),
     ).includes(semicolon)
     ? semicolon
     : undefined
+}
+
+/**
+ * The removals of the spaces and tabs that the printer takes from the line of an
+ * agentflow before the comment at `commentStart`, in source order: those before
+ * a `;`, save between two `;`, and those after a name of one part that ends with
+ * `end` or `global`.
+ * They can part a `:` of a statement from a `#` of the comment, so the line rule
+ * is asked about the line without them; mermaid.js reads no comment, so the
+ * answer changes only where the line breaks and what is spaced
+ * (docs/agentflow.md, Semicolons).
+ */
+function findBlanksTakenBeforeComment(
+  source: Source,
+  commentStart: number,
+): TextEdit[] {
+  if (source.root.body.type !== "AgentflowDiagram") return []
+  const edits: TextEdit[] = []
+  const lineStart = lineStartOf(source, commentStart)
+  for (let end = lineStart; end <= commentStart; end++) {
+    if (!isSpaceOrTab(source.text[end - 1]) || isSpaceOrTab(source.text[end]))
+      continue
+    let start = end - 1
+    while (start > lineStart && isSpaceOrTab(source.text[start - 1])) start--
+    if (
+      (source.text[end] === ";" && source.text[start - 1] !== ";") ||
+      (end === commentStart && endsNameWithSpaceTakingKeyword(source, end))
+    )
+      edits.push({ range: [start, end], replacement: "" })
+  }
+  return edits
+}
+
+/**
+ * Whether a name of one part that ends with `end` or `global` ends at `offset`,
+ * with the spaces and tabs after its keyword.
+ */
+function endsNameWithSpaceTakingKeyword(
+  source: Source,
+  offset: number,
+): boolean {
+  return nodesAt(source, offset - 1).some(
+    (node) =>
+      node.type === "AgentflowName" &&
+      node.range[1] === offset &&
+      node.parts.length === 1 &&
+      endsWithSpaceTakingKeyword(
+        source.text.slice(node.range[0], offset).trimEnd(),
+      ),
+  )
 }
 
 /**
