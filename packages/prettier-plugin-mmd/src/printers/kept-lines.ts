@@ -28,7 +28,11 @@ import { findBlockKeptLines } from "./block-kept-lines.ts"
 import { findContentStart, holdsVerbatimLine } from "./blocks.ts"
 import { c4StatementLines } from "./c4-kept-lines.ts"
 import { classStatementLines } from "./class-kept-lines.ts"
-import { findMemberBraces, findNamespaceOpening } from "./class-layout.ts"
+import {
+  findMemberBraces,
+  findNamespaceOpening,
+  findStartsReadAsWords,
+} from "./class-layout.ts"
 import { followingOf, forEachNode } from "./accessibility-form.ts"
 import { findStatementAfter } from "./accessibility-lines.ts"
 import {
@@ -99,7 +103,7 @@ import {
   classifySequenceStatement,
   sequenceStatements,
 } from "./sequence-statements.ts"
-import { findRespellings } from "./spelling.ts"
+import { findRespellings, printedFirstCharacter } from "./spelling.ts"
 import { findStateVerbatimLines } from "./state-kept-lines.ts"
 import {
   findStatePrintedEnd,
@@ -6261,8 +6265,25 @@ function printedSeparatorReader(source: Source): (offset: number) => boolean {
   function printsGapSeparators(from: number, to: number): boolean {
     if (source.text.slice(from, to).includes("\n")) return false
     return source.dropsSpaceSeparators === true
-      ? !isSeparatorGapReadAsSpaces(source, from, to)
-      : !printsSeparatorGapAsSpaces(droppingCopyOf(source), from, to)
+      ? !isSeparatorGapReadAsSpaces(
+          source,
+          from,
+          to,
+          judgedFirstAfterGap(source, to),
+        )
+      : !printsSeparatorGapAsSpaces(
+          droppingCopyOf(source),
+          from,
+          to,
+          // A name whose backquotes are removed is printed as a word.
+          source.text[to] === "`"
+            ? printedFirstCharacter(
+                source,
+                to,
+                findTokenStartingAt(source, to)?.range[1] ?? to + 1,
+              )
+            : undefined,
+        )
   }
 
   // The end of the last gap that was read, and its answer.
@@ -9749,7 +9770,7 @@ export function printsSeparatorGapAsSpaces(
   source: Source,
   from: number,
   to: number,
-  printedFirst: string = source.text.charAt(to),
+  printedFirst: string = judgedFirstAfterGap(source, to),
 ): boolean {
   return (
     printsSeparatorGapOnLine(
@@ -9760,6 +9781,17 @@ export function printsSeparatorGapAsSpaces(
       separatorsDecideLineRule,
     ) && !changesDirectionValue(source, from, to)
   )
+}
+
+/**
+ * The character that the gap ending at `offset` is judged to stand before: the
+ * one written there, or a letter where the layout reads what follows as a word
+ * (`findStartsReadAsWords`).
+ */
+function judgedFirstAfterGap(source: Source, offset: number): string {
+  return findStartsReadAsWords(source).has(offset)
+    ? "a"
+    : source.text.charAt(offset)
 }
 
 /**

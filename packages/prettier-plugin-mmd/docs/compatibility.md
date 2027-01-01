@@ -20368,7 +20368,9 @@ both words ignore a semicolon] [test: eventmodeling: U+2028 in a gap of one line
 stays where other lines are joined] [test: usecase: U+2028 that stays before the
 closer of a stereotype keeps the lines] [test: er: U+2028 that the line rule
 keeps between two statements keeps the lines] [test: er: U+2028 that ends a `~`
-word before a joined block keeps the lines]
+word before a joined block keeps the lines] [test: class: U+2028 before the dot
+of a name leaves the line break of call arguments] [test: class: U+2028 before a
+backquoted name leaves the line break of call arguments]
 
 Formatting therefore keeps two things of a line that the rule reads: whether
 whitespace stands between the `:` and the `#`, though not how much of it, and

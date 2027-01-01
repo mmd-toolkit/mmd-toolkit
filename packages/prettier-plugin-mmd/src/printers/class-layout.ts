@@ -882,8 +882,8 @@ function addNameDotRules(
 /**
  * The ends of the gaps beside a `.` of the names of a node whose U+2028 and
  * U+2029 are left out as spaces are, which is wherever they are printed as
- * spaces before a word: the `.` or the backquote after such a gap is part of
- * the name (docs/class.md, Whitespace between tokens).
+ * spaces: the `.` or the backquote after such a gap is part of the name
+ * (docs/class.md, Whitespace between tokens).
  */
 function findSeparatorsBesideNameDots(
   source: Source,
@@ -891,9 +891,31 @@ function findSeparatorsBesideNameDots(
 ): ReadonlySet<number> {
   return new Set(
     findNameDotGaps(source, node)
-      .filter(([from, to]) => printsSeparatorGapAsSpaces(source, from, to, "a"))
+      .filter(([from, to]) => printsSeparatorGapAsSpaces(source, from, to))
       .map(([, to]) => to),
   )
+}
+
+const startsReadAsWords = new WeakMap<Source, ReadonlySet<number>>()
+
+/**
+ * The offsets before which a gap of a class diagram is judged as one before a
+ * word, whatever character is written there: after a gap beside a `.` of a
+ * name, the `.` or the backquote is part of the name. The printer leaves the
+ * U+2028 and U+2029 of these gaps out, and the join judgment has to know it,
+ * so both ask `printsSeparatorGapAsSpaces`, which asks here. A layout that
+ * leaves the characters of other gaps out this way adds them here.
+ */
+export function findStartsReadAsWords(source: Source): ReadonlySet<number> {
+  let starts = startsReadAsWords.get(source)
+  if (starts === undefined) {
+    const { body } = source.root
+    const gaps =
+      body.type === "ClassDiagram" ? findNameDotGaps(source, body) : []
+    starts = new Set(gaps.map(([, to]) => to))
+    startsReadAsWords.set(source, starts)
+  }
+  return starts
 }
 
 /** The gaps beside a `.` of the names of a node and of the nodes in it. */
