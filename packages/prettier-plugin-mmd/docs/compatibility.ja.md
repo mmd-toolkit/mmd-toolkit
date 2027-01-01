@@ -11501,7 +11501,8 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: block/shapes/white-space-unclosed-directive-theme-css-runs-kept]
 
   ディレクティブは、フロントマターの上に設定を重ねます。
-  マッピングはマッピングにキーごとに合わせ、ほかの値は、
+  マッピングはマッピングにキーごとに合わせ、
+  リストはリストに同じ位置の項目ごとに合わせ、ほかの値は、
   そこにある値を置き換えます。
   ディレクティブどうしは、先に mermaid.js と同じように合わせます。
   マッピングはマッピングに合わせ、値は値を置き換えますが、
@@ -11519,6 +11520,7 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: block/shapes/white-space-frontmatter-theme-css-replaced-by-directive-runs-collapsed]
   [fixture: block/shapes/white-space-theme-css-replacing-comment-start-runs-kept]
   [fixture: block/shapes/white-space-theme-css-map-over-string-runs-kept]
+  [fixture: gantt/titles-and-sections/title-runs-under-a-list-of-theme-css-over-a-list-kept]
 
   ディレクティブのキー `config` は、図の種類の設定を持ちます。
   ディレクティブがそれ 1 つだけのとき、mermaid.js は、
@@ -14491,9 +14493,14 @@ mermaid.js は、クラスのテキストを、中の空白とタブの連なり
 [同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)
 と [同じに描かれる mindmap のテキスト](#同じに描かれる-mindmap-のテキスト)
 を参照してください。
+frontmatter がここで読めないとき（キー `[x]`）は、
+そこにセレクターがあるかもしれないので、
+あるときと同じにクラスのテキストを残します。
 対象にする版は、`[class*="c d"]` の下で、block 図を、
 2 つのテキストで違って描きます（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
+
+[fixture: block/shapes/class-names-with-spaces-kept-under-frontmatter-not-read-here]
 
 次のテキストが、次の版で属性に入ります。
 各版が書いた属性は、SVG から読みました。
@@ -15045,7 +15052,11 @@ Venn 図の `style` では、セレクターが `stroke` 属性を比べると�
 値の引用符を外すときも、その場で同じ色の決まりを適用します。
 そのようなセレクターがなければ、
 `style A fill: "#ABC"` は最初の整形で `style A fill: #abc` と印字します。
+frontmatter がここで読めないとき（キー `[x]`）は、
+そこにセレクターがあるかもしれないので、あるときと同じに色を残します。
 
+[fixture: sequence/colors/rect-color-kept-under-frontmatter-not-read-here]
+[fixture: flowchart/colors/colors-kept-under-frontmatter-not-read-here]
 [fixture: venn/colors/hex-colors-kept-where-css-reads-stroke]
 [fixture: venn/colors/quoted-color-in-lower-case]
 

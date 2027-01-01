@@ -11413,13 +11413,14 @@ These stay as written:
   [fixture: block/shapes/white-space-unclosed-directive-theme-css-runs-kept]
 
   A directive sets over the frontmatter: a mapping is merged into a mapping key
-  by key, and any other value replaces the one that is there. The directives are
-  put together first, as mermaid.js puts them: a mapping is merged into a
-  mapping and a value replaces a value, but a mapping and a value never replace
-  each other, so the one that stands first stays. The items of a later list that
-  an earlier list does not hold are added to it. So the `themeCSS` string of a
-  later directive replaces an earlier one, a `themeCSS` that is a mapping leaves
-  one that is a string, and a `theme` beside it leaves it.
+  by key, a list into a list item by item at the same place, and any other value
+  replaces the one that is there. The directives are put together first, as
+  mermaid.js puts them: a mapping is merged into a mapping and a value replaces
+  a value, but a mapping and a value never replace each other, so the one that
+  stands first stays. The items of a later list that an earlier list does not
+  hold are added to it. So the `themeCSS` string of a later directive replaces
+  an earlier one, a `themeCSS` that is a mapping leaves one that is a string,
+  and a `theme` beside it leaves it.
 
   [fixture: block/shapes/white-space-two-directives-merged-runs-kept] [fixture:
   block/shapes/white-space-later-directive-theme-css-runs-kept] [fixture:
@@ -11432,6 +11433,8 @@ These stay as written:
   [fixture:
   block/shapes/white-space-theme-css-replacing-comment-start-runs-kept]
   [fixture: block/shapes/white-space-theme-css-map-over-string-runs-kept]
+  [fixture:
+  gantt/titles-and-sections/title-runs-under-a-list-of-theme-css-over-a-list-kept]
 
   A key `config` of a directive holds the settings of the type of the diagram.
   Where it is the only directive, mermaid.js moves the settings under the key of
@@ -14499,9 +14502,13 @@ matches is not read, so the sections that print a run as one space do not apply
 to it
 ([Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same),
 [Mindmap texts that are drawn the same](#mindmap-texts-that-are-drawn-the-same)).
-The versions that count draw a block differently for the two texts under
-`[class*="c d"]` (see
+Where the frontmatter cannot be read here (a key `[x]`), a selector may stand in
+it, so the class texts are kept as where one stands. The versions that count
+draw a block differently for the two texts under `[class*="c d"]` (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
+
+[fixture:
+block/shapes/class-names-with-spaces-kept-under-frontmatter-not-read-here]
 
 These texts reach the attribute, in these versions (the attribute that each
 version wrote was read from the SVG):
@@ -15015,8 +15022,11 @@ of the drawing that the color can go into (see below). In a Venn `style`, these
 are the colors of `stroke` and `fill` where the selector compares the `stroke`
 attribute. The same rule applies when a value loses its quotes. Without such a
 selector, `style A fill: "#ABC"` is printed `style A fill: #abc` on the first
-pass.
+pass. Where the frontmatter cannot be read here (a key `[x]`), a selector may
+stand in it, so the colors are kept as where one stands.
 
+[fixture: sequence/colors/rect-color-kept-under-frontmatter-not-read-here]
+[fixture: flowchart/colors/colors-kept-under-frontmatter-not-read-here]
 [fixture: venn/colors/hex-colors-kept-where-css-reads-stroke] [fixture:
 venn/colors/quoted-color-in-lower-case]
 

@@ -178,23 +178,34 @@ function filtered(mapping: Mapping): Mapping {
 }
 
 /**
- * Merges the entries of the mapping into the target, as the merge of
- * mermaid.js does: a mapping into a mapping entry by entry, and any other
- * value replaces the entry that is there.
+ * Merges the entries of the mapping into the target, as mermaid.js merges the
+ * init directives over the frontmatter: each value as `merged` says.
  */
 function mergeInto(target: Record<string, unknown>, source: unknown): void {
   if (!isMapping(source)) return
   for (const [key, value] of Object.entries(source)) {
-    if (isUnsafeKey(key)) continue
-    if (isMapping(value)) {
-      const entry: Record<string, unknown> = {}
-      mergeInto(entry, target[key])
-      mergeInto(entry, value)
-      target[key] = entry
-    } else {
-      target[key] = value
-    }
+    if (!isUnsafeKey(key)) target[key] = merged(target[key], value)
   }
+}
+
+/**
+ * The value that stands where `value` is merged over `current`: a mapping is
+ * merged into a mapping entry by entry, a list into a list item by item at the
+ * same place, and any other value replaces the one that is there.
+ */
+function merged(current: unknown, value: unknown): unknown {
+  if (Array.isArray(value)) {
+    const list: unknown[] = Array.isArray(current) ? [...current] : []
+    for (const [index, item] of value.entries()) {
+      list[index] = merged(list[index], item)
+    }
+    return list
+  }
+  if (!isMapping(value)) return value
+  const mapping: Record<string, unknown> = {}
+  mergeInto(mapping, current)
+  mergeInto(mapping, value)
+  return mapping
 }
 
 /** The value of the own entry of the mapping, or undefined where it has none. */
@@ -292,8 +303,7 @@ function withoutKey(mapping: Mapping, key: string): Mapping {
 
 /**
  * The configuration that the diagram writes: the frontmatter, then what the init
- * directives give together over it, a mapping merged key by key and any other
- * value replacing the one that is there.
+ * directives give together over it (see `merged`).
  */
 function readConfiguration(source: Source): Mapping {
   const configuration: Record<string, unknown> = {}
@@ -488,7 +498,7 @@ function writesList(config: unknown, key: string): boolean {
  * cannot be loaded here, where some versions of mermaid.js load a key such as
  * `[flowchart]`.
  */
-function mayMisreadSettings(source: Source): boolean {
+export function mayMisreadSettings(source: Source): boolean {
   try {
     loadFrontmatter(source)
     return false
