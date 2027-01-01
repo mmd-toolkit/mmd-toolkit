@@ -1601,8 +1601,12 @@ function endsGraphLine(
       return false
     }
   }
+  // Not `isLastOnItsLine`, which reads the whole of a token that goes on past
+  // the line, as the text of an `accDescr` block does: what stands on the line
+  // was read here.
   return (
-    isLastOnItsLine(source, last, end) && !followsKeptSeparator(source, offset)
+    !statementContinuesAfter(source, last) &&
+    !followsKeptSeparator(source, offset)
   )
 }
 
@@ -5760,6 +5764,32 @@ export function changesIgnoredSemicolonsAsOneLine(
   return (
     ignored.length !== before.length ||
     ignored.some((other) => !source.ignoredSemicolons.has(other))
+  )
+}
+
+/**
+ * Whether the statements before the statement that starts at `start` can leave
+ * its line: nothing keeps the line together (see `keepsLineTogether`), and the
+ * line rule ignores the same `;` from `start` to the end of the line without
+ * them as with them.
+ */
+export function partsFromStatementsBefore(
+  source: Source,
+  start: number,
+): boolean {
+  const end = lineEndOf(source, start)
+  const ignored = [...source.ignoredSemicolons].filter(
+    (offset) => start <= offset && offset < end,
+  )
+  if (
+    ignored.length === 0 ||
+    keepsLineTogether(source, lineStartOf(source, start))
+  )
+    return false
+  const alone = ignoredSemicolonsIn(readSegments(source, start, end))
+  return (
+    alone.length === ignored.length &&
+    ignored.every((offset) => alone.includes(offset))
   )
 }
 

@@ -1199,8 +1199,22 @@ as part of an HTML attribute (see
     that the rule ignores on the line of its `{`, and one whose `}` is followed
     on its line, before any statement that goes to a line of its own, by such a
     `;` that stays there or that comes after another `;` before the `}` (see
-    [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-));
+    [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). Where the
+    statements before the keyword can leave its line, they do not count: no `;`
+    keeps that line together, and the rule ignores the same `;` from the keyword
+    on without them;
 
+    [fixture: flowchart/statements-one-per-line/description-block-after-a-node]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-of-its-own-before-keyword]
+    [fixture:
+    sequence/multi-line-values/accdescr-block-braces-kept-semicolon-ignored-only-after-a-statement]
+    [fixture:
+    agentflow/multiline-statements-and-values/accdescr-block-split-after-a-statement]
+    [fixture:
+    sequence/multi-line-values/accdescr-block-braces-kept-semicolon-inside-the-description]
+    [fixture:
+    quadrant/multi-line-values/accdescr-block-braces-kept-blank-after-semicolon-in-the-description]
     [fixture:
     flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-before-keyword]
     [fixture:
