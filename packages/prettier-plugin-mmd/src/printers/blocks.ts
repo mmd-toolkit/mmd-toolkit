@@ -1,6 +1,6 @@
 import type { Doc, ParserOptions } from "prettier"
 import { findTouchingCommentSpaces } from "./kept-comment-space.ts"
-import { builders, printer, utils } from "prettier/doc"
+import { builders, utils } from "prettier/doc"
 import type { Node, Range } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
 import type { Gap, ItemLine, ItemRun } from "./gap.ts"
@@ -90,12 +90,10 @@ import {
 } from "./source.ts"
 import { trimBlanksEnd } from "./padded-text.ts"
 import { writtenWithRespellings } from "./spelling.ts"
-import { keepsRemovedLine } from "./settings.ts"
 import { findTimelineHeaderLineStatements } from "./timeline-header-line.ts"
 import { isTextLine } from "./text-runs.ts"
 
 const { indent } = builders
-const { printDocToString } = printer
 const { replaceEndOfLine } = utils
 
 /**
@@ -2867,44 +2865,26 @@ export function printDiagramBlock(
   bodyDepth: 0 | 1 = 1,
 ): Doc {
   const indentation = indentationOf(options, bodyDepth)
-  const { openBlockFrom } = block
-
-  /** The header and the given lines under it. */
-  function printWith(lines: readonly Line[]): Doc {
-    const placed =
-      openBlockFrom === undefined
-        ? lines
-        : lines.map((line, index) =>
-            index < openBlockFrom || line.writtenIndentation !== undefined
-              ? line
-              : { ...line, extraIndentation: indentationOf(options, 1) },
-          )
-    const endLine = placed.at(-1) ?? header
-    const endOfText =
-      block.writtenEnd ??
-      (findOpenString(source) !== null ? "" : breakAfter(endLine, ""))
-    if (placed.length === 0) return [header.doc, endOfText]
-    const headerBreak = block.continuesOpeningLine
-      ? ""
-      : lineBreakBetween(header, placed[0], indentation)
-    const body = [headerBreak, joinLines(placed, indentation)]
-    return [header.doc, bodyDepth === 0 ? body : indent(body), endOfText]
-  }
-
   const lines = linesWithEndLeading(block)
-  const printed = printWith(lines)
-  // Without a line after it, mermaid.js would read a line that holds `%%}%%`.
-  const semicolonLine: Line = {
-    doc: ";",
-    blankBefore: false,
-    endsWithWhitespace: false,
-  }
-  return keepsRemovedLine(
-    source,
-    () => printDocToString(printed, options).formatted,
-  )
-    ? printWith([...lines, semicolonLine])
-    : printed
+  const { openBlockFrom } = block
+  const placed =
+    openBlockFrom === undefined
+      ? lines
+      : lines.map((line, index) =>
+          index < openBlockFrom || line.writtenIndentation !== undefined
+            ? line
+            : { ...line, extraIndentation: indentationOf(options, 1) },
+        )
+  const last = placed.at(-1) ?? header
+  const endOfText =
+    block.writtenEnd ??
+    (findOpenString(source) !== null ? "" : breakAfter(last, ""))
+  if (placed.length === 0) return [header.doc, endOfText]
+  const headerBreak = block.continuesOpeningLine
+    ? ""
+    : lineBreakBetween(header, placed[0], indentation)
+  const body = [headerBreak, joinLines(placed, indentation)]
+  return [header.doc, bodyDepth === 0 ? body : indent(body), endOfText]
 }
 
 /** The lines of a block, with the items before what closes it as a line. */

@@ -7,6 +7,7 @@ import { breakGroups } from "./printers/directive-interior.ts"
 import { formatFrontmatterYaml } from "./printers/frontmatter-yaml.ts"
 import { isPathOfType } from "./printers/paths.ts"
 import { printRoot } from "./printers/root.ts"
+import { mayChangeDirectivesRead } from "./printers/settings.ts"
 import { formattingExceedsSizeLimit } from "./printers/default-size.ts"
 import {
   keepsQuoteReading,
@@ -94,6 +95,8 @@ export const mermaidPrinter: Printer<MermaidAst> = {
     const document = documentOf(path)
     if (isPathOfType(path, "FormattedDocument")) {
       const { source } = document
+      if (mayChangeDirectivesRead(source))
+        return utils.replaceEndOfLine(options.originalText)
       const { quoteMarks } = source
 
       /** The text of `layout` with the options of this document. */
