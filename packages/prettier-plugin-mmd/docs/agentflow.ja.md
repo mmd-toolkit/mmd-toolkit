@@ -1658,13 +1658,15 @@ flowchart は同じ隙間に空白を 1 つ印字します。
 になります。
 数える版はすべて、同じ図を描きます。
 これは [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)に従います。
-`linkStyle` のそういう `fill` や `stroke:` の前では、空白を足しません。
+`linkStyle` のそういう `fill` や `stroke:` の前では、
+この語をディレクティブが分けるときも、空白を足しません。
 `linkStyle 0 %%{init: {}}%%fill :red` は `linkStyle 0 %%{init: {}}%%fill: red`
 と印字します。
 
 [fixture: single-space-gaps/style-directive-gap]
 [fixture: single-space-gaps/style-directive-before-the-styles-spaced]
 [fixture: single-space-gaps/link-style-directive-before-the-styles-spaced]
+[fixture: single-space-gaps/link-style-directive-before-a-divided-word]
 
 空のスタイルリスト項目、classDef のエスケープしたコンマ、
 スタイルの順序と反復は、書かれたまま残します。

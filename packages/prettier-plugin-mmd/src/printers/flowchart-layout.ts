@@ -59,7 +59,9 @@ import {
   findCallTriviaStretches,
   type CallArguments,
   normalizeStyleList,
+  readsSpaceBefore,
 } from "./statement-rules.ts"
+import { settingsMaySetHandDrawn } from "./settings.ts"
 import { findTextEnd, semicolonTailEdits } from "./text-runs.ts"
 
 /**
@@ -400,11 +402,9 @@ function addLineValueRules(
     case "FlowchartLinkStyleStatement":
     case "FlowchartDefaultLinkStyleStatement": {
       const first = statement.styles[0]
-      if (
-        first !== null &&
-        first !== undefined &&
-        !keepsDirectiveGap(source, statement, first.range[0])
-      )
+      const gap = findKeptFirstStyleGap(source, statement)
+      if (gap?.isRun === true) rules.set(gap.start, "none")
+      else if (first !== null && first !== undefined && gap === null)
         rules.set(first.range[0], "space")
       break
     }
@@ -414,24 +414,30 @@ function addLineValueRules(
 }
 
 /**
- * Whether the gap before the first style of a `linkStyle` with link numbers,
- * which starts at `style`, stays as written: it holds a directive, the style
- * starts with `fill`, and mermaid.js reads no more than one whitespace
- * character in it, so that a space added on the other side of the directive or
- * between two directives would be read before the style (docs/flowchart.md,
+ * The gap before the first style of a `linkStyle`, where it stays as written,
+ * and null where it does not. It stays where mermaid.js draws another figure
+ * with a second whitespace character before that style (`readsSpaceBefore`: a
+ * `fill` with link numbers, a `stroke:`): where the gap holds a directive,
+ * beside which a space would be added, and mermaid.js reads one whitespace
+ * character or none in it, and where it holds none and mermaid.js reads two or
+ * more, which one space would replace. A space or a run before `stroke:`
+ * changes the drawing only with the `handDrawn` look (docs/flowchart.md,
  * Whitespace between tokens).
  */
-export function keepsDirectiveGap(
+export function findKeptFirstStyleGap(
   source: Source,
   statement: Node,
-  style: number,
-): boolean {
-  if (statement.type !== "FlowchartLinkStyleStatement") return false
+): { readonly start: number; readonly isRun: boolean } | null {
+  if (
+    statement.type !== "FlowchartLinkStyleStatement" &&
+    statement.type !== "FlowchartDefaultLinkStyleStatement"
+  ) {
+    return null
+  }
+  const style = statement.styles[0]?.range[0]
+  if (style === undefined) return null
   let text = style
   while (isSpaceOrTab(source.text[text])) text++
-  if (!textRead(source, text, statement.range[1]).startsWith("fill")) {
-    return false
-  }
   const previous = findTokensBetween(
     source,
     statement.range[0],
@@ -442,11 +448,17 @@ export function keepsDirectiveGap(
       type !== "IgnoredSemicolon" &&
       value.trim() !== "",
   )
-  return (
-    previous !== undefined &&
-    findTriviaBetween(source, previous.range[1], text).length > 0 &&
-    textRead(source, previous.range[1], text).length < 2
-  )
+  if (previous === undefined) return null
+  const start = previous.range[1]
+  const isRun = textRead(source, start, text).length > 1
+  const readsSpace = readsSpaceBefore(source, text, {
+    keepsSpaceBeforeFill: statement.type === "FlowchartLinkStyleStatement",
+    isLinkStyle: settingsMaySetHandDrawn(source),
+  })
+  const holdsTrivia = findTriviaBetween(source, start, text).length > 0
+  // A space on each side of a directive is read as a run is, so a run with a
+  // directive needs no form of its own.
+  return readsSpace && isRun !== holdsTrivia ? { start, isRun } : null
 }
 
 /**
@@ -498,7 +510,11 @@ function findKeptStretches(
     case "FlowchartClassDefStatement":
     case "FlowchartLinkStyleStatement":
     case "FlowchartDefaultLinkStyleStatement": {
-      return [{ start: findStylesStart(source, statement), end }]
+      const styles = findStylesStart(source, statement)
+      // A run that stays is printed as a part of what is kept.
+      const gap = findKeptFirstStyleGap(source, statement)
+      const start = gap?.isRun === true ? gap.start : styles
+      return [{ start, end }]
     }
     case "FlowchartClickCallbackStatement":
       return findCallStretches(

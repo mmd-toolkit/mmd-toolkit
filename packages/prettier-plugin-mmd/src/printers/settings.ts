@@ -451,6 +451,17 @@ export function settingsDisableHtmlLabels(source: Source): boolean {
 }
 
 /**
+ * Whether the settings can set the look `handDrawn`, under which mermaid.js
+ * reads the styles of a link for the colour of its arrowheads: they set it, or
+ * settings may be missed (see `mayMisreadSettings`).
+ */
+export function settingsMaySetHandDrawn(source: Source): boolean {
+  return (
+    mayMisreadSettings(source) || findConfiguration(source).look === "handDrawn"
+  )
+}
+
+/**
  * Whether an init directive leaves a `config` for mermaid.js to move under the
  * name of the diagram type: only a directive that stands alone does (see
  * `readDirectiveSettings`).
@@ -471,11 +482,13 @@ function writesList(config: unknown, key: string): boolean {
 /**
  * Whether mermaid.js can read settings that are not read here: the frontmatter
  * cannot be loaded here, where some versions of mermaid.js load a key such as
- * `[flowchart]`, or a line holds `%%}%%`, which mermaid.js removes with the
- * rest of the line before it reads the arguments of the directives.
+ * `[flowchart]`, or the text holds `%%}%%`, which mermaid.js removes with the
+ * rest of its line, where text follows that line, before it reads the arguments
+ * of the directives. Whether text follows is not looked at: the printer can
+ * drop it, such as a `;`, and a second formatting would then answer otherwise.
  */
 function mayMisreadSettings(source: Source): boolean {
-  if (findRemovedRanges(source.text).length > 0) return true
+  if (source.text.includes("%%}%%")) return true
   try {
     loadFrontmatter(source)
     return false
