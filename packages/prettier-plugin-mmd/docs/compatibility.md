@@ -20747,10 +20747,10 @@ A `;` after a `#` comment stays (see [Comments](./sequence.md#comments)):
 `title style:#x;` of a sequence diagram or a user journey, and
 `accDescr {a} # style:#;` and `accDescr {style:#x} # c;` of a sequence diagram,
 are printed with it. The same holds after the `}` of a block in a user journey,
-a state diagram, a requirement diagram, a timeline, a treeView diagram, and a
-PEG grammar of a railroad diagram. It holds whether the line rule finds its
-`style` in the statement or only in the comment, and where whitespace, a
-directive, a comment line, or an empty line follows the `;`.
+a state diagram, a requirement diagram, a timeline, and a PEG grammar of a
+railroad diagram. It holds whether the line rule finds its `style` in the
+statement or only in the comment, and where whitespace, a directive, a comment
+line, or an empty line follows the `;`.
 
 [fixture: sequence/comments/title-ignored-semicolon-after-hash-kept] [fixture:
 journey/titles-and-sections/title-ignored-semicolon-after-hash-blanks] [fixture:
@@ -20768,9 +20768,8 @@ journey/accessibility-statements/block-hash-comment-semicolon-kept] [fixture:
 state/comments/block-hash-comment-semicolon-kept] [fixture:
 requirement/comments/block-hash-comment-semicolon-kept] [fixture:
 timeline/comments/block-hash-comment-semicolon-kept] [fixture:
-railroad/comments/peg-block-hash-comment-semicolon-kept] [fixture:
-treeview/comments/block-hash-comment-semicolon-kept] [test: sequence keeps the
-semicolon of a hash comment after a block before U+2028]
+railroad/comments/peg-block-hash-comment-semicolon-kept] [test: sequence keeps
+the semicolon of a hash comment after a block before U+2028]
 
 Where the `;` is left out, directives after it do not change that, and the line
 is printed as it is without the `;`: a pie `title style:#x;%%{x}%%` is printed

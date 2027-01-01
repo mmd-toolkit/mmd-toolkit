@@ -20912,7 +20912,7 @@ flowchart/statements-one-per-line/style-before-accessibility-title-split-semicol
 sequence 図と user journey の `title style:#x;`、
 sequence 図の `accDescr {a} # style:#;` と `accDescr {style:#x} # c;` は、
 `;` を付けて印字します。
-user journey、state 図、requirement 図、timeline、treeView 図、
+user journey、state 図、requirement 図、timeline、
 railroad 図の PEG 文法のブロックの `}` の後ろでも同じです。
 行の規則が `style` を文の中で見つけるか、
 コメントの中だけで見つけるかは問いません。
@@ -20934,9 +20934,8 @@ journey/accessibility-statements/block-hash-comment-semicolon-kept] [fixture:
 state/comments/block-hash-comment-semicolon-kept] [fixture:
 requirement/comments/block-hash-comment-semicolon-kept] [fixture:
 timeline/comments/block-hash-comment-semicolon-kept] [fixture:
-railroad/comments/peg-block-hash-comment-semicolon-kept] [fixture:
-treeview/comments/block-hash-comment-semicolon-kept] [test: sequence keeps the
-semicolon of a hash comment after a block before U+2028]
+railroad/comments/peg-block-hash-comment-semicolon-kept] [test: sequence keeps
+the semicolon of a hash comment after a block before U+2028]
 
 `;` を除くときは、後ろにディレクティブがあっても変わらず、
 `;` のない行と同じに印字します。
