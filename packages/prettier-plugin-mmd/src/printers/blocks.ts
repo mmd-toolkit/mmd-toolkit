@@ -2868,6 +2868,8 @@ export function printDiagramBlock(
 ): Doc {
   const indentation = indentationOf(options, bodyDepth)
   const { openBlockFrom } = block
+
+  /** The header and the given lines under it. */
   function printWith(lines: readonly Line[]): Doc {
     const placed =
       openBlockFrom === undefined
@@ -2888,6 +2890,7 @@ export function printDiagramBlock(
     const body = [headerBreak, joinLines(placed, indentation)]
     return [header.doc, bodyDepth === 0 ? body : indent(body), endOfText]
   }
+
   const lines = linesWithEndLeading(block)
   const printed = printWith(lines)
   // Without a line after it, mermaid.js would read a line that holds `%%}%%`.
