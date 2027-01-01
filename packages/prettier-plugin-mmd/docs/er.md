@@ -4328,11 +4328,12 @@ not an entity, and it is printed `b` like the other digits of a color (see
 [corpus fixture: er/lex-classdef-ignored-semicolon-then-text] [corpus fixture:
 er/tokens-closed-directive-end-of-classdef-line]
 
-A `;` beside an ignored one after the last style goes with it, unless it ends an
-entity, or a comment follows that it keeps out of the style. The first `;` of
-`classDef c fill:#f00;;` and of `style A fill:#f00;;` ends the entity `#f00;`,
-so they are printed `classDef c fill: #f00;` and `style A fill: #f00;`, which
-draw another figure than the forms without the `;` (see
+A `;` that the line rule ignores after the last style and the `;` beside it are
+left out together, or all of them stay (see
+[Whitespace at the end of a style](./compatibility.md#whitespace-at-the-end-of-a-style)).
+The first `;` of `classDef c fill:#f00;;` and of `style A fill:#f00;;` ends the
+entity `#f00;`, so these are printed as written too: the forms without the `;`
+draw another figure (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]

@@ -1309,8 +1309,8 @@ flowchart の [スタイルの行末の空白](./flowchart.ja.md#スタイルの
 [test: U+2003 between a color and the semicolon that the line rule keeps in a class definition of one line, the color stays as written]
 [fixture: styles/style-directive-before-the-styles]
 [fixture: styles/class-definition-directive-style-spaced]
-[fixture: styles/class-definition-directive-style-two-semicolons-spaced]
-[fixture: styles/style-statement-directive-style-two-semicolons-spaced]
+[fixture: styles/class-definition-directive-style-two-semicolons-kept]
+[fixture: styles/style-statement-directive-style-two-semicolons-kept]
 
 `class` 文のクラス名は語として読み、
 中の空白とタブの連なりは空白 1 つにして印字します。
@@ -1788,28 +1788,23 @@ mermaid.js は、その `;` のない行を読むからです。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
-`classDef` では、最後のスタイルの後で、
-無視される `;` の隣にある `;` を一緒に消します。
-ただし、実体参照を終えるものと、
-後に続くコメントをスタイルの外に保つものは残します。
+最後のスタイルの後の、行の規則が無視する `;` とその隣の `;` は、一緒に消すか、
+すべて残します（詳しくは
+[スタイルの末尾の空白](./compatibility.ja.md#スタイルの末尾の空白)を参照）。
+`classDef` では、
+`classDef c stroke:#333,fill:red;;` を `classDef c stroke: #333, fill: red`
+と印字します。
 `style` は、行の規則が無視しない `;` を残します。
 図のスタイルの一部だからです。
-`classDef c stroke:#333,fill:red;;` は `classDef c stroke: #333, fill: red`
-と印字し、
-`style A stroke:#333,fill:red;;` は `style A stroke: #333, fill: red;`
-と印字します。
+そのため、`style A stroke:#333,fill:red;;` は書かれたとおりに印字します。
 `classDef c fill:#f00;;` と `style A fill:#f00;;` の最初の `;` は実体参照
-`#f00;` を終えるので、
-`classDef c fill: #f00;` と `style A fill: #f00;` と印字します。
-この `;` を消した形とは違う図になるからです（詳しくは
+`#f00;` を終えるので、これらも書かれたとおりに印字します。
+`;` を消した形とは違う図になるからです（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
-何行かにわたる文では、スタイルを書かれたとおりに印字するので、
-残る `;` が 1 つでもあれば、すべての `;` を残します。
-1 つだけ消すと、次は残った `;` を行の規則が無視するからです（`style`、
-コメント行、`A x:a,mystyle:red,stroke:#333;;`）。
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
+[fixture: semicolons-at-the-end-of-a-style-statement/selector-colon-semicolons-kept]
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-after-a-comment-line-kept]
 [fixture: semicolons-at-the-end-of-a-style-statement/semicolon-of-a-value-kept]
 

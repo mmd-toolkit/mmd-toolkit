@@ -390,52 +390,36 @@ export function styleUnitsCanCompact(
       endsWithDroppedSemicolon(source, [start, end], styles)
     )
   return (
-    styleTextsCanCompact(
-      source,
-      styles,
-      formatsBesideDirectiveOrSemicolon
-        ? [styles.at(0)?.range[0] ?? start, styles.at(-1)?.range[1] ?? end]
-        : [start, end],
-      // The `;` that go with the line, and the whitespace beside them, are
-      // dropped, so they keep nothing as written.
-      (range) => findEndBeforeDroppedStyleSemicolons(source, range),
-      readsSeparatorsOf,
-    ) &&
-    !(
-      keptSemicolonCounts &&
-      (ownLines ?? findLinesWithOwnSemicolons(source)).has(
-        lineStartOf(source, start),
-      )
-    )
-  )
-}
-
-/**
- * The part of `styleUnitsCanCompact` that the `;` of the lines do not decide: a
- * line break, or a U+2028 or U+2029 that `readsSeparatorsOf` does not accept,
- * in the text of a style up to `endOfText`, a comment from `from` to `to`,
- * and a directive there between a `,` and its `:` keep the styles as written.
- * The side that drops a `;` of the line asks it too, to know whether the `:`
- * of the styles are spaced (`spacesEveryColon`).
- */
-export function styleTextsCanCompact(
-  source: Source,
-  styles: readonly Node[],
-  [from, to]: Range,
-  endOfText: (style: Range) => number,
-  readsSeparatorsOf?: (source: Source, style: Range) => boolean,
-): boolean {
-  return (
     styles.every((style) => {
       // A line break or a separator inside a directive is none of the style.
-      const text = textRead(source, style.range[0], endOfText(style.range))
+      // The `;` that go with the line, and the whitespace beside them, are
+      // dropped, so they keep nothing as written.
+      const text = textRead(
+        source,
+        style.range[0],
+        findEndBeforeDroppedStyleSemicolons(source, style.range),
+      )
       return (
         !text.includes("\n") &&
         ((!text.includes("\u2028") && !text.includes("\u2029")) ||
           readsSeparatorsOf?.(source, style.range) === true)
       )
     }) &&
-    findTriviaBetween(source, from, to).every(
+    !(
+      keptSemicolonCounts &&
+      (ownLines ?? findLinesWithOwnSemicolons(source)).has(
+        lineStartOf(source, start),
+      )
+    ) &&
+    findTriviaBetween(
+      source,
+      formatsBesideDirectiveOrSemicolon
+        ? (styles.at(0)?.range[0] ?? start)
+        : start,
+      formatsBesideDirectiveOrSemicolon
+        ? (styles.at(-1)?.range[1] ?? end)
+        : end,
+    ).every(
       (trivia) =>
         trivia.type === "Directive" &&
         !standsBetweenCommaAndColon(source, trivia.range),

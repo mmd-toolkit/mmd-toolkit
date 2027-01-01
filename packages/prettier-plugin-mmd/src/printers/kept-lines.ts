@@ -151,9 +151,7 @@ import {
   endsWithEscape,
   endsWithHexEscape,
   styleListEdits,
-  styleTextsCanCompact,
 } from "./statement-rules.ts"
-import { endOfStyleRegion } from "./style-text.ts"
 import { collapseRuns, isTextLine } from "./text-runs.ts"
 import { findUsecaseKeptLines } from "./usecase-kept-lines.ts"
 import { findVennKeptLines } from "./venn-kept-lines.ts"
@@ -2797,10 +2795,10 @@ function findStyleLineSemicolons(source: Source): ReadonlySet<number> {
           ignoredSemicolons.has(at) ||
           (!keepsOthers && !endsEntityName(source, at)),
       )
-      if (
-        dropped.length === semicolons.length ||
-        spacesEveryColon(source, start, end, styles)
-      )
+      // A `;` that stays beside one that goes decides which the rule ignores
+      // in the printed line, which depends on how the styles are printed, and
+      // that depends on which `;` go: so they go only together.
+      if (dropped.length === semicolons.length)
         for (const semicolon of dropped) found.add(semicolon)
     }
   }
@@ -2906,7 +2904,7 @@ function endsLineInWhitespaceWithout(
 /**
  * The lines as written that hold a statement from `start` to `end`, whose `;`
  * and characters decide whether its styles are printed (see
- * `styleUnitsCanCompact` and `spacesEveryColon`).
+ * `styleUnitsCanCompact`).
  */
 export function findStatementLines(
   source: Source,
@@ -2929,68 +2927,6 @@ function findEndBeforeSemicolons(source: Source, [start, end]: Range): number {
   )
     textEnd--
   return textEnd
-}
-
-/**
- * Whether the printer puts a space after every `:` from `start` to `end`, where
- * a `;` of the line stays: it prints the styles, which a comment in one of them
- * keeps it from (`styleTextsCanCompact`), and so does a line break in the
- * statement or a U+2028 or a U+2029 anywhere on its line as written, beside a
- * `;` that stays also where a state or a block diagram otherwise takes it away;
- * and each `:` is the one that ends the name of its style (see
- * `findStyleColon`), with no directive beside it.
- */
-function spacesEveryColon(
-  source: Source,
-  start: number,
-  end: number,
-  styles: readonly Node[],
-): boolean {
-  const { text } = source
-  // Whether the printer keeps a line break of the statement, and what it asks
-  // `mayIgnoreKeptSemicolon` of these lines, depends on which `;` go, which
-  // this side is asked for: so it takes every line break, and any such
-  // character there, one of a directive or of another statement included.
-  const lines = text.slice(...findStatementLines(source, start, end))
-  if (
-    lines.includes("\n") ||
-    includesLineSeparator(lines) ||
-    !styleTextsCanCompact(
-      source,
-      styles,
-      [styles.at(0)?.range[0] ?? start, styles.at(-1)?.range[1] ?? end],
-      (range) => findEndBeforeSemicolons(source, range),
-    )
-  )
-    return false
-  const spaced = new Set<number>()
-  // The styles are walked as one text: a `,` separates two of them, but a
-  // string or a comment can span it.
-  let isNamed = false
-  for (let at = styles[0]?.range[0] ?? end; at < end;) {
-    const read = skipRemoved(source, at)
-    if (read > at) {
-      at = read
-      continue
-    }
-    if (text[at] === ",") isNamed = false
-    else if (text[at] === ":" && !isNamed) {
-      spaced.add(at)
-      isNamed = true
-    }
-    at = endOfStyleRegion(source, at, end) ?? at + 1
-  }
-  for (const { range } of findTriviaBetween(source, start, end)) {
-    let before = range[0]
-    while (isWhitespace(text.charAt(before - 1))) before--
-    spaced.delete(before - 1)
-    spaced.delete(skipBlanks(source, range[1], end, isWhitespace))
-  }
-  for (let at = start; at < end; at++) {
-    at = skipRemoved(source, at)
-    if (at < end && text[at] === ":" && !spaced.has(at)) return false
-  }
-  return true
 }
 
 /** The styles of a statement that `holdsStyles` accepts, without empty ones. */
@@ -4307,7 +4243,10 @@ export function findStyleEndTail(
       printed += text.slice(at, item.range[1])
       at = item.range[1] - 1
       endsInRun = false
-    } else if (!ignoredSemicolons.has(at)) {
+    } else if (
+      !ignoredSemicolons.has(at) ||
+      staysInStyleEnd(source, statement, at)
+    ) {
       // A space or a tab after a backslash is a character of the value.
       // So is the whitespace that ends an escape of hexadecimal digits.
       const before = text.slice(statement.range[0], at)
@@ -4321,6 +4260,25 @@ export function findStyleEndTail(
     }
   }
   return { start, end, text: printed }
+}
+
+/**
+ * Whether a `;` that the line rule ignores stays in the end of a statement:
+ * another `;` stands before it on the line and it does not go with the style
+ * line, so the rule would ignore that one without it. A flowchart and an
+ * agentflow diagram read those `;` as separators of statements.
+ */
+function staysInStyleEnd(
+  source: Source,
+  { type, range }: Pick<Node, "type" | "range">,
+  offset: number,
+): boolean {
+  return (
+    !type.startsWith("Flowchart") &&
+    !type.startsWith("Agentflow") &&
+    !isDroppedWithStyleLine(source, offset) &&
+    source.text.slice(lineStartOf(source, range[0]), offset).includes(";")
+  )
 }
 
 /** What `findStyleEndTail` finds. */

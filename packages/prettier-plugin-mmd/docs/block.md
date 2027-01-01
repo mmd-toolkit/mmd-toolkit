@@ -1201,8 +1201,8 @@ U+2003 between a color and the semicolon that the line rule keeps in a class
 definition of one line, the color stays as written] [fixture:
 styles/style-directive-before-the-styles] [fixture:
 styles/class-definition-directive-style-spaced] [fixture:
-styles/class-definition-directive-style-two-semicolons-spaced] [fixture:
-styles/style-statement-directive-style-two-semicolons-spaced]
+styles/class-definition-directive-style-two-semicolons-kept] [fixture:
+styles/style-statement-directive-style-two-semicolons-kept]
 
 The class name of a `class` statement is read as words: a run of spaces and tabs
 inside it is printed as one space, so `class A c   d` is printed `class A c d`,
@@ -1616,21 +1616,21 @@ says: `fill:#f00;%%{x}%%` is printed `fill: #f00 %%{x}%%`.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/trailing-items-kept]
 
-In a `classDef`, a `;` beside an ignored one after the last style goes with it,
-unless it ends an entity, or a comment follows that it keeps out of the style. A
-`style` keeps a `;` that the rule does not ignore, since it is part of the style
-of the figure: `classDef c stroke:#333,fill:red;;` is printed
-`classDef c stroke: #333, fill: red`, and `style A stroke:#333,fill:red;;` is
-printed `style A stroke: #333, fill: red;`. The first `;` of
+A `;` that the line rule ignores after the last style and the `;` beside it are
+left out together, or all of them stay (see
+[Whitespace at the end of a style](./compatibility.md#whitespace-at-the-end-of-a-style)).
+In a `classDef`, `classDef c stroke:#333,fill:red;;` is printed
+`classDef c stroke: #333, fill: red`. A `style` keeps a `;` that the rule does
+not ignore, since it is part of the style of the figure, so
+`style A stroke:#333,fill:red;;` is printed as written. The first `;` of
 `classDef c fill:#f00;;` and of `style A fill:#f00;;` ends the entity `#f00;`,
-so they are printed `classDef c fill: #f00;` and `style A fill: #f00;`, which
-draw another figure than the forms without the `;` (see
+so these are printed as written too: the forms without the `;` draw another
+figure (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-A statement over several lines, whose styles are printed as written, keeps every
-`;` where one of them stays: the rule would ignore that one next, as in `style`,
-a comment line, and `A x:a,mystyle:red,stroke:#333;;`.
 
 [fixture: semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-kept]
+[fixture:
+semicolons-at-the-end-of-a-style-statement/selector-colon-semicolons-kept]
 [fixture:
 semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-after-a-comment-line-kept]
 [fixture: semicolons-at-the-end-of-a-style-statement/semicolon-of-a-value-kept]

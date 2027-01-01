@@ -1118,11 +1118,11 @@ holds for the `;` that is a unit of the statement, as in
 `classDef zz fill:red;`, and for the last `;` that the
 [line rule of mermaid.js](../../spec/docs/common.md#style-and-classdef-lines)
 ignores, as in `classDef zz color:#f00;`. The `;` right after the style that the
-line rule does not ignore goes with it, unless it ends an entity or a comment
-follows: `classDef zz a:#b ;;` is printed `classDef zz a: #b`, and
-`classDef zz color:#f00;;`, whose first `;` ends an entity, is printed
-`classDef zz color: #f00;`. Where an earlier `;` of the line stands before the
-end of the style and stays, the ignored one stays with it.
+line rule does not ignore goes with it: `classDef zz a:#b ;;` is printed
+`classDef zz a: #b`. Where it ends an entity or a comment follows, both stay:
+`classDef zz color:#f00;;`, whose first `;` ends an entity, is printed as
+written. Where an earlier `;` of the line stands before the end of the style and
+stays, the ignored one stays with it.
 
 [fixture: semicolons/class-terminator-dropped] [fixture:
 semicolons/class-terminator-hash-dropped] [fixture:

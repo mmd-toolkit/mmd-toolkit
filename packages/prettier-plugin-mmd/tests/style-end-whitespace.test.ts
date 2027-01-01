@@ -700,17 +700,17 @@ const directiveStyleEnds: readonly (readonly [string, string, string])[] = [
   [
     "state classDef entity before a directive and an ignored semicolon with a form feed",
     "stateDiagram-v2\nA --> B\nclass A k\nclassDef k fill:#F9F;%%{init: {}}%%;\f\n",
-    "stateDiagram-v2\n  A --> B\n  class A k\n  classDef k fill: #F9F; %%{init: {}}%%\n",
+    "stateDiagram-v2\n  A --> B\n  class A k\n  classDef k fill:#F9F;%%{init: {}}%%;\n",
   ],
   [
     "state classDef final entity before a directive and an ignored semicolon with a form feed",
     "stateDiagram-v2\nA --> B\nclass A k\nclassDef k fill:red,stroke:#ABC;%%{init: {}}%%;\f\n",
-    "stateDiagram-v2\n  A --> B\n  class A k\n  classDef k fill: red, stroke: #ABC; %%{init: {}}%%\n",
+    "stateDiagram-v2\n  A --> B\n  class A k\n  classDef k fill:red,stroke:#ABC;%%{init: {}}%%;\n",
   ],
   [
     "state style entity before a directive and an ignored semicolon with a form feed",
     "stateDiagram-v2\nA --> B\nstyle A fill:red,stroke:#ABC;%%{init: {}}%%;\f\n",
-    "stateDiagram-v2\n  A --> B\n  style A fill: red, stroke: #ABC; %%{init: {}}%%\n",
+    "stateDiagram-v2\n  A --> B\n  style A fill:red,stroke:#ABC;%%{init: {}}%%;\n",
   ],
 ]
 
@@ -964,5 +964,10 @@ describe("styles that stand beside separators", () => {
     expect(
       await formatMermaid(`${header}\n  A\n  style A fill:#f00;\u2028;\n`),
     ).toBe(`${header}\n  A\n  style A fill:#f00\u2028;\n`)
+  })
+  it("keeps the last `;` beside an entity before a no-break space", async () => {
+    const text =
+      "classDiagram\n  class A\n  style A fill:#f00;stroke:red;\u00a0\n"
+    expect(await formatMermaid(text)).toBe(text)
   })
 })

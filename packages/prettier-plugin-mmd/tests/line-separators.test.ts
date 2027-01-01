@@ -10909,7 +10909,7 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "block: a-color-before-a-semicolon-that-the-line-rule-ignores-stays-in-a-style-that-holds-two-semicolons",
     "block-beta\na\nstyle a fill:#F00 ,  stroke:#ABC;;\n",
-    "block-beta\n  a\n  style a fill: #f00, stroke: #ABC;\n",
+    "block-beta\n  a\n  style a fill:#f00 ,  stroke:#ABC;;\n",
   ],
   [
     "block: a-run-of-spaces-after-a-comma-in-a-classdef-that-whitespace-and-a-comment-line-break-stays",
@@ -11244,12 +11244,12 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "a color before a semicolon, a space, and a semicolon in a style statement of one line stays as written",
     "block-beta\na\nstyle a fill:#F00 ,  stroke:#ABC; ;\n",
-    "block-beta\n  a\n  style a fill: #f00, stroke: #ABC;\n",
+    "block-beta\n  a\n  style a fill:#f00 ,  stroke:#ABC; ;\n",
   ],
   [
     "a color before two semicolons in a class definition of one line stays as written",
     "block-beta\na\nclassDef c fill:#F00,stroke:#ABC;;\n",
-    "block-beta\n  a\n  classDef c fill: #f00, stroke: #ABC;\n",
+    "block-beta\n  a\n  classDef c fill:#f00,stroke:#ABC;;\n",
   ],
   [
     "a directive line after two comment lines, to the end of the text, after a style statement and a U+2028: the U+2028 is dropped",

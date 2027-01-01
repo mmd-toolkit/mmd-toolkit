@@ -4244,13 +4244,12 @@ semicolons-at-the-end-of-a-style-statement/comment-line-before-semicolon-after-a
 [corpus fixture: er/lex-classdef-ignored-semicolon-then-text]
 [corpus fixture: er/tokens-closed-directive-end-of-classdef-line]
 
-最後のスタイルの後で、無視される `;` の隣にある `;` は、一緒に消します。
-ただし、実体参照を終えるものと、
-後に続くコメントをスタイルの外に保つものは残します。
+最後のスタイルの後の、行の規則が無視する `;` とその隣の `;` は、一緒に消すか、
+すべて残します（詳しくは
+[スタイルの末尾の空白](./compatibility.ja.md#スタイルの末尾の空白)を参照）。
 `classDef c fill:#f00;;` と `style A fill:#f00;;` の最初の `;` は実体参照
-`#f00;` を終えるので、
-`classDef c fill: #f00;` と `style A fill: #f00;` と印字します。
-この `;` を消した形とは違う図になるからです（詳しくは
+`#f00;` を終えるので、これらも書かれたとおりに印字します。
+`;` を消した形とは違う図になるからです（詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照）。
 
