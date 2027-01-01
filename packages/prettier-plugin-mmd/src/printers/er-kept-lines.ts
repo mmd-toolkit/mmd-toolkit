@@ -9,7 +9,7 @@ import type {
 } from "@mmd-toolkit/ast"
 import type { BlockRules } from "./blocks.ts"
 import { findWrittenStretches } from "./blocks.ts"
-import { findNodes } from "./collections.ts"
+import { findNodes, readOnceEach } from "./collections.ts"
 import type { Respelling } from "./spelling.ts"
 import {
   classifyErStatement,
@@ -64,6 +64,7 @@ import {
   findTriviaBetween,
   isLineSeparator,
   isWhitespace,
+  readDiagramText,
   isWordCharacter,
   skipRemoved,
   textRead,
@@ -519,6 +520,69 @@ export function gapEndsTildeWord(
     findErTildeBreaks(source, from, to).length > 0 ||
     (includesLineSeparator(source.text.slice(from, to)) &&
       separatorEndsTildeWord(source, from, to))
+  )
+}
+
+/** The offset of the first character from `index` that is no whitespace. */
+function skipWhitespaces(text: string, index: number): number {
+  let position = index
+  while (position < text.length && isWhitespace(text[position])) position++
+  return position
+}
+
+/** The line feeds that `findErAccessibilityBreaks` gives, in order. */
+const findAccessibilityValueEnds = readOnceEach(
+  (source: Source, diagram: Node): readonly number[] => {
+    const directions = findNodes(
+      diagram,
+      (node) => node.type === "ErDirectionStatement",
+    )
+    const { text, offsetOf } = readDiagramText(source)
+    const lower = toAsciiLowerCase(text)
+    const ends: number[] = []
+    for (
+      let at = lower.indexOf("acc");
+      at >= 0;
+      at = lower.indexOf("acc", at + 1)
+    ) {
+      const keyword = ["acctitle", "accdescr"].find((word) =>
+        lower.startsWith(word, at),
+      )
+      if (keyword === undefined) continue
+      const colon = skipWhitespaces(text, at + keyword.length)
+      if (text[colon] !== ":") continue
+      const found = text.indexOf("\n", colon)
+      if (found < 0) continue
+      const lineFeed = offsetOf(found)
+      const next = findFirstIndex(
+        directions,
+        ({ range }) => range[1] > lineFeed,
+      )
+      if (next < directions.length && directions[next].range[0] < lineFeed)
+        ends.push(lineFeed)
+    }
+    return ends
+  },
+)
+
+/**
+ * The line breaks from `start` to `end` of an ER diagram that stay in a
+ * direction line because they end the value of an `accTitle:` or an
+ * `accDescr:`, in any case of the letters. The oldest version that counts reads
+ * no direction line, and takes such a value wherever the keyword stands, up to
+ * the end of its line, so a line joined to that one would go into the title or
+ * the description (docs/er.md, Multi-line statements).
+ */
+export function findErAccessibilityBreaks(
+  source: Source,
+  start: number,
+  end: number,
+): readonly number[] {
+  if (source.root.body.type !== "ErDiagram") return []
+  const breaks = findAccessibilityValueEnds(source, source.root.body)
+  return breaks.slice(
+    findFirstIndex(breaks, (at) => at >= start),
+    findFirstIndex(breaks, (at) => at >= end),
   )
 }
 

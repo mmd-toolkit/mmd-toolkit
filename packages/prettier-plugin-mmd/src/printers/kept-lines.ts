@@ -47,6 +47,7 @@ import {
 import {
   erStatementLines,
   isErLineKept,
+  findErAccessibilityBreaks,
   findErTildeBreaks,
   separatorEndsTildeWord,
   withoutTildeWords,
@@ -6341,6 +6342,7 @@ export function findKeptBreaks(
     dropsEmptyLinesBefore,
   )
   for (const at of findErTildeBreaks(source, start, end)) kept.add(at)
+  for (const at of findErAccessibilityBreaks(source, start, end)) kept.add(at)
   for (const at of findDirectionTextBreaks(source, start, end)) kept.add(at)
   return kept
 }

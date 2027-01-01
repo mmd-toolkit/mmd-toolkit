@@ -7338,6 +7338,11 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     "erDiagram\n  1A {\n    int x\n  }\n  \u2028B\n",
   ],
   [
+    "U+2028 before a kept line break after an accessibility keyword on an ER direction line",
+    "erDiagram\nx accTitle: a direction\u2028\nTB y\n",
+    "erDiagram\n  x accTitle: a direction\u2028\n    TB y\n",
+  ],
+  [
     "the runs on a number-name line that a comment region after U+2028 joins, in an ER diagram",
     "erDiagram\n1a   B\u2028%% c\nC\n",
     "erDiagram\n  1a   B\u2028%% c\nC\n",
