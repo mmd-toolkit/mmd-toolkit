@@ -668,7 +668,7 @@ export function layoutDescriptionBlockEndingInSemicolon(
     closed: statement.closed ?? true,
   })
   // Over several lines, and where the `;` is left out, the block is laid out as
-  // any block (see `dropLineEndSemicolons`).
+  // any block (see `dropBlockSemicolons`).
   if (
     value === null ||
     closer === null ||

@@ -1763,14 +1763,6 @@ export function findLinesWithIgnoredSemicolonNextToSemicolon(
   return lines
 }
 
-/** Whether `offset` lies in an `accDescr` block. */
-export function standsInDescriptionBlock(
-  source: Source,
-  offset: number,
-): boolean {
-  return findDescriptionBlockAt(source, offset) !== undefined
-}
-
 /**
  * Whether `offset` lies in an `accDescr` block whose braces stand on different
  * lines.
@@ -1781,7 +1773,10 @@ function standsInBlockOverLines(source: Source, offset: number): boolean {
 }
 
 /** The `accDescr` block that holds `offset`. */
-function findDescriptionBlockAt(source: Source, offset: number) {
+export function findDescriptionBlockAt(
+  source: Source,
+  offset: number,
+): Node | undefined {
   const blocks = accDescrBlocksOf(source)
   const block = blocks[findFirstIndex(blocks, ({ range }) => range[1] > offset)]
   return block !== undefined && block.range[0] <= offset ? block : undefined
@@ -1792,11 +1787,19 @@ function findDescriptionBlockAt(source: Source, offset: number) {
  * lines, a line break inside a directive being none (see `spansLines`).
  */
 export function spansBraceLines(source: Source, range: Range): boolean {
-  const brace = findTokensBetween(source, ...range).find(
+  const brace = findBlockBrace(source, range)
+  return brace !== undefined && spansLines(source, brace.range[1], range[1])
+}
+
+/** The `{` of the `accDescr` block in `range`. */
+export function findBlockBrace(
+  source: Source,
+  range: Range,
+): Token | undefined {
+  return findTokensBetween(source, ...range).find(
     (token) =>
       token.type !== "Directive" && source.text.slice(...token.range) === "{",
   )
-  return brace !== undefined && spansLines(source, brace.range[1], range[1])
 }
 
 /**
@@ -6615,6 +6618,8 @@ export function isBlankBesideJoin(
 ): boolean {
   const character = source.text[offset]
   if (isSpaceOrTab(character) || character === "\r") return true
+  // A `;` that a description block leaves out is not printed.
+  if (isLeftOutBlockSemicolon(source, offset)) return true
   if (!isInlineWhitespace(character)) return false
   if (isAfterLineFeed) {
     const { tokens } = source.root

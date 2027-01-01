@@ -14,6 +14,7 @@ import {
   trimLineEndsAfterTitleSemicolons,
   trimSemicolonsAfterEmptyStyles,
 } from "./printers/graph-kept-lines.ts"
+import { removeSemicolonsOfEmptyBlocks } from "./printers/layout.ts"
 import {
   breakRailroadCallLines,
   simplifyRailroadRules,
@@ -206,9 +207,15 @@ function withBlockIndentation(
  * read again as well while the part of a line that a block written over lines
  * moves to a line of its own is left to judge there. Each round that goes on
  * turns a block into its `:` form, so the rounds end.
+ *
+ * Before the first round, the `;` that a block without text leaves out are
+ * taken out of the text (`removeSemicolonsOfEmptyBlocks`).
  */
 function splitDescriptionLines(document: FormattedDocument): FormattedDocument {
-  let current = document
+  let current = readAgain(
+    document,
+    removeSemicolonsOfEmptyBlocks(document.source),
+  )
   for (;;) {
     const { type } = current.source.root.body
     const graph =

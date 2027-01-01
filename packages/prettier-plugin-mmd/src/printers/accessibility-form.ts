@@ -78,6 +78,7 @@ import {
 import {
   type TextEdit,
   isLeftOutBlockSemicolon,
+  readWithoutLeftOutSemicolons,
   spansLinesThatCannotJoin,
 } from "./layout.ts"
 import { printedToken } from "./spelling.ts"
@@ -1296,7 +1297,9 @@ function colonEdits(source: Source, block: DescriptionBlockParts): TextEdit[] {
   const edits: TextEdit[] = []
   let from = block.keyword.range[1]
   for (const directive of block.beforeBrace) {
-    const gap = [...source.text.slice(from, directive.range[0])]
+    // A `;` that the block leaves out is taken as absent from the gap.
+    const leftOut = leftOutSemicolonEdits(source, from, directive.range[0])
+    const gap = readWithoutLeftOutSemicolons(source, from, directive.range[0])
     if (
       gap.every(isWhitespace) &&
       ((endsAtColon && gap.includes("\n")) ||
@@ -1304,10 +1307,12 @@ function colonEdits(source: Source, block: DescriptionBlockParts): TextEdit[] {
           !gap.every((character) => isSpaceOrTab(character))))
     )
       edits.push({ range: [from, directive.range[0]], replacement: " " })
+    else appendItems(edits, leftOut)
     from = directive.range[1]
   }
   return [
     ...edits,
+    ...leftOutSemicolonEdits(source, from, block.open.range[0]),
     { range: [gapStart, textStart], replacement: ": " },
     ...leftOutSemicolonEdits(source, block.value[1], textEnd),
     { range: [textEnd, block.close.range[1]], replacement: "" },
@@ -1316,7 +1321,7 @@ function colonEdits(source: Source, block: DescriptionBlockParts): TextEdit[] {
 
 /**
  * Takes out each `;` that the block leaves out (`isLeftOutBlockSemicolon`)
- * between `start` and `end`, among the directives after the text, with the
+ * between `start` and `end`, among the directives beside the braces, with the
  * whitespace before it.
  */
 function leftOutSemicolonEdits(

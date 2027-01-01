@@ -6324,7 +6324,30 @@ accessibility blocks: flowchart a no-break space after an ignored semicolon at
 the end of a line] [test: block semicolon: the `}` that touches the `;` touches
 the text]
 
-A `;` that is left out keeps no statements on its line together.
+So is a `;` that stands before the `{`, where a directive stands between the
+keyword and the `{`: `accDescr %%{x}%%; { D }` is printed `accDescr %%{x}%%: D`.
+A `;` that is left out keeps no statements on its line together, and the block
+is laid out as without it, so one that holds no text closes as an empty block
+does.
+
+[fixture:
+sequence/statements-one-per-line/description-block-after-another-with-a-directive-and-an-ignored-semicolon-split]
+[fixture:
+er/statements-one-per-line/description-block-after-another-with-an-ignored-semicolon-between-directives-split]
+[fixture:
+flowchart/statements-one-per-line/description-block-over-lines-after-another-with-a-directive-and-an-ignored-semicolon-split]
+[fixture:
+railroad/statements-one-per-line/description-block-after-another-with-an-ignored-semicolon-before-its-opening-brace-split]
+[fixture:
+journey/statements-one-per-line/description-block-with-an-ignored-semicolon-after-a-directive-that-follows-its-opening-brace-split]
+[fixture:
+state/statements-one-per-line/description-block-of-an-ignored-semicolon-alone-after-another-split]
+[fixture:
+requirement/statements-one-per-line/description-block-of-a-directive-and-an-ignored-semicolon-after-another-split]
+[fixture:
+er/statements-one-per-line/description-block-with-an-ignored-semicolon-before-a-title-over-two-lines-split]
+[fixture:
+pie/description-blocks/block-left-out-semicolon-after-a-read-one-braces-spaced]
 
 [fixture:
 flowchart/statements-one-per-line/description-block-after-another-with-an-ignored-semicolon-split]
