@@ -2193,11 +2193,24 @@ constrains a row boundary (see [Semicolons](#semicolons)), but for the
 whitespace at the end of a line after a word argument. The same holds for two
 rows on one line with a directive that is not closed between them, since the
 directive takes the whitespace after its argument, which is the indentation of
-the second row.
+the second row. A description block that is printed as an `accDescr:` line and a
+statement after it on the same line stay on that line too, where the last
+directive between them is not closed: the formatter would break the line before
+the statement, the directive would take that line break, and the `accDescr:`
+line is read to the end of its line, so that the statement would become part of
+the description. The block keeps its braces, and where the statement is a row,
+the body is printed as written.
 
 [fixture: treemap/directives/unclosed-directive-joins-rows-kept] [fixture:
 treemap/directives/unclosed-directive-between-rows-kept] [fixture:
-treemap/directives/unclosed-directive-child-kept]
+treemap/directives/unclosed-directive-child-kept] [fixture:
+treemap/directives/unclosed-directive-after-a-description-block-kept] [fixture:
+treemap/directives/unclosed-directive-after-a-description-block-before-a-title-kept]
+[fixture: treemap/directives/unclosed-directive-after-a-block-over-lines-kept]
+[fixture:
+treemap/directives/unclosed-directive-after-a-block-with-two-lines-of-text]
+[fixture:
+treemap/directives/closed-directive-after-an-unclosed-one-after-a-block]
 
 With useTabs, the retained gaps and the supplied indentation are all printed as
 tabs: the whitespace on both sides of the directive is one indentation unit, in
@@ -2225,6 +2238,14 @@ treemap/directives/leading]
 [fixture: treemap/directives/style]
 
 [fixture: treemap/directives/selector]
+
+The spaces and tabs between a directive and a `title` or a description block
+that stays on the line of the header are printed as one space, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the space
+before the directive.
+
+[fixture: treemap/directives/before-header-line-description-block-spaced]
+[fixture: treemap/directives/before-header-line-title-spaced]
 
 Input (escaped): `"treemap\n\"Top\"\n %%{wrap}%% \"Tip\":2"`.
 
