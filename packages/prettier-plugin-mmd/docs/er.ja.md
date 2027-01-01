@@ -1581,7 +1581,7 @@ mermaid.js がディレクティブをコメント行より先に取り除くた
 書かれたまま印字するテキストの中、`~` の語の前、コメント行のそばのように、
 ほかの決まりで改行が残る所（[複数行の文](#複数行の文)）と、
 1 行にすると後の行を取り込む所、向きの行が分かれる所、
-整形ツールが書くのと違う形の語が向きの行になる所（[方向](#方向)）では残り、
+整形ツールが書くのと違う形の向きの行ができる所（[方向](#方向)）では残り、
 ほかの所では 1 行につなぎます。
 ほかの所では、この決まりは何も残さず、
 ほかの決まりで残らない文は 1 行に分けます。
@@ -2550,7 +2550,7 @@ mermaid.js は行を読む前にディレクティブを取り除くためです
 後の行に書かれた値は、`direction` の後に 1 行で印字します。
 ただし、下で述べるとおり、1 行にすると別の向きになる所、文が後の行を取り込む所、
 向きの行が分かれる所、
-整形ツールが書くのと違う形の語が向きの行になる所では改行を残します。
+整形ツールが書くのと違う形の向きの行ができる所では改行を残します。
 規則 1 から 3 はその改行に形を与えず、
 [文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 
@@ -2691,6 +2691,23 @@ ER 図はこれらの語を書かれた大文字小文字のまま印字する�
 
 [fixture: direction/value-before-a-direction-with-a-directive-inside-kept]
 [fixture: direction/value-before-a-lower-case-same-value-joined]
+
+1 行にすると値の行の別の `direction` の値の前の隙間か、
+後ろにテキストが続く値の後の隙間を、
+整形ツールが書かれたものと違う形で書く所でも改行を残します。
+そのままつなぐと、もう一度整形したときに行が変わるからです。
+空白 1 つ以外の空白がある隙間がこれで、
+空白が 2 つある `LR direction  LR` と `LR direction LR  foo` がその例です。
+U+2028 と U+2029 は空白として印字するので、これらがある所も改行を残します。
+`LR direction%%{x}%% LR` も改行を残します。
+ER 図はそのディレクティブの前に空白を印字するからです。
+`LR direction %%{x}%% LR` はつなぎます。
+
+[fixture: direction/directive-before-a-direction-with-two-spaces-kept]
+[fixture: direction/value-before-a-direction-with-text-after-two-spaces-kept]
+[fixture: direction/value-before-a-direction-with-a-directive-touching-its-keyword-kept]
+[fixture: direction/value-before-a-direction-with-a-spaced-directive-joined]
+[test: ER: U+2028 between the later `direction` and its value keeps the line break]
 
 コメントか、行の始めのディレクティブがある方向の行は改行を残し、
 構造の続きの行を 1 段深く置きます。
@@ -4716,7 +4733,7 @@ mermaid.js が複数行にわたって読む文は、改行が、
 
 `direction` と値の間の改行は、1 行にすると別の向きになる所、
 文が後の行を取り込む所、向きの行が分かれる所、
-整形ツールが書くのと違う形の語が向きの行になる所では残します。
+整形ツールが書くのと違う形の向きの行ができる所では残します。
 詳しくは [方向](#方向) にあります。
 
 [fixture: direction/value-before-one-tried-first-kept]

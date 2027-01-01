@@ -20158,17 +20158,19 @@ class, ER, requirement, or state diagram, where the rules of that diagram type
 keep it (see [class](./class.md#multi-line-statements), [ER](./er.md#direction),
 [requirement](./requirement.md#direction), and
 [state](./state.md#multi-line-statements)), as where a `;` that the line rule
-ignores stands before the directive; where a whitespace character other than a
-space and a tab stays beside the directive, as U+00A0 does between `accDescr:`
-and `%%{x}%%` with `D` on the next line; where the line also stays without the
-directive; where the joined line would make mermaid.js ignore a `;` that it
-reads now, as `["a:# b;"]` moved onto the line of `x-axis "style" %%{x}%%` (see
-[Lines that hold a `;`](#lines-that-hold-a-)); where a joined line could hold
-`direction` and a value, which mermaid.js reads as a direction line that takes
-the whole line, as `accTitle: %%{x}%%` with ` direction LR` on the next line
-(see [Lines that hold a direction text](#lines-that-hold-a-direction-text)); and
-in the places of this table, where a version that counts rejects the joined line
-or draws it differently.
+ignores stands before the directive, or where one line would make a direction
+line whose words or gaps the formatter writes otherwise; where a whitespace
+character other than a space and a tab stays beside the directive, as U+00A0
+does between `accDescr:` and `%%{x}%%` with `D` on the next line; where the line
+also stays without the directive; where the joined line would make mermaid.js
+ignore a `;` that it reads now, as `["a:# b;"]` moved onto the line of
+`x-axis "style" %%{x}%%` (see [Lines that hold a `;`](#lines-that-hold-a-));
+where a joined line could hold `direction` and a value, which mermaid.js reads
+as a direction line that takes the whole line, as `accTitle: %%{x}%%` with
+` direction LR` on the next line (see
+[Lines that hold a direction text](#lines-that-hold-a-direction-text)); and in
+the places of this table, where a version that counts rejects the joined line or
+draws it differently.
 
 [fixture: class/direction-lines/title-after-a-directive-at-line-end-kept]
 [fixture: state/multi-line-statements/directive-before-direction-line-kept]

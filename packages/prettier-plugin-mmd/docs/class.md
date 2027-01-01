@@ -2790,9 +2790,8 @@ after it for spaces, tabs, and line breaks, joining an ordinary next-line value
 onto the line of the colon. The next-line value of `direction`, a keyword before
 the value it takes, is joined onto the line of the keyword too, save where one
 line would give another direction, let the statement take a later line, split
-its direction line, or read as its direction line words that are not written as
-the formatter writes them, as said below. Rules 1 to 3 give that line break no
-form, and
+its direction line, or make a direction line that the formatter would write
+otherwise, as said below. Rules 1 to 3 give that line break no form, and
 [the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 
 [fixture: multi-line-statements/joined] [fixture:
@@ -2973,6 +2972,21 @@ for every direction statement.
 
 [fixture:
 multi-line-statements/direction-value-before-a-direction-with-a-directive-inside-kept]
+
+The line breaks also stay where the formatter would write the gap before the
+value of that `direction`, or the gap after the value where text follows it,
+otherwise than it is written, so that a second formatting would change the
+joined line. Whitespace there other than one space is such a gap, as in
+`LR direction  LR` and `LR direction LR  foo` with two spaces; a U+2028 or a
+U+2029 is printed as a space, so it keeps the line breaks too.
+`LR direction %%{x}%% LR` keeps them as well, since a class diagram prints that
+gap as ` %%{x}%%`, with no space before the value, while
+`LR direction %%{x}%%LR` is joined.
+
+[fixture:
+multi-line-statements/direction-value-before-a-direction-with-two-spaces-kept]
+[test: class: U+2028 between the later `direction` and its value keeps the line
+break]
 
 A line break next to a comment or a directive stays, except a line break after a
 directive that ends a line, where no direction line keeps it (see

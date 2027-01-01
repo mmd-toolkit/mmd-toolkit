@@ -3054,13 +3054,13 @@ A direction statement keeps the line break between `direction` and its value,
 with the usual continuation indentation, where one line would give the diagram,
 or the composite state or region that the statement stands in, another
 direction, would take in the next line, would split its direction line, or would
-read as its direction line words that are not written as the formatter writes
-them: `direction`, a line break, and `LR direction TB` is printed on two lines,
-since mermaid.js reads `direction LR direction TB` as the direction `TB`. It
-looks for `TB`, `BT`, `RL`, and `LR` in this order, in any case, each after any
-`direction` of the line. A `;` that the line rule ignores is left out. Where the
-line of the value ends with `direction`, as in `LR direction`, and the next line
-is `LR --> C`, the joined line would take `LR --> C` as text of the direction
+make a direction line that the formatter would write otherwise: `direction`, a
+line break, and `LR direction TB` is printed on two lines, since mermaid.js
+reads `direction LR direction TB` as the direction `TB`. It looks for `TB`,
+`BT`, `RL`, and `LR` in this order, in any case, each after any `direction` of
+the line. A `;` that the line rule ignores is left out. Where the line of the
+value ends with `direction`, as in `LR direction`, and the next line is
+`LR --> C`, the joined line would take `LR --> C` as text of the direction
 statement, and the transition would be lost. `TD` is not a state direction, so
 `LR direction TD` on the later line is joined.
 
@@ -3150,6 +3150,27 @@ multi-line-statements/direction-value-before-a-lower-case-one-tried-first-before
 multi-line-statements/direction-value-after-a-directive-before-a-lower-case-same-value-kept]
 [fixture:
 multi-line-statements/direction-value-before-a-direction-with-a-directive-inside-kept]
+
+The line breaks also stay where the formatter would write the gap before the
+value of that `direction`, or the gap after the value where text follows it,
+otherwise than it is written, so that a second formatting would change the
+joined line. Whitespace there other than one space is such a gap, as in
+`LR direction  LR` and `LR direction LR  foo` with two spaces; a U+2028 or a
+U+2029 is printed as a space, so it keeps the line breaks too.
+`LR direction %%{x}%% LR` keeps them as well, since a state diagram prints that
+gap as ` %%{x}%%`, with no space before the value, while
+`LR direction %%{x}%%LR` is joined.
+
+[fixture:
+multi-line-statements/direction-value-before-a-direction-with-two-spaces-kept]
+[fixture:
+multi-line-statements/direction-value-after-a-directive-before-a-direction-with-two-spaces-kept]
+[fixture:
+multi-line-statements/direction-value-before-a-direction-with-a-directive-before-its-value-kept]
+[fixture:
+multi-line-statements/direction-value-before-a-direction-with-a-touching-directive-joined]
+[test: state: U+2028 between the later `direction` and its value keeps the line
+break]
 
 A line of `direction` that ends with a `;` that the line rule ignores, as
 `style:#a direction;` does, is joined with one space before the value where no

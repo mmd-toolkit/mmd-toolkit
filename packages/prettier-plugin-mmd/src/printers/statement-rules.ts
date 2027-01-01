@@ -2735,9 +2735,33 @@ export function classStatementRules(
 }
 
 /**
+ * The rule of the gap from `from` to `to`, which parts `direction` from the
+ * value of a direction line: one space in an ER and a requirement diagram. A
+ * class and a state diagram give it that rule only where nothing but whitespace
+ * and a `;` that the line rule ignores stands there, since mermaid.js reads a
+ * value that touches that `;`, as in `direction;LR`, as part of the word
+ * (docs/class.md and docs/state.md, Multi-line statements). Elsewhere they give
+ * none, so the whitespace around a directive there stays as it is written.
+ */
+export function directionValueGapRule(
+  source: Source,
+  from: number,
+  to: number,
+): "space" | undefined {
+  const { type } = source.root.body
+  if (type === "ErDiagram" || type === "RequirementDiagram") return "space"
+  let ignored = false
+  for (let offset = from; offset < to; offset++) {
+    if (source.ignoredSemicolons.has(offset)) ignored = true
+    else if (!isWhitespace(source.text[offset])) return undefined
+  }
+  return ignored ? "space" : undefined
+}
+
+/**
  * The rules of a direction line: the text before and after, kept as written,
  * is separated from `direction` by one space where it was written apart, and
- * the value stands after one space.
+ * the value stands as `directionValueGapRule` says.
  */
 export function directionRules(
   source: Source,
@@ -2754,34 +2778,10 @@ export function directionRules(
     findStructuralToken(source, keyword.range[1]),
     "the value of a direction line",
   )
-  return new Map<number, GapRule>([[value.range[0], "space"]])
-}
-
-/**
- * The rules of a direction line of a class or a state diagram: where only
- * whitespace and a `;` that the line rule ignores stand between `direction` and
- * the value, those of `directionRules`, since mermaid.js reads a value that
- * touches that `;`, as in `direction;LR`, as part of the word (docs/class.md and
- * docs/state.md, Multi-line statements). Elsewhere they give no rule, so the
- * whitespace around a directive there stays as it is written.
- */
-export function ignoredSemicolonDirectionRules(
-  source: Source,
-  statement: { readonly range: Range; readonly textBefore: Node | null },
-): Map<number, GapRule> {
-  const rules = directionRules(source, statement)
-  let ignored = false
-  for (const value of rules.keys()) {
-    const keyword = expectToken(
-      findStructuralTokenEndingBefore(source, value),
-      "`direction`",
-    )
-    for (let offset = keyword.range[1]; offset < value; offset++) {
-      if (source.ignoredSemicolons.has(offset)) ignored = true
-      else if (!isWhitespace(source.text[offset])) return new Map()
-    }
-  }
-  return ignored ? rules : new Map()
+  const rule = directionValueGapRule(source, keyword.range[1], value.range[0])
+  return new Map<number, GapRule>(
+    rule === undefined ? [] : [[value.range[0], rule]],
+  )
 }
 
 /**

@@ -1679,14 +1679,14 @@ break between `direction` and the value of that statement counts as it is
 printed: it stays where another rule keeps it, as in text that is printed as
 written, for a `~` word, or beside a comment line (see
 [Multi-line statements](#multi-line-statements)), and where one line would take
-a later line, split its direction line, or read as its direction line words that
-are not written as the formatter writes them (see [Direction](#direction)), and
-is joined in the other cases. Elsewhere this rule keeps nothing, and a statement
-that no other rule keeps goes to a line of its own, which draws the same. A
-direction statement on a line that a comment or a directive joins to another
-line stays there, and counts for that question. A direction statement that
-follows a description block that is printed with the `:` goes to a line of its
-own instead, and does not count for it. mermaid.js removes no comment line that
+a later line, split its direction line, or make a direction line that the
+formatter would write otherwise (see [Direction](#direction)), and is joined in
+the other cases. Elsewhere this rule keeps nothing, and a statement that no
+other rule keeps goes to a line of its own, which draws the same. A direction
+statement on a line that a comment or a directive joins to another line stays
+there, and counts for that question. A direction statement that follows a
+description block that is printed with the `:` goes to a line of its own
+instead, and does not count for it. mermaid.js removes no comment line that
 starts with `%%{`, so a text that still starts so once its directives are
 removed, as `%%{ }%%` does, keeps nothing together. On a line that stays in this
 way, an empty `accDescr` block that holds a U+2028 or a U+2029 is printed as
@@ -2616,9 +2616,9 @@ semicolon keeps before its value, in an ER diagram]
 
 A value written on a later line is printed after `direction` on one line, save
 where one line would give another direction, let the statement take a later
-line, split its direction line, or read as its direction line words that are not
-written as the formatter writes them, as said below. Rules 1 to 3 give that line
-break no form, and
+line, split its direction line, or make a direction line that the formatter
+would write otherwise, as said below. Rules 1 to 3 give that line break no form,
+and
 [the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 
 [fixture: direction/value-on-next-line-joined] [corpus fixture:
@@ -2769,6 +2769,22 @@ joined.
 
 [fixture: direction/value-before-a-direction-with-a-directive-inside-kept]
 [fixture: direction/value-before-a-lower-case-same-value-joined]
+
+The line breaks also stay where the formatter would write the gap before the
+value of that `direction`, or the gap after the value where text follows it,
+otherwise than it is written, so that a second formatting would change the
+joined line. Whitespace there other than one space is such a gap, as in
+`LR direction  LR` and `LR direction LR  foo` with two spaces; a U+2028 or a
+U+2029 is printed as a space, so it keeps the line breaks too.
+`LR direction%%{x}%% LR` keeps them as well, since an ER diagram prints a space
+before that directive, while `LR direction %%{x}%% LR` is joined.
+
+[fixture: direction/directive-before-a-direction-with-two-spaces-kept] [fixture:
+direction/value-before-a-direction-with-text-after-two-spaces-kept] [fixture:
+direction/value-before-a-direction-with-a-directive-touching-its-keyword-kept]
+[fixture: direction/value-before-a-direction-with-a-spaced-directive-joined]
+[test: ER: U+2028 between the later `direction` and its value keeps the line
+break]
 
 A direction line with a comment, or a directive that starts a line, keeps its
 line breaks and indents structural continuations one level deeper, as
@@ -4832,8 +4848,8 @@ multi-line-statements/style-over-lines-joined]
 
 The line breaks between `direction` and the value stay where one line would give
 another direction, let the statement take a later line, split its direction
-line, or read as its direction line words that are not written as the formatter
-writes them (see [Direction](#direction)).
+line, or make a direction line that the formatter would write otherwise (see
+[Direction](#direction)).
 
 [fixture: direction/value-before-one-tried-first-kept]
 

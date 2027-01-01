@@ -1252,8 +1252,8 @@ line break that a semicolon keeps before its value, in a requirement diagram]
 
 A value written on a later line is printed after `direction` on one line, save
 where one line would give another direction, let the statement take a later
-line, split its direction line, or read as its direction line words that are not
-written as the formatter writes them, as said below.
+line, split its direction line, or make a direction line that the formatter
+would write otherwise, as said below.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs between `direction` and its value, as Prettier prints
 `return  x` as `return x;`. Rules 1 to 3 give a line break there no form, and
@@ -1412,6 +1412,19 @@ inside it as a syntax error. This holds for every direction statement. So
 [fixture: direction/value-before-a-lower-case-same-value-kept] [fixture:
 direction/directive-before-a-lower-case-same-value-kept] [fixture:
 direction/value-before-a-direction-with-a-directive-inside-kept]
+
+The line breaks also stay where the formatter would write the gap before the
+value of that `direction`, or the gap after the value where text follows it,
+otherwise than it is written, so that a second formatting would change the
+joined line. Whitespace there other than one space is such a gap, as in
+`LR direction  LR` and `LR direction LR  foo` with two spaces; a U+2028 or a
+U+2029 is printed as a space, so it keeps the line breaks too.
+`LR direction%%{x}%% LR` keeps them as well, since a requirement diagram prints
+a space before that directive, while `LR direction %%{x}%% LR` is joined.
+
+[fixture: direction/value-before-a-direction-with-two-spaces-kept] [test:
+requirement: U+2028 between the later `direction` and its value keeps the line
+break]
 
 A direction line with a comment, or a directive that starts a line after the
 line of `direction`, keeps its line breaks and indents structural continuations
@@ -1751,15 +1764,15 @@ printed as a space, where the other rules print it so; in the second case the
 space is printed (see [Direction](#direction)). The line break between
 `direction` and the value of that statement counts as it is printed: it stays
 where another rule keeps it, as beside an ignored `;`, and where one line would
-take a later line, split its direction line, or read as its direction line words
-that are not written as the formatter writes them (see [Direction](#direction)),
-and is joined in the other cases. Elsewhere this rule keeps nothing, and a
-statement that no other rule keeps goes to a line of its own, which draws the
-same. A direction statement on a line that a comment or a directive joins to
-another line stays there, and counts for that question. A direction statement
-that follows a description block that is printed with the `:` goes to a line of
-its own instead, and does not count for it. mermaid.js removes no comment line
-that starts with `%%{`, so a text that still starts so once its directives are
+take a later line, split its direction line, or make a direction line that the
+formatter would write otherwise (see [Direction](#direction)), and is joined in
+the other cases. Elsewhere this rule keeps nothing, and a statement that no
+other rule keeps goes to a line of its own, which draws the same. A direction
+statement on a line that a comment or a directive joins to another line stays
+there, and counts for that question. A direction statement that follows a
+description block that is printed with the `:` goes to a line of its own
+instead, and does not count for it. mermaid.js removes no comment line that
+starts with `%%{`, so a text that still starts so once its directives are
 removed, as `%%{ }%%` does, keeps nothing together. On a line that stays in this
 way, an empty `accDescr` block that holds a U+2028 or a U+2029 is printed as
 written where `{}` would join the line with a direction line (see
@@ -2542,8 +2555,8 @@ multi-line-statements/string-continued-joined]
 
 The line breaks between `direction` and the value stay where one line would give
 another direction, let the statement take a later line, split its direction
-line, or read as its direction line words that are not written as the formatter
-writes them (see [Direction](#direction)).
+line, or make a direction line that the formatter would write otherwise (see
+[Direction](#direction)).
 
 [fixture: direction/value-before-one-tried-first-kept]
 

@@ -59040,6 +59040,26 @@ describe("a state statement that joining would turn into a direction line", () =
       "stateDiagram-v2\n  direction\n    LR direction\n  LR --> C\n",
     ],
     [
+      "class: U+2028 between the later `direction` and its value keeps the line break",
+      "classDiagram\ndirection\nLR direction\u2028LR\n",
+      "classDiagram\n  direction\n    LR direction\u2028LR\n",
+    ],
+    [
+      "ER: U+2028 between the later `direction` and its value keeps the line break",
+      "erDiagram\ndirection\nLR direction\u2028LR\n",
+      "erDiagram\n  direction\n    LR direction\u2028LR\n",
+    ],
+    [
+      "requirement: U+2028 between the later `direction` and its value keeps the line break",
+      "requirementDiagram\ndirection\nLR direction\u2028LR\n",
+      "requirementDiagram\n  direction\n    LR direction\u2028LR\n",
+    ],
+    [
+      "state: U+2028 between the later `direction` and its value keeps the line break",
+      "stateDiagram-v2\ndirection\nLR direction\u2028LR\n",
+      "stateDiagram-v2\n  direction\nLR direction\u2028LR\n",
+    ],
+    [
       "state: keeps a direction line that starts with %% on the line of an empty block with U+2028",
       "stateDiagram-v2\naccDescr {\u2028} %% direction LR\n",
       "stateDiagram-v2\n  accDescr {} %% direction LR\n",

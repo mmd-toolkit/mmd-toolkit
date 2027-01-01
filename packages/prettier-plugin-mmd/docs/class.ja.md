@@ -3047,7 +3047,7 @@ class 図では、改行は文を終えます。
 `direction` は値の前のキーワードで、その次行の値も、キーワードの行につなげます。
 ただし、下で述べるとおり、1 行にすると別の向きになる所、文が後の行を取り込む所、
 向きの行が分かれる所、
-整形ツールが書くのと違う形の語が向きの行になる所では改行を残します。
+整形ツールが書くのと違う形の向きの行ができる所では改行を残します。
 規則 1 から 3 はその改行に形を与えず、
 [文は 1 行のほうが読みやすくなります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
 
@@ -3189,6 +3189,20 @@ mermaid.js が行の最後の `direction` を取るからです。
 どの向きの指定の文も同じです。
 
 [fixture: multi-line-statements/direction-value-before-a-direction-with-a-directive-inside-kept]
+
+1 行にすると値の行の別の `direction` の値の前の隙間か、
+後ろにテキストが続く値の後の隙間を、
+整形ツールが書かれたものと違う形で書く所でも改行を残します。
+そのままつなぐと、もう一度整形したときに行が変わるからです。
+空白 1 つ以外の空白がある隙間がこれで、
+空白が 2 つある `LR direction  LR` と `LR direction LR  foo` がその例です。
+U+2028 と U+2029 は空白として印字するので、これらがある所も改行を残します。
+`LR direction %%{x}%% LR` も改行を残します。
+class 図はその隙間を値の前に空白のない ` %%{x}%%` と印字するからです。
+`LR direction %%{x}%%LR` はつなぎます。
+
+[fixture: multi-line-statements/direction-value-before-a-direction-with-two-spaces-kept]
+[test: class: U+2028 between the later `direction` and its value keeps the line break]
 
 コメントかディレクティブの隣の改行は残し、
 構造の続きの行と間の注釈を 1 段深く置きます。

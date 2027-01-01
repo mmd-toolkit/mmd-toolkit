@@ -20320,6 +20320,7 @@ agentflow、flowchart、swimlane の `direction` の行も残します。
 class、ER、requirement、state の `direction` の行は、
 その図の種類の決まりが残す所を残します。
 行の規則が無視する `;` がディレクティブより前にある所がその例です。
+1 行にすると、整形ツールが語か隙間を別の形で書く向きの行ができる所も例です。
 図の種類ごとの決まりは、[class](./class.ja.md#複数行の文)、
 [ER](./er.ja.md#方向)、[requirement](./requirement.ja.md#方向)、
 [state](./state.ja.md#複数行の文)にあります。

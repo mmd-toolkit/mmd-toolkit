@@ -3319,7 +3319,7 @@ mermaid.js はその `state` を、方向の文を探した後に読むからで
 
 方向の文では、1 行にすると図か、文の立つ複合状態や領域が別の方向になる所、
 次の行を取り込む所、方向の行が分かれる所、
-整形ツールが書くのと違う形の語が方向の行になる所で、
+整形ツールが書くのと違う形の方向の行ができる所で、
 `direction` と値の間の改行を残し、通常の継続の字下げで印字します。
 `direction`、改行、`LR direction TB` は 2 行で印字します。
 mermaid.js が `direction LR direction TB` を方向 `TB` として読むためです。
@@ -3394,6 +3394,23 @@ mermaid.js が行の最後の `direction` を取るからです。
 [fixture: multi-line-statements/direction-value-before-a-lower-case-one-tried-first-before-a-later-direction-kept]
 [fixture: multi-line-statements/direction-value-after-a-directive-before-a-lower-case-same-value-kept]
 [fixture: multi-line-statements/direction-value-before-a-direction-with-a-directive-inside-kept]
+
+1 行にすると値の行の別の `direction` の値の前の隙間か、
+後ろにテキストが続く値の後の隙間を、
+整形ツールが書かれたものと違う形で書く所でも改行を残します。
+そのままつなぐと、もう一度整形したときに行が変わるからです。
+空白 1 つ以外の空白がある隙間がこれで、
+空白が 2 つある `LR direction  LR` と `LR direction LR  foo` がその例です。
+U+2028 と U+2029 は空白として印字するので、これらがある所も改行を残します。
+`LR direction %%{x}%% LR` も改行を残します。
+state 図はその隙間を値の前に空白のない ` %%{x}%%` と印字するからです。
+`LR direction %%{x}%%LR` はつなぎます。
+
+[fixture: multi-line-statements/direction-value-before-a-direction-with-two-spaces-kept]
+[fixture: multi-line-statements/direction-value-after-a-directive-before-a-direction-with-two-spaces-kept]
+[fixture: multi-line-statements/direction-value-before-a-direction-with-a-directive-before-its-value-kept]
+[fixture: multi-line-statements/direction-value-before-a-direction-with-a-touching-directive-joined]
+[test: state: U+2028 between the later `direction` and its value keeps the line break]
 
 `style:#a direction;` のように、`direction` の行が、
 無視される `;` で終わるときは、`direction` と値の間にディレクティブがなければ、
