@@ -2160,6 +2160,8 @@ leaf の区切りと数の継続行は文にそろえます。
 
 [fixture: treemap/component-newlines/value-before-selector-after-directive]
 
+[fixture: treemap/component-newlines/section-name-before-selector-after-directive]
+
 [fixture: treemap/component-newlines/class-name-after-directive]
 
 [fixture: treemap/directives/line-end-value-before-selector-line-touching-kept]

@@ -2000,6 +2000,9 @@ Comments between statements follow [Comments](#comments).
 
 [fixture: treemap/component-newlines/value-before-selector-after-directive]
 
+[fixture:
+treemap/component-newlines/section-name-before-selector-after-directive]
+
 [fixture: treemap/component-newlines/class-name-after-directive]
 
 [fixture: treemap/directives/line-end-value-before-selector-line-touching-kept]
