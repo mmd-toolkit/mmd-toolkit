@@ -17214,6 +17214,27 @@ swimlane 図、agentflow と、`participant style;` の後の sequence 図でも
 [test: U+2028 before the text of a swimlane description block after a style word]
 [test: U+2028 before the text of a sequence diagram description block after a style word]
 
+ブロックの後の `%%` コメントにある `;` は、ブロックを残す理由になりません。
+mermaid.js がコメントを読まないためです。
+キーワードの前に `%%{!style}%%` があるとき、`accDescr`、改行か U+2028、
+`{x} %% :# %%;` は `accDescr: x %% :# %%;` と印字します。
+つないだ行に `style`、`:`、`#`、その後の `;` がそろっても、この形です。
+ほかの種類のコメントにある `;` は、コメントの印であることがあるので、
+ブロックを残します。
+ABNF で同じ位置に `{x :#} ;y` があると、ブロックは元の行のままです。
+
+[fixture:
+railroad/description-blocks/comment-semicolon-after-block-converted] [fixture:
+radar/description-blocks/comment-semicolon-after-block-converted] [fixture:
+packet/description-blocks/comment-semicolon-after-block-converted] [fixture:
+info/description-blocks/comment-semicolon-after-block-converted] [fixture:
+architecture/description-blocks/comment-semicolon-after-block-converted]
+[fixture: cynefin/description-blocks/comment-semicolon-after-block-converted]
+[fixture: wardley/accessibility/comment-semicolon-after-block-converted]
+[fixture: railroad/description-blocks/abnf-comment-semicolon-after-block-kept]
+[test: accessibility blocks: railroad
+line-separator-before-the-brace-and-a-comment-semicolon]
+
 本文の後の、波かっこの内側か `}` の後にあるディレクティブと、
 同じ行で文の前にあるディレクティブは、原文で直前に空白がある場合は、
 その前に空白を 1 つ置きます。

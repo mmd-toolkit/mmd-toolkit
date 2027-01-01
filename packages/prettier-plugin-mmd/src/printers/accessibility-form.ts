@@ -752,6 +752,7 @@ export function printAccessibilityLine(
       statement.range[1],
       {
         ignoresTrivia: true,
+        ignoresPercentComments: true,
       },
     )
   ) {
@@ -981,7 +982,7 @@ function dropsSeparatorThatTheLineRuleReads(
   const written = source.text.slice(...range)
   return (
     (written.includes("\u2028") || written.includes("\u2029")) &&
-    editsChangeIgnoredSemicolons(source, start, edits)
+    editsChangeIgnoredSemicolons(source, start, edits, true)
   )
 }
 

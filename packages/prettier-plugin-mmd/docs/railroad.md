@@ -2601,7 +2601,8 @@ railroad/semicolons/ebnf-split-rules] [fixture:
 railroad/semicolons/ir-split-rules] [fixture:
 railroad/semicolons/peg-split-rules] [fixture:
 railroad/semicolons/ebnf-comment-before-split-rule] [fixture:
-railroad/semicolons/ebnf-comment-and-directive-before-split-rule]
+railroad/semicolons/ebnf-comment-and-directive-before-split-rule] [fixture:
+railroad/semicolons/ir-joined-after-a-split-line]
 
 Where joining would change which `;` is ignored, the rules that hold a line
 break which has to part the line keep their line breaks, and the other rules are

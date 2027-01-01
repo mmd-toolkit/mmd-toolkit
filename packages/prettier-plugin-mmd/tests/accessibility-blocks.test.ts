@@ -311,6 +311,11 @@ const cases = [
       'railroad-beta\n  accDescr {\n    x\n    y\n  }\n  r = terminal("x");\n',
   },
   {
+    name: "accessibility blocks: railroad line-separator-before-the-brace-and-a-comment-semicolon",
+    input: "railroad-beta\n%%{!style}%% accDescr\u2028{x} %% :# %%;\n",
+    output: "railroad-beta\n  %%{!style}%% accDescr: x %% :# %%;\n",
+  },
+  {
     name: "accessibility blocks: requirement line-separator-at-the-end-of-a-block-on-one-line",
     input: "requirementDiagram\naccDescr {x y  \u2028}\n",
     output: "requirementDiagram\n  accDescr: x y\n",

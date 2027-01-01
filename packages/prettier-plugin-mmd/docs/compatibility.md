@@ -17058,6 +17058,25 @@ text of a flowchart description block after a style word] [test: U+2028 before
 the text of a swimlane description block after a style word] [test: U+2028
 before the text of a sequence diagram description block after a style word]
 
+A `;` of a `%%` comment after the block does not keep it, since mermaid.js does
+not read the comment. With `%%{!style}%%` before the keyword, `accDescr`, a line
+break or a U+2028, and `{x} %% :# %%;` are printed `accDescr: x %% :# %%;`,
+though the joined line holds `style`, a `:`, a `#`, and then a `;`. A `;` of
+another comment does keep the block, since it can be the mark of the comment: in
+ABNF, `{x :#} ;y` in that place stays a block on its own line.
+
+[fixture: railroad/description-blocks/comment-semicolon-after-block-converted]
+[fixture: radar/description-blocks/comment-semicolon-after-block-converted]
+[fixture: packet/description-blocks/comment-semicolon-after-block-converted]
+[fixture: info/description-blocks/comment-semicolon-after-block-converted]
+[fixture:
+architecture/description-blocks/comment-semicolon-after-block-converted]
+[fixture: cynefin/description-blocks/comment-semicolon-after-block-converted]
+[fixture: wardley/accessibility/comment-semicolon-after-block-converted]
+[fixture: railroad/description-blocks/abnf-comment-semicolon-after-block-kept]
+[test: accessibility blocks: railroad
+line-separator-before-the-brace-and-a-comment-semicolon]
+
 A directive after the text, inside the braces or after the `}`, and a directive
 before the statement on its line, keep one space before them where the source
 has whitespace there. A directive before the `{` or between the `{` and the text

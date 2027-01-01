@@ -4313,19 +4313,49 @@ export function takesDirectivesOnOwnLine(
 }
 
 /**
+ * The `;` of `semicolons` that a check of a change compares. With
+ * `ignoresPercentComments`, not those of a `%%` comment, whose text mermaid.js
+ * does not read, whether or not the line rule ignores one. A `;` of another
+ * comment is compared, since it can be the mark of the comment.
+ */
+function comparedSemicolons(
+  source: Source,
+  semicolons: readonly number[],
+  ignoresPercentComments: boolean,
+): readonly number[] {
+  if (!ignoresPercentComments) return semicolons
+  const { comments } = source.root
+  return semicolons.filter((offset) => {
+    const comment =
+      comments[findFirstIndex(comments, ({ range }) => range[1] > offset)]
+    return !(comment?.mark === "%%" && comment.range[0] <= offset)
+  })
+}
+
+/**
  * Whether the edits change which `;` the line rule ignores in the text from
  * `start` to the end of its line: one that it ignores as written is read, or
- * one that is read is ignored.
+ * one that is read is ignored. With `ignoresPercentComments`, a `;` of a `%%`
+ * comment is not compared (see `comparedSemicolons`).
  */
 export function editsChangeIgnoredSemicolons(
   source: Source,
   start: number,
   edits: readonly TextEdit[],
+  ignoresPercentComments = false,
 ): boolean {
   const end = lineEndOf(source, start)
-  const written = ignoredSemicolonsIn(readSegments(source, start, end))
-  const printed = ignoredSemicolonsIn(
-    readSegments(source, start, end, { edits: edits.toSorted(compareEdits) }),
+  const written = comparedSemicolons(
+    source,
+    ignoredSemicolonsIn(readSegments(source, start, end)),
+    ignoresPercentComments,
+  )
+  const printed = comparedSemicolons(
+    source,
+    ignoredSemicolonsIn(
+      readSegments(source, start, end, { edits: edits.toSorted(compareEdits) }),
+    ),
+    ignoresPercentComments,
   )
   return (
     printed.length !== written.length ||
@@ -4792,7 +4822,8 @@ function readPrintedLineCuts(source: Source): readonly number[] {
     if (!kept.has(line) && previous !== undefined && previous.range[1] > line)
       cuts.push(previous.range[1])
   }
-  return cuts
+  appendItems(cuts, source.printedBreaks ?? [])
+  return cuts.sort((a, b) => a - b)
 }
 
 /**
@@ -6122,17 +6153,28 @@ function readStatementLines(
   const omitted = omittedEbnfColonsOf(source)
   const firstLine = lineStartOf(source, start)
   const lastLine = lineStartOf(source, end - 1)
+  // The printer breaks some of the lines that hold a `;`, and what it puts on
+  // another line is not read with the statement.
+  const breaks = source.printedBreaks ?? []
+  const breakBefore =
+    breaks[findFirstIndex(breaks, (at) => at > start) - 1] ?? 0
+  const breakAfter =
+    breaks[findFirstIndex(breaks, (at) => at >= end)] ?? Infinity
   const lines: StatementLine[] = []
   for (let lineStart = firstLine; lineStart <= lastLine;) {
-    const from =
+    const from = Math.max(
       lineStart === firstLine && !keptTogether.has(firstLine)
         ? start
-        : lineStart
+        : lineStart,
+      breakBefore,
+    )
     const lineEnd = indexOutsideDirectives(source, "\n", lineStart)
-    const to =
+    const to = Math.min(
       lineEnd >= end && !keptTogether.has(lastLine)
         ? Math.min(end, lineEnd)
-        : lineEnd
+        : lineEnd,
+      breakAfter,
+    )
     lines.push({
       breakBefore: lineStart === firstLine ? null : lineStart - 1,
       segments: readSegments(source, from, to, { omitted }),
@@ -6154,20 +6196,26 @@ function readStatementLines(
  * that it ignores in the segments on their own (see `readStatementLines`).
  * This is the one decision about whether the line breaks of a statement can
  * go. `spaced` holds the offsets before which the printer prints a space that
- * the source does not hold.
+ * the source does not hold. With `ignoresPercentComments`, a `;` of a `%%`
+ * comment is not compared (see `comparedSemicolons`).
  */
 export function joiningChangesIgnoredSemicolon(
   source: Source,
   start: number,
   end: number,
   spaced: ReadonlySet<number> = new Set(),
+  ignoresPercentComments = false,
 ): boolean {
   if (!spansLines(source, start, end)) return false
   const segments: ReadableSegment[] = []
   for (const line of readStatementLines(source, start, end)) {
     appendItems(segments, line.segments)
   }
-  const alone = ignoredSemicolonsIn(segments)
+  const alone = comparedSemicolons(
+    source,
+    ignoredSemicolonsIn(segments),
+    ignoresPercentComments,
+  )
   // The printer prints the gap of a joined line break, with the spaces and
   // tabs at the end of the one line and the start of the next, as the joint.
   const printed = segments.map((segment, index) =>
@@ -6177,7 +6225,11 @@ export function joiningChangesIgnoredSemicolon(
     ),
   )
   return (["", " "] as const).some((joint) => {
-    const together = ignoredSemicolonsIn([joinSegments(printed, joint)])
+    const together = comparedSemicolons(
+      source,
+      ignoredSemicolonsIn([joinSegments(printed, joint)]),
+      ignoresPercentComments,
+    )
     return (
       together.length !== alone.length ||
       together.some((offset, index) => offset !== alone[index])
