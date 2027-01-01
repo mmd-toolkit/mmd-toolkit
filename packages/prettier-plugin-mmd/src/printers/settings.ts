@@ -503,26 +503,29 @@ function writesList(config: unknown, key: string): boolean {
 }
 
 /**
- * Whether a `;` stays on a line after the body because dropping the `;` that end
- * the text would change what mermaid.js removes before it reads the directives:
- * it removes a line that holds `%%}%%` only where another line follows, which can
- * be a line of `;` alone (docs/compatibility.md, Lines that hold a `;`).
+ * Whether a `;` stays on a line after the body. mermaid.js removes a line that
+ * holds `%%}%%` before it reads the directives, but only where another line
+ * follows, which can be a line of `;` alone. The line stays where the `;` that
+ * end the text make mermaid.js remove a line, and the text as printed without
+ * it ends with a line that would be removed if another one followed
+ * (docs/compatibility.md, Lines that hold a `;`). `print` gives that text.
  */
-export function keepsRemovedLine(source: Source): boolean {
+export function keepsRemovedLine(source: Source, print: () => string): boolean {
   let end = source.text.length
   while (end > 0) {
     const character = source.text.charAt(end - 1)
     if (character !== ";" && character.trim() !== "") break
     end--
   }
-  // A `;` that a value holds, as a state and an `accDescr` block that is not
-  // closed do, is printed with the value.
-  const last = source.root.tokens.at(-1)
-  if (last !== undefined && last.type !== "Punctuator" && last.range[1] > end)
-    return false
-  return (
-    findRemovedRanges(source.text).length >
+  if (
+    findRemovedRanges(source.text).length ===
     findRemovedRanges(source.text.slice(0, end)).length
+  )
+    return false
+  const printed = print().trimEnd()
+  return (
+    findRemovedRanges(`${printed}\n;`).length >
+    findRemovedRanges(printed).length
   )
 }
 
