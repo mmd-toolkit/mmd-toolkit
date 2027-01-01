@@ -87,9 +87,12 @@ import type { Source } from "./source.ts"
 import {
   isSeparatedComment,
   printsDescriptionLine,
+  isFollowedByHiddenForm,
   takesSpaceAtLineEnd,
 } from "./gap.ts"
 import {
+  findTextEndBefore,
+  findDirectiveStartingAt,
   findClosedDirectiveRangeEndingAt,
   findDirectiveEndingAt,
   findStructuralToken,
@@ -490,11 +493,36 @@ export function layoutCommonLine(
     // Accessibility lines).
     if (!valueReachesComment)
       valueEnd = commonValueTextEnd(source, valueStart, valueEnd)
-  } else if (endsInDirectives) {
+  }
+  // A hidden form that follows on the line ends the text as the end of a line
+  // does (docs/compatibility.md, Where a hidden form stands).
+  const precedesForm = isFollowedByHiddenForm(
+    source,
+    value?.range[1] ?? delimiter.range[1],
+  )
+  // A text of directives alone draws nothing, so before a form the blanks
+  // before it are the gap after the keyword.
+  const startsAtDirective =
+    endsInDirectives ||
+    (textHasTrivia &&
+      precedesForm &&
+      !valueReachesComment &&
+      findTextEndBefore(source, valueEnd, () => false) <= delimiter.range[1])
+  if (textHasTrivia && startsAtDirective) {
     while (valueStart < valueEnd && source.text[valueStart].trim() === "")
       valueStart++
   }
-  const holdsTrivia = textHasTrivia && !endsInDirectives
+  // The blanks at the end of a text that holds a directive are the gap after the
+  // text, which keeps one before a form that follows on the line
+  // (docs/compatibility.md, Where a hidden form stands).
+  if (
+    textHasTrivia &&
+    !valueReachesComment &&
+    (endsInDirectives || precedesForm)
+  )
+    while (valueStart < valueEnd && isSpaceOrTab(source.text[valueEnd - 1]))
+      valueEnd--
+  const holdsTrivia = textHasTrivia && !startsAtDirective
   if (holdsTrivia) valueStart = delimiter.range[1]
   // A text that holds a directive stays as written, but the blanks before a
   // `;` that the line rule ignores and that ends it are left out whatever
@@ -609,17 +637,25 @@ export function layoutCommonLine(
   // Null values can still contain common directives outside their range.
   let textEnd = statement.textAfter?.at(0)?.range[0] ?? end
   // The blanks before a comment line that goes on a line of its own would end
-  // the line.
-  if (end < statement.range[1])
+  // the line. Those before a form that follows on the line are the gap after the
+  // directives (docs/compatibility.md, Where a hidden form stands).
+  if (end < statement.range[1] || precedesForm)
     while (isSpaceOrTab(source.text.charAt(textEnd - 1))) textEnd--
   if (
     printedValue === null &&
     delimiter.range[1] < textEnd &&
     findTriviaBetween(source, delimiter.range[1], textEnd).length > 0
   ) {
+    // Directives that stand there draw nothing, so before a form one space is
+    // printed before them, as before a text.
+    let gapStart = delimiter.range[1]
+    while (isSpaceOrTab(source.text.charAt(gapStart))) gapStart++
+    const spacesGap =
+      precedesForm && findDirectiveStartingAt(source, gapStart) !== undefined
+    const startsGap = spacesGap ? gapStart : delimiter.range[1]
     const atomsWithGap: Atom[] = [
       ...layout.atoms,
-      { start: delimiter.range[1], end: textEnd },
+      { start: startsGap, end: textEnd },
     ].sort((a, b) => a.start - b.start)
     // One space is printed before a comment that a directive touches, and the
     // value of that printed line holds the directive, with the whitespace
@@ -634,7 +670,7 @@ export function layoutCommonLine(
     layout = {
       ...layout,
       atoms: atomsWithGap,
-      rules: new Map([...lineRules, [delimiter.range[1], "none"]]),
+      rules: new Map([...lineRules, [startsGap, spacesGap ? "space" : "none"]]),
     }
   }
 

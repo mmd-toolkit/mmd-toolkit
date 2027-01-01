@@ -2214,6 +2214,7 @@ export function printBlock<Statement extends Positioned>(
                       atLineEnd:
                         beforeSemicolon !== undefined && statement === last,
                       splitClosings: kept.splitClosings,
+                      spacesLeadingComment: rules.spacesLeadingComment,
                     },
                     keptInlineGapEnd,
                     rules.inlineGapBefore?.(statement),
@@ -2475,7 +2476,11 @@ export function printBlock<Statement extends Positioned>(
                 source,
                 offset,
                 printedStartOf(statement),
-                { atLineStart: false, atLineEnd: false },
+                {
+                  atLineStart: false,
+                  atLineEnd: false,
+                  spacesLeadingComment: rules.spacesLeadingComment,
+                },
                 keptInlineGapEnd,
                 rules.inlineGapBefore?.(statement),
                 rules.omittedRanges,
@@ -3020,6 +3025,8 @@ interface InlinePlace {
    * what stands after that text.
    */
   readonly followsTextLine?: boolean
+  /** The `BlockRules.spacesLeadingComment` of the block. */
+  readonly spacesLeadingComment?: boolean
 }
 
 /**
@@ -3096,6 +3103,7 @@ export function readInlineRun(
   const gap = readGap(source, start, end, keepsSeparators, {
     omitted: omittedRanges,
     relocatedWhitespace,
+    spacesLeadingComment: place.spacesLeadingComment,
   })
   // The comment line of a region that joins lines cannot go to a line of its
   // own on a kept line, whose statements stay on it: the gap stays as written

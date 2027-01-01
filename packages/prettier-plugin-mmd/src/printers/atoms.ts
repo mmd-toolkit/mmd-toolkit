@@ -146,6 +146,11 @@ export interface AtomLayout {
   /** Rules by the start of the atom after the gap. */
   readonly rules: ReadonlyMap<number, GapRule>
   /**
+   * The starts of the atoms before which a block comment has a space after it,
+   * as before a statement (see `readGap`'s `spacesLeadingComment`).
+   */
+  readonly spacedAfterComments?: ReadonlySet<number>
+  /**
    * Whether the comments between two atoms of one line have a space before and
    * after them, by the start of the second atom. Without an entry, each side
    * keeps what the gap says.
@@ -641,6 +646,7 @@ export function printAtoms(
         findErTildeBreaks(source, previous.end, atom.start).length > 0
       const gap = readGap(source, previous.end, atom.start, true, {
         omitted: layout.omittedRanges,
+        spacesLeadingComment: layout.spacedAfterComments?.has(atom.start),
         joinedLineFeed:
           lineFeed !== undefined &&
           !endsTildeWord &&

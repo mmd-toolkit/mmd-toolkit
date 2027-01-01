@@ -1881,6 +1881,41 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 ただし、後に何もない `%%` の後の空白は、
 [`%%` だけの行](./compatibility.ja.md#-だけの行)が挙げる場合に残します。
 
+文や値の前の同じ行にあるブロックコメントは、後ろに空白を 1 つ置きます。
+間にディレクティブがある場合も、整形で文が新しい行に移る場合も同じです。
+`/*a*/r = terminal("x");` は `/*a*/ r = terminal("x");` に、
+`r = /*a*/terminal("x");` は `r = /*a*/ terminal("x");` に、
+`/*a*/%%{init: {}}%%r` は `/*a*/ %%{init: {}}%%r` になります。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、この空白を与えます。
+Prettier が `x = /*a*/1;` を `x = /*a*/ 1;` と印字するのと同じです。
+
+[fixture: railroad/comments/before-statement-spaced]
+[fixture: railroad/comments/ebnf-before-statement-spaced]
+[fixture: railroad/comments/before-value-spaced]
+[fixture: railroad/comments/ebnf-before-value-spaced]
+
+そこに空白を置くと mermaid.js が無視する `;` が変わる場合、
+コメントは接したままにします（[セミコロン](#セミコロン)を参照）。
+
+[fixture: railroad/comments/before-statement-line-rule-kept]
+[fixture: railroad/comments/before-value-line-rule-kept]
+
+`%%{!x}%%` のような形と、同じ行の文との間にあるブロックコメントも、
+同じように空白を置きます。
+`%%{!x}%%   /*a*/r = terminal("x");` は `%%{!x}%% /*a*/ r = terminal("x");`
+になります。
+
+[fixture: railroad/comments/before-statement-after-form-spaced]
+[fixture: railroad/comments/ebnf-before-statement-after-form-spaced]
+[fixture: railroad/comments/before-statement-after-form-and-directive-spaced]
+
+`%%{!x}%%` と後ろのテキストの間に何もない行は、行全体が `%%` コメントで、
+書かれたまま印字します。
+`%%{!x}%%/*a*/r = terminal("x");` に規則はなく、
+`%%{!x}%%` の後ろに空白を置くと規則ができます。
+
+[fixture: railroad/comments/after-form-touching-comment-line-kept]
+
 IR の `(` の後ろにある行内の引数コメントは、前に空白が書かれておらず、
 後ろに空白を印字する場合は、`(` に接したままにします。
 行をつないで呼出しが行の規則の区間に入る場合も同じです。
@@ -2034,7 +2069,7 @@ railroad-beta
 ```mmd
 railroad-beta
   r = /*first
- second*/terminal("comment");
+ second*/ terminal("comment");
 ```
 
 入力（エスケープ表記）:
@@ -2046,7 +2081,7 @@ railroad-beta
 ```mmd
 railroad-ebnf-beta
   r = (*first
- second*)"comment";
+ second*) "comment";
 ```
 
 入力（エスケープ表記）: `"railroad-abnf-beta\nr=\"comment\"; note\n;"`。
@@ -2723,7 +2758,7 @@ EBNF の `::=` を `=` と印字する場合（[代入](#代入)を参照）、
 規則の前のコメントは、間にディレクティブがあっても、規則と同じ行に移り、
 その行で読まれます。
 `a='x';(*style*)b=':' , 'z #';` の 2 行目には、`style`、`:`、`#` があるので、
-カンマを外した所に空白が残り、`(*style*)b = ":" 'z #';` と印字します。
+カンマを外した所に空白が残り、`(*style*) b = ":" 'z #';` と印字します。
 
 [fixture: railroad/semicolons/ebnf-style-in-string]
 [fixture: railroad/semicolons/ebnf-split-rules]
@@ -3314,7 +3349,7 @@ railroad-beta
 
 ```mmd
 railroad-beta
-  /*style*/r = terminal(":") /*#*/;
+  /*style*/ r = terminal(":") /*#*/;
 ```
 
 入力（エスケープ表記）: `"railroad-ebnf-beta\n(*style*)r=(\":\"\n)(*#*);"`。
@@ -3324,7 +3359,7 @@ railroad-beta
 
 ```mmd
 railroad-ebnf-beta
-  (*style*)r = ":" (*#*);
+  (*style*) r = ":" (*#*);
 ```
 
 入力（エスケープ表記）:
@@ -3360,7 +3395,7 @@ railroad-peg-beta
 ```mmd
 railroad-beta
   /*x
-style*/r = terminal(":") /*#*/;
+style*/ r = terminal(":") /*#*/;
 ```
 
 入力（エスケープ表記）: `"railroad-beta /*style*/r=terminal(\":\"\n)/*#*/;"`。
@@ -3370,7 +3405,7 @@ style*/r = terminal(":") /*#*/;
 
 ```mmd
 railroad-beta
-  /*style*/r = terminal(":") /*#*/;
+  /*style*/ r = terminal(":") /*#*/;
 ```
 
 入力（エスケープ表記）:

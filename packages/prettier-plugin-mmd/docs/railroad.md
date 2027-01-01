@@ -1777,6 +1777,39 @@ first column reads better than the written indentation, for the reasons that
 [A comment line or a directive line before the header](./compatibility.md#a-comment-line-or-a-directive-line-before-the-header)
 gives.
 
+A block comment before a statement or a value on its line has one space after
+it, also where a directive stands between them or formatting moves the statement
+to a new line: `/*a*/r = terminal("x");` is printed `/*a*/ r = terminal("x");`,
+`r = /*a*/terminal("x");` is printed `r = /*a*/ terminal("x");`, and
+`/*a*/%%{init: {}}%%r` is printed `/*a*/ %%{init: {}}%%r`.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives that space, as
+Prettier prints `x = /*a*/1;` as `x = /*a*/ 1;`.
+
+[fixture: railroad/comments/before-statement-spaced] [fixture:
+railroad/comments/ebnf-before-statement-spaced] [fixture:
+railroad/comments/before-value-spaced] [fixture:
+railroad/comments/ebnf-before-value-spaced]
+
+Where a space there would change which `;` mermaid.js ignores, the comment stays
+touching (see [Semicolons](#semicolons)).
+
+[fixture: railroad/comments/before-statement-line-rule-kept] [fixture:
+railroad/comments/before-value-line-rule-kept]
+
+A block comment between a form such as `%%{!x}%%` and a statement on one line is
+spaced in the same way: `%%{!x}%%   /*a*/r = terminal("x");` is printed
+`%%{!x}%% /*a*/ r = terminal("x");`.
+
+[fixture: railroad/comments/before-statement-after-form-spaced] [fixture:
+railroad/comments/ebnf-before-statement-after-form-spaced] [fixture:
+railroad/comments/before-statement-after-form-and-directive-spaced]
+
+Where nothing stands between `%%{!x}%%` and the text after it, the whole line is
+a `%%` comment and is printed as written: `%%{!x}%%/*a*/r = terminal("x");`
+holds no rule, and a space after `%%{!x}%%` would make one.
+
+[fixture: railroad/comments/after-form-touching-comment-line-kept]
+
 An inline IR argument comment after `(` touches it where no whitespace was
 written before the comment and a space is printed after it, including when
 joining lines brings a style-rule stretch onto the call. Whitespace already
@@ -1930,7 +1963,7 @@ Output
 ```mmd
 railroad-beta
   r = /*first
- second*/terminal("comment");
+ second*/ terminal("comment");
 ```
 
 Input (escaped): `"railroad-ebnf-beta\nr=(*first\n second*)\"comment\";"`.
@@ -1941,7 +1974,7 @@ Output
 ```mmd
 railroad-ebnf-beta
   r = (*first
- second*)"comment";
+ second*) "comment";
 ```
 
 Input (escaped): `"railroad-abnf-beta\nr=\"comment\"; note\n;"`.
@@ -2599,7 +2632,7 @@ stand on different lines, so the second rule is printed with ordinary spaces as
 directive stands between them and the rule, and are read there: in
 `a='x';(*style*)b=':' , 'z #';` the second line holds `style`, a `:`, and a `#`,
 so whitespace stays between them where the comma is left out, and the line is
-printed `(*style*)b = ":" 'z #';`.
+printed `(*style*) b = ":" 'z #';`.
 
 [fixture: railroad/semicolons/ebnf-style-in-string] [fixture:
 railroad/semicolons/ebnf-split-rules] [fixture:
@@ -3183,7 +3216,7 @@ Output
 
 ```mmd
 railroad-beta
-  /*style*/r = terminal(":") /*#*/;
+  /*style*/ r = terminal(":") /*#*/;
 ```
 
 Input (escaped): `"railroad-ebnf-beta\n(*style*)r=(\":\"\n)(*#*);"`.
@@ -3193,7 +3226,7 @@ Output
 
 ```mmd
 railroad-ebnf-beta
-  (*style*)r = ":" (*#*);
+  (*style*) r = ":" (*#*);
 ```
 
 Input (escaped): `"railroad-abnf-beta\n%%{!style}%% r=(\":\"\n)%%{!#}%% ;"`.
@@ -3226,7 +3259,7 @@ Output
 ```mmd
 railroad-beta
   /*x
-style*/r = terminal(":") /*#*/;
+style*/ r = terminal(":") /*#*/;
 ```
 
 Input (escaped): `"railroad-beta /*style*/r=terminal(\":\"\n)/*#*/;"`.
@@ -3236,7 +3269,7 @@ Output
 
 ```mmd
 railroad-beta
-  /*style*/r = terminal(":") /*#*/;
+  /*style*/ r = terminal(":") /*#*/;
 ```
 
 Input (escaped):
