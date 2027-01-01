@@ -5937,6 +5937,8 @@ mermaid.js の行の規則が、行の `:` とその後の `#` のために `;` 
 同じ 1 つの答えで決めます。
 `;` が文を区切る図種（flowchart、sequence 図、象限チャート、XY チャート）では、
 行末の無視される `;` を落とし、その前の空白は通常どおり整形します。
+ただし、コメントの後ろの `;` は落としません。
+詳しくは [コメント](./sequence.ja.md#コメント)を参照してください。
 そうでない class、state、ER、requirement、block、Venn、usecase の図でも、
 行の規則が無視する `classDef` と `style` の行末の `;` は削除し、
 スタイルの空白を通常どおり整形します。
@@ -11352,7 +11354,8 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   このリストの `<` と `white-space` の項目を参照してください。
   ディレクティブに `"themeCSS": "* { white-space: pre }"` があるとき、
   pie の `title a  b;  c` と `A ->> B: a  style:#x;  b` は変えません。
-  pie、sequence、journey の `title a  style:#b;` は `;` だけを除きます。
+  pie の `title a  style:#b;` は `;` だけを除き、
+  sequence と journey のそれは変えません。
   宣言が届かない radar の `title` は、`title a style:#b` と印字します。
 
   [fixture: flowchart/accessibility-lines/value-with-semicolon-runs-collapsed]
@@ -21200,10 +21203,9 @@ mermaid.js は行を読む前にこの `;` を取り除くので、2 つのテ�
 `title`、`accTitle:`、`accDescr:` の行の末尾と、
 テキストが `}` の行にある `accDescr` ブロックの `}` の後ろの、
 行の規則が無視する `;` は、どの図の種類でも印字しません。
-対象は、行の規則がその文の中で一致し、`;` の後ろが空白、タブ、
-閉じたディレクティブだけの場合です。
-`title style:#x;` は `title style:#x` と印字し、
-`#` が `;` の前でコメントを始める sequence 図でも同じです。
+対象は、行の規則がその文の中で一致し、文と `;` の間にコメントがなく、
+`;` の後ろが空白、タブ、閉じたディレクティブだけの場合です。
+pie 図の `title style:#x;` は `title style:#x` と印字します。
 この `;` は文を終わらせず、テキストの一部でもありません。
 mermaid.js は行を読む前にこれを取り除くので、文を終わらせるほかの `;` と同じく、
 落とします（[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)）。
@@ -21226,7 +21228,38 @@ flowchart の `style A fill:red; accTitle: a:#x;` は、`style A fill: red` と�
 [fixture:
 flowchart/statements-one-per-line/style-before-accessibility-title-split-semicolon-dropped]
 
-`;` の後ろにディレクティブがある行は、`;` のない行と同じに印字します。
+`#` のコメントの後ろの `;` は残します。
+詳しくは [コメント](./sequence.ja.md#コメント)を参照してください。
+sequence 図と user journey の `title style:#x;`、
+sequence 図の `accDescr {a} # style:#;` と `accDescr {style:#x} # c;` は、
+`;` を付けて印字します。
+user journey、state 図、requirement 図、timeline、
+railroad 図の PEG 文法のブロックの `}` の後ろでも同じです。
+行の規則が `style` を文の中で見つけるか、
+コメントの中だけで見つけるかは問いません。
+`;` の後ろに空白、ディレクティブ、コメント行、空行があるときも残します。
+
+[fixture: sequence/comments/title-ignored-semicolon-after-hash-kept] [fixture:
+journey/titles-and-sections/title-ignored-semicolon-after-hash-blanks] [fixture:
+sequence/comments/block-hash-comment-semicolon-kept] [fixture:
+sequence/comments/block-hash-comment-semicolon-before-blank-kept] [fixture:
+sequence/comments/block-hash-comment-semicolon-before-comment-line-kept]
+[fixture: sequence/comments/block-hash-comment-semicolon-before-empty-line-kept]
+[fixture: sequence/comments/block-over-lines-hash-comment-semicolon-kept]
+[fixture: sequence/comments/block-styled-text-hash-comment-semicolon-kept]
+[fixture: sequence/comments/empty-block-hash-comment-semicolon-kept] [fixture:
+sequence/comments/block-hash-comment-semicolon-at-end-of-text-kept] [fixture:
+sequence/comments/block-hash-comment-semicolon-before-directive-kept] [fixture:
+sequence/comments/block-directive-before-hash-comment-semicolon-kept] [fixture:
+journey/accessibility-statements/block-hash-comment-semicolon-kept] [fixture:
+state/comments/block-hash-comment-semicolon-kept] [fixture:
+requirement/comments/block-hash-comment-semicolon-kept] [fixture:
+timeline/comments/block-hash-comment-semicolon-kept] [fixture:
+railroad/comments/peg-block-hash-comment-semicolon-kept] [test: sequence keeps
+the semicolon of a hash comment after a block before U+2028]
+
+`;` を除くときは、後ろにディレクティブがあっても変わらず、
+`;` のない行と同じに印字します。
 pie 図の `title style:#x;%%{x}%%` は `title style:#x %%{x}%%` と印字します。
 C4 図と use case 図が、`;` の後ろの U+2028 か U+2029 の代わりに改行を印字して、
 コメントを次の行に置くときは、そのコメントがあっても `;` を除きます。
@@ -21315,7 +21348,6 @@ treeview/description-blocks/block-before-name-with-semicolon-and-directive-kept]
 [fixture: radar/accessibility-lines/accdescr-selected-semicolon-dropped]
 [fixture: radar/semicolons/title-single-ignored-semicolon-dropped]
 [fixture: radar/title/ignored-semicolon-after-a-brace-of-the-text-dropped]
-[fixture: sequence/comments/title-ignored-semicolon-after-hash-dropped]
 [fixture: er/accessibility-statements/block-trailing-ignored-semicolon]
 [fixture: radar/semicolons/title-two-semicolons-after-runs]
 [fixture: radar/semicolons/ignored-semicolon-after-style-of-earlier-statement-kept]
@@ -21379,7 +21411,7 @@ user journey 図のタイトルでも、`%%` はコメントを始めません�
 テキストの中の空白とタブの連なりを空白 1 つで印字する規則は、
 二つの場合で別の結果を出しかねません。
 そこで、テキストは `;` の後ろにあるものがないものとして決めます。
-`style fill:#f00 ;` の後ろに空白があるタイトルは、
+`style fill:#f00 ;` の後ろに空白がある pie 図のタイトルは、
 空白がないときと同じく `style fill:#f00` と印字します。
 1 回目に空白を残し、2 回目に取り除くことはしません。
 pie 図のタイトル `a   b style:#x  ;  %%{x}%%` の行末に空白 2 つがあるときは、
@@ -21387,10 +21419,12 @@ pie 図のタイトル `a   b style:#x  ;  %%{x}%%` の行末に空白 2 つが�
 テキストの中の連なりは空白 1 つにし、`;` とその前の空白、
 行末の空白は印字しません。
 `;` の後ろのディレクティブが行をまたぐときも、例外ではありません。
-timeline、Gantt、user journey の各図で、
+timeline 図と Gantt 図で、
 タイトル `a   b style:#x  ; %%{x` と改行と `}%%` の後ろに空白があるときは、
 ディレクティブの後ろに何もないときと同じく、
 `a b style:#x %%{x` と改行と `}%%` と印字します。
+user journey 図のタイトルでは `;` が `#` のコメントの後ろに残るので、
+`a b style:#x; %%{x` と改行と `}%%` と印字します。
 ishikawa 図のその行はノードで、タイトルではないので、
 `;` を印字します（`a b style:#x; %%{x` と改行と `}%%`）。
 末尾を削るテキストが対象です。
@@ -21444,16 +21478,18 @@ user journey 図の `title` もその文字を残します。
 この図では `#` がコメントを始めるので、`;` の前の空白は残り、
 同じ行は `title a b style:#x  ;` とその文字になります。
 user journey 図のタイトルで、`;` の後ろが空白とタブ、ディレクティブ、
-コメントのいずれかのときは、ほかのタイトルと同じに印字します。
-`title a   b style:#x  ;` は `title a b style:#x` と、
-`title a   b style:#x  ;  %%{x}%%` は `title a b style:#x %%{x}%%` と、
+コメントのいずれかのときは、`;` は `#` のコメントの後ろにあるので残し、
+行のほかの部分はほかのタイトルと同じに印字します。
+`title a   b style:#x  ;` は `title a b style:#x;` と、
+`title a   b style:#x  ;  %%{x}%%` は `title a b style:#x; %%{x}%%` と、
 `title a   b style:#x  ;  %% c` は `title a b style:#x; %% c` と、
 `title a   b style:#x  ;%% c` は `title a b style:#x;%% c` と、
 `title a   b style:#x  ;  %%{init: {"a": "b;c"}}%%` は
-`title a b style:#x %%{init: {"a": "b;c"}}%%` と、
-`title a   b style:#x  ;%%{x}%%%%{y}%%` は `title a b style:#x%%{x}%%%%{y}%%`
+`title a b style:#x; %%{init: {"a": "b;c"}}%%` と、
+`title a   b style:#x  ;%%{x}%%%%{y}%%` は `title a b style:#x;%%{x}%%%%{y}%%`
 と印字します。
-`;` に触れているディレクティブは、このタイトルではテキストに触れさせます。
+`;` に触れているディレクティブは、ほかのタイトルと同じく、
+このタイトルでも触れたままです。
 `title a   b style:#x  %%{x}%%  ;` は `title a b style:#x %%{x}%%;` と、
 `title a   b %%{x}%% c style:#x  ;` は `title a   b %%{x}%% c style:#x;`
 と印字します。
@@ -22660,7 +22696,7 @@ mermaid.js の行の規則は、規則の条件となる部分と `;` がそれ�
 [`style` 行と `classDef` 行](../../spec/docs/common.ja.md#style-行と-classdef-行)）。
 `accDescr {style:#x} accTitle:;` は、
 説明ブロックの `style:#x` によって `;` が無視される行です。
-行末の `;` は、文を区切るものと同じように取り除きます。
+コメントの後ろにない行末の `;` は、文を区切るものと同じように取り除きます。
 この形は、
 [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)で決めた形です。
 [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
