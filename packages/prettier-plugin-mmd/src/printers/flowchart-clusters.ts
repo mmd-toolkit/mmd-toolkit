@@ -311,8 +311,9 @@ function asComparedId(source: Source, node: Node, value: string): string {
 /**
  * The value of `node` with the quotes as mermaid.js reads them. The `"` of
  * the value are those of the node outside its comments and directives, in
- * order, without those that delimit the string that the node starts with: as
- * many of them stand at the end of the string as at its start.
+ * order, without the delimiters of the string that the node starts with. A
+ * `"` in that string that mermaid.js reads as `"` delimits it or a string
+ * inside it, and one that it reads as `'` is content.
  */
 function asQuotesAreRead(source: Source, node: Node, value: string): string {
   if (!value.includes('"')) return value
@@ -325,19 +326,17 @@ function asQuotesAreRead(source: Source, node: Node, value: string): string {
     )
       written.push(offset)
   }
-  const parts = value.split('"')
-  const delimiters = written.length - (parts.length - 1)
-  if (delimiters > 0) {
-    const stringEnd = findStringEnd(source, node)
-    const inString = written.filter((offset) => offset < stringEnd).length
-    written.splice(inString - delimiters / 2, delimiters / 2)
-    written.splice(0, delimiters / 2)
-  }
   const single = findQuotesReadAsSingle(source)
-  return parts.reduce(
-    (read, part, index) =>
-      `${read}${single.has(written[index - 1]) ? "'" : '"'}${part}`,
+  const stringEnd = findStringEnd(source, node)
+  const inValue = written.filter(
+    (offset) => single.has(offset) || offset >= stringEnd,
   )
+  return value
+    .split('"')
+    .reduce(
+      (read, part, index) =>
+        `${read}${single.has(inValue[index - 1]) ? "'" : '"'}${part}`,
+    )
 }
 
 /**
