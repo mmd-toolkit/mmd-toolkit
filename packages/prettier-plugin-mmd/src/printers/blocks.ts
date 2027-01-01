@@ -67,6 +67,7 @@ import {
   joinLines,
   lineBreakBetween,
   printAsWritten,
+  printWrittenLines,
   printRunAsWritten,
   printTextGap,
   withLineStart,
@@ -95,7 +96,6 @@ import { findTimelineHeaderLineStatements } from "./timeline-header-line.ts"
 import { isTextLine } from "./text-runs.ts"
 
 const { hardline, indent, join } = builders
-const { replaceEndOfLine } = utils
 
 /**
  * What the printing of a block needs of a statement: where it lies in the
@@ -2080,20 +2080,18 @@ export function printBlock<Statement extends Positioned>(
         stretch.start,
         tailStart,
       )
-      // Where the block's indentation is printed, in `written`.
-      const indented: number[] = []
+      // The gaps that are printed as the block's indentation, and where each is
+      // printed in `written`.
+      const indented: { readonly at: number; readonly gap: Range }[] = []
 
       /** Adds the text up to `to`, without the indentations on the way. */
       function writeUpTo(to: number): void {
         while (indentations.length > 0 && indentations[0].gap[1] <= to) {
-          const {
-            gap: [commentEnd, start],
-            extraIndentation,
-          } = indentations.shift()!
-          written += writtenWithRespellings(source, position, commentEnd)
-          indented.push(written.length)
+          const { gap, extraIndentation } = indentations.shift()!
+          written += writtenWithRespellings(source, position, gap[0])
+          indented.push({ at: written.length, gap })
           written += extraIndentation
-          position = start
+          position = gap[1]
         }
         written += writtenWithRespellings(source, position, to)
         position = to
@@ -2176,10 +2174,19 @@ export function printBlock<Statement extends Positioned>(
       }
       if (written.trimEnd() !== written) spacedWrittenEnd = stretch.end
       return {
+        // What the block indents is printed apart, each piece as its source is.
         doc: join(
           hardline,
-          [0, ...indented].map((at, index) =>
-            replaceEndOfLine(written.slice(at, indented[index])),
+          [{ at: 0, gap: [stretch.start, stretch.start] }, ...indented].map(
+            ({ at, gap: [, start] }, index) => {
+              const following = indented.at(index)
+              return printWrittenLines(
+                source,
+                start,
+                following?.gap[0] ?? stretch.end,
+                written.slice(at, following?.at),
+              )
+            },
           ),
         ),
         blankBefore: false,
