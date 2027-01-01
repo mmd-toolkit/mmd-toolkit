@@ -718,8 +718,7 @@ mermaid.js はその文字を型か名前の一部として読み、コメント
 そのため、その文字の代わりに改行を書くことはできません。
 コメント行の後の空白は、2 つの部分の間の空白です。
 そのようなコメント行の後の属性は、ほかの属性と同じように、自分の行に置きます。
-そのほかの、2 つの行を結ぶコメント領域を含む属性は、
-全体を書かれたまま残します（下を参照）。
+その文字が型と名前の外に残る属性は、全体を書かれたまま残します（下を参照）。
 
 [test: er/attribute-spacing/comment-region-after-a-type-that-holds-the-separator]
 [test: er/attribute-spacing/comment-region-after-a-name-that-holds-the-separator]

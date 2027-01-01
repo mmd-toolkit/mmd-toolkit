@@ -763,8 +763,8 @@ inside it. mermaid.js reads the character as a part of the type or of the name
 and removes the comment line, so no line break can stand for the character, and
 the whitespace after the comment line is the space between two parts. An
 attribute after such a comment line stands on a line of its own, as any
-attribute does. Any other attribute that holds a comment region that joins two
-of its lines stays as written whole (see below).
+attribute does. An attribute that keeps the character outside its type and its
+name stays as written whole (see below).
 
 [test:
 er/attribute-spacing/comment-region-after-a-type-that-holds-the-separator]
