@@ -32,6 +32,7 @@ import {
   followsSplitKeyword,
 } from "./er-kept-lines.ts"
 import {
+  needsGapBeforeKeywordWord,
   classifyErStatement,
   findAttributeBraces,
   findEmptyBlockClosingGap,
@@ -435,6 +436,10 @@ function statementBlockRules(
       followsSplitKeyword(source, statement.range[0]) ||
       findErClassNameGaps(source).has(statement.range[0]) ||
       startsBlockAfterJoinedLine(source, statement),
+    // Between statements that stay on one line (docs/er.md, Statements one per
+    // line).
+    keptInlineGapEnd: (start, end) =>
+      needsGapBeforeKeywordWord(source, end) ? end : start,
     isDroppedAtTopLevel: () => false,
     keepsWhitespaceLineAfterComment: false,
     keepsDirectiveLinesUnindented: false,

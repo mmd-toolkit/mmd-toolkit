@@ -12,9 +12,10 @@ import { findWrittenStretches } from "./blocks.ts"
 import { findNodes } from "./collections.ts"
 import type { Respelling } from "./spelling.ts"
 import {
+  needsGapBeforeKeywordWord,
   classifyErStatement,
   decideAttributeBreaks,
-  endBeforeTriviaAfterSeparators,
+  findPrintedStyleEnd,
   findAttributeBraces,
   findDroppedSeparator,
   findSubgraphEnd,
@@ -892,7 +893,7 @@ export function erStretchRules(
  * (docs/er.md, Line separators). A `classDef` or `style` statement ends right
  * before the comment or the directive that follows it on its line, where the
  * gap between them holds a U+2028 or a U+2029 (see
- * `endBeforeTriviaAfterSeparators`), and at the end of its last style where a
+ * `findPrintedStyleEnd`), and at the end of its last style where a
  * comment line stands between that and a `;` that is dropped: the block then
  * prints the comment lines as between two statements (docs/er.md, Semicolons
  * at the end of a style statement).
@@ -928,7 +929,7 @@ export function printedErEnd(
       )
     )
       return last.range[1]
-    return endBeforeTriviaAfterSeparators(source, statement)
+    return findPrintedStyleEnd(source, statement)
   }
   if (statement.type !== "ErSubgraphStatement") return from
   const lineEnd = lineEndOf(source, from)
@@ -1205,36 +1206,6 @@ function findLinesKeptByOtherReasons(source: Source): number[] {
 }
 
 /**
- * The words that stand side by side in a keyword of several words, which
- * mermaid.js reads as one only with exactly one space between them
- * (diagrams/er.md, Keywords and what follows them).
- */
-const wordsSideBySideInKeywords: readonly (readonly [string, string])[] = [
-  ["only", "one"],
-  ["zero", "or"],
-  ["one", "or"],
-  ["or", "zero"],
-  ["or", "one"],
-  ["or", "more"],
-  ["or", "many"],
-  ["optionally", "to"],
-]
-
-/**
- * Whether mermaid.js may read a keyword from `before` and `after` with one
- * space between them. A keyword ends where a word does, so `more-x` starts
- * with one.
- */
-function mayMakeKeyword(before: string, after: string): boolean {
-  return wordsSideBySideInKeywords.some(
-    ([first, second]) =>
-      before === first &&
-      after.startsWith(second) &&
-      !isWordCharacter(after[second.length]),
-  )
-}
-
-/**
  * Prints each run of spaces and tabs between two units of a line that stays for
  * a number name alone as one space, except between two words that would make a
  * keyword (docs/er.md, Statements one per line).
@@ -1261,13 +1232,13 @@ export function findErNumberLineRespellings(
   let subgraph = 0
   let keptEnd = 0
   const classNameGaps = findErClassNameGaps(source)
-  // mermaid.js removes directives before it reads, so the words beside a gap
-  // are the ones beside it without them.
+  // mermaid.js removes directives before it reads, so the word after a gap is
+  // the one after it without them.
   const words = tokens.filter((token) => token.type !== "Directive")
 
-  /** The word of a token as mermaid.js reads it, in lower case. */
-  function readWordAt(token: Token): string {
-    return toAsciiLowerCase(textRead(source, ...token.range))
+  /** Whether a token keeps its word: one printed as a symbol does not. */
+  function printedAsWritten(token: Token): boolean {
+    return !map.has(token.range[0])
   }
 
   const units = [...tokens, ...trivia].sort((a, b) => a.range[0] - b.range[0])
@@ -1284,18 +1255,13 @@ export function findErNumberLineRespellings(
       keptEnd = Math.max(keptEnd, keptSubgraphs[subgraph++][1])
     if (from < keptEnd || !alone.has(lineStartOf(source, from))) continue
     while (next < words.length && words[next].range[0] < to) next++
-    const before = words[next - 1]
     const after = words.at(next)
-    if (after !== undefined) {
-      if (classNameGaps.has(after.range[0])) continue
-      // A word that is printed as a symbol makes no keyword.
-      if (
-        !map.has(before.range[0]) &&
-        !map.has(after.range[0]) &&
-        mayMakeKeyword(readWordAt(before), readWordAt(after))
-      )
-        continue
-    }
+    if (
+      after !== undefined &&
+      (classNameGaps.has(after.range[0]) ||
+        needsGapBeforeKeywordWord(source, after.range[0], printedAsWritten))
+    )
+      continue
     map.set(from, { end: to, text: " " })
   }
 }
@@ -1572,7 +1538,7 @@ export function followsSplitKeyword(
  * directives before it reads the text, so they do not separate what lies
  * before them from what lies after them.
  */
-function startsLikeRuleEleven(source: Source, offset: number): boolean {
+export function startsLikeRuleEleven(source: Source, offset: number): boolean {
   const character = source.text[skipRemoved(source, offset)]
   return (
     character !== undefined &&

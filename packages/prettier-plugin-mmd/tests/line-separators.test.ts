@@ -7510,6 +7510,21 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     "erDiagram\n  subgraph S\n  1a   B\nend 1b X \u00a0class A   a\n",
   ],
   [
+    "directives that touch each other stay touching after a U+2028 that ends a classDef, in an ER diagram",
+    "erDiagram\nA\nclass A c\nclassDef c fill:red\u2028%%{x}%%%%{y}%%\nB\n",
+    "erDiagram\n  A\n  class A c\n  classDef c fill:red\u2028%%{x}%%%%{y}%%\n  B\n",
+  ],
+  [
+    "directives that touch each other stay touching after a U+00A0 that ends a classDef, in an ER diagram",
+    "erDiagram\nA\nclass A c\nclassDef c fill:red\u00a0%%{x}%%%%{y}%%\nB\n",
+    "erDiagram\n  A\n  class A c\n  classDef c fill: red\u00a0%%{x}%%%%{y}%%\n  B\n",
+  ],
+  [
+    "directives that touch each other stay touching after a U+2029 that ends a style, in an ER diagram",
+    "erDiagram\nA\nstyle A fill:red\u2029%%{x}%%%%{y}%%\nB\n",
+    "erDiagram\n  A\n  style A fill:red\u2029%%{x}%%%%{y}%%\n  B\n",
+  ],
+  [
     "a tilde accDescr block after an ER attribute block, a `~` after U+2028 on a line kept for a `;`",
     'erDiagram\nA { List~int~ a "style:#s;" } accDescr%%{x}%%{ style:\u2028#x; x~ }\n',
     'erDiagram\n  A { List~int~ a "style:#s;" } accDescr%%{x}%%: style:\u2028#x; x~\n',
