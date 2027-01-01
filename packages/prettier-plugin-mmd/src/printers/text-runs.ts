@@ -145,7 +145,8 @@ function trimmed(
  * Where a text that mermaid.js draws as HTML can hold an attribute value of a
  * tag, as a range of the indices of its characters in a list of at most one:
  * from after the first quote that follows a `=` after a `<` and a letter, to
- * the last quote of the text, or to its end where no quote follows the first.
+ * the last quote of the text, or, where no quote follows the first, to the end
+ * of the text without the spaces and tabs there, which are drawn as one space.
  * A `;` before the letter or before the first quote is passed over, since the
  * line rule of mermaid.js can remove it. mermaid.js rewrites `="…"` in a tag to
  * `='…'` before HTML reads it, which decides what quote closes each value, so
@@ -169,7 +170,12 @@ function findValueRanges(characters: readonly string[]): readonly Range[] {
     }
     if (!isQuote(characters[quote])) continue
     const last = characters.findLastIndex(isQuote)
-    return [[quote + 1, last > quote ? last : characters.length]]
+    if (last > quote) return [[quote + 1, last]]
+    // `findValueRangesAfter` leaves a `"` that is not drawn as an empty string.
+    let end = characters.length
+    while (characters[end - 1] === "" || isSpaceOrTab(characters[end - 1]))
+      end--
+    return [[quote + 1, end]]
   }
   return []
 }
@@ -428,10 +434,6 @@ function findCollapse(
     return (text) => collapseRunsOutsideParts(text, findLinkParts)
   if (options.inParts === "JSON strings")
     return (text) => collapseRunsOutsideParts(text, findJsonStrings)
-  // The runs at the ends of such a text are one space also in the value of an
-  // attribute, as in the title of a subgraph.
-  if (options.endsDrawnTheSame === true)
-    return (text) => collapseEndRuns(collapseRuns(text, html), false)
   return (text) => collapseRuns(text, html)
 }
 

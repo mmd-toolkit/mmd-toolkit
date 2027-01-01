@@ -10564,9 +10564,7 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   HTML タグの属性の値になりうる範囲の空白の並び。
   そのテキストは、block のラベル、architecture のサービスのアイコンの文字列、
   class 図の namespace のラベル、mermaid.js が折り返さず、
-  `white-space` の宣言も届かない agentflow 図の `flow`
-  のタイトル（このタイトルの端の連なりは、
-  下のこの題の項目のとおりに印字します）、
+  `white-space` の宣言も届かない agentflow 図の `flow` のタイトル、
   `$$…$$` の数式を含むときの sequence 図のメッセージとノートの本文と `as`
   の後ろの説明です。
   値はリンクの先やツールチップの文字になることがあります（例:
@@ -10574,7 +10572,8 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   このようなテキストでは、
   `<` と ASCII の英字より後ろにある `=` に続く最初の `"` か `'` の次から、
   そのテキストの最後の `"` か `'` までの並びを残します。
-  後ろにほかの引用符がなければ、テキストの末尾まで残します。
+  後ろにほかの引用符がなければテキストの末尾まで残しますが、末尾の空白とタブは、
+  対象にするどの版も空白 1 つと同じに描くので、空白 1 つで印字します。
   block のラベル、アイコンの文字列、namespace のラベル、
   flow のタイトルを囲む引用符は、テキストに含めません。
   その `<` と英字の間の `;` と、`=` と引用符の間の `;` は読み飛ばします。
@@ -10593,6 +10592,10 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [fixture: block/shapes/block-arrow-tag-attribute-runs]
   [fixture: class/labels/namespace-label-tag-attribute-runs-kept]
   [fixture: agentflow/containers/flow-title-attribute-value-runs-kept]
+  [fixture: block/shapes/label-value-end-runs-collapsed]
+  [fixture: class/labels/namespace-label-value-end-runs-collapsed]
+  [fixture: architecture/text-icons/icon-text-value-end-runs-collapsed]
+  [fixture: agentflow/containers/flow-title-attribute-value-end-runs-collapsed]
 
   整形ツールは、値の組を区別しません。
   mermaid.js は、HTML が読む前に、タグの中の `="…"` を `='…'` に書き換えます。
