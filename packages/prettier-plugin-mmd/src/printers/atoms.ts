@@ -1046,7 +1046,8 @@ function inlineAtomGap(
  * Whether the gap from `from` to `to` holds a U+2028 or U+2029 that the line
  * rule reads, and no line feed. It has no line break for a join to take, so a
  * layout that joins line breaks leaves it out of `joinedBefore`, and
- * `keepsSeparatorGap` keeps it.
+ * `keepsSeparatorGap` keeps it; a gap that also holds a comment is printed as
+ * written.
  */
 export function holdsLineRuleSeparatorOnOneLine(
   source: Source,

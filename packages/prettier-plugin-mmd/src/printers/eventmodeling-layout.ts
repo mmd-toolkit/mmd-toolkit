@@ -557,10 +557,10 @@ function layoutComponents(
         !source.text.slice(previous.end, atom.start).includes("\n")
       )
         writtenGapsBefore.add(atom.start)
-      if (
-        !titleBoundary &&
-        !holdsLineRuleSeparatorOnOneLine(source, previous.end, atom.start)
-      ) {
+      if (holdsLineRuleSeparatorOnOneLine(source, previous.end, atom.start)) {
+        if (findTriviaBetween(source, previous.end, atom.start).length > 0)
+          writtenGapsBefore.add(atom.start)
+      } else if (!titleBoundary) {
         if (findTriviaBetween(source, previous.end, atom.start).length === 0)
           plainGaps.add(atom.start)
         else if (

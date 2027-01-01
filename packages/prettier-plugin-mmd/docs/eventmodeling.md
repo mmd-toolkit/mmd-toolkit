@@ -2084,10 +2084,18 @@ since `/*style:#x*/ title` is rejected.
 A U+2028 or U+2029 between two parts on one line stays too where a space in its
 place would change which `;` the line rule ignores: in `tf 01 evt style`, a
 U+2028, and `":#x;"` the rule ignores none, and with a space it would ignore the
-`;`, which is a part of the data.
+`;`, which is a part of the data. The line that is read is the printed
+statement, which stands alone on its line, so a `style` in another statement of
+the written line keeps nothing. Each character is asked on its own, in order, so
+one that can be a space is printed as one. A gap that keeps one and holds a
+comment is printed as written.
 
 [test: eventmodeling: U+2028 between a name and its data on one line stays]
-[test: eventmodeling: U+2029 inside a qualified name on one line stays]
+[test: eventmodeling: U+2029 inside a qualified name on one line stays] [test:
+eventmodeling: U+2028 after the style of another statement goes] [test:
+eventmodeling: U+2028 of each statement of one line is asked in that statement]
+[test: eventmodeling: U+2028 before a comment stays as written] [test:
+eventmodeling: U+2029 before a comment inside a qualified name stays as written]
 
 [fixture: semicolons/stretch-kept-rest-formatted] [fixture:
 semicolons/ignored-semicolon-touches-next-atom] [fixture:

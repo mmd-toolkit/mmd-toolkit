@@ -645,6 +645,7 @@ export function layoutTreemapStatement(
       )
       const rules = new Map<number, GapRule>()
       const joinedBefore = new Set<number>()
+      const writtenGapsBefore = new Set<number>()
       for (const [index, atom] of atoms.entries()) {
         const previous = atoms[index - 1]
         if (previous === undefined) continue
@@ -661,12 +662,14 @@ export function layoutTreemapStatement(
           rules.set(atom.start, space ? "space" : "none")
         // In a `classDef`, a gap with directives joins only the line feed
         // after them (docs/treemap.md, Style gaps).
-        if (
-          !holdsLineRuleSeparatorOnOneLine(source, previous.end, atom.start) &&
-          (findTriviaBetween(source, previous.end, atom.start).length === 0 ||
-            (statement.type === "TreemapClassDefStatement" &&
-              findLineFeedAfterDirective(source, previous.end, atom.start) !==
-                undefined))
+        const trivia = findTriviaBetween(source, previous.end, atom.start)
+        if (holdsLineRuleSeparatorOnOneLine(source, previous.end, atom.start)) {
+          if (trivia.length > 0) writtenGapsBefore.add(atom.start)
+        } else if (
+          trivia.length === 0 ||
+          (statement.type === "TreemapClassDefStatement" &&
+            findLineFeedAfterDirective(source, previous.end, atom.start) !==
+              undefined)
         )
           joinedBefore.add(atom.start)
       }
@@ -707,6 +710,7 @@ export function layoutTreemapStatement(
         outdented: new Set(),
         lineBreaks: "kept",
         joinedBefore,
+        writtenGapsBefore,
       }
       break
     }

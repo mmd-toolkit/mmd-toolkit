@@ -60894,6 +60894,36 @@ describe("a U+2028 outside a string on the line that a join would make", () => {
       "treemap-beta\nclassDef style\u2028fill:#x;\n",
       "treemap\n  classDef style\u2028fill:#x;\n",
     ],
+    [
+      "eventmodeling: U+2028 after the style of another statement goes",
+      'eventmodeling\ntf 01 evt style tf 02 evt A\u2028":#x;"\n',
+      'eventmodeling\ntf 01 evt style\ntf 02 evt A ":#x;"\n',
+    ],
+    [
+      "eventmodeling: U+2028 of each statement of one line is asked in that statement",
+      'eventmodeling\ntf 01 evt style\u2028":#x;" tf 02 evt A\u2028":#x;"\n',
+      'eventmodeling\ntf 01 evt style\u2028":#x;"\ntf 02 evt A ":#x;"\n',
+    ],
+    [
+      "eventmodeling: U+2028 before a comment stays as written",
+      'eventmodeling\ntf 01 evt style\u2028/* c */":#x;"\n',
+      'eventmodeling\ntf 01 evt style\u2028/* c */":#x;"\n',
+    ],
+    [
+      "eventmodeling: U+2029 before a comment inside a qualified name stays as written",
+      'eventmodeling\ntf 01 evt style.\u2029/* c */A ":#x;"\n',
+      'eventmodeling\ntf 01 evt style.\u2029/* c */A ":#x;"\n',
+    ],
+    [
+      "treemap: U+2028 that a space can replace goes beside one that stays",
+      "treemap\nclassDef zz\u2028style\u2028:#x;\n",
+      "treemap\n  classDef zz style\u2028:#x;\n",
+    ],
+    [
+      "treemap: U+2028 before a comment stays as written",
+      "treemap\nclassDef style\u2028/* c */fill:#x;\n",
+      "treemap\n  classDef style\u2028/* c */fill:#x;\n",
+    ],
   ])("%s", async (_name, input, expected) => {
     await expectKept(input, expected)
   })
