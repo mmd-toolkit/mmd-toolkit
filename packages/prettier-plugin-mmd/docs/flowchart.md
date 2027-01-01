@@ -4807,12 +4807,30 @@ the second formatting could move the label between `|`.
 A swimlane link also stays between two arrows where writing its label between
 `|` would change which `;` the line rule ignores (see
 [Semicolons](#semicolons)), since the two forms have their spaces at other
-places: `A["style:"]-- t -->B["#x;"]` stays.
+places: `A["style:"]-- t -->B["#x;"]` stays. A statement written on several
+lines is compared as its lines are printed, joined or not:
+``A[style:]--a@-- "`#x;`"``, a line break, and `-->B` is printed
+``A[style:]--a@-- "`#x;`" --> B``. Where a line break between the tokens of the
+link stays, the label stays between the arrows too, since between `|` the break
+would be gone, as in `A[style:]-- x`, a line break, and `-->B["#y;"]`. Where the
+break before the link stays, the label moves, as in `A[style:]--a@`, a line
+break, and ``-- "`#x;`" -->B``.
 
 [fixture: link-label-form/swimlane-arrows-in-line-rule-semicolon-kept] [fixture:
 link-label-form/swimlane-markdown-arrows-in-line-rule-semicolon-kept] [fixture:
 link-label-form/swimlane-markdown-emoji-arrows-in-line-rule-semicolon-kept]
-[fixture: link-label-form/swimlane-arrows-in-line-rule-two-links]
+[fixture: link-label-form/swimlane-arrows-in-line-rule-two-links] [fixture:
+link-label-form/swimlane-joined-lines-in-line-rule-semicolon-kept] [fixture:
+link-label-form/swimlane-joined-lines-in-line-rule-two-links] [fixture:
+link-label-form/swimlane-kept-break-inside-link-arrows-kept] [fixture:
+link-label-form/swimlane-kept-break-before-link-to-pipes] [fixture:
+link-label-form/swimlane-joined-lines-other-statement-on-the-line-kept]
+[fixture:
+link-label-form/swimlane-joined-lines-label-reaching-onto-the-line-kept]
+[fixture: link-label-form/swimlane-label-reaching-onto-the-line-kept] [test:
+U+2028 in a label of a statement before, on the same lines, in a swimlane]
+[test: U+2028 in a comment after a link label, in an agentflow diagram] [test:
+U+2028 before a comment line that joins the lines of a statement, in a swimlane]
 
 [fixture: link-label-form/swimlane-line-break-after-arrow] [fixture:
 link-label-form/swimlane-line-break-after-ignored-semicolon] [test: swimlane
@@ -5348,6 +5366,26 @@ multi-line-statements/direction-line-split-title-kept] [fixture:
 multi-line-statements/direction-line-after-direction-joined] [fixture:
 multi-line-statements/direction-line-ending-statement-kept] [fixture:
 multi-line-statements/closing-marks-after-comment-lines]
+
+The lines are joined where the line rule ignores the same `;` in the joined
+lines as written, and also in them with no whitespace. The formatter adds and
+removes spaces as it prints a statement, and the rule matches nothing with a
+space that it does not match without it. So a break stays also where a space
+that the formatter prints would keep the rule from matching: `A["style:"]-->`, a
+line break, and `|text|B["#x;"]` keeps its break, although the space printed
+before `-->` stands between the `:` and the `#`. The lines are read as written
+too, since removing the whitespace can make a word that the statement does not
+hold: in `A["class Def style:#x;"]-->`, a line break, and `B["style:#y;"]`, it
+makes `classDef`, and the break stays. `A["style:#x;"]-->`, a line break, and
+`B` are joined.
+
+[fixture: multi-line-statements/line-rule-match-across-lines-kept] [fixture:
+multi-line-statements/line-rule-match-across-lines-final-semicolon-kept]
+[fixture: multi-line-statements/line-rule-match-across-lines-directive-kept]
+[fixture: multi-line-statements/line-rule-match-across-lines-swimlane-kept]
+[test: U+2028 before a link where the lines of a statement stay, in a flowchart]
+[fixture: multi-line-statements/line-rule-word-made-without-whitespace-kept]
+[fixture: multi-line-statements/line-rule-match-on-one-line-joined]
 
 In a `click` statement, a line that stays after its ids, as after a comment
 line, starts at the first column, since mermaid.js rejects whitespace there:

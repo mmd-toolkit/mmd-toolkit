@@ -2071,6 +2071,19 @@ their spaces at other places: `A["style:"]-->|text|B["#x;"]` stays.
 edge-labels/pipes-to-arrows-line-rule-same-reading] [fixture:
 edge-labels/pipes-to-arrows-line-rule-two-links]
 
+A statement written on several lines is compared with only the lines joined that
+the printer joins. A line break inside a string stays, so `A["style:#x`, a line
+break, and `style:"]-->|text|B["#65;"]` stays. In a statement that is printed as
+written, as one with a data block of several lines where the printer indents
+with tabs, a link also stays where writing its label otherwise would change
+which `;` the line rule ignores.
+
+[fixture: edge-labels/pipes-to-arrows-value-line-break-kept] [fixture:
+edge-labels/pipes-to-arrows-markdown-value-line-break-kept] [fixture:
+edge-labels/pipes-to-arrows-statement-as-written-kept] [fixture:
+edge-labels/pipes-to-arrows-statement-as-written-same-reading] [fixture:
+edge-labels/pipes-to-arrows-after-unclosed-directive-line]
+
 Any other label keeps the pipe/split form it is written in, since split text can
 contain a pipe, a label of blanks only is rejected between the arrows in every
 version that counts, and only the arrows `-->` and `--x` can have a label
@@ -4769,6 +4782,13 @@ multiline-statements-and-values/direction-line-label-kept] [fixture:
 multiline-statements-and-values/direction-line-after-direction-joined] [fixture:
 multiline-statements-and-values/callback-name-line-break-kept] [fixture:
 multiline-statements-and-values/click-line-rule-after-id-kept]
+
+As in a [flowchart](./flowchart.md#multi-line-statements), whether the line rule
+could ignore another `;` is decided on the joined lines as written and also with
+no whitespace: `A["style:"]-->`, a line break, and `|text|B["#x;"]` keeps its
+break.
+
+[fixture: multiline-statements-and-values/line-rule-match-across-lines-kept]
 
 Reuse [Multi-line values](./flowchart.md#multi-line-values): later value columns
 are characters except for the description-body indentation described in

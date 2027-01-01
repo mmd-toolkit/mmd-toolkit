@@ -2220,6 +2220,20 @@ mermaid.js が別の矢印と読むことがあるからです（`--%%{init: {}}
 [fixture: edge-labels/pipes-to-arrows-line-rule-same-reading]
 [fixture: edge-labels/pipes-to-arrows-line-rule-two-links]
 
+複数行に書いた文は、印字でつなぐ行だけをつないで比べます。
+文字列の中の改行は残るので、`A["style:#x`、改行、
+`style:"]-->|text|B["#65;"]` は書かれたまま残ります。
+書いたまま印字する文でも、
+ラベルの書き方を変えると行の規則が無視する `;` が変わる所では、
+リンクは残ります。
+例は、タブで字下げするときの、複数行のデータブロックを持つ文です。
+
+[fixture: edge-labels/pipes-to-arrows-value-line-break-kept]
+[fixture: edge-labels/pipes-to-arrows-markdown-value-line-break-kept]
+[fixture: edge-labels/pipes-to-arrows-statement-as-written-kept]
+[fixture: edge-labels/pipes-to-arrows-statement-as-written-same-reading]
+[fixture: edge-labels/pipes-to-arrows-after-unclosed-directive-line]
+
 ほかのラベルは、書かれたパイプ形式か分割形式を保ちます。
 分割形式のテキストはパイプを含められ、空白だけのラベルは、
 対象にするどの版でも矢印の間では拒否され、
@@ -5084,6 +5098,13 @@ U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視�
 [fixture: multiline-statements-and-values/direction-line-after-direction-joined]
 [fixture: multiline-statements-and-values/callback-name-line-break-kept]
 [fixture: multiline-statements-and-values/click-line-rule-after-id-kept]
+
+[flowchart](./flowchart.ja.md#複数行の文) と同じく、
+行の規則が別の `;` を無視するかは、つないだ行を書かれたまま読み、
+空白なしでも読んで決めます。
+`A["style:"]-->`、改行、`|text|B["#x;"]` は改行を残します。
+
+[fixture: multiline-statements-and-values/line-rule-match-across-lines-kept]
 
 [複数行の値](./flowchart.ja.md#複数行の値)を再利用します。
 [アクセシビリティ](#accessibility) の説明本文の字下げを除き、

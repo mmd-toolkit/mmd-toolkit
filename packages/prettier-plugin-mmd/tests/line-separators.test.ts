@@ -2225,12 +2225,12 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+2028 before a directive in a flowchart statement that the source breaks before its second label",
     'flowchart LR\nA["style"]\u2028%%{init: {}}%% -->\nB["a:#b;c"]\n',
-    'flowchart LR\n  A[style]\u2028%%{init: {}}%% --> B["a:#b;c"]\n',
+    'flowchart LR\n  A[style]\u2028%%{init: {}}%% -->\n    B["a:#b;c"]\n',
   ],
   [
     "U+2028 before a directive in a flowchart statement that the source breaks before its arrow",
     'flowchart LR\nA["style"] -->\nB\u2028%%{init: {}}%% --> C["a:#b;c"]\n',
-    'flowchart LR\n  A[style] --> B\u2028%%{init: {}}%% --> C["a:#b;c"]\n',
+    'flowchart LR\n  A[style] -->\n    B\u2028%%{init: {}}%% --> C["a:#b;c"]\n',
   ],
   [
     "U+2028 before an init directive on a flowchart line that holds a percent brace sequence",
@@ -2275,12 +2275,12 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+2028 before a directive on a kept flowchart line that a subgraph header follows",
     'flowchart LR\nA["style;"]\u2028%%{init: {}}%% --> B; subgraph S[\na:#b;c]\nC\nend\n',
-    'flowchart LR\n  A["style;"]\u2028%%{init: {}}%% --> B; subgraph S[a:#b;c]\n    C\n  end\n',
+    'flowchart LR\n  A["style;"]\u2028%%{init: {}}%% --> B; subgraph S[\n    a:#b;c]\n    C\n  end\n',
   ],
   [
     "U+2028 before a directive on a kept flowchart line that a subgraph header starts",
     'flowchart LR\nsubgraph S["style;"\n]; A\u2028%%{init: {}}%% --> B["a:#b;c"]\nend\n',
-    'flowchart LR\n  subgraph S["style;"]; A\u2028%%{init: {}}%% --> B["a:#b;c"]\n  end\n',
+    'flowchart LR\n  subgraph S["style;"\n  ]; A\u2028%%{init: {}}%% --> B["a:#b;c"]\n  end\n',
   ],
   [
     "U+2028 before a directive in a description block of a flowchart",
@@ -16312,6 +16312,26 @@ describe("a link label beside whitespace", () => {
       "agentflow label between pipes with U+00A0 after the arrow",
       "agentflow-beta TB\nA -->\u00a0|a| B\n",
       "agentflow-beta TB\n  A -- a --> B\n",
+    ],
+    [
+      "U+2028 before a link where the lines of a statement stay, in a flowchart",
+      'flowchart TD\nA[style:\u2028]--a@-->\n|"#x;"|B\n',
+      'flowchart TD\n  A[style:]--a@-->\n    |"#x;"| B\n',
+    ],
+    [
+      "U+2028 in a label of a statement before, on the same lines, in a swimlane",
+      'swimlane-beta TB\nA-- "`a\nstyle\u2028x`" -->B;C["q:"]-- "`#x`" -->D["#y;"]\n',
+      'swimlane-beta TB\n  A -->|"`a\nstyle\u2028x`"| B;C["q:"] -->|"`#x`"| D["#y;"]\n',
+    ],
+    [
+      "U+2028 in a comment after a link label, in an agentflow diagram",
+      "agentflow-beta TB\nA -->\n|x|B %% style\u2028q:#x;z\n",
+      "agentflow-beta TB\n  A -- x --> B %% style\u2028q:#x;z\n",
+    ],
+    [
+      "U+2028 before a comment line that joins the lines of a statement, in a swimlane",
+      'swimlane-beta TB\nA[head]\u2028%% c\n-->B["style:"]-- "`#x`" -->C["#65;"]\n',
+      'swimlane-beta TB\n  A[head]\u2028%% c\n-->B["style:"]-- "`#x`" -->C["#65;"]\n',
     ],
     [
       "U+2028 after `end ;` of a subgraph on a kept line, then a directive, in a flowchart",

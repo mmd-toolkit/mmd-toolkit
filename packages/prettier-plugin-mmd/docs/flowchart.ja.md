@@ -4913,11 +4913,29 @@ swimlane 図のリンクは、閉じ矢印と次のノードの間の改行が�
 が変わる場合も（[セミコロン](#セミコロン)を参照）、
 swimlane 図のリンクは 2 本の矢印の間のままにします。
 `A["style:"]-- t -->B["#x;"]` は書かれたまま残ります。
+複数行に書いた文は、行を、つなぐものはつないで、印字する形で比べます。
+``A[style:]--a@-- "`#x;`"``、改行、
+`-->B` は ``A[style:]--a@-- "`#x;`" --> B`` と印字します。
+リンクのトークンの間の改行が残る所でも、ラベルは矢印の間に残ります。
+`|` の間に書くと、その改行がなくなるからです。
+`A[style:]-- x`、改行、`-->B["#y;"]` がその例です。
+リンクの前の改行が残る所では、ラベルは移ります。
+`A[style:]--a@`、改行、``-- "`#x;`" -->B`` がその例です。
 
 [fixture: link-label-form/swimlane-arrows-in-line-rule-semicolon-kept]
 [fixture: link-label-form/swimlane-markdown-arrows-in-line-rule-semicolon-kept]
 [fixture: link-label-form/swimlane-markdown-emoji-arrows-in-line-rule-semicolon-kept]
 [fixture: link-label-form/swimlane-arrows-in-line-rule-two-links]
+[fixture: link-label-form/swimlane-joined-lines-in-line-rule-semicolon-kept]
+[fixture: link-label-form/swimlane-joined-lines-in-line-rule-two-links]
+[fixture: link-label-form/swimlane-kept-break-inside-link-arrows-kept]
+[fixture: link-label-form/swimlane-kept-break-before-link-to-pipes]
+[fixture: link-label-form/swimlane-joined-lines-other-statement-on-the-line-kept]
+[fixture: link-label-form/swimlane-joined-lines-label-reaching-onto-the-line-kept]
+[fixture: link-label-form/swimlane-label-reaching-onto-the-line-kept]
+[test: U+2028 in a label of a statement before, on the same lines, in a swimlane]
+[test: U+2028 in a comment after a link label, in an agentflow diagram]
+[test: U+2028 before a comment line that joins the lines of a statement, in a swimlane]
 
 [fixture: link-label-form/swimlane-line-break-after-arrow]
 [fixture: link-label-form/swimlane-line-break-after-ignored-semicolon]
@@ -5483,6 +5501,26 @@ multi-line-statements/direction-line-split-title-kept]
 [fixture: multi-line-statements/direction-line-after-direction-joined]
 [fixture: multi-line-statements/direction-line-ending-statement-kept]
 [fixture: multi-line-statements/closing-marks-after-comment-lines]
+
+行をつなぐのは、行の規則が無視する `;` が、つないだ行を書かれたまま読んでも、
+空白なしで読んでも、同じ所です。
+整形は文を印字するときに空白を足したり除いたりします。
+規則は、空白のない形で一致しないものに、空白のある形で一致することはありません。
+そのため、整形が印字する空白で規則が一致しなくなる所でも、改行は残ります。
+`A["style:"]-->`、改行、`|text|B["#x;"]` は、
+`-->` の前に印字する空白が `:` と `#` の間に立ちますが、改行を残します。
+書かれたままでも読むのは、空白を除くと、文にない語ができることがあるからです。
+`A["class Def style:#x;"]-->`、改行、
+`B["style:#y;"]` では `classDef` ができるので、改行は残ります。
+`A["style:#x;"]-->`、改行、`B` は、つなぎます。
+
+[fixture: multi-line-statements/line-rule-match-across-lines-kept]
+[fixture: multi-line-statements/line-rule-match-across-lines-final-semicolon-kept]
+[fixture: multi-line-statements/line-rule-match-across-lines-directive-kept]
+[fixture: multi-line-statements/line-rule-match-across-lines-swimlane-kept]
+[test: U+2028 before a link where the lines of a statement stay, in a flowchart]
+[fixture: multi-line-statements/line-rule-word-made-without-whitespace-kept]
+[fixture: multi-line-statements/line-rule-match-on-one-line-joined]
 
 `click` の文で、id より後に残る行は、コメント行の後の行のように、
 1 列目から始めます。
