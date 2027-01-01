@@ -20374,7 +20374,9 @@ line break inside an attribute keeps the lines] [test: sequence: U+2028 before a
 line break after an arrow keeps the lines] [test: block: U+2028 before a line
 break between a node and a link keeps the lines] [test: state: U+2028 before a
 line break before a transition arrow keeps the lines] [test: gantt: U+2028
-before a line break after href keeps the lines]
+before a line break after href keeps the lines] [test: class: U+2028 before the
+dot of a name leaves the line break of call arguments] [test: class: U+2028
+before a backquoted name leaves the line break of call arguments]
 
 Formatting therefore keeps two things of a line that the rule reads: whether
 whitespace stands between the `:` and the `#`, though not how much of it, and
