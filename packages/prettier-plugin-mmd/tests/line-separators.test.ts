@@ -57919,6 +57919,156 @@ describe("a U+2028 or U+2029 beside a line break after a directive", () => {
       "stateDiagram-v2\nstate A %%{init:\n{}\u2028}%%\n{\nB\n}\n",
       "stateDiagram-v2\n  state A %%{init:\n{}\u2028}%% {\n    B\n  }\n",
     ],
+    [
+      "a block link keeps the break where a U+2028 stands before the directive",
+      "block-beta\nA -->\u2028%%{x}%%\nB\n",
+      "block-beta\n  A -->\u2028%%{x}%%\n    B\n",
+    ],
+    [
+      "a sequence autonumber joins the line after a directive and a U+2028",
+      "sequenceDiagram\nautonumber 5 %%{x}%%\u2028\n2\n",
+      "sequenceDiagram\n  autonumber 5 %%{x}%%\u2028 2\n",
+    ],
+    [
+      "a block link joins the line after a directive and a U+2028",
+      "block-beta\nA --> %%{x}%%\u2028\nB\n",
+      "block-beta\n  A --> %%{x}%%\u2028 B\n",
+    ],
+    [
+      "a quadrant point joins the line after a directive and a U+2028",
+      "quadrantChart\nA: %%{x}%%\u2028\n[0.1, 0.2]\n",
+      "quadrantChart\n  A: %%{x}%%\u2028 [0.1, 0.2]\n",
+    ],
+    [
+      "an xychart bar joins the line after a directive and a U+2028",
+      "xychart-beta\nbar %%{x}%%\u2028\n[1]\n",
+      "xychart-beta\n  bar %%{x}%%\u2028 [1]\n",
+    ],
+    [
+      "a requirement relationship joins the line after a directive and a U+2029",
+      "requirementDiagram\nA - contains -> %%{x}%%\u2029\nB\n",
+      "requirementDiagram\n  A - contains -> %%{x}%%\u2029 B\n",
+    ],
+    [
+      "the class direction joins the line after a directive and a U+2028",
+      "classDiagram\ndirection %%{x}%%\u2028\nTB\n",
+      "classDiagram\n  direction %%{x}%%\u2028 TB\n",
+    ],
+    [
+      "the er direction joins the line after a directive and a U+2028",
+      "erDiagram\ndirection %%{x}%%\u2028\nTB\n",
+      "erDiagram\n  direction %%{x}%%\u2028 TB\n",
+    ],
+    [
+      "the state direction joins the line after a directive and a U+2028",
+      "stateDiagram-v2\ndirection %%{x}%%\u2028\nTB\n",
+      "stateDiagram-v2\n  direction %%{x}%%\u2028 TB\n",
+    ],
+    [
+      "a C4 accTitle joins the line after a directive and a U+2028",
+      "C4Context\naccTitle: %%{x}%%\u2028\nT\n",
+      "C4Context\n  accTitle: %%{x}%%\u2028 T\n",
+    ],
+    [
+      "a C4 accDescr joins the line after a directive and a U+2029",
+      "C4Context\naccDescr: %%{x}%%\u2029\nT\n",
+      "C4Context\n  accDescr: %%{x}%%\u2029 T\n",
+    ],
+    [
+      "a class accTitle joins the line after a directive and a U+2028",
+      "classDiagram\naccTitle: %%{x}%%\u2028\nT\n",
+      "classDiagram\n  accTitle: %%{x}%%\u2028 T\n",
+    ],
+    [
+      "a class accDescr joins the line after a directive and a U+2029",
+      "classDiagram\naccDescr: %%{x}%%\u2029\nT\n",
+      "classDiagram\n  accDescr: %%{x}%%\u2029 T\n",
+    ],
+    [
+      "an er accTitle joins the line after a directive and a U+2028",
+      "erDiagram\naccTitle: %%{x}%%\u2028\nT\n",
+      "erDiagram\n  accTitle: %%{x}%%\u2028 T\n",
+    ],
+    [
+      "an er accDescr joins the line after a directive and a U+2029",
+      "erDiagram\naccDescr: %%{x}%%\u2029\nT\n",
+      "erDiagram\n  accDescr: %%{x}%%\u2029 T\n",
+    ],
+    [
+      "a gantt accDescr joins the line after a directive and a U+2029",
+      "gantt\naccDescr: %%{x}%%\u2029\nT\n",
+      "gantt\n  accDescr: %%{x}%%\u2029 T\n",
+    ],
+    [
+      "a journey accTitle joins the line after a directive and a U+2028",
+      "journey\naccTitle: %%{x}%%\u2028\nT\n",
+      "journey\n  accTitle: %%{x}%%\u2028 T\n",
+    ],
+    [
+      "a journey accDescr joins the line after a directive and a U+2029",
+      "journey\naccDescr: %%{x}%%\u2029\nT\n",
+      "journey\n  accDescr: %%{x}%%\u2029 T\n",
+    ],
+    [
+      "a quadrant accTitle joins the line after a directive and a U+2028",
+      "quadrantChart\naccTitle: %%{x}%%\u2028\nT\n",
+      "quadrantChart\n  accTitle: %%{x}%%\u2028 T\n",
+    ],
+    [
+      "a quadrant accDescr joins the line after a directive and a U+2029",
+      "quadrantChart\naccDescr: %%{x}%%\u2029\nT\n",
+      "quadrantChart\n  accDescr: %%{x}%%\u2029 T\n",
+    ],
+    [
+      "a requirement accTitle joins the line after a directive and a U+2028",
+      "requirementDiagram\naccTitle: %%{x}%%\u2028\nT\n",
+      "requirementDiagram\n  accTitle: %%{x}%%\u2028 T\n",
+    ],
+    [
+      "a requirement accDescr joins the line after a directive and a U+2029",
+      "requirementDiagram\naccDescr: %%{x}%%\u2029\nT\n",
+      "requirementDiagram\n  accDescr: %%{x}%%\u2029 T\n",
+    ],
+    [
+      "a sequence diagram accTitle joins the line after a directive and a U+2028",
+      "sequenceDiagram\naccTitle: %%{x}%%\u2028\nT\n",
+      "sequenceDiagram\n  accTitle: %%{x}%%\u2028 T\n",
+    ],
+    [
+      "a sequence diagram accDescr joins the line after a directive and a U+2029",
+      "sequenceDiagram\naccDescr: %%{x}%%\u2029\nT\n",
+      "sequenceDiagram\n  accDescr: %%{x}%%\u2029 T\n",
+    ],
+    [
+      "a timeline accTitle joins the line after a directive and a U+2028",
+      "timeline\naccTitle: %%{x}%%\u2028\nT\n",
+      "timeline\n  accTitle: %%{x}%%\u2028 T\n",
+    ],
+    [
+      "a timeline accDescr joins the line after a directive and a U+2029",
+      "timeline\naccDescr: %%{x}%%\u2029\nT\n",
+      "timeline\n  accDescr: %%{x}%%\u2029 T\n",
+    ],
+    [
+      "an xychart accTitle joins the line after a directive and a U+2028",
+      "xychart-beta\naccTitle: %%{x}%%\u2028\nT\n",
+      "xychart-beta\n  accTitle: %%{x}%%\u2028 T\n",
+    ],
+    [
+      "an xychart accDescr joins the line after a directive and a U+2029",
+      "xychart-beta\naccDescr: %%{x}%%\u2029\nT\n",
+      "xychart-beta\n  accDescr: %%{x}%%\u2029 T\n",
+    ],
+    [
+      "a journey task leaves out a U+2028 at the end of a line after a directive",
+      "journey\na : %%{x}%%\u2028\n5 : b\n",
+      "journey\n  a: %%{x}%%\n  5: b\n",
+    ],
+    [
+      "an ishikawa node leaves out a U+2028 at the end of a line after a directive",
+      "ishikawa\nx %%{x}%%\u2028\ny\n",
+      "ishikawa\n  x %%{x}%%\n    y\n",
+    ],
   ])("%s", async (_name, input, output) => {
     expect(await format(input)).toBe(output)
     expect(await format(output)).toBe(output)
