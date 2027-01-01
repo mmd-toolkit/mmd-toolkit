@@ -65,7 +65,7 @@ export const infoCases: readonly InfoCase[] = [
     input:
       "info\naccDescr: style x:#f00\u2028;\naccDescr { classDef x:#f00\u2029; }\n",
     output:
-      "info\n  accDescr: style x:#f00\u2028;\n  accDescr { classDef x:#f00\u2029; }\n",
+      "info\n  accDescr: style x:#f00\u2028;\n  accDescr {\n    classDef x:#f00\n;\n  }\n",
     options: {},
   },
   {
@@ -116,7 +116,7 @@ export const infoCases: readonly InfoCase[] = [
     input:
       "info\ntitle A\u2028B\u00a0C\naccDescr {D\u2029E\ufeffF}\n%% note\u2028more\u2029end\n%%{!\u2028!\u2029!}%%\n",
     output:
-      "info\n  title A\u2028B\u00a0C\n  accDescr {D\u2029E\ufeffF}\n  %% note\u2028more\u2029end\n  %%{!\u2028!\u2029!}%%\n",
+      "info\n  title A\u2028B\u00a0C\n  accDescr {\n    D\n    E\ufeffF\n  }\n  %% note\u2028more\u2029end\n  %%{!\u2028!\u2029!}%%\n",
     options: {},
   },
   {

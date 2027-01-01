@@ -392,21 +392,22 @@ function findSeparatorBreaks(source: Source): [number, number, string][] {
   // What a walk back over blanks and separators has passed, which a later walk
   // that reaches it need not pass again.
   const passed = new Set<number>()
-  for (const offset of offsets) {
-    if (!isLineSeparator(text[offset]) || staysAsWritten(offset)) continue
+
+  /** Writes what stands for the U+2028 or U+2029 at `offset`. */
+  function writeForSeparator(offset: number): void {
     if (!holdsTextAfter(text, offset + 1)) {
       // The line ends after it already, so another line break would leave an
       // empty line.
       for (let at = offset; text[at] !== "\n" && at < text.length; at++)
         if (isLineSeparator(text[at])) written.set(at, "")
-      continue
+      return
     }
     // At the start of a line it would leave one too.
     let before = offset - 1
     while (isSpaceOrTab(text[before])) before--
     if (text[before] === "\n") {
       written.set(offset, "")
-      continue
+      return
     }
     if (!written.has(offset)) written.set(offset, "\n")
     // One right before it then ends a line, so it is left out in the same way.
@@ -418,6 +419,11 @@ function findSeparatorBreaks(source: Source): [number, number, string][] {
       passed.add(at)
       if (isLineSeparator(text[at]) && !staysAsWritten(at)) written.set(at, "")
     }
+  }
+
+  for (const offset of offsets) {
+    if (!isLineSeparator(text[offset]) || staysAsWritten(offset)) continue
+    writeForSeparator(offset)
     if (!countsIndentation) continue
     // The character is one character of the indentation of what follows it,
     // past the comment lines that start at it, so a space stands for it there.
@@ -484,9 +490,9 @@ function findGoesOnInDiagram(
       const headerEnd =
         body.direction === null
           ? 0
-          : findTokensBetween(source, ...body.range).filter(
-              (token) => token.type !== "Directive",
-            )[1].range[0]
+          : (findTokensBetween(source, ...body.range)
+              .filter((token) => token.type !== "Directive")
+              .at(1)?.range[0] ?? 0)
       const subgraphs = findNodes(
         body,
         (node) => node.type === "FlowchartSubgraphStatement",
@@ -531,6 +537,22 @@ function findGoesOnInDiagram(
     case "BlockDiagram": {
       const precedesClassName = findClassNameStarts(body)
       return (_, next) => precedesClassName.has(next)
+    }
+    case "QuadrantDiagram": {
+      // A title with no text on its line takes it from a later one.
+      const titles = body.body.filter(
+        (statement) => statement.type === "QuadrantTitleStatement",
+      )
+      return (offset) => {
+        const title =
+          titles[findFirstIndex(titles, ({ range }) => range[1] > offset)]
+        return (
+          title !== undefined &&
+          title.range[0] < offset &&
+          title.value !== null &&
+          offset < title.value.range[0]
+        )
+      }
     }
     default:
       return () => false

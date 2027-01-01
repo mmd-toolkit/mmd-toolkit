@@ -25098,12 +25098,16 @@ flowchart の `A`、U+2028、`%% c`、行 `--> B` は、`A`、`%% c`、
 前に空白とタブしかないときは、空行が増えないように、この文字を除きます。
 空白、タブ、この種の文字だけを挟んで前にある文字も同じです。
 ishikawa 図、kanban ボード、mindmap は、行の字下げでノードの深さが決まります。
-そこではこの文字が、コメント行を越えて後ろに続くものの、
-字下げの 1 文字に数えられるので、代わりに空白を 1 つ置きます。
+そこではこの文字が、除く文字も含めて、
+コメント行を越えて後ろに続くものの字下げの 1 文字に数えられるので、
+代わりに空白を 1 つ置きます。
 この形は、そのような行を書かれたまま残す形を直したものです。
 AGENTS.md の 4 は、同じに描かれるほかの形より読みにくい形を与える規則を、
 直すものと述べています。
 
+[test: a comment beside a separator: a kanban line that ends with the character keeps the depth of the node after the comment line]
+[test: a comment beside a separator: a mindmap line that ends with the character keeps the depth of the node after the comment line]
+[test: ishikawa: ls-comment-line-after-separator-next-line]
 [test: a comment beside a separator: one at the start of its line is left out]
 [test: class: a block closed on the line that the comment region joins]
 [test: class: a closing brace right after the comment region]
@@ -25217,6 +25221,10 @@ AGENTS.md の 4 は、同じに描かれるほかの形より読みにくい形�
 - 本文が後の行から始まる sequence の `title:` の `:` の後。
   mermaid.js は `:` の後の空白 1 文字を取り、残りを、
   後の行の字下げも含めて題として読みます。
+- 本文が後の行から始まる quadrant 図の `title` の後。
+  `title`、U+2028、`%% c`、行 `x-axis L --> R` がその例です。
+  mermaid.js はその行を題として読みます。
+  改行にすると題は空になり、その行は別の文になります。
 - flowchart のヘッダーのキーワードと、その行の方向の間。
   方向は、行を分けるとノードになります。
 - flowchart の subgraph の `;` の前。
@@ -25233,6 +25241,7 @@ class 図で、関係のラベルが、関係の後のコメント行より後�
 ブロックコメントは記号で終わり、この文字で終わることはないので、その後の文字は、
 ほかの空白と同じです。
 
+[test: a comment beside a separator: a quadrant title whose text is on a later line keeps it]
 [test: a comment beside a separator: a comment that goes on with a statement keeps it, of a state diagram]
 [test: a comment beside a separator: a comment that goes on with a direction keeps it, of a state diagram]
 [test: a comment beside a separator: the line of a direction keeps it, of a flowchart]
