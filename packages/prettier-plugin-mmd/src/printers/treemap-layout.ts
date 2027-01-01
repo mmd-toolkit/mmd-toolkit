@@ -54,10 +54,10 @@ import {
   findTokenStartingAt,
   findTriviaBetween,
   isLineSeparator,
-  isSpaceOrTab,
   isWhitespace,
   skipBlanks,
   textRead,
+  isSpaceOrTab,
 } from "./source.ts"
 import { normalizeStyleList } from "./statement-rules.ts"
 
