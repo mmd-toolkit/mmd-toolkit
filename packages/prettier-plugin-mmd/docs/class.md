@@ -475,13 +475,13 @@ counts that accepts the text draws the same figure with the character and
 without it, so `class A`, U+2028, and `~T~` is printed `class A~T~`.
 
 [test: U+2029 between a class name and its generic type] [test: U+2028 between a
-class name and its generic type in a relation] [test: U+2028 before the `<<` of
-a class annotation] [test: U+2029 before the `{` of an empty class body] [test:
-U+2028 before the `{` of a class body] [test: U+2028 before the `{` of a
-namespace] [test: U+2028 before the `<<` of a class annotation on a line that
-the line rule reads by its separators] [test: U+2028 before the `{` of a class
-after a label that holds direction] [test: U+2028 and a directive before a
-generic type]
+class name and an empty generic type] [test: U+2028 between a class name and its
+generic type in a relation] [test: U+2028 before the `<<` of a class annotation]
+[test: U+2029 before the `{` of an empty class body] [test: U+2028 before the
+`{` of a class body] [test: U+2028 before the `{` of a namespace] [test: U+2028
+before the `<<` of a class annotation on a line that the line rule reads by its
+separators] [test: U+2028 before the `{` of a class after a label that holds
+direction] [test: U+2028 and a directive before a generic type]
 
 The annotation line in a body is not an annotation of this kind: it stays as
 written because every version that counts draws different text and geometry

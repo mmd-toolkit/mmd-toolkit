@@ -909,9 +909,17 @@ function findSpacedSeparatorGaps(
   node: ClassSimpleStatement | ClassDeclaration | ClassNamespaceStatement,
   end: number,
 ): ReadonlySet<number> {
-  const starts = findGenericStretches(source, node, end).map(
-    ({ start }) => start,
-  )
+  // The two `~` of a generic type with nothing between them make no stretch
+  // (see `findGenericStretches`), so the first `~` is found among the tokens
+  // of each class name.
+  const starts: number[] = []
+  walk(node, (child) => {
+    if (child.type !== "ClassName" || child.range[1] > end) return
+    const tilde = findTokensBetween(source, ...child.range).find(
+      (token) => token.value === "~",
+    )
+    if (tilde !== undefined) starts.push(tilde.range[0])
+  })
   if (node.type === "ClassDeclaration") {
     if (node.annotation !== null) starts.push(node.annotation.range[0])
     if (node.members !== null)

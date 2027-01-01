@@ -2584,6 +2584,8 @@ mermaid.js がそこではディレクティブの前の空白を読むからで
 [fixture: semicolons/closing-semicolons-before-directive-after-click-kept]
 [fixture: semicolons/closing-semicolons-after-earlier-semicolon-kept]
 [fixture: semicolons/closing-semicolons-before-directive-with-semicolon-dropped]
+[fixture: semicolons/closing-semicolons-after-directive-dropped]
+[fixture: semicolons/before-directive-after-block-end-and-directive-dropped]
 
 名前の後に語が 1 つある閉じていないディレクティブが、
 subgraph の外で 1 行に単独で書かれていれば、

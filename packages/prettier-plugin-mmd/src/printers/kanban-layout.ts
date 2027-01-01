@@ -13,6 +13,7 @@ import {
   isCommentEnd,
 } from "./indentation-lines.ts"
 import type { LeadingDirectives } from "./indentation-lines.ts"
+import { isSpaceOrTab } from "./source.ts"
 import type { AtomLayout } from "./atoms.ts"
 import { findIndentationStart } from "./kept-lines.ts"
 import { expectToken, keptAsWritten, printWithEdits } from "./layout.ts"
@@ -307,8 +308,14 @@ function collectKanbanWordEdits(
 ): readonly TextEdit[] {
   if (node.type === "KanbanIconStatement")
     return collectIconWordEdits(source, node.icon.range)
-  if (node.type === "KanbanClassStatement")
-    return collectDecorationWordEdits(source, node.cssClass.range)
+  if (node.type === "KanbanClassStatement") {
+    // A class of spaces and tabs only is one space here too (see
+    // `layoutKanbanText`). With another character it stays as written, as that
+    // character does after a directive (docs/kanban.md, Trailing whitespace).
+    return [...source.text.slice(...node.cssClass.range)].every(isSpaceOrTab)
+      ? [{ range: node.cssClass.range, replacement: " " }]
+      : collectDecorationWordEdits(source, node.cssClass.range)
+  }
   return []
 }
 
@@ -330,7 +337,12 @@ export function findPrintedEnd(source: Source, line: KanbanLine): number {
         (node.data.at(-1) ?? node.shape)?.range[1] === end
   const endsClass =
     node.type === "KanbanClassStatement" &&
-    !isWhitespace(source.text.charAt(end - 1))
+    !isWhitespace(source.text.charAt(end - 1)) &&
+    // Spaces and tabs right after `:::` are the whole name of the class.
+    !(
+      end === node.cssClass.range[0] &&
+      source.text.startsWith(":::", end - ":::".length)
+    )
   const last = findTriviaBetween(source, ...range).at(-1)
   const endsWithComment =
     last?.type === "Comment" && (last.range[1] >= end || !holdsBareId(node))

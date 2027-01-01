@@ -544,11 +544,14 @@ line that ends with a directive is printed as
 [Trailing whitespace](#trailing-whitespace) says: `::: hot  %%{x}%%  ` is
 printed `::: hot %%{x}%%`. The spaces and tabs that end another class line are
 dropped wherever a directive stands, as on a class line with none:
-`:::%%{x}%%hot  ` is printed `:::%%{x}%%hot`. The runs between words are one
-space on an icon line with a directive and on an icon or a class line with a
-comment too: `::icon(a  b) %% c` with two spaces is printed `::icon(a b) %% c`.
-Only spaces and tabs are dropped beside a word. A class of nothing but
-whitespace, a U+00A0 or a U+3000 included, is printed as one space, as under
+`:::%%{x}%%hot  ` is printed `:::%%{x}%%hot`. A line where a whitespace
+character other than a space or a tab follows a directive stays as written, as
+under [Trailing whitespace](#trailing-whitespace): `:::%%{x}%%hot`, a U+00A0,
+and two spaces are not changed. The runs between words are one space on an icon
+line with a directive and on an icon or a class line with a comment too:
+`::icon(a  b) %% c` with two spaces is printed `::icon(a b) %% c`. Only spaces
+and tabs are dropped beside a word. A class of nothing but whitespace, a U+00A0
+or a U+3000 included, is printed as one space, as under
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form), since
 every version that counts draws the same board: `:::` followed by spaces and a
 U+00A0 is printed `:::` and one space.
@@ -557,11 +560,13 @@ U+00A0 is printed `:::` and one space.
 icons-and-classes/class-with-directive-kept] [fixture:
 icons-and-classes/class-directive-between-words-end-blanks-dropped] [fixture:
 icons-and-classes/class-directive-before-word-end-blanks-dropped] [fixture:
+icons-and-classes/blank-class-after-directive-one-space] [fixture:
 trailing-whitespace/decoration-directives-end] [test: kanban:
 class-of-spaces-and-a-no-break-space] [test: kanban:
 class-of-an-ideographic-space] [test: kanban: class-spaces-then-no-break-space]
 [test: kanban: class-padding-then-u2028] [test: kanban:
-class-padding-then-u2029]
+class-padding-then-u2029] [test: kanban:
+class-directive-then-no-break-space-and-spaces]
 
 A later icon replaces an earlier one in the Db, and both are kept, because the
 printer drops no text. The printer never moves a decoration onto the line of its

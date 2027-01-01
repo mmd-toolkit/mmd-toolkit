@@ -611,6 +611,9 @@ icons-and-classes/word-runs-joined]
 ほかのクラスの行の末尾の空白とタブは、ディレクティブがどこにあっても、
 ディレクティブのない行と同じく落とします。
 `:::%%{x}%%hot  ` は `:::%%{x}%%hot` と印字します。
+ただし、空白とタブでない空白文字がディレクティブの後にある行は、
+[行末の空白](#行末の空白)のとおりに書かれたままです。
+`:::%%{x}%%hot`、U+00A0、空白 2 つの行は変わりません。
 ディレクティブのあるアイコンの行と、コメントのあるアイコンの行やクラスの行でも、
 語の間の連なりは空白 1 つです。
 空白 2 つの `::icon(a  b) %% c` は `::icon(a b) %% c` と印字します。
@@ -625,12 +628,14 @@ U+00A0 や U+3000 を含む空白文字だけのクラスは、
 [fixture: icons-and-classes/class-with-directive-kept]
 [fixture: icons-and-classes/class-directive-between-words-end-blanks-dropped]
 [fixture: icons-and-classes/class-directive-before-word-end-blanks-dropped]
+[fixture: icons-and-classes/blank-class-after-directive-one-space]
 [fixture: trailing-whitespace/decoration-directives-end]
 [test: kanban: class-of-spaces-and-a-no-break-space]
 [test: kanban: class-of-an-ideographic-space]
 [test: kanban: class-spaces-then-no-break-space]
 [test: kanban: class-padding-then-u2028]
 [test: kanban: class-padding-then-u2029]
+[test: kanban: class-directive-then-no-break-space-and-spaces]
 
 後のアイコンは Db で前のものを置き換えますが、
 印字は何も落とさないので両方を残します。

@@ -1857,9 +1857,10 @@ export function endsWithSpaceTakingKeyword(text: string): boolean {
 /**
  * Whether the text of a name from `from` to `to` ends with the keyword `end` or
  * `global` (see `endsWithSpaceTakingKeyword`). A click id is no keyword: a name
- * that ends with one has none, and the text is read after the last click id,
- * which can hold a `"` that no string starts with (diagrams/agentflow.md,
- * Names, strings, and click text).
+ * that ends with one has none. The text is read after the last click id and
+ * after the last ignored text, since both are units of their own, and what
+ * stands before them can hold a `"` that no string starts with
+ * (diagrams/agentflow.md, Names, strings, and click text).
  */
 export function endsNameWithSpaceTakingKeyword(
   source: Source,
@@ -1869,15 +1870,16 @@ export function endsNameWithSpaceTakingKeyword(
 ): boolean {
   const parts = name.parts.filter((part) => part.range[0] < to)
   if (endsWithClickFragment(source, parts)) return false
-  let afterClickIds = from
+  let unitStart = from
   for (const [index, part] of parts.entries()) {
     if (
-      part.type === "AgentflowLabel" &&
-      endsWithClickFragment(source, parts.slice(0, index + 1))
+      part.range[1] < to &&
+      (part.type === "AgentflowIgnoredText" ||
+        endsWithClickFragment(source, parts.slice(0, index + 1)))
     )
-      afterClickIds = Math.max(from, part.range[1])
+      unitStart = Math.max(from, part.range[1])
   }
-  return endsWithSpaceTakingKeyword(textRead(source, afterClickIds, to))
+  return endsWithSpaceTakingKeyword(textRead(source, unitStart, to))
 }
 
 /**
@@ -1898,7 +1900,6 @@ function findNameEndBeforeComment(
   const start = findHeadingNameStart(source, name)
   const end = name.range[1]
   const written = trimSpacesAndTabsBefore(source, start, end)
-  let textStart = start
   let textEnd = written
   const hasTrivia = findTriviaBetween(source, start, end).length > 0
   let endsInDirective = false
@@ -1908,19 +1909,15 @@ function findNameEndBeforeComment(
     // The heading layout handles the directives that end a name of one part.
     if (ending.length > 0 && name.parts.length === 1) return undefined
     endsInDirective = ending.length > 0
-    if (endsInDirective) {
+    if (endsInDirective)
       textEnd = findTextEndBefore(source, start, written, ending)
-    } else {
-      // A directive can touch or split the final keyword. Read the last
-      // part without it (diagrams/agentflow.md, Directives and ignored
-      // semicolons inside units).
-      textStart = name.parts[name.parts.length - 1].range[0]
-    }
   }
+  // A directive can touch or split the final keyword, which is read without it
+  // (diagrams/agentflow.md, Directives and ignored semicolons inside units).
   const takesSpace = endsNameWithSpaceTakingKeyword(
     source,
     name,
-    textStart,
+    start,
     textEnd,
   )
   const isSinglePart = name.parts.length === 1

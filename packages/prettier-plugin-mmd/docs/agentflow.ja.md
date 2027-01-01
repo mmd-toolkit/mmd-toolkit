@@ -1162,6 +1162,7 @@ id の連なりの中（`Front-end`、`Front9end`、
 [fixture: names-and-headings/directive-name-end-keyword-at-line-end]
 [fixture: names-and-headings/end-keyword-after-quoted-click-id-at-line-end]
 [fixture: names-and-headings/click-id-ending-in-end-keeps-blanks]
+[fixture: names-and-headings/end-keyword-after-quoted-tag-comment-touches]
 [fixture: names-and-headings/heading-word-semicolon-comment-one-space]
 [fixture: names-and-headings/heading-id-run-end-semicolon-comment-one-space]
 [fixture: names-and-headings/heading-end-keyword-directive-semicolon-comment-kept]

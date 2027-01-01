@@ -2623,7 +2623,9 @@ semicolons/closing-semicolons-before-directive-dropped] [fixture:
 semicolons/closing-semicolons-apart-before-directive-dropped] [fixture:
 semicolons/closing-semicolons-before-directive-after-click-kept] [fixture:
 semicolons/closing-semicolons-after-earlier-semicolon-kept] [fixture:
-semicolons/closing-semicolons-before-directive-with-semicolon-dropped]
+semicolons/closing-semicolons-before-directive-with-semicolon-dropped] [fixture:
+semicolons/closing-semicolons-after-directive-dropped] [fixture:
+semicolons/before-directive-after-block-end-and-directive-dropped]
 
 Where a directive that is not closed, with one word after its name, stands alone
 on its line outside a subgraph, the `;` that follows it is dropped, as in

@@ -527,6 +527,7 @@ mermaid.js の文書は、両方の置き場所をこの空白で書いていま
 `~T~` は `class A~T~` と印字します。
 
 [test: U+2029 between a class name and its generic type]
+[test: U+2028 between a class name and an empty generic type]
 [test: U+2028 between a class name and its generic type in a relation]
 [test: U+2028 before the `<<` of a class annotation]
 [test: U+2029 before the `{` of an empty class body]

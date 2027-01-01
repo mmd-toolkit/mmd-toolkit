@@ -3675,6 +3675,11 @@ const classLineSeparatorExamples: readonly (readonly [
     "classDiagram\n  class A~T~\n",
   ],
   [
+    "U+2028 between a class name and an empty generic type",
+    "classDiagram\nclass A\u2028~~\n",
+    "classDiagram\n  class A ~~\n",
+  ],
+  [
     "U+2028 between a class name and its generic type in a relation",
     "classDiagram\nA\u2028~T~ --> B\n",
     "classDiagram\n  A~T~ --> B\n",
@@ -17166,6 +17171,11 @@ const kanbanExamples: readonly (readonly [string, string, string, Options?])[] =
       "kanban: class-padding-then-u2029",
       "kanban\n S\n   A\n   ::: hot\u2029",
       "kanban\n  S\n    A\n    :::hot\n",
+    ],
+    [
+      "kanban: class-directive-then-no-break-space-and-spaces",
+      "kanban\n S\n   A\n   :::%%{x}%%c\u00a0  \n",
+      "kanban\n  S\n    A\n    :::%%{x}%%c\u00a0  \n",
     ],
     ["kanban: tab-one-space", "kanban\n\tS\n\t\tA\n", "kanban\n  S\n    A\n"],
     [
