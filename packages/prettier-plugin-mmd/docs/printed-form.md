@@ -1453,6 +1453,10 @@ are:
   of a user journey that a comment line at the end of the text follows, defined
   in
   [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029);
+- the spaces and tabs that the formatter adds at the start of the name of a
+  Gantt section that stands on a later line than its keyword, where the same
+  tasks share a section as before, defined in
+  [Titles and sections](./gantt.md#titles-and-sections);
 - the spaces and tabs at the start and at the end of a title, of the date format
   and the axis format of a Gantt chart, and of its today marker unless it is
   `off` or blank, and of a description of a C4 diagram, and at the end of a

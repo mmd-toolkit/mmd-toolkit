@@ -1,7 +1,8 @@
 import type { Root } from "@mmd-toolkit/ast"
 import type { DbSummary } from "@mmd-toolkit/tests"
 import { restoreStrings } from "./db-restore.ts"
-import { withoutBlanks } from "./db-values.ts"
+import { trimBlanksStart } from "../src/printers/padded-text.ts"
+import { objectOf, withoutBlanks } from "./db-values.ts"
 
 /**
  * The spaces and tabs of a text that mermaid.js keeps in the Db and draws
@@ -40,8 +41,9 @@ type Ends =
  * none, before a colon; and the name of a task of a Gantt chart and the
  * description of a task of a user journey, whose whitespace at the end, before
  * the first colon, the formatter sets so that the colons of the tasks of a
- * section stand in one column, or leaves out. The name of a section is not one:
- * two sections that differ by their whitespace are two sections; and the
+ * section stand in one column, or leaves out. The name of a section is not one,
+ * since two sections that differ by their whitespace are two sections (see
+ * `sectionIndentDbForFormattingComparison`); and the
  * description of an `accDescr:` line of an eventmodeling diagram, which
  * mermaid.js reads with the keyword and to which the formatter adds spaces
  * after the directives that start the text, or leaves out the spaces and tabs
@@ -312,6 +314,44 @@ export function lastTextSeparatorDbForFormattingComparison(
   return withoutSeparatorsAtEnd(name) === printed.at(-1)
     ? { ...after, sections: [...printed.slice(0, -1), name] }
     : after
+}
+
+/**
+ * Restores the spaces and tabs that the formatter adds at the start of a Gantt
+ * section name on a later line (docs/gantt.md, Titles and sections). The names
+ * are restored only where the same tasks share a section as before; a section
+ * without tasks is not drawn.
+ */
+export function sectionIndentDbForFormattingComparison(
+  before: DbSummary | null,
+  after: DbSummary | null,
+): DbSummary | null {
+  if (before === null || after === null) return after
+  const written = taskSections(before)
+  const printed = taskSections(after)
+  const keepsGroups =
+    written.length === printed.length &&
+    written.every(
+      (name, index) =>
+        written.indexOf(name) === printed.indexOf(printed[index]),
+    )
+  if (!keepsGroups) return after
+  // Only the start of a name changes: the indentation that was written gives
+  // way to the printed one.
+  return restoreStrings(before, after, (name, printedName, path) =>
+    (path.at(-1) === "sections" || path.at(-1) === "section") &&
+    trimBlanksStart(name) === trimBlanksStart(printedName)
+      ? name
+      : printedName,
+  ) as DbSummary
+}
+
+/** The section of each task of a Gantt Db, in order. */
+function taskSections(db: DbSummary): unknown[] {
+  const tasks = objectOf(db)?.tasks
+  return Array.isArray(tasks)
+    ? tasks.map((task) => objectOf(task)?.section)
+    : []
 }
 
 /**

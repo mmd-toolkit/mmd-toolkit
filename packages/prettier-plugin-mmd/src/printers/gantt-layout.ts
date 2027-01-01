@@ -3,6 +3,7 @@ import type {
   GanttClickStatement,
   GanttExcludesStatement,
   GanttIncludesStatement,
+  GanttSectionStatement,
   GanttStatement,
   GanttTaskStatement,
   Node,
@@ -38,7 +39,7 @@ import {
   spansKeptBreaks,
   takesDirectivesOnOwnLine,
 } from "./kept-lines.ts"
-import { trimBlanks } from "./padded-text.ts"
+import { trimBlanksStart, trimBlanks } from "./padded-text.ts"
 import {
   accessibilityRules,
   findCallParentheses,
@@ -49,8 +50,12 @@ import {
   spaceDirectivesEndingText,
   trimTextAfterKeyword,
   indentsTitleLines,
+  startsWithOtherWhitespace,
   titleGapRule,
+  findContinuedTextStart,
+  isIndentation,
 } from "./statement-rules.ts"
+import { mayMisreadSettings } from "./settings.ts"
 import { respellingsOf } from "./spelling.ts"
 import type { Source } from "./source.ts"
 import {
@@ -450,7 +455,9 @@ export function commentColumnEdits(
  *   lexer reads the line break as whitespace, which it does only right after
  *   a keyword and before a part of a statement (diagrams/gantt.md, The
  *   statement context). Trivia keeps structural click/day/list/accessibility
- *   gaps broken, with ordinary continuation columns; raw line values,
+ *   gaps broken, with ordinary continuation columns; so does the value of a
+ *   title, a date format, or an axis format after a comment line, and a section
+ *   name where the indentation changes no section. Other line values,
  *   semicolon lines and joining regions keep their original layout
  *   (docs/gantt.md, Multi-line statements).
  * - The rules of the gaps are those of docs/gantt.md: Task data, Settings,
@@ -502,8 +509,21 @@ function layoutGanttText(
   const textEnd = tail?.semicolon ?? end
   const keptBreaks = findKeptBreaks(source, start, end)
   const keepsLineBreaks = spansKeptBreaks(source, keptBreaks, start, textEnd)
+  // Where the value of a date format or an axis format starts that a
+  // later line holds, and its text after the indentation that was written.
+  let continuedValue = keepsLineBreaks
+    ? findContinuedValue(source, statement)
+    : null
+  if (
+    statement.type === "GanttSectionStatement" &&
+    continuedValue !== null &&
+    changesSectionGroups(source, statement)
+  )
+    continuedValue = null
   const formatsTriviaLines =
+    continuedValue !== null ||
     (statement.type === "GanttTitleStatement" &&
+      !mayMisreadSettings(source) &&
       indentsTitleLines(source, start, statement.value)) ||
     statement.type === "GanttClickStatement" ||
     statement.type === "GanttWeekdayStatement" ||
@@ -556,11 +576,21 @@ function layoutGanttText(
     source,
     start,
     textEnd,
-    cutNodesAt(
-      collectValueNodes(statement, ganttValueNodeTypes),
-      textEnd,
-    ).filter((value) => argumentStretches.length === 0 || value !== call?.args),
+    cutNodesAt(collectValueNodes(statement, ganttValueNodeTypes), textEnd)
+      .filter((value) => argumentStretches.length === 0 || value !== call?.args)
+      .map((value) =>
+        continuedValue === null
+          ? value
+          : { ...value, range: [continuedValue.text, value.range[1]] },
+      ),
     callStretches,
+  ).filter(
+    // A directive that starts such a value leaves the indentation before it as
+    // a token of the value, which the printed line has of its own.
+    (atom) =>
+      continuedValue === null ||
+      atom.start >= continuedValue.text ||
+      !isIndentation(source, atom, continuedValue.from),
   )
   const text = textAfterKeyword(source, statement)
   const separatorEnd = findDateFormatSeparatorEnd(source, statement, end)
@@ -570,7 +600,7 @@ function layoutGanttText(
     text === null
       ? null
       : [
-          text.range[0],
+          continuedValue?.text ?? text.range[0],
           separatorEnd?.contentEnd ?? Math.min(text.range[1], textEnd),
         ],
     statement.type === "GanttTitleStatement" ? "collapsed" : "kept",
@@ -619,6 +649,130 @@ function layoutGanttText(
         ? findGapsBesideLeftOutCommas(source, atoms)
         : undefined,
   }
+}
+
+/**
+ * The value of a date format, an axis format, or a section name that
+ * stands on a later line than its keyword and is printed one level deeper,
+ * without the indentation that was written: where it starts, and where its text
+ * does.
+ */
+function findContinuedValue(
+  source: Source,
+  statement: GanttStatement,
+): { from: number; text: number } | null {
+  if (
+    statement.type !== "GanttDateFormatStatement" &&
+    statement.type !== "GanttAxisFormatStatement" &&
+    statement.type !== "GanttSectionStatement"
+  )
+    return null
+  // A date format of `D` reads another format with whitespace around it.
+  if (
+    statement.type === "GanttDateFormatStatement" &&
+    textAfterKeyword(source, statement) === null
+  )
+    return null
+  const value =
+    statement.type === "GanttSectionStatement"
+      ? statement.name
+      : statement.value
+  const [from] = value.range
+  const text = findContinuedTextStart(source, value.range)
+  const start = statement.range[0]
+  if (
+    !source.text.slice(start, text).includes("\n") ||
+    // Not after a `;` of the line, which the value keeps on its line.
+    findTokensBetween(source, start, text).some(
+      (token) => token.value === ";",
+    ) ||
+    value.value.trim() === "" ||
+    startsWithOtherWhitespace(source, text) ||
+    // The drawing shows the indentation that a declared `white-space` reaches,
+    // which settings that are not read here may declare. The date format is not
+    // drawn.
+    (statement.type !== "GanttDateFormatStatement" &&
+      (mayMisreadSettings(source) ||
+        isReachedByWhiteSpace(source, ...value.range))) ||
+    // The statement is printed as written.
+    holdsJoiningRegion(source, ...statement.range)
+  )
+    return null
+  return { from, text }
+}
+
+/**
+ * Whether the indentation of a section name on a later line would change which
+ * tasks share a section: the chart groups the tasks by the names of their
+ * sections (docs/gantt.md, Titles and sections). The sections that hold a task
+ * and have the same name apart from the spaces and tabs at its start are
+ * indented together, and only where each of them can be and two of them read
+ * the same name before exactly where they do after.
+ */
+function changesSectionGroups(
+  source: Source,
+  section: GanttSectionStatement,
+): boolean {
+  const { body } = source.root
+  if (body.type !== "GanttDiagram") return false
+  const holdingTasks = new Set<GanttSectionStatement>()
+  let current: GanttSectionStatement | null = null
+  for (const statement of body.body) {
+    if (statement.type === "GanttSectionStatement") current = statement
+    else if (statement.type === "GanttTaskStatement" && current !== null)
+      holdingTasks.add(current)
+  }
+  if (!holdingTasks.has(section)) return false
+  const name = trimBlanksStart(section.name.value)
+  // The name that each written name gives once indented, and the reverse: the
+  // indentation is the same for all, so the rest of the name is compared.
+  const indented = new Map<string, string>()
+  const written = new Map<string, string>()
+  for (const other of holdingTasks) {
+    if (trimBlanksStart(other.name.value) !== name) continue
+    if (!isOnLaterLine(source, other)) return true
+    const read = readIndentedName(source, other)
+    if (
+      (indented.get(other.name.value) ?? read) !== read ||
+      (written.get(read) ?? other.name.value) !== other.name.value
+    )
+      return true
+    indented.set(other.name.value, read)
+    written.set(read, other.name.value)
+  }
+  return false
+}
+
+/**
+ * The name of a section on a later line as mermaid.js reads it once indented,
+ * but for the indentation, which replaces the spaces and tabs that start the
+ * line of the name. Where the name starts after a directive on its line, the
+ * whitespace after the directive stays part of it.
+ */
+function readIndentedName(
+  source: Source,
+  { name }: GanttSectionStatement,
+): string {
+  const [from] = name.range
+  if (source.text[from - 1] !== "\n") return name.value
+  let start = from
+  while (isSpaceOrTab(source.text[start])) start++
+  return name.value.slice(start - from)
+}
+
+/**
+ * Whether a section name is one that stands on a later line and would be
+ * printed one level deeper, if the groups of the tasks allowed it.
+ */
+function isOnLaterLine(
+  source: Source,
+  section: GanttSectionStatement,
+): boolean {
+  const [start, end] = section.range
+  return (
+    spansKeptBreaks(source, findKeptBreaks(source, start, end), start, end) &&
+    findContinuedValue(source, section) !== null
+  )
 }
 
 /**

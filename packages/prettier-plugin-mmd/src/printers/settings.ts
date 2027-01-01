@@ -352,6 +352,29 @@ function isKeptByMermaid(css: string): boolean {
   )
 }
 
+/**
+ * The text that mermaid.js writes into the style sheet for a value of the
+ * configuration: a string that it keeps (see `isKeptByMermaid`), or a list,
+ * whose items other than strings and lists hold no CSS. Nothing for any other
+ * value.
+ */
+function readAsWritten(value: unknown): string | undefined {
+  if (typeof value === "string") {
+    return isKeptByMermaid(value) ? value : undefined
+  }
+  return Array.isArray(value) ? joinItems(value) : undefined
+}
+
+/** The strings of a list and of the lists in it, joined as `String` joins them. */
+function joinItems(items: readonly unknown[]): string {
+  return items
+    .map((item) => {
+      if (Array.isArray(item)) return joinItems(item)
+      return typeof item === "string" ? item : ""
+    })
+    .join(",")
+}
+
 /** A text of CSS that the configuration gives to the diagram. */
 export interface StyleSheet {
   readonly css: string
@@ -363,19 +386,19 @@ export interface StyleSheet {
  * The style sheets that the configuration gives to the diagram: the values of
  * `themeCSS` and of `fontFamily` at the top level, which mermaid.js writes into
  * the style sheet of the figure, the second one as the value of the property
- * `font-family`. A Wardley map has no `fontFamily` there.
+ * `font-family`. A Wardley map has no `fontFamily` there. mermaid.js writes a
+ * list as its items with `,` between them. A list is read whatever it holds,
+ * which can only keep more as written.
  */
 export function readStyleSheets(source: Source): readonly StyleSheet[] {
-  const { themeCSS, fontFamily } = findConfiguration(source)
+  const configuration = findConfiguration(source)
+  const themeCSS = readAsWritten(configuration.themeCSS)
+  const fontFamily = readAsWritten(configuration.fontFamily)
   const sheets: StyleSheet[] = []
-  if (typeof themeCSS === "string" && isKeptByMermaid(themeCSS)) {
+  if (themeCSS !== undefined) {
     sheets.push({ css: themeCSS, startsIn: "sheet" })
   }
-  if (
-    source.root.diagramType !== "wardley" &&
-    typeof fontFamily === "string" &&
-    isKeptByMermaid(fontFamily)
-  ) {
+  if (source.root.diagramType !== "wardley" && fontFamily !== undefined) {
     sheets.push({ css: fontFamily, startsIn: "value" })
   }
   return sheets
@@ -476,7 +499,7 @@ function writesList(config: unknown, key: string): boolean {
  * of the directives. Whether text follows is not looked at: the printer can
  * drop it, such as a `;`, and a second formatting would then answer otherwise.
  */
-function mayMisreadSettings(source: Source): boolean {
+export function mayMisreadSettings(source: Source): boolean {
   if (source.text.includes("%%}%%")) return true
   try {
     loadFrontmatter(source)

@@ -1059,19 +1059,46 @@ Where none stands, they are not printed (see
 included: every version that counts draws two sections whose names differ by it
 apart, and as one section once it is left out (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-`section  A` after `section A` stays so. The line of a name that stands below
-`section`, after a comment line, stays as written too: whitespace before the
-name on that line is part of it, so one level of indentation would name another
-section. A title of spaces and tabs only stays as written. Every version that
-counts rejects `title` with nothing after it (see
+`section  A` after `section A` stays so. A name that stands below `section`,
+after a comment line, is printed with that line and the comment line one level
+inside: the indentation is whitespace at the start of the name, which the
+drawing does not show, and the tasks share their sections as before. The
+sections that hold a task and have the same name apart from the spaces and tabs
+at its start are indented together or not at all: their lines stay as written
+unless each of them can be indented and two of them that had one name still have
+one, and two that had different names still differ. mermaid.js groups the tasks
+by the names, so anything else would join two sections or part one, which draws
+another chart. The indentation stands before a directive that starts a name, and
+the whitespace after that directive stays part of the name. The lines stay too
+where a declared `white-space` reaches the name, or where mermaid.js may read
+settings that are not read here, as from a frontmatter that cannot be loaded,
+since the drawing may then show the indentation. A title of spaces and tabs only
+stays as written. Every version that counts rejects `title` with nothing after
+it (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture: titles-and-sections/title-white-space-directive-touching-text-kept]
 [fixture: titles-and-sections/title-padding-dropped] [fixture:
 titles-and-sections/title-blank-kept] [fixture:
 titles-and-sections/section-padding-kept] [fixture:
-titles-and-sections/section-name-after-comment-line-kept] [fixture:
-titles-and-sections/section-name-after-indented-comment-line-kept] [fixture:
+titles-and-sections/section-name-after-comment-line-indented] [fixture:
+titles-and-sections/section-name-after-indented-comment-line-indented] [fixture:
+titles-and-sections/section-name-of-a-section-without-tasks-after-comment-line-indented]
+[fixture:
+titles-and-sections/section-names-written-alike-after-comment-lines-indented]
+[fixture:
+titles-and-sections/section-name-that-another-section-has-after-comment-line-kept]
+[fixture:
+titles-and-sections/section-names-written-apart-after-comment-lines-kept]
+[fixture: titles-and-sections/section-name-after-comment-line-white-space-kept]
+[fixture:
+titles-and-sections/section-names-alike-but-read-apart-once-indented-kept]
+[fixture:
+titles-and-sections/section-name-after-comment-line-under-unread-settings-kept]
+[fixture:
+titles-and-sections/section-name-after-comment-line-under-a-list-of-theme-css-in-a-directive-kept]
+[test: a Gantt section name on a later line beside one of the same name whose
+lines a comment line joins] [fixture:
 titles-and-sections/title-trailing-dropped-section-kept] [fixture:
 titles-and-sections/one-space-after-keyword] [fixture:
 titles-and-sections/value-on-next-line] [fixture:
@@ -1119,10 +1146,21 @@ line breaks and is printed as written, with only the comment line moved to the
 column of the value (see [Multi-line statements](#multi-line-statements)),
 except a title that
 [Structural continuations around comments and directives](./compatibility.md#structural-continuations-around-comments-and-directives)
-indents: its comment lines and its text stand one level deeper than `title`.
+indents: its comment lines and its text stand one level deeper than `title`. So
+do those of a `dateFormat`, an `axisFormat`, or a section name that
+[Multi-line statements](#multi-line-statements) indents. A title keeps its lines
+where mermaid.js may read settings that are not read here.
 
 [fixture: titles-and-sections/comment-line-inside-indented] [fixture:
-titles-and-sections/title-comment-line-white-space-kept]
+titles-and-sections/title-comment-line-white-space-kept] [fixture:
+multi-line-statements/title-after-comment-line-white-space-kept] [fixture:
+multi-line-statements/title-after-comment-line-under-unread-settings-kept]
+[fixture:
+multi-line-statements/title-after-comment-line-under-a-list-of-theme-css-kept]
+[fixture: multi-line-statements/indented-title-after-comment-line-stable]
+[fixture:
+multi-line-statements/title-starting-with-hash-after-comment-line-indented]
+[fixture: multi-line-statements/title-of-blanks-after-comment-line-kept]
 
 Input
 ([titles-and-sections/special-characters-in-values-input.mmd](../tests/fixtures/gantt/titles-and-sections/special-characters-in-values-input.mmd)):
@@ -1994,17 +2032,49 @@ lines change, as [Directives](./flowchart.md#directives) says.
 click-statements/trivia-continuation-under-section] [fixture:
 click-statements/blank-before-a-comment-line-in-spaced-arguments-kept]
 
-Titles, sections, settings and tasks keep their original multiline trivia
-layout, but for the column of a comment line, described below, and the columns
-of a title whose text stands on a later line (see
-[Titles and sections](#titles-and-sections)). In a statement that formats its
-trivia lines, such as a click statement, a line break stays where joining it,
-with one space or with nothing, could change which `;` the line rule ignores,
-and where a `;` ends the last line; any other line break is joined as usual,
-also in a statement that holds a `;`. In a click statement, such a line break
-keeps the link: `click style`, a line break, and `href "x:#y;#z"` link a task
-`style` to a text in which `#y;` stays encoded, while the statement on one line
-links it to `x:#y#z`, in every version that counts (see
+The value of a `dateFormat` or an `axisFormat` statement that stands on a later
+line than its keyword and keeps its line breaks, as with a comment line between
+them, is printed with that line and the comment lines before it one level
+deeper, as an accessibility title is. The indentation is whitespace at the start
+of the value, which the drawing does not show
+([the check, and formatting that changes the Db](./printed-form.md#the-check-and-formatting-that-changes-the-db)).
+The value is printed without the whitespace that was written before it, so that
+the indentation is the same however the line was written, also where the value
+starts with a directive. A value whose line starts with whitespace other than
+spaces and tabs, such as U+00A0 or a form feed, keeps its lines as written,
+since no rule gives that line an indentation, and so does a section name there.
+An axis format that a declared `white-space` reaches, or may reach through
+settings that are not read here, keeps its lines as written, since the drawing
+shows the indentation there, and so does a value of whitespace only, which has
+no text to indent. A date format of `D` keeps its lines too: with whitespace
+before it, it reads another format, which draws another axis in 11.17.2 and
+later.
+
+[fixture: multi-line-statements/date-format-after-comment-line-indented]
+[fixture: multi-line-statements/axis-format-after-comment-line-indented]
+[fixture: multi-line-statements/axis-format-after-comment-line-white-space-kept]
+[fixture: multi-line-statements/date-format-d-after-comment-line-kept] [test:
+keeps a date format that starts with a no-break space] [test: keeps a date
+format that starts with a form feed] [test: keeps a Gantt section name that
+starts with a no-break space]
+
+A `todayMarker` statement with a comment line between the keyword and the value
+stays as written, and its value is not put one level inside: with the spaces
+before it, `off` no longer turns the today marker off.
+
+[fixture: multi-line-statements/today-marker-after-comment-line-kept]
+
+A section name is printed as [Titles and sections](#titles-and-sections) says,
+and tasks keep their original multiline trivia layout, but for the column of a
+comment line, described below. A title is printed as
+[Titles and sections](#titles-and-sections) says. In a statement that formats
+its trivia lines, such as a click statement, a line break stays where joining
+it, with one space or with nothing, could change which `;` the line rule
+ignores, and where a `;` ends the last line; any other line break is joined as
+usual, also in a statement that holds a `;`. In a click statement, such a line
+break keeps the link: `click style`, a line break, and `href "x:#y;#z"` link a
+task `style` to a text in which `#y;` stays encoded, while the statement on one
+line links it to `x:#y#z`, in every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The same decision applies to a `;` in another statement on its final line. A
 joining comment region that text follows on its line also keeps the original
@@ -2021,17 +2091,17 @@ multi-line-statements/comment-line-inside-indented] [fixture:
 multi-line-statements/directive-inside-kept] [test: gantt keeps a comment region
 before a description opener]
 
-A line of comments and directives in a statement that keeps its lines takes the
-column of the next line that holds anything else, or of the last line of the
-statement, also in a statement that a `;` keeps as written. The later lines of a
-directive are printed as [Directives](#directives) says; where the value follows
-the directive on the last of them, the line where the directive starts keeps its
-column, since the blanks before it are part of the value. mermaid.js removes
-such a line with the whitespace before it, while the whitespace before a value
-stays part of the value, so the value keeps its column, and
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the line at the
-level of that next line, as Prettier prints a comment line between a key and its
-value in YAML at the level of the value.
+A line of comments and directives in a statement whose lines stay as written
+takes the column of the next line that holds anything else, or of the last line
+of the statement, also in a statement that a `;` keeps as written. The later
+lines of a directive are printed as [Directives](#directives) says; where the
+value follows the directive on the last of them, the line where the directive
+starts keeps its column, since the blanks before it are part of the value.
+mermaid.js removes such a line with the whitespace before it, while the
+whitespace before a value stays part of the value, so the value keeps its
+column, and [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the
+line at the level of that next line, as Prettier prints a comment line between a
+key and its value in YAML at the level of the value.
 
 [fixture: multi-line-statements/comment-line-at-value-column] [fixture:
 multi-line-statements/comment-after-a-directive-at-value-column] [fixture:

@@ -1111,9 +1111,22 @@ Prettier は `return  x;` と空白 3 つを `return x;` と印字します。
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 `section A` の後の `section  A` は、そのまま残します。
-`section` の下で、コメント行の後に名前を書いた行も、そのまま残します。
-その行で名前の前にある空白は名前の一部なので、
-1 段下げると別のセクションの名前になるからです。
+`section` の下で、コメント行の後に書いた名前は、
+その行とコメント行を 1 段内側に印字します。
+字下げは名前の先頭の空白で、描画には現れず、
+タスクは前と同じようにセクションを分け合います。
+タスクを持ち、先頭の空白とタブを除くと同じ名前を持つセクションは、
+まとめて字下げするか、どれも字下げしません。
+それぞれが字下げでき、同じ名前だった 2 つは同じ名前のままで、
+違う名前だった 2 つは違う名前のままになる場合を除き、行を書かれたままにします。
+mermaid.js はタスクを名前でまとめるので、
+そうしないと 2 つのセクションが 1 つになるか、1 つが分かれて、
+別の図になるからです。
+名前がディレクティブで始まる場合、字下げはその前に入り、
+ディレクティブの後の空白は名前の一部のまま残ります。
+宣言された `white-space` が名前に届く場合と、読み込めない frontmatter のように、
+ここで読まない設定を mermaid.js が読むかもしれない場合も、
+字下げが描画に現れることがあるので、書かれたままにします。
 半角空白とタブだけのタイトルは、書かれたままにします。
 後ろに何もない `title` は、対象にする版のどれもが拒否します。
 詳しくは
@@ -1123,8 +1136,17 @@ Prettier は `return  x;` と空白 3 つを `return x;` と印字します。
 [fixture: titles-and-sections/title-padding-dropped]
 [fixture: titles-and-sections/title-blank-kept]
 [fixture: titles-and-sections/section-padding-kept]
-[fixture: titles-and-sections/section-name-after-comment-line-kept]
-[fixture: titles-and-sections/section-name-after-indented-comment-line-kept]
+[fixture: titles-and-sections/section-name-after-comment-line-indented]
+[fixture: titles-and-sections/section-name-after-indented-comment-line-indented]
+[fixture: titles-and-sections/section-name-of-a-section-without-tasks-after-comment-line-indented]
+[fixture: titles-and-sections/section-names-written-alike-after-comment-lines-indented]
+[fixture: titles-and-sections/section-name-that-another-section-has-after-comment-line-kept]
+[fixture: titles-and-sections/section-names-written-apart-after-comment-lines-kept]
+[fixture: titles-and-sections/section-name-after-comment-line-white-space-kept]
+[fixture: titles-and-sections/section-names-alike-but-read-apart-once-indented-kept]
+[fixture: titles-and-sections/section-name-after-comment-line-under-unread-settings-kept]
+[fixture: titles-and-sections/section-name-after-comment-line-under-a-list-of-theme-css-in-a-directive-kept]
+[test: a Gantt section name on a later line beside one of the same name whose lines a comment line joins]
 [fixture: titles-and-sections/title-trailing-dropped-section-kept]
 [fixture: titles-and-sections/one-space-after-keyword]
 [fixture: titles-and-sections/value-on-next-line]
@@ -1169,9 +1191,18 @@ Prettier は `return  x;` と空白 3 つを `return x;` と印字します。
 ただし、
 [コメントやディレクティブの前後の構造の継続行](./compatibility.ja.md#コメントやディレクティブの前後の構造の継続行)
 が字下げする title は、コメント行と本文を `title` より 1 段深く置きます。
+[複数行の文](#複数行の文)が字下げする `dateFormat`、`axisFormat`、
+section の名前も同じです。
+ここで読まない設定を mermaid.js が読むかもしれない場合、title は行を保ちます。
 
 [fixture: titles-and-sections/comment-line-inside-indented]
 [fixture: titles-and-sections/title-comment-line-white-space-kept]
+[fixture: multi-line-statements/title-after-comment-line-white-space-kept]
+[fixture: multi-line-statements/title-after-comment-line-under-unread-settings-kept]
+[fixture: multi-line-statements/title-after-comment-line-under-a-list-of-theme-css-kept]
+[fixture: multi-line-statements/indented-title-after-comment-line-stable]
+[fixture: multi-line-statements/title-starting-with-hash-after-comment-line-indented]
+[fixture: multi-line-statements/title-of-blanks-after-comment-line-kept]
 
 入力
 ([titles-and-sections/special-characters-in-values-input.mmd](../tests/fixtures/gantt/titles-and-sections/special-characters-in-values-input.mmd)):
@@ -2086,10 +2117,45 @@ click、weekday/weekend、includes/excludes、アクセシビリティの行の�
 [fixture: click-statements/trivia-continuation-under-section]
 [fixture: click-statements/blank-before-a-comment-line-in-spaced-arguments-kept]
 
-title、section、設定、タスクでは、複数行の注釈類を含む配置を元のまま保ちます。
-ただし、下に述べるコメント行の列と、本文が後の行にある title の列は、
-変わることがあります（詳しくは [タイトルとセクション](#タイトルとセクション)
+`dateFormat` と `axisFormat` の値がキーワードより後の行にあり、
+コメント行を挟む場合のように改行が残るときは、その行と前のコメント行を、
+accTitle の行と同じく 1 段深く印字します。
+字下げは値の先頭の空白で、
+描画には現れません（詳しくは
+[確かめ方と、Db を変える整形](./printed-form.ja.md#確かめ方とdb-を変える整形)
 を参照）。
+値は、前に書かれた空白を除いて印字します。
+行がどう書かれていても、字下げが同じになるようにするためです。
+値がディレクティブで始まる場合も同じです。
+値の行が、U+00A0 やフォームフィードのような、
+空白とタブ以外の空白文字で始まる場合は、行を書かれたままにします。
+その行の字下げを決める規則がないためです。
+section の名前の行も同じです。
+宣言された `white-space` が届くか、
+ここで読まない設定を通じて届くかもしれない axisFormat は、
+字下げが描画に現れるので、行を書かれたままにします。
+空白だけの値も、字下げするテキストがないので、書かれたままにします。
+`D` の dateFormat も行を書かれたままにします。
+前に空白があると別の形式として読み、11.17.2 以降では別の軸を描くからです。
+
+[fixture: multi-line-statements/date-format-after-comment-line-indented]
+[fixture: multi-line-statements/axis-format-after-comment-line-indented]
+[fixture: multi-line-statements/axis-format-after-comment-line-white-space-kept]
+[fixture: multi-line-statements/date-format-d-after-comment-line-kept]
+[test: keeps a date format that starts with a no-break space]
+[test: keeps a date format that starts with a form feed]
+[test: keeps a Gantt section name that starts with a no-break space]
+
+キーワードと値の間にコメント行がある `todayMarker` の文も、書かれたままにし、
+値を 1 段内側に置きません。
+前に空白があると、`off` は今日の印を消さなくなるからです。
+
+[fixture: multi-line-statements/today-marker-after-comment-line-kept]
+
+section の名前は [タイトルとセクション](#タイトルとセクション)
+のとおりに印字し、タスクは複数行の注釈類を含む配置を元のまま保ちます。
+ただし、下に述べるコメント行の列は変わります。
+title は [タイトルとセクション](#タイトルとセクション)のとおりに印字します。
 click 文などの注釈類行を整形する文では、改行を空白 1 つか何も挟まずにつなぐと、
 行の規則が無視する `;` が変わりうる場合と、最後の行を `;` が終える場合は、
 その改行を残します。
@@ -2120,8 +2186,8 @@ click 文では、この改行がリンク先を保ちます。
 [fixture: multi-line-statements/directive-inside-kept]
 [test: gantt keeps a comment region before a description opener]
 
-行を保つ文の中で、コメントとディレクティブだけの行は、ほかのものを持つ次の行か、
-文の最後の行と同じ列に置きます。
+書かれたままにする文の中で、コメントとディレクティブだけの行は、
+ほかのものを持つ次の行か、文の最後の行と同じ列に置きます。
 `;` のために書かれたまま残る文でも同じです。
 ディレクティブの 2 行目からは、
 [ディレクティブ](#ディレクティブ)のとおりに印字します。
