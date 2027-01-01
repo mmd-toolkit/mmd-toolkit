@@ -143,6 +143,30 @@ export function layoutBlockHeader(
 }
 
 /**
+ * Whether every comment line that joins lines in the statement stands inside
+ * the text of a message or a note, as in `A->>B: x`, U+2028, `%% c`, and `y`:
+ * the text holds them, so what stands before it is formatted
+ * (docs/sequence.md, Line separators).
+ */
+export function holdsRegionsInText(
+  source: Source,
+  statement: SequenceSimpleStatement,
+): boolean {
+  if (
+    (statement.type !== "SequenceMessageStatement" &&
+      statement.type !== "SequenceNoteStatement") ||
+    statement.text === null
+  )
+    return false
+  const [start, end] = statement.text.range
+  const [from, to] = statement.range
+  return (
+    holdsJoiningRegion(source, start, end) &&
+    !holdsJoiningRegion(source, from, to, (region) => region.start <= start)
+  )
+}
+
+/**
  * The layout of a statement that holds no other statement, from its start
  * to `end` (see `findSequencePrintedEnd`).
  *
@@ -183,7 +207,8 @@ export function layoutSequenceStatement(
     keepsLineBreaks &&
     ((statement.type === "SequenceTitleStatement" &&
       !indentsTitleLines(source, start, statement.value)) ||
-      holdsJoiningRegion(source, start, end))
+      (holdsJoiningRegion(source, start, end) &&
+        !holdsRegionsInText(source, statement)))
   ) {
     return {
       atoms: [{ start, end }],
@@ -239,6 +264,7 @@ export function layoutSequenceStatement(
   const atoms = collectAtoms(source, start, end, values, [
     ...tail,
     ...nameBlock,
+    ...findTextJoinedAfterWrap(source, statement),
     ...(statement.type === "SequenceMessageStatement"
       ? findNameGaps(source, statement)
       : []),
@@ -279,6 +305,33 @@ export function layoutSequenceStatement(
     lineBreaks: "joined",
     ...(endsWithAlias ? { keptSeparatorGaps: new Set([lastAtom.start]) } : {}),
   }
+}
+
+/**
+ * The text of a message or a note where a comment line joins its `wrap:` or
+ * `nowrap:` to what follows: the whole of it stays as written, as the text
+ * from the comment line on does, and takes no indentation (docs/sequence.md,
+ * Line separators).
+ */
+function findTextJoinedAfterWrap(
+  source: Source,
+  statement: SequenceSimpleStatement,
+): Atom[] {
+  if (
+    (statement.type !== "SequenceMessageStatement" &&
+      statement.type !== "SequenceNoteStatement") ||
+    statement.text === null ||
+    statement.text.wrap === null ||
+    statement.text.value === null ||
+    !holdsJoiningRegion(
+      source,
+      statement.text.range[0],
+      statement.text.value.range[0],
+    )
+  )
+    return []
+  const [start, end] = statement.text.range
+  return [{ start, end }]
 }
 
 /**

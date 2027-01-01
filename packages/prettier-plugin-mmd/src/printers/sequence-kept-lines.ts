@@ -11,7 +11,10 @@ import type { Source } from "./source.ts"
 import { findFirstIndex } from "./source.ts"
 import type { SequenceSimpleStatement } from "./sequence-statements.ts"
 import { classifySequenceStatement } from "./sequence-statements.ts"
-import { readsItsColonWhitespace } from "./sequence-layout.ts"
+import {
+  holdsRegionsInText,
+  readsItsColonWhitespace,
+} from "./sequence-layout.ts"
 
 /** The kept lines of each source, found once per source. */
 const keptLinesBySource = new WeakMap<Source, KeptLines>()
@@ -149,6 +152,28 @@ function findStatementsThatEndWithUnitsThatReadNoWhitespace(
   return findSimpleStatements(statements).filter(
     endsWithUnitThatReadsNoWhitespace,
   )
+}
+
+const statementsWithRegionsInTextBySource = new WeakMap<
+  Source,
+  readonly SequenceSimpleStatement[]
+>()
+
+/** The statements whose comment regions stand in their text (see `holdsRegionsInText`). */
+export function findStatementsWithRegionsInText(
+  source: Source,
+): readonly SequenceSimpleStatement[] {
+  const cached = statementsWithRegionsInTextBySource.get(source)
+  if (cached !== undefined) return cached
+  const { body } = source.root
+  if (body.type !== "SequenceDiagram") {
+    throw new Error("prettier-plugin-mmd: text regions of a non-sequence")
+  }
+  const found = findSimpleStatements(body.body).filter((statement) =>
+    holdsRegionsInText(source, statement),
+  )
+  statementsWithRegionsInTextBySource.set(source, found)
+  return found
 }
 
 /** The statements that hold no statements, at any depth, in source order. */

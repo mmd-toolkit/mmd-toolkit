@@ -25532,13 +25532,27 @@ A line that mermaid.js reads this way runs over several lines of the source.
 Where something other than whitespace and directives follows the comment region
 on such a line, the formatter keeps the whitespace and the line breaks of the
 line as written, from its first line to its end, with the statements that stand
-on it: it does not format the whitespace between them, and it does not indent
-the lines after the comment line. The exception is a `#` comment of a state
-diagram that what follows can stand apart from, which is printed on lines of its
-own (see [Line separators](./state.md#line-separators)). That whitespace is
-inside what mermaid.js reads as one line: in an ER diagram, indenting `Bar {}`
-after `A`, U+2028, and `%% c` draws another figure in some of the versions that
-count (see
+on it: it does not format the whitespace between them. A line after the comment
+line that starts a statement is indented as any statement is, since mermaid.js
+reads the whitespace there as the space between two statements, except in an ER
+diagram, an ishikawa diagram, a kanban board, a mindmap, a timeline, a treemap,
+and a treeView, where it reads that whitespace as something else. No other line
+after the comment line is indented. Where a comment line also joins the line
+that closes a block to the line before it or to the line after it, the block is
+kept as written, with the statements in it. Where the line after the comment
+line is indented, the spaces and tabs at the end of the comment line are
+dropped, as on a comment line that is formatted. In a sequence diagram, a
+message or a note whose text holds the comment line is formatted up to its text,
+unless the same line holds a comment line that is in no such text (see
+[Line separators](./sequence.md#line-separators)). The exception is a `#`
+comment of a state diagram that what follows can stand apart from, which is
+printed on lines of its own (see [Line separators](./state.md#line-separators)).
+The exception for the seven diagram types is made for what that whitespace is.
+In an ishikawa diagram and a treemap it is the depth of a node. In a timeline it
+is a part of the text of the period before it. In an ER diagram, indenting the
+line `B` after `end`, U+2028, and `%% c` draws another figure in some of the
+versions that count, and so does indenting `Bar {}` after `A`, U+2028, and
+`%% c` (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 In a treeView diagram, `accDescr {}`, U+2028 or U+2029, `%% c`, and a line of
 three spaces and `"a"` give a node whose name holds those spaces, so indenting
@@ -25556,9 +25570,10 @@ a composite state, or an entity before the comment region, and the `}` of the
 block stands on a later line that mermaid.js reads apart from it, the part of
 the line up to the `{` is formatted as the opening line of any block is:
 `class   A {`, U+2028, `%% c`, a line break, `   +x`, a line break, and `}` is
-printed `class A {`, with the rest of the line as written. In an ER diagram, the
-gap before the `{` of an entity's block is one space on such a line, also where
-the comment region stands before the entity on it (see
+printed `class A {`, with the rest of the line as written but for the
+indentation of a statement that starts a line after the comment line. In an ER
+diagram, the gap before the `{` of an entity's block is one space on such a
+line, also where the comment region stands before the entity on it (see
 [Multi-line statements](./er.md#multi-line-statements)). The spaces and tabs at
 the end of the last line of text of an accessibility description block are
 dropped on such a line too where only whitespace follows up to a `}` on a line
@@ -25632,7 +25647,29 @@ the brace of a description block] [test: pie: spaces at the end of a comment
 that follows a directive and U+2028] [test: c4: a directive and U+2028 before a
 comment on the header line of a description block]
 
-[test: c4: ls-comment-in-empty-block-before-inline-child] [test: c4:
+[test: a line separator and a comment line after the closing brace of a
+description block that starts on the line of the timeline header, before a
+period] [corpus fixture: er/lex-end-line-separator-comment-line] [test:
+class/indentation/comment-region-indents-the-statement-after-a-joined-line]
+[test: keeps the depth of a gantt task in a section] [test: keeps the depth of a
+journey task in a section] [test: drops the spaces and tabs at the end of the
+comment line] [test: indents a statement after a comment line on a line of C4
+statements] [test: indents a statement that starts with a no-break space] [test:
+gives a no-break space no indentation where it continues a name] [test: indents
+the body of a block that is closed by `end;`] [test: indents the body of a block
+whose closing line holds a statement] [test: indents the body of a composite
+state that is closed by `};`] [test: indents such a state whose comment line
+stands in its body] [test: indents it where a space stands before the `;`]
+[test: indents a composite state closed by `};` inside another] [test: indents a
+composite state inside one closed by `};`] [test: indents two composite states
+that are both closed by `};`] [test: indents the closing line of a subgraph
+whose header line a comment line joins] [test: indents such a subgraph after
+U+2029] [test: indents such a subgraph of a swimlane diagram] [test: indents the
+body of a subgraph whose closing line holds a statement] [test: keeps a block
+whose closing line a comment line joins] [test: keeps a block whose closing line
+a comment line joins to the next] [test: keeps the line that also holds a
+comment line outside a text] [test: c4:
+ls-comment-in-empty-block-before-inline-child] [test: c4:
 ps-comment-in-second-empty-block-before-inline-child] [test: c4:
 ls-comment-after-description-with-leading-directive] [test: c4:
 ls-comment-after-description-text-on-next-line] [test: c4:
@@ -25713,27 +25750,33 @@ spaces around it] [test: ishikawa: joining-region-does-not-count-indentation]
 
 [test: block/shapes/comment-region-keeps-the-directions-of-a-block-arrow] [test:
 er/accessibility-statements/comment-region-keeps-the-text-line] [test:
-block/indentation/comment-region-keeps-a-joined-statement-line] [test:
-block/indentation/comment-region-keeps-a-joined-line-in-a-composite] [test:
-er/indentation/comment-region-keeps-a-joined-statement-line] [test:
+block/indentation/comment-region-indents-the-statement-after-a-joined-line]
+[test:
+block/indentation/comment-region-indents-the-statement-after-a-joined-line-in-a-composite]
+[test: er/indentation/comment-region-keeps-a-joined-statement-line] [test:
 er/indentation/comment-region-keeps-a-joined-line-in-a-subgraph] [test:
-c4/indentation/comment-region-keeps-a-joined-statement-line] [test:
-class/indentation/comment-region-keeps-a-joined-statement-line] [test:
-class/member-bodies/comment-region-keeps-a-joined-member-line] [test:
-class/whitespace-between-tokens/comment-region-keeps-a-joined-name-line] [test:
-class/empty-description-blocks/comment-region-keeps-a-joined-member-line] [test:
-flowchart/indentation/comment-region-keeps-a-joined-statement-line] [test:
-flowchart/direction/comment-region-keeps-a-joined-direction-statement] [test:
-flowchart/subgraph-header/comment-region-keeps-a-joined-header-line] [test:
-swimlane/indentation/comment-region-keeps-a-joined-statement-line] [test:
-gantt/indentation/comment-region-keeps-a-joined-statement-line] [test:
-gantt/accessibility-statements/comment-region-keeps-a-joined-line] [test:
+c4/indentation/comment-region-indents-the-statement-after-a-joined-line] [test:
+class/indentation/comment-region-indents-the-statement-after-a-joined-line]
+[test:
+class/member-bodies/comment-region-indents-the-member-after-a-joined-line]
+[test:
+class/whitespace-between-tokens/comment-region-indents-the-name-after-a-joined-line]
+[test: class/empty-description-blocks/comment-region-keeps-a-joined-member-line]
+[test:
+flowchart/indentation/comment-region-indents-the-statement-after-a-joined-line]
+[test: flowchart/direction/comment-region-keeps-a-joined-direction-statement]
+[test: flowchart/subgraph-header/comment-region-keeps-a-joined-header-line]
+[test:
+swimlane/indentation/comment-region-indents-the-statement-after-a-joined-line]
+[test:
+gantt/indentation/comment-region-indents-the-statement-after-a-joined-line]
+[test: gantt/accessibility-statements/comment-region-keeps-a-joined-line] [test:
 ishikawa/indentation/comment-region-keeps-a-joined-line] [test:
 ishikawa/root-on-header-line/comment-region-keeps-a-joined-line] [test:
 ishikawa/root-indentation/comment-region-keeps-a-joined-line] [test:
-journey/indentation/comment-region-keeps-a-joined-statement-line] [test:
-journey/accessibility-statements/comment-region-keeps-a-joined-line] [test:
-kanban/indentation/comment-region-keeps-a-joined-line] [test:
+journey/indentation/comment-region-indents-the-statement-after-a-joined-line]
+[test: journey/accessibility-statements/comment-region-keeps-a-joined-line]
+[test: kanban/indentation/comment-region-keeps-a-joined-line] [test:
 kanban/header/comment-region-keeps-a-joined-line] [test:
 kanban/nodes-one-per-line/comment-region-keeps-a-joined-line] [test:
 mindmap/indentation/comment-region-keeps-a-joined-line] [test:
@@ -25741,13 +25784,16 @@ mindmap/root-on-header-line/comment-region-keeps-a-joined-line] [test:
 quadrant/titles-and-accessibility-statements/comment-region-keeps-a-joined-description-line]
 [test:
 quadrant/empty-description-blocks/comment-region-keeps-a-joined-closing-line]
-[test: requirement/indentation/comment-region-keeps-a-joined-statement-line]
+[test:
+requirement/indentation/comment-region-indents-the-statement-after-a-joined-line]
 [test: requirement/bodies/comment-region-keeps-a-joined-opening-line] [test:
 requirement/empty-description-blocks/comment-region-keeps-a-joined-closing-line]
 [test:
 requirement/accessibility-statements/comment-region-keeps-a-joined-text-line]
-[test: sequence/indentation/comment-region-keeps-a-joined-line-in-a-block]
-[test: state/indentation/comment-region-keeps-a-joined-line-in-a-composite]
+[test:
+sequence/indentation/comment-region-indents-the-statement-after-a-joined-line-in-a-block]
+[test:
+state/indentation/comment-region-indents-the-statement-after-a-joined-line-in-a-composite]
 [test: state/composite-states/comment-region-keeps-a-joined-opening-line] [test:
 timeline/indentation/comment-region-keeps-a-joined-statement-line] [test:
 timeline/periods-and-events/comment-region-keeps-a-joined-event-line] [test:
@@ -25757,7 +25803,8 @@ timeline/header-and-direction/comment-region-keeps-a-joined-event-line-after-the
 timeline/accessibility-statements/comment-region-keeps-a-joined-description-line]
 [test: treeview/indentation/comment-region-keeps-a-joined-node-line] [test:
 treeview/carried-indentation/comment-region-keeps-a-joined-node-line] [test:
-xychart/indentation/comment-region-keeps-a-joined-statement-line] [test:
+xychart/indentation/comment-region-indents-the-statement-after-a-joined-line]
+[test:
 xychart/accessibility-statements/comment-region-keeps-a-joined-description-line]
 [test:
 xychart/empty-description-blocks/comment-region-keeps-a-joined-closing-line]

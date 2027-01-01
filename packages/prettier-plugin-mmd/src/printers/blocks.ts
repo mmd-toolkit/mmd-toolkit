@@ -30,6 +30,7 @@ import { separatorEndsTildeWord } from "./er-kept-lines.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import {
   holdsJoiningRegion,
+  findCommentBeforeStatement,
   findJoiningRegionEndInLine,
   findValueLineEnd,
   isPlainPartOfLine,
@@ -94,7 +95,7 @@ import { writtenWithRespellings } from "./spelling.ts"
 import { findTimelineHeaderLineStatements } from "./timeline-header-line.ts"
 import { isTextLine } from "./text-runs.ts"
 
-const { indent } = builders
+const { hardline, indent, join } = builders
 
 /**
  * What the printing of a block needs of a statement: where it lies in the
@@ -187,6 +188,11 @@ export interface BlockRules<Statement extends Positioned> {
    * mindmap; docs/mindmap.md, Directives).
    */
   readonly printedStart?: (statement: Statement) => number
+  /**
+   * Where the statements of a unit that stands for several start, as the units
+   * of a C4 diagram do; without it, a unit is one statement.
+   */
+  readonly statementStartsOf?: (statement: Statement) => readonly number[]
   /** Ordinary gaps between joined statements, after protected/trivia gaps. */
   readonly inlineGapBefore?: (statement: Statement) => GapRule | undefined
   /**
@@ -2036,6 +2042,33 @@ export function printBlock<Statement extends Positioned>(
   }
 
   /**
+   * The gaps of a kept line from `from` to `to` that are the indentation of a
+   * statement: from the end of a comment to the statement that starts the line
+   * after it (see `findCommentBeforeStatement`), where the line of the comment
+   * starts in the kept line. `extraIndentation` is what the statement takes
+   * beyond the indentation of the block (`BlockRules.extraIndentationOf`).
+   */
+  function findIndentationsAfterComments(
+    covered: readonly Statement[],
+    from: number,
+    to: number,
+  ): { readonly gap: Range; readonly extraIndentation: string }[] {
+    const found: { readonly gap: Range; readonly extraIndentation: string }[] =
+      []
+    for (const statement of covered) {
+      const extraIndentation = rules.extraIndentationOf?.(statement) ?? ""
+      for (const start of rules.statementStartsOf?.(statement) ?? [
+        printedStartOf(statement),
+      ]) {
+        const comment = findCommentBeforeStatement(source, start)
+        if (comment !== undefined && from <= comment.range[0] && start <= to)
+          found.push({ gap: [comment.range[1], start], extraIndentation })
+      }
+    }
+    return found
+  }
+
+  /**
    * Prints a stretch: as written, with the spellings that are printed in one
    * form (see `writtenWithRespellings`), when one of its lines is verbatim or
    * it holds a statement that holds statements, and otherwise its statements
@@ -2057,6 +2090,28 @@ export function printBlock<Statement extends Positioned>(
         last === undefined ? stretch.end : rules.printedEnd(last)
       let written = ""
       let position = stretch.start
+      const indentations = findIndentationsAfterComments(
+        covered,
+        stretch.start,
+        tailStart,
+      )
+      // The gaps that are printed as the block's indentation, and where each is
+      // printed in `written`.
+      const indented: { readonly at: number; readonly gap: Range }[] = []
+
+      /** Adds the text up to `to`, without the indentations on the way. */
+      function writeUpTo(to: number): void {
+        while (indentations.length > 0 && indentations[0].gap[1] <= to) {
+          const { gap, extraIndentation } = indentations.shift()!
+          written += writtenWithRespellings(source, position, gap[0])
+          indented.push({ at: written.length, gap })
+          written += extraIndentation
+          position = gap[1]
+        }
+        written += writtenWithRespellings(source, position, to)
+        position = to
+      }
+
       for (const statement of covered) {
         for (const replacement of [
           ...(rules.writtenReplacements?.(statement, stretch.start) ?? []),
@@ -2079,8 +2134,8 @@ export function printBlock<Statement extends Positioned>(
               "prettier-plugin-mmd: replacements in a kept stretch overlap or are out of order",
             )
           }
-          written +=
-            writtenWithRespellings(source, position, start) + replacement.text
+          writeUpTo(start)
+          written += replacement.text
           position = end
         }
       }
@@ -2111,7 +2166,8 @@ export function printBlock<Statement extends Positioned>(
         stretch.end,
         rules.relocatedWhitespace ?? [],
       )
-      written += writtenWithRespellings(source, position, tailStart) + tail
+      writeUpTo(tailStart)
+      written += tail
       // A dropped `;` at the end of the line leaves no blanks before it.
       if (continued && dropped.length > 0) written = trimBlanksEnd(written)
       // A class diagram keeps the whitespace in the value of its style.
@@ -2133,12 +2189,21 @@ export function printBlock<Statement extends Positioned>(
       }
       if (written.trimEnd() !== written) spacedWrittenEnd = stretch.end
       return {
-        doc: printWrittenLines(
-          source,
-          stretch.start,
-          stretch.end,
-          written,
-          followsOpening,
+        // What the block indents is printed apart, each piece as its source is.
+        doc: join(
+          hardline,
+          [{ at: 0, gap: [stretch.start, stretch.start] }, ...indented].map(
+            ({ at, gap: [, start] }, index) => {
+              const following = indented.at(index)
+              return printWrittenLines(
+                source,
+                start,
+                following?.gap[0] ?? stretch.end,
+                written.slice(at, following?.at),
+                index === 0 && followsOpening,
+              )
+            },
+          ),
         ),
         blankBefore: false,
         endsWithWhitespace: endsWithSpaceOrTab(written),
@@ -3426,7 +3491,17 @@ function printsAsWritten<Statement extends Positioned>(
   covered: readonly Statement[],
 ): boolean {
   const ranges = rangesOutsideBodies(source, rules, stretch, covered)
-  const last = covered.at(-1)
+  const closing = findClosingLineBlock(source, rules, covered)
+  // A block that is all of its stretch but for what follows its closing on the
+  // line of the closing, as the `;` of `end;` or `};`: the comment lines that
+  // join lines before that line are printed by the layouts of the block and of
+  // its body, as where nothing follows the closing (docs/compatibility.md, A
+  // comment line after U+2028 or U+2029).
+  const printsRegionsByLayout =
+    closing !== undefined &&
+    closing.block === covered[0] &&
+    closing.block.range[1] < stretch.end &&
+    holdsRegionsOnlyBefore(source, stretch, closing.closingStart)
   return (
     (stretch.start === blockStart && rules.keepsOpeningLine === "verbatim") ||
     (ranges.some(([start, end]) =>
@@ -3440,20 +3515,92 @@ function printsAsWritten<Statement extends Positioned>(
             stretch,
             covered,
           )
-        : last !== undefined &&
-          rules.holdsStatements(last) &&
-          holdsOnlyEdgeVerbatimLines(source, kept, stretch.start, last))) ||
-    ranges.some(([start, end]) =>
-      holdsJoiningRegion(
-        source,
-        start,
-        end,
-        (region) =>
-          rules.joiningRegionsPrintedAsWritten !== true ||
-          rules.joiningRegionPrintedByLayout?.(region) === false,
-      ),
-    )
+        : closing !== undefined &&
+          (closing.block === covered.at(-1) || printsRegionsByLayout) &&
+          holdsOnlyEdgeVerbatimLines(
+            source,
+            // The lines that the comment lines of the body keep are the
+            // business of the body there.
+            printsRegionsByLayout
+              ? releaseLinesJoinedByRegions(source, kept)
+              : kept,
+            stretch.start,
+            closing.block,
+          ))) ||
+    (!printsRegionsByLayout &&
+      ranges.some(([start, end]) =>
+        holdsJoiningRegion(
+          source,
+          start,
+          end,
+          (region) =>
+            rules.joiningRegionsPrintedAsWritten !== true ||
+            rules.joiningRegionPrintedByLayout?.(region) === false,
+        ),
+      ))
   )
+}
+
+/**
+ * `kept`, with the lines that comment lines join released
+ * (`KeptLines.releases`).
+ */
+function releaseLinesJoinedByRegions(
+  source: Source,
+  kept: KeptLines,
+): KeptLines {
+  return {
+    ...kept,
+    releases(position) {
+      if (kept.releases?.(position) === true) return true
+      // A line that such a line joins to others ends where the last of them
+      // does (`lineEndOf`), so the comment line stands inside it.
+      const lineEnd = lineEndOf(source, position)
+      return source.joiningRegions.some(
+        ({ start, end }) => start < lineEnd && position < end,
+      )
+    },
+  }
+}
+
+/**
+ * The last statement of a stretch that holds statements, and where the line of
+ * its closing starts, where every statement after it starts on that line; or
+ * undefined.
+ */
+function findClosingLineBlock<Statement extends Positioned>(
+  source: Source,
+  rules: WrittenStretchRules<Statement>,
+  covered: readonly Statement[],
+): { readonly block: Statement; readonly closingStart: number } | undefined {
+  let index = covered.length - 1
+  while (index >= 0 && !rules.holdsStatements(covered[index])) index--
+  if (index < 0) return undefined
+  const block = covered[index]
+  const closer = findTokenEndingBefore(source, block.range[1])
+  if (closer === undefined) return undefined
+  const closingStart = lineStartOf(source, closer.range[0])
+  return covered
+    .slice(index + 1)
+    .every(({ range }) => lineStartOf(source, range[0]) === closingStart)
+    ? { block, closingStart }
+    : undefined
+}
+
+/**
+ * Whether the stretch holds comment lines that join lines, and none of them
+ * joins a line to the line that starts at `line`, or that line or a later one
+ * to another.
+ */
+function holdsRegionsOnlyBefore(
+  source: Source,
+  { start, end }: Stretch,
+  line: number,
+): boolean {
+  const regions = source.joiningRegions.filter(
+    ({ comment }) => start <= comment.range[0] && comment.range[0] < end,
+  )
+  return regions.length > 0 && regions.every((region) => region.end < line)
 }
 
 /**

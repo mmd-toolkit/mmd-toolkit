@@ -25607,12 +25607,29 @@ mermaid.js がこう読む行は、ソースの何行にもまたがります。
 その行のコメントの範囲の後ろに、空白とディレクティブではないものが続くとき、
 整形は、その行の空白と改行を、最初の行から終わりまで、その上にある文ごと、
 書かれたまま残します。
-文の間の空白は整形せず、コメント行の後の行も字下げしません。
+文の間の空白は整形しません。
+コメント行の後の行が文の始まりのときは、ほかの文と同じように字下げします。
+mermaid.js は、そこの空白を 2 つの文の間の空白として読むからです。
+ただし、ER 図、ishikawa 図、kanban ボード、mindmap、timeline、treemap、
+treeView では、mermaid.js がその空白を別のものとして読むので、字下げしません。
+コメント行の後のほかの行は字下げしません。
+ブロックを閉じる行も、コメント行で前の行か後の行とつながるときは、
+ブロックを中の文ごと書かれたまま残します。
+次の行を字下げするときは、整形するコメント行と同じく、
+コメント行の末尾の空白とタブを落とします。
+sequence 図で、コメント行をテキストの中に持つメッセージと note は、
+テキストの前までを整形します。
+ただし、同じ行に、そのようなテキストの中にないコメント行があるときは、
+整形しません（詳しくは、[行区切り](./sequence.ja.md#行区切り) を参照）。
 ただし、状態図の `#` コメントで後ろのものを離して印字できるときは例外で、
 行を分けて印字します（[行区切り文字](./state.ja.md#行区切り文字)
 を参照してください）。
-その空白は、mermaid.js が 1 行として読むものの内側にあります。
-ER 図で、`A`、U+2028、`%% c` の後の `Bar {}` を、字下げすると、
+7 つの図の種類を除くのは、その空白が何かによります。
+ishikawa 図と treemap では、ノードの深さです。
+timeline では、前の期間のテキストの一部です。
+ER 図では、`end`、U+2028、`%% c` の後の行 `B` を字下げすると、
+対象にする版の一部で別の図になります。
+また ER 図で、`A`、U+2028、`%% c` の後の `Bar {}` を、字下げすると、
 対象にする版の一部で、別の図になります（詳しくは、
 [対象にする版で描いた記録](#対象にする版で描いた記録)を参照してください）。
 treeView では、`accDescr {}`、U+2028 か U+2029、`%% c`、
@@ -25634,7 +25651,8 @@ entity の `{` がコメントの範囲の前にあり、ブロックの `}` が
 mermaid.js が別の行として読む後の行にあるときは、行の `{` までの部分を、
 ブロックの開始行と同じに整形します。
 `class   A {`、U+2028、`%% c`、改行、`   +x`、改行、
-`}` は `class A {` と印字し、行の残りは書かれたままにします。
+`}` は `class A {` と印字し、行の残りは、
+コメント行の次の行で始まる文の字下げを除いて、書かれたままにします。
 ER 図では、そうした行の entity のブロックの `{` の前の隙間は、
 コメントの範囲がその行の entity より前にあるときも、
 空白 1 つにします（[複数行の文](./er.ja.md#複数行の文)を参照）。
@@ -25714,6 +25732,30 @@ C4 図の見出しの行では、次の行に書いた場合と同じく、そ�
 [test: pie: spaces at the end of a comment that follows a directive and U+2028]
 [test: c4: a directive and U+2028 before a comment on the header line of a description block]
 
+[test: a line separator and a comment line after the closing brace of a description block that starts on the line of the timeline header, before a period]
+[corpus fixture: er/lex-end-line-separator-comment-line]
+[test: class/indentation/comment-region-indents-the-statement-after-a-joined-line]
+[test: keeps the depth of a gantt task in a section]
+[test: keeps the depth of a journey task in a section]
+[test: drops the spaces and tabs at the end of the comment line]
+[test: indents a statement after a comment line on a line of C4 statements]
+[test: indents a statement that starts with a no-break space]
+[test: gives a no-break space no indentation where it continues a name]
+[test: indents the body of a block that is closed by `end;`]
+[test: indents the body of a block whose closing line holds a statement]
+[test: indents the body of a composite state that is closed by `};`]
+[test: indents such a state whose comment line stands in its body]
+[test: indents it where a space stands before the `;`]
+[test: indents a composite state closed by `};` inside another]
+[test: indents a composite state inside one closed by `};`]
+[test: indents two composite states that are both closed by `};`]
+[test: indents the closing line of a subgraph whose header line a comment line joins]
+[test: indents such a subgraph after U+2029]
+[test: indents such a subgraph of a swimlane diagram]
+[test: indents the body of a subgraph whose closing line holds a statement]
+[test: keeps a block whose closing line a comment line joins]
+[test: keeps a block whose closing line a comment line joins to the next]
+[test: keeps the line that also holds a comment line outside a text]
 [test: c4: ls-comment-in-empty-block-before-inline-child]
 [test: c4: ps-comment-in-second-empty-block-before-inline-child]
 [test: c4: ls-comment-after-description-with-leading-directive]
@@ -25800,25 +25842,25 @@ U+2028 か U+2029 とコメント行の間に空白を 1 つ置きます。
 
 [test: block/shapes/comment-region-keeps-the-directions-of-a-block-arrow]
 [test: er/accessibility-statements/comment-region-keeps-the-text-line]
-[test: block/indentation/comment-region-keeps-a-joined-statement-line]
-[test: block/indentation/comment-region-keeps-a-joined-line-in-a-composite]
+[test: block/indentation/comment-region-indents-the-statement-after-a-joined-line]
+[test: block/indentation/comment-region-indents-the-statement-after-a-joined-line-in-a-composite]
 [test: er/indentation/comment-region-keeps-a-joined-statement-line]
 [test: er/indentation/comment-region-keeps-a-joined-line-in-a-subgraph]
-[test: c4/indentation/comment-region-keeps-a-joined-statement-line]
-[test: class/indentation/comment-region-keeps-a-joined-statement-line]
-[test: class/member-bodies/comment-region-keeps-a-joined-member-line]
-[test: class/whitespace-between-tokens/comment-region-keeps-a-joined-name-line]
+[test: c4/indentation/comment-region-indents-the-statement-after-a-joined-line]
+[test: class/indentation/comment-region-indents-the-statement-after-a-joined-line]
+[test: class/member-bodies/comment-region-indents-the-member-after-a-joined-line]
+[test: class/whitespace-between-tokens/comment-region-indents-the-name-after-a-joined-line]
 [test: class/empty-description-blocks/comment-region-keeps-a-joined-member-line]
-[test: flowchart/indentation/comment-region-keeps-a-joined-statement-line]
+[test: flowchart/indentation/comment-region-indents-the-statement-after-a-joined-line]
 [test: flowchart/direction/comment-region-keeps-a-joined-direction-statement]
 [test: flowchart/subgraph-header/comment-region-keeps-a-joined-header-line]
-[test: swimlane/indentation/comment-region-keeps-a-joined-statement-line]
-[test: gantt/indentation/comment-region-keeps-a-joined-statement-line]
+[test: swimlane/indentation/comment-region-indents-the-statement-after-a-joined-line]
+[test: gantt/indentation/comment-region-indents-the-statement-after-a-joined-line]
 [test: gantt/accessibility-statements/comment-region-keeps-a-joined-line]
 [test: ishikawa/indentation/comment-region-keeps-a-joined-line]
 [test: ishikawa/root-on-header-line/comment-region-keeps-a-joined-line]
 [test: ishikawa/root-indentation/comment-region-keeps-a-joined-line]
-[test: journey/indentation/comment-region-keeps-a-joined-statement-line]
+[test: journey/indentation/comment-region-indents-the-statement-after-a-joined-line]
 [test: journey/accessibility-statements/comment-region-keeps-a-joined-line]
 [test: kanban/indentation/comment-region-keeps-a-joined-line]
 [test: kanban/header/comment-region-keeps-a-joined-line]
@@ -25827,12 +25869,12 @@ U+2028 か U+2029 とコメント行の間に空白を 1 つ置きます。
 [test: mindmap/root-on-header-line/comment-region-keeps-a-joined-line]
 [test: quadrant/titles-and-accessibility-statements/comment-region-keeps-a-joined-description-line]
 [test: quadrant/empty-description-blocks/comment-region-keeps-a-joined-closing-line]
-[test: requirement/indentation/comment-region-keeps-a-joined-statement-line]
+[test: requirement/indentation/comment-region-indents-the-statement-after-a-joined-line]
 [test: requirement/bodies/comment-region-keeps-a-joined-opening-line]
 [test: requirement/empty-description-blocks/comment-region-keeps-a-joined-closing-line]
 [test: requirement/accessibility-statements/comment-region-keeps-a-joined-text-line]
-[test: sequence/indentation/comment-region-keeps-a-joined-line-in-a-block]
-[test: state/indentation/comment-region-keeps-a-joined-line-in-a-composite]
+[test: sequence/indentation/comment-region-indents-the-statement-after-a-joined-line-in-a-block]
+[test: state/indentation/comment-region-indents-the-statement-after-a-joined-line-in-a-composite]
 [test: state/composite-states/comment-region-keeps-a-joined-opening-line]
 [test: timeline/indentation/comment-region-keeps-a-joined-statement-line]
 [test: timeline/periods-and-events/comment-region-keeps-a-joined-event-line]
@@ -25841,7 +25883,7 @@ U+2028 か U+2029 とコメント行の間に空白を 1 つ置きます。
 [test: timeline/accessibility-statements/comment-region-keeps-a-joined-description-line]
 [test: treeview/indentation/comment-region-keeps-a-joined-node-line]
 [test: treeview/carried-indentation/comment-region-keeps-a-joined-node-line]
-[test: xychart/indentation/comment-region-keeps-a-joined-statement-line]
+[test: xychart/indentation/comment-region-indents-the-statement-after-a-joined-line]
 [test: xychart/accessibility-statements/comment-region-keeps-a-joined-description-line]
 [test: xychart/empty-description-blocks/comment-region-keeps-a-joined-closing-line]
 [test: an agentflow diagram below the default size puts the line after a comment line after U+2028 at its ordinary depth]

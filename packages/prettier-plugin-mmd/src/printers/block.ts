@@ -167,6 +167,10 @@ function blockRules(source: Source): BlockRules<BlockUnit> {
         ? unit.statements[unit.statements.length - 1]
         : unit.statement,
     holdsStatements: (unit) => unit.kind === "composite",
+    statementStartsOf: (unit) =>
+      unit.kind === "row"
+        ? unit.statements.map(({ range }) => range[0])
+        : [unit.range[0]],
     isDroppedAtTopLevel: () => false,
     keepsWhitespaceLineAfterComment: false,
     keepsDirectiveLinesUnindented: false,
