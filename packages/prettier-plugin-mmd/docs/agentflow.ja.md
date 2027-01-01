@@ -396,6 +396,38 @@ mermaid.js はディレクティブと行の規則が無視する `;` を読み�
 [fixture: names-and-headings/name-heading-click-id-kept-separator]
 [test: agentflow: no-break space that a printed space stands for after a click id]
 
+ディレクティブの前と、印字する行の終わりでは、
+複数の部分からなる名前のテキストの後のスペースとタブを除きます。
+名前がディレクティブを持たず、テキストがあり、click の id で終わらないときです。
+間に、印字で落とす `;` があっても同じです。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)の形で、
+mermaid.js もそこの空白を削ります。
+`connector I click F x ;%%{x}%%` は `connector I click F x %%{x}%%` と、
+`connector I click F x ;` は `connector I click F x` と印字し、
+どちらも `;` がないときと同じです。
+印字する行の終わりでは、`end` か `global` で終わる名前は、
+下に述べるとおり空白を残します。
+click の id で終わる名前と、ほかにテキストのない名前は、
+mermaid.js が読むのに要る分だけを残します。
+次の行が `B` のとき、
+`connector click F  ` の 2 つのスペースのうち 1 つを残します。
+空白だけの名前は、空白をすべて残します。
+
+[fixture: names-and-headings/name-heading-multi-part-semicolon-before-directive]
+[fixture: names-and-headings/name-heading-multi-part-line-end-spaces]
+[test: agentflow: a dropped semicolon and a directive after a name of several
+parts at the end of the text]
+[test: agentflow: U+2028 between a dropped semicolon and a directive after a
+name of several parts]
+[test: agentflow: U+2029 between a dropped semicolon and a directive after a
+name of several parts]
+[test: agentflow: spaces after a name of several parts at the end of the text]
+[test: agentflow: a no-break space and spaces after a name of several parts at
+the end of a line]
+[test: agentflow: U+2028 after spaces after a name of several parts]
+[test: agentflow: U+2029 after spaces after a name of several parts]
+[test: agentflow: spaces after a click id at the end of the text]
+
 click の id にディレクティブが接し、
 残る区切りの手前の U+2028 や改行しない空白が id を終わらせるときは、
 その文字を書かれたまま残します。

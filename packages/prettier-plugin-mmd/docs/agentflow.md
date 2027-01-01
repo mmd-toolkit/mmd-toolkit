@@ -361,6 +361,31 @@ names-and-headings/name-heading-click-id-dropped-separator] [fixture:
 names-and-headings/name-heading-click-id-kept-separator] [test: agentflow:
 no-break space that a printed space stands for after a click id]
 
+Before a directive and at the end of a printed line, the spaces and tabs after
+the text of a name of several parts are left out where the name holds no
+directive, has text, and does not end with a click id, also where a `;` that the
+printer drops stands among them, since mermaid.js trims the whitespace there
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)):
+`connector I click F x ;%%{x}%%` is printed `connector I click F x %%{x}%%`, and
+`connector I click F x ;` is printed `connector I click F x`, each as it is
+without the `;`. At the end of a printed line, a name that ends with `end` or
+`global` keeps them, as said below, and a name that ends with a click id, or has
+no other text, keeps only what mermaid.js needs to read it: before `B` on the
+next line, `connector click F  ` keeps one of its two spaces. A name of
+whitespace alone keeps all of it.
+
+[fixture: names-and-headings/name-heading-multi-part-semicolon-before-directive]
+[fixture: names-and-headings/name-heading-multi-part-line-end-spaces] [test:
+agentflow: a dropped semicolon and a directive after a name of several parts at
+the end of the text] [test: agentflow: U+2028 between a dropped semicolon and a
+directive after a name of several parts] [test: agentflow: U+2029 between a
+dropped semicolon and a directive after a name of several parts] [test:
+agentflow: spaces after a name of several parts at the end of the text] [test:
+agentflow: a no-break space and spaces after a name of several parts at the end
+of a line] [test: agentflow: U+2028 after spaces after a name of several parts]
+[test: agentflow: U+2029 after spaces after a name of several parts] [test:
+agentflow: spaces after a click id at the end of the text]
+
 When a directive touches a click id and U+2028 or a no-break space ends the id
 before a separator that stays, the printer keeps that character as written. With
 `connector style:#x click F%%{x}%%` followed by U+2028 and `;B`, replacing
