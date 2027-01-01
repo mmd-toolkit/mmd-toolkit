@@ -17079,6 +17079,31 @@ architecture/description-blocks/comment-semicolon-after-block-converted]
 [test: accessibility blocks: railroad
 line-separator-before-the-brace-and-a-comment-semicolon]
 
+A `;` of a `%%` comment keeps the block all the same where a directive may start
+or end without it. One is the `;` of a comment that starts `%%;{`, where a `}%%`
+follows that is not on a line that is a comment alone: with `%%{!style}%%`
+before the keyword, `accDescr`, a line break, `{x :#} %%;{`, and on the next
+line a rule followed by `%% }%%`, the block stays on its lines, since joined,
+mermaid.js would read a directive from `%%{` to that `}%%` and would not draw
+the rule.
+
+[fixture: railroad/description-blocks/comment-semicolon-before-a-closer-kept]
+[fixture:
+railroad/description-blocks/comment-semicolon-before-a-directive-closer-kept]
+
+A `}%%` on a line that is a comment alone closes nothing, since mermaid.js
+removes that line first, and the block is printed with the `:`.
+
+[fixture:
+railroad/description-blocks/comment-semicolon-before-a-comment-line-closer-converted]
+
+The other is a `;` without which a `}%%` closes a `%%{` that nothing else
+closes: after `%%{!x` on a line of its own, `accDescr {style :#`, a line break,
+and `} %% };%%` stay as written, since joined, mermaid.js would read no
+description.
+
+[fixture: railroad/description-blocks/comment-semicolon-making-a-closer-kept]
+
 A directive after the text, inside the braces or after the `}`, and a directive
 before the statement on its line, keep one space before them where the source
 has whitespace there. A directive before the `{` or between the `{` and the text

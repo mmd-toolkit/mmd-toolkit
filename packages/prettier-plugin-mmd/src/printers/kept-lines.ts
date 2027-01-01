@@ -4315,8 +4315,9 @@ export function takesDirectivesOnOwnLine(
 /**
  * The `;` of `semicolons` that a check of a change compares. With
  * `ignoresPercentComments`, not those of a `%%` comment, whose text mermaid.js
- * does not read, whether or not the line rule ignores one. A `;` of another
- * comment is compared, since it can be the mark of the comment.
+ * does not read, whether or not the line rule ignores one, except one without
+ * which a directive may start or end (see `mayStartOrEndDirective`). A `;` of
+ * another comment is compared, since it can be the mark of the comment.
  */
 function comparedSemicolons(
   source: Source,
@@ -4328,8 +4329,45 @@ function comparedSemicolons(
   return semicolons.filter((offset) => {
     const comment =
       comments[findFirstIndex(comments, ({ range }) => range[1] > offset)]
-    return !(comment?.mark === "%%" && comment.range[0] <= offset)
+    return (
+      !(comment?.mark === "%%" && comment.range[0] <= offset) ||
+      mayStartOrEndDirective(source, comment.range[0], offset)
+    )
   })
+}
+
+/**
+ * Whether a directive may start or end where the `;` at `offset`, of the `%%`
+ * comment from `start`, is ignored: the comment then starts with `%%{` and a
+ * `}%%` follows that mermaid.js keeps, or a `}%%` stands there after a `%%{`
+ * that starts no closed directive. mermaid.js removes the comment lines before
+ * it applies the line rule, so a `}%%` on one closes nothing.
+ */
+function mayStartOrEndDirective(
+  source: Source,
+  start: number,
+  offset: number,
+): boolean {
+  let brace = start + 2
+  while (source.text[brace] === ";") brace++
+  if (offset >= start + 2 && offset < brace) {
+    if (source.text[brace] !== "{") return false
+    let closer = source.text.indexOf("}%%", brace)
+    while (closer !== -1 && isInCommentLine(source, closer))
+      closer = source.text.indexOf("}%%", closer + 1)
+    return closer !== -1
+  }
+  const around =
+    source.text.slice(offset - 2, offset) +
+    source.text.slice(offset + 1, offset + 3)
+  return around.includes("}%%") && findOpenDirectiveOpening(source) < offset
+}
+
+/** Whether `offset` lies on a line that is a `%%` comment and nothing else. */
+function isInCommentLine(source: Source, offset: number): boolean {
+  const from = source.text.lastIndexOf("\n", offset) + 1
+  const line = source.text.slice(from, offset).trimStart()
+  return line.startsWith("%%") && !line.startsWith("%%{")
 }
 
 /**

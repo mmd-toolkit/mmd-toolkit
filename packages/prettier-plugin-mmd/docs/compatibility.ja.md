@@ -17236,6 +17236,33 @@ architecture/description-blocks/comment-semicolon-after-block-converted]
 [test: accessibility blocks: railroad
 line-separator-before-the-brace-and-a-comment-semicolon]
 
+ただし、
+`;` を落とすとディレクティブが始まるか終わる可能性がある `%%` コメントの `;`
+は、ブロックを残します。
+1 つは `%%;{` で始まるコメントの `;` で、後ろに、
+コメントだけの行ではない所の `}%%` がある場合です。
+キーワードの前に `%%{!style}%%` があるとき、`accDescr`、改行、`{x :#} %%;{`、
+次の行の規則と `%% }%%` は、ブロックを元の行のままにします。
+つなぐと mermaid.js は `%%{` からその `}%%` までをディレクティブと読み、
+規則を描かないためです。
+
+[fixture: railroad/description-blocks/comment-semicolon-before-a-closer-kept]
+[fixture: railroad/description-blocks/comment-semicolon-before-a-directive-closer-kept]
+
+コメントだけの行にある `}%%` は、mermaid.js がその行を先に取り除くので、
+何も閉じません。
+この場合、ブロックは `:` の形で印字します。
+
+[fixture: railroad/description-blocks/comment-semicolon-before-a-comment-line-closer-converted]
+
+もう 1 つは、落とすと、
+ほかに閉じるものがない `%%{` を閉じる `}%%` ができる `;` です。
+1 行に `%%{!x` がある後の `accDescr {style :#`、改行、`} %% };%%` は、
+書いたままにします。
+つなぐと mermaid.js は説明を読みません。
+
+[fixture: railroad/description-blocks/comment-semicolon-making-a-closer-kept]
+
 本文の後の、波かっこの内側か `}` の後にあるディレクティブと、
 同じ行で文の前にあるディレクティブは、原文で直前に空白がある場合は、
 その前に空白を 1 つ置きます。
