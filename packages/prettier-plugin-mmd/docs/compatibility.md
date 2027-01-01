@@ -17079,30 +17079,87 @@ architecture/description-blocks/comment-semicolon-after-block-converted]
 [test: accessibility blocks: railroad
 line-separator-before-the-brace-and-a-comment-semicolon]
 
-A `;` of a `%%` comment keeps the block all the same where a directive may start
-or end without it. One is the `;` of a comment that starts `%%;{`, where a `}%%`
-follows that is not on a line that is a comment alone: with `%%{!style}%%`
-before the keyword, `accDescr`, a line break, `{x :#} %%;{`, and on the next
-line a rule followed by `%% }%%`, the block stays on its lines, since joined,
-mermaid.js would read a directive from `%%{` to that `}%%` and would not draw
-the rule.
+A `;` of a `%%` comment keeps the block all the same where a directive starts or
+ends without the `;` that the line rule ignores. A line loses up to two, one for
+`style` and one for `classDef`, and the text without all of them is what is
+judged. The `;` counts where it stood inside a `%%{` that the comment then
+starts with and that a `}%%` follows, or inside or right after a `}%%` that ends
+a directive left open before it. A `}%%` on a line that is a comment alone
+starts no such ending for the first of these, since mermaid.js removes that line
+first.
+
+With `%%{!style}%%` before the keyword, `accDescr`, a line break, `{x :#} %%;{`,
+and on the next line a rule followed by `%% }%%`, the block stays on its lines,
+since joined, mermaid.js would read a directive from `%%{` to that `}%%` and
+would not draw the rule. With `%% }%%` on a line of its own instead, nothing
+ends it and the block is printed with the `:`. With `classDef` in the place of
+`x` and `%%;;{`, the line loses two `;` and the block stays too. With `x` and
+`%%;;{`, it loses one, `%%;{` starts nothing, and the block is printed with the
+`:`.
 
 [fixture: railroad/description-blocks/comment-semicolon-before-a-closer-kept]
 [fixture:
 railroad/description-blocks/comment-semicolon-before-a-directive-closer-kept]
-
-A `}%%` on a line that is a comment alone closes nothing, since mermaid.js
-removes that line first, and the block is printed with the `:`.
-
+[fixture:
+railroad/description-blocks/comment-semicolon-two-words-before-an-opener-kept]
+[fixture:
+railroad/description-blocks/comment-semicolon-one-word-before-an-opener-converted]
 [fixture:
 railroad/description-blocks/comment-semicolon-before-a-comment-line-closer-converted]
 
-The other is a `;` without which a `}%%` closes a `%%{` that nothing else
-closes: after `%%{!x` on a line of its own, `accDescr {style :#`, a line break,
-and `} %% };%%` stay as written, since joined, mermaid.js would read no
-description.
+After `%%{!x` on a line of its own, `accDescr {style :#`, a line break, and
+`} %% };%%` stay as written, since joined, mermaid.js would read no description.
+So does the same with `style classDef` in the braces and `};;%%`, or with `}%%;`
+at the end. A directive is also left open by `%%{!x}%%a`, whose closer text
+follows, and by `%%{init: {`; a closed directive `%%{y}%%` after `%%{!x` does
+not end it; and `accTitle: style:# %%;{!x` opens one, since the line rule
+ignores the `;` of that line.
 
 [fixture: railroad/description-blocks/comment-semicolon-making-a-closer-kept]
+[fixture:
+railroad/description-blocks/comment-semicolon-two-words-before-a-closer-kept]
+[fixture:
+railroad/description-blocks/comment-semicolon-right-after-a-closer-kept]
+[fixture:
+railroad/description-blocks/comment-semicolon-after-a-form-with-text-after-its-closer-kept]
+[fixture:
+railroad/description-blocks/comment-semicolon-after-an-unclosed-directive-kept]
+[fixture:
+railroad/description-blocks/comment-semicolon-past-a-closed-directive-kept]
+[fixture:
+railroad/description-blocks/comment-semicolon-after-an-opener-of-a-style-line-kept]
+
+Where no directive is left open, the block is printed with the `:`: after
+`%%{!style}%%` before the keyword, and after `/*%%{*/`, which is another
+comment, `{x :#} %% };%%` opens and ends nothing.
+
+[fixture:
+railroad/description-blocks/comment-semicolon-after-a-closed-form-converted]
+[fixture:
+railroad/description-blocks/comment-semicolon-after-a-block-comment-converted]
+
+In a railroad diagram, the comments right before the keyword on its line are
+printed on that line, and the line rule reads them with the line that the `:`
+makes. The block keeps its braces where that would change which `;` mermaid.js
+ignores: `/*style*/accDescr`, a line break or a U+2028, and `{x :#;}` keep them,
+since mermaid.js would read `/*style*/accDescr: x :#;` without the last `;` of
+the description.
+
+[fixture: railroad/description-blocks/comment-before-the-keyword-semicolon-kept]
+[fixture:
+railroad/description-blocks/comment-before-the-keyword-ebnf-semicolon-kept]
+[fixture:
+railroad/description-blocks/comment-before-the-keyword-multi-line-semicolon-kept]
+[fixture:
+railroad/description-blocks/comment-before-the-keyword-directive-closer-kept]
+[test: accessibility blocks: railroad
+line-separator-after-a-comment-before-the-keyword]
+
+Where the comments change no such `;`, the block is printed with the `:`:
+`/*style:*/accDescr`, a line break, and `{#x;}` become
+`/*style:*/accDescr: #x;`.
+
+[fixture: railroad/description-blocks/comment-before-the-keyword-converted]
 
 A directive after the text, inside the braces or after the `}`, and a directive
 before the statement on its line, keep one space before them where the source

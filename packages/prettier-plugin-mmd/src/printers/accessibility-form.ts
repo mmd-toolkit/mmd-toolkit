@@ -10,6 +10,7 @@ import {
   findLinesWithOwnSemicolons,
   findSemicolonsToLeaveOutOnSplit,
   findLinesEndedBySemicolon,
+  findStartWithTrivia,
   holdsOwnSemicolonIn,
   isIgnoredByLineRule,
   findIgnoredByLineRule,
@@ -29,6 +30,7 @@ import {
   editsChangeIgnoredSemicolons,
   compareEdits,
   joiningChangesIgnoredSemicolon,
+  joiningEditsChangeIgnoredSemicolons,
   startsAsComment,
   type PercentDirectionStatement,
   directionValueGap,
@@ -763,6 +765,21 @@ export function printAccessibilityLine(
       source,
       statement.range,
       stretch?.start ?? statement.range[0],
+      printedColonEdits(source, block),
+    )
+  ) {
+    return undefined
+  }
+  // The comments right before the statement are printed on its line, so the
+  // line rule reads them with the colon form.
+  const start = stretch?.start ?? statement.range[0]
+  const lineStart = findStartWithTrivia(source, start)
+  if (
+    lineStart < start &&
+    joiningEditsChangeIgnoredSemicolons(
+      source,
+      lineStart,
+      statement.range[1],
       printedColonEdits(source, block),
     )
   ) {
