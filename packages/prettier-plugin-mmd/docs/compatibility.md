@@ -13452,7 +13452,7 @@ at their start.
 | the `title` of a Gantt chart, a user journey, and a timeline                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%%\u00a0A b`  | as written          | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
 | the `accDescr:` line of a use case diagram                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%%\u00a0A b`  | `%%{x}%%\u2028A b`  | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
 | the `title` of a sequence diagram and of a Venn diagram; the `accDescr:` line of a pie chart, a gitGraph, a radar chart, a packet diagram, an architecture diagram, a cynefin diagram, a treemap, a treeView, an info diagram, a Wardley map, and a railroad diagram; the `title` and the `accDescription` of a C4 diagram                                                                                                                                                                                                                                                                                                        | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%%\u00a0A b`  | `%%{x}%%\u2028A b`  | `%%{x}%% A b`   | `%%{x}%% %%{y}%% A b`  | `%%{x}%% %%{y}%% A b`   | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
-| the text of a mindmap node                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | as written     | as written      | as written      | as written          | as written          | as written      | as written             | as written              | as written              | as written               |
+| the text of a mindmap node                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        | as written     | as written      | `%%{x}%% A  b`  | `%%{x}%% A  b`      | `%%{x}%% A  b`      | as written      | as written             | `%%{x}%% %%{y}%%A  b`   | as written              | as written               |
 | the `accDescr:` line of an ishikawa diagram                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       | `%%{x}%% A b`  | `%%{x}%% A b`   | `%%{x}%% A b`   | `%%{x}%%\u00a0A b`  | as written          | `%%{x}%%A b`    | `%%{x}%% %%{y}%% A b`  | `%%{x}%%%%{y}%%A b`     | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
 | the link text of a Wardley map                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | `%%{x}%% A b`  | `%%{x}%%  A b`  | `%%{x}%%\tA b`  | `%%{x}%%\u00a0A b`  | `%%{x}%%\u2028A b`  | `%%{x}%%A b`    | `%%{x}%% %%{y}%% A b`  | `%%{x}%%%%{y}%%A b`     | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
 | the text of a literal of an ishikawa diagram                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      | `%%{x}%% A b`  | `%%{x}%%  A b`  | `%%{x}%% A b`   | `%%{x}%% A b`       | `%%{x}%% A b`       | `%%{x}%%A b`    | `%%{x}%% %%{y}%% A b`  | `%%{x}%%%%{y}%%A b`     | `%%{init: {\n}}%% A b`  | `%%{init: {a;b}}%% A b`  |
@@ -13628,6 +13628,19 @@ ishikawa literal] [test: two directives that touch at the start of the text of
 an ishikawa literal] [test: a directive that holds a line break at the start of
 the text of an ishikawa literal] [test: a directive that holds a semicolon at
 the start of the text of an ishikawa literal] [test: two spaces after a
+directive at the start of the text of a mindmap node] [test: a tab after a
+directive at the start of the text of a mindmap node] [test: a no-break space
+after a directive at the start of the text of a mindmap node] [test: a U+2028
+after a directive at the start of the text of a mindmap node] [test: a U+2029
+after a directive at the start of the text of a mindmap node] [test: no
+whitespace after a directive at the start of the text of a mindmap node] [test:
+two directives with a space between them at the start of the text of a mindmap
+node] [test: two directives that touch at the start of the text of a mindmap
+node] [test: a directive that holds a line break at the start of the text of a
+mindmap node] [test: a directive that holds a semicolon at the start of the text
+of a mindmap node] [test: no-break spaces after two directives at the start of
+the text of a mindmap node] [test: a no-break space after two touching
+directives at the start of the text of a mindmap node] [test: two spaces after a
 directive at the start of the text of a kanban card] [test: a tab after a
 directive at the start of the text of a kanban card] [test: a no-break space
 after a directive at the start of the text of a kanban card] [test: a U+2028
@@ -13731,31 +13744,33 @@ no-break space after a directive at the start of the text of a Venn diagram]
 [test: the other whitespace characters that are like a no-break space after a
 directive at the start of the text of an ishikawa literal] [test: the other
 whitespace characters that are like a no-break space after a directive at the
-start of the text of a kanban card] [test: the other whitespace characters that
-are like a no-break space after a directive at the start of the text of a
-treeView node] [test: the other whitespace characters that are like a no-break
-space after a directive at the start of the accDescr line of a flowchart] [test:
-the other whitespace characters that are like a no-break space after a directive
-at the start of the accDescr line of a state diagram] [test: the other
+start of the text of a mindmap node] [test: the other whitespace characters that
+are like a no-break space after a directive at the start of the text of a kanban
+card] [test: the other whitespace characters that are like a no-break space
+after a directive at the start of the text of a treeView node] [test: the other
 whitespace characters that are like a no-break space after a directive at the
-start of the label of a quadrant of a quadrant chart] [test: U+3000 and U+FEFF
-after a directive at the start of the label of a quadrant of a quadrant chart]
-[test: the other whitespace characters that are like a no-break space after a
-directive at the start of a member of a class diagram] [test: the other
-whitespace characters that are like a no-break space after a directive at the
-start of a member line of a class diagram] [test: the other whitespace
+start of the accDescr line of a flowchart] [test: the other whitespace
 characters that are like a no-break space after a directive at the start of the
-label of a relation of a class diagram] [test: rejects a tab, a vertical tab,
-and a form feed after a directive at the start of the label of a quadrant of a
-quadrant chart, as mermaid.js does] [test: rejects a tab, a vertical tab, and a
-form feed after a directive at the start of the left label of the x axis of a
-quadrant chart, as mermaid.js does] [test: rejects a tab, a vertical tab, and a
-form feed after a directive at the start of the right label of the x axis of a
-quadrant chart, as mermaid.js does] [test: rejects a tab, a vertical tab, and a
-form feed after a directive at the start of the left label of the y axis of a
-quadrant chart, as mermaid.js does] [test: rejects a tab, a vertical tab, and a
-form feed after a directive at the start of the right label of the y axis of a
-quadrant chart, as mermaid.js does]
+accDescr line of a state diagram] [test: the other whitespace characters that
+are like a no-break space after a directive at the start of the label of a
+quadrant of a quadrant chart] [test: U+3000 and U+FEFF after a directive at the
+start of the label of a quadrant of a quadrant chart] [test: the other
+whitespace characters that are like a no-break space after a directive at the
+start of a member of a class diagram] [test: the other whitespace characters
+that are like a no-break space after a directive at the start of a member line
+of a class diagram] [test: the other whitespace characters that are like a
+no-break space after a directive at the start of the label of a relation of a
+class diagram] [test: rejects a tab, a vertical tab, and a form feed after a
+directive at the start of the label of a quadrant of a quadrant chart, as
+mermaid.js does] [test: rejects a tab, a vertical tab, and a form feed after a
+directive at the start of the left label of the x axis of a quadrant chart, as
+mermaid.js does] [test: rejects a tab, a vertical tab, and a form feed after a
+directive at the start of the right label of the x axis of a quadrant chart, as
+mermaid.js does] [test: rejects a tab, a vertical tab, and a form feed after a
+directive at the start of the left label of the y axis of a quadrant chart, as
+mermaid.js does] [test: rejects a tab, a vertical tab, and a form feed after a
+directive at the start of the right label of the y axis of a quadrant chart, as
+mermaid.js does]
 
 The row of the `accDescr:` line of a use case diagram is for a directive that
 follows a space or a tab after the `:`. A directive that touches the `:` is
@@ -13822,13 +13837,12 @@ reason above does not give their form: the line printed there keeps the
 whitespace after the directive, a no-break space or a U+2028 after it, or a run
 inside the text, and the line of the text without the directive does not.
 
-| Texts                                                                                                                                                                                                                                            | Columns                           |
-| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | --------------------------------- |
-| the `title` of a pie chart, a radar chart, a packet diagram, an architecture diagram, a gitGraph, a cynefin diagram, a treemap, a treeView, an info diagram, a Wardley map, and a railroad diagram; the `accDescr:` line of an agentflow diagram | a U+2028                          |
-| the `accDescr:` line of a pie chart, a gitGraph, a radar chart, a packet diagram, an architecture diagram, a cynefin diagram, a treemap, a treeView, an info diagram, a Wardley map, and a railroad diagram                                      | a no-break space; a U+2028        |
-| the `accDescr:` line of a use case diagram                                                                                                                                                                                                       | a no-break space; a U+2028        |
-| the link text of a Wardley map                                                                                                                                                                                                                   | two spaces; a tab                 |
-| the text of a mindmap node                                                                                                                                                                                                                       | a tab; a no-break space; a U+2028 |
+| Texts                                                                                                                                                                                                                                            | Columns                    |
+| ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | -------------------------- |
+| the `title` of a pie chart, a radar chart, a packet diagram, an architecture diagram, a gitGraph, a cynefin diagram, a treemap, a treeView, an info diagram, a Wardley map, and a railroad diagram; the `accDescr:` line of an agentflow diagram | a U+2028                   |
+| the `accDescr:` line of a pie chart, a gitGraph, a radar chart, a packet diagram, an architecture diagram, a cynefin diagram, a treemap, a treeView, an info diagram, a Wardley map, and a railroad diagram                                      | a no-break space; a U+2028 |
+| the `accDescr:` line of a use case diagram                                                                                                                                                                                                       | a no-break space; a U+2028 |
+| the link text of a Wardley map                                                                                                                                                                                                                   | two spaces; a tab          |
 
 [test: the title of a pie chart that starts with a directive and a U+2028, and
 the same text without the directive] [test: the title of a Wardley map that
@@ -13837,45 +13851,41 @@ starts with a directive and a U+2028, and the same text without the directive]
 [test: the accDescr line of a pie chart that starts with a directive and a
 no-break space, and the same text without the directive] [test: the accDescr
 line of a pie chart that starts with a directive and a U+2028, and the same text
-without the directive] [test: the text of a mindmap node that starts with a
-directive and a tab, and the same text without the directive] [test: the text of
-a mindmap node that starts with a directive and a no-break space, and the same
-text without the directive] [test: the text of a mindmap node that starts with a
+without the directive] [test: the title of a radar chart that starts with a
 directive and a U+2028, and the same text without the directive] [test: the
-title of a radar chart that starts with a directive and a U+2028, and the same
-text without the directive] [test: the title of a packet diagram that starts
-with a directive and a U+2028, and the same text without the directive] [test:
-the title of an architecture diagram that starts with a directive and a U+2028,
-and the same text without the directive] [test: the title of a gitGraph that
-starts with a directive and a U+2028, and the same text without the directive]
-[test: the title of a cynefin diagram that starts with a directive and a U+2028,
-and the same text without the directive] [test: the title of a treemap that
-starts with a directive and a U+2028, and the same text without the directive]
-[test: the title of a treeView that starts with a directive and a U+2028, and
-the same text without the directive] [test: the title of an info diagram that
-starts with a directive and a U+2028, and the same text without the directive]
-[test: the title of a railroad diagram that starts with a directive and a
-U+2028, and the same text without the directive] [test: the accDescr line of a
-gitGraph that starts with a directive and a no-break space, and the same text
-without the directive] [test: the accDescr line of a gitGraph that starts with a
-directive and a U+2028, and the same text without the directive] [test: the
-accDescr line of a radar chart that starts with a directive and a no-break
-space, and the same text without the directive] [test: the accDescr line of a
-radar chart that starts with a directive and a U+2028, and the same text without
-the directive] [test: the accDescr line of a packet diagram that starts with a
-directive and a no-break space, and the same text without the directive] [test:
-the accDescr line of a packet diagram that starts with a directive and a U+2028,
-and the same text without the directive] [test: the accDescr line of an
-architecture diagram that starts with a directive and a no-break space, and the
-same text without the directive] [test: the accDescr line of an architecture
+title of a packet diagram that starts with a directive and a U+2028, and the
+same text without the directive] [test: the title of an architecture diagram
+that starts with a directive and a U+2028, and the same text without the
+directive] [test: the title of a gitGraph that starts with a directive and a
+U+2028, and the same text without the directive] [test: the title of a cynefin
 diagram that starts with a directive and a U+2028, and the same text without the
-directive] [test: the accDescr line of a cynefin diagram that starts with a
+directive] [test: the title of a treemap that starts with a directive and a
+U+2028, and the same text without the directive] [test: the title of a treeView
+that starts with a directive and a U+2028, and the same text without the
+directive] [test: the title of an info diagram that starts with a directive and
+a U+2028, and the same text without the directive] [test: the title of a
+railroad diagram that starts with a directive and a U+2028, and the same text
+without the directive] [test: the accDescr line of a gitGraph that starts with a
 directive and a no-break space, and the same text without the directive] [test:
-the accDescr line of a cynefin diagram that starts with a directive and a
-U+2028, and the same text without the directive] [test: the accDescr line of a
-treemap that starts with a directive and a no-break space, and the same text
+the accDescr line of a gitGraph that starts with a directive and a U+2028, and
+the same text without the directive] [test: the accDescr line of a radar chart
+that starts with a directive and a no-break space, and the same text without the
+directive] [test: the accDescr line of a radar chart that starts with a
+directive and a U+2028, and the same text without the directive] [test: the
+accDescr line of a packet diagram that starts with a directive and a no-break
+space, and the same text without the directive] [test: the accDescr line of a
+packet diagram that starts with a directive and a U+2028, and the same text
+without the directive] [test: the accDescr line of an architecture diagram that
+starts with a directive and a no-break space, and the same text without the
+directive] [test: the accDescr line of an architecture diagram that starts with
+a directive and a U+2028, and the same text without the directive] [test: the
+accDescr line of a cynefin diagram that starts with a directive and a no-break
+space, and the same text without the directive] [test: the accDescr line of a
+cynefin diagram that starts with a directive and a U+2028, and the same text
 without the directive] [test: the accDescr line of a treemap that starts with a
-directive and a U+2028, and the same text without the directive]
+directive and a no-break space, and the same text without the directive] [test:
+the accDescr line of a treemap that starts with a directive and a U+2028, and
+the same text without the directive]
 
 [test: the accDescr line of a Wardley map that starts with a directive and a
 no-break space, and the same text without the directive] [test: the accDescr
@@ -14386,8 +14396,9 @@ which the parser rejects. The icon and the class are the exception where the CSS
 of the diagram can read the value of a `class` attribute: they stay as written,
 with the spaces and tabs at their ends (see
 [Class texts that CSS can read](#class-texts-that-css-can-read)). A line of a
-mindmap that starts with a directive stays as written from that directive. A
-text over lines, and any other line with a `%%` or a directive on the same
+mindmap that starts with a directive stays as written from that directive, save
+the whitespace after its directives (see [Directives](./mindmap.md#directives)).
+A text over lines, and any other line with a `%%` or a directive on the same
 printed line, stay as written, except that the runs between the words of an icon
 or a class on such a line are one space, on both sides of a directive between
 two words too, while a run beside a line break stays, that on a class line with
@@ -24317,8 +24328,9 @@ accepts. See [Indentation](./mindmap.md#indentation) and
   [fixture: mindmap/indentation/step-widths-kept] [fixture:
   mindmap/indentation/root-shifted-to-one-level]
 
-- The whitespace after a directive at the start of a line, which counts as
-  indentation of the node: the line is printed as written from the directive.
+- How many characters of whitespace stand after a directive at the start of a
+  line. They count as indentation of the node, so each is written as a character
+  of the indentation (see [Directives](./mindmap.md#directives)).
 
   [fixture: mindmap/directives/before-a-node-on-its-line]
 

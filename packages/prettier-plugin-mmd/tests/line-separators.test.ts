@@ -9179,7 +9179,7 @@ const mindmapLineSeparatorExamples: readonly (readonly [
   [
     "U+2028 before a directive with tabs",
     "mindmap\nR[x]%% c\u2028%%{init: {}}%% C\n",
-    "mindmap\n\tR[x] %% c\n\t\t%%{init: {}}%% C\n",
+    "mindmap\n\tR[x] %% c\n\t\t%%{init: {}}%%\tC\n",
     { useTabs: true },
   ],
   [
@@ -53789,27 +53789,6 @@ const directiveAtTheStartOtherwiseExamples: readonly (readonly [
     'pie\n  accDescr: A b\n  "a": 1\n',
   ],
   [
-    "the text of a mindmap node that starts with a directive and a tab, and the same text without the directive",
-    "mindmap\n  root\n    %%{x}%%\tA  b\n",
-    "mindmap\n  root\n    %%{x}%%\tA  b\n",
-    "mindmap\n  root\n    \tA  b\n",
-    "mindmap\n  root\n    A  b\n",
-  ],
-  [
-    "the text of a mindmap node that starts with a directive and a no-break space, and the same text without the directive",
-    "mindmap\n  root\n    %%{x}%%\u00a0A  b\n",
-    "mindmap\n  root\n    %%{x}%%\u00a0A  b\n",
-    "mindmap\n  root\n    \u00a0A  b\n",
-    "mindmap\n  root\n    A  b\n",
-  ],
-  [
-    "the text of a mindmap node that starts with a directive and a U+2028, and the same text without the directive",
-    "mindmap\n  root\n    %%{x}%%\u2028A  b\n",
-    "mindmap\n  root\n    %%{x}%%\u2028A  b\n",
-    "mindmap\n  root\n    \u2028A  b\n",
-    "mindmap\n  root\n    A  b\n",
-  ],
-  [
     "the accDescr line of a flowchart that starts with a directive and a U+2028, and the same text without the directive",
     "flowchart LR\naccDescr: %%{x}%%\u2028A  b\nA-->B\n",
     "flowchart LR\n  accDescr: %%{x}%% A b\n  A --> B\n",
@@ -54429,6 +54408,66 @@ const directiveAtTheStartFormExamples: readonly (readonly [
     "ishikawa\n  R\n   %%{init: {a;b}}%% A b\n",
   ],
   [
+    "two spaces after a directive at the start of the text of a mindmap node",
+    "mindmap\n  root\n    %%{x}%%  A  b\n",
+    "mindmap\n  root\n    %%{x}%%  A  b\n",
+  ],
+  [
+    "a tab after a directive at the start of the text of a mindmap node",
+    "mindmap\n  root\n    %%{x}%%\tA  b\n",
+    "mindmap\n  root\n    %%{x}%% A  b\n",
+  ],
+  [
+    "a no-break space after a directive at the start of the text of a mindmap node",
+    "mindmap\n  root\n    %%{x}%%\u00a0A  b\n",
+    "mindmap\n  root\n    %%{x}%% A  b\n",
+  ],
+  [
+    "a U+2028 after a directive at the start of the text of a mindmap node",
+    "mindmap\n  root\n    %%{x}%%\u2028A  b\n",
+    "mindmap\n  root\n    %%{x}%% A  b\n",
+  ],
+  [
+    "a U+2029 after a directive at the start of the text of a mindmap node",
+    "mindmap\n  root\n    %%{x}%%\u2029A  b\n",
+    "mindmap\n  root\n    %%{x}%% A  b\n",
+  ],
+  [
+    "no whitespace after a directive at the start of the text of a mindmap node",
+    "mindmap\n  root\n    %%{x}%%A  b\n",
+    "mindmap\n  root\n    %%{x}%%A  b\n",
+  ],
+  [
+    "two directives with a space between them at the start of the text of a mindmap node",
+    "mindmap\n  root\n    %%{x}%% %%{y}%% A  b\n",
+    "mindmap\n  root\n    %%{x}%% %%{y}%% A  b\n",
+  ],
+  [
+    "two directives that touch at the start of the text of a mindmap node",
+    "mindmap\n  root\n    %%{x}%%%%{y}%%A  b\n",
+    "mindmap\n  root\n   %%{x}%% %%{y}%%A  b\n",
+  ],
+  [
+    "a directive that holds a line break at the start of the text of a mindmap node",
+    "mindmap\n  root\n    %%{init: {\n}}%% A  b\n",
+    "mindmap\n  root\n    %%{init: {\n}}%% A  b\n",
+  ],
+  [
+    "a directive that holds a semicolon at the start of the text of a mindmap node",
+    "mindmap\n  root\n    %%{init: {a;b}}%% A  b\n",
+    "mindmap\n  root\n    %%{init: {a;b}}%% A  b\n",
+  ],
+  [
+    "no-break spaces after two directives at the start of the text of a mindmap node",
+    "mindmap\n  root\n    %%{x}%%\u00a0%%{y}%%\u00a0\u00a0A  b\n",
+    "mindmap\n  root\n    %%{x}%% %%{y}%%  A  b\n",
+  ],
+  [
+    "a no-break space after two touching directives at the start of the text of a mindmap node",
+    "mindmap\n  root\n    %%{x}%%%%{y}%%\u00a0A  b\n",
+    "mindmap\n  root\n    %%{x}%% %%{y}%%A  b\n",
+  ],
+  [
     "two spaces after a directive at the start of the text of a kanban card",
     "kanban\n  S\n    %%{x}%%  A  b\n",
     "kanban\n  S\n  %%{x}%%  A  b\n",
@@ -54904,6 +54943,12 @@ const directiveAtTheStartLikeANoBreakSpaceExamples: readonly (readonly [
     "the other whitespace characters that are like a no-break space after a directive at the start of the text of an ishikawa literal",
     "ishikawa\n  R\n    %%{x}%%\u00a0A  b\n",
     "ishikawa\n  R\n   %%{x}%% A b\n",
+    whitespaceLikeANoBreakSpace,
+  ],
+  [
+    "the other whitespace characters that are like a no-break space after a directive at the start of the text of a mindmap node",
+    "mindmap\n  root\n    %%{x}%%\u00a0A  b\n",
+    "mindmap\n  root\n    %%{x}%% A  b\n",
     whitespaceLikeANoBreakSpace,
   ],
   [

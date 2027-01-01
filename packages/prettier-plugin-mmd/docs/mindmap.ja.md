@@ -1192,8 +1192,8 @@ mermaid.js はディレクティブをテキストより先に取り除くので
 [test: mindmap: U+2028 after the free-text argument of a directive that is not closed, before two lines]
 [test: mindmap: U+2029 after the free-text argument of a directive that is not closed, before two lines]
 
-ディレクティブで始まる行は、そのディレクティブから書かれたまま印字し、
-ディレクティブの前の空白は、
+ディレクティブで始まる行は、ディレクティブの後ろの空白（下記）を除いて、
+そのディレクティブから書かれたまま印字し、ディレクティブの前の空白は、
 その段の幅に必要な字下げの文字数になるよう印字が決めます。
 ディレクティブの後ろの空白がその幅より広いときは、木の全体を深く置きます。
 アイコンとクラスの行の字下げは Db に入らないので、
@@ -1204,9 +1204,30 @@ mermaid.js はディレクティブをテキストより先に取り除くので
 [fixture: directives/before-the-root]
 [fixture: directives/icon-line-after-a-directive-shifts-no-node]
 
+mermaid.js はディレクティブを除いて行を読むので、テキストの前にある、
+ディレクティブの後ろの空白も字下げです。
+その各文字は、オプションの字下げ文字で書きます。
+[空白の文字](#空白の文字)がノードの前の空白について述べるとおりで、
+カンバンの[ディレクティブ](./kanban.ja.md#ディレクティブ)とも同じです。
+`%%{x}%%`、NBSP（U+00A0）、`A  b` は `%%{x}%% A  b` と印字し、
+`useTabs` では `%%{x}%%` の後ろの空白をタブで書きます。
+2 つのディレクティブの間の空白がその 1 文字だけのときは、
+`useTabs` でも空白 1 つにします。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+2 つのコメントの間に空白 1 つを与えるのと同じです。
+
+[fixture: directives/whitespace-after-as-indentation-use-tabs]
+[test: a tab after a directive at the start of the text of a mindmap node]
+[test: a no-break space after a directive at the start of the text of a mindmap node]
+[test: a U+2028 after a directive at the start of the text of a mindmap node]
+[test: a U+2029 after a directive at the start of the text of a mindmap node]
+[test: no-break spaces after two directives at the start of the text of a mindmap node]
+[test: a no-break space after two touching directives at the start of the text of a mindmap node]
+[test: the other whitespace characters that are like a no-break space after a directive at the start of the text of a mindmap node]
+
 ヘッダーの行でディレクティブの後ろに書かれた根も、同じように印字します。
 根は自分の行に移り ([ヘッダーの行の根](#ヘッダーの行の根) を参照)、
-ディレクティブから後ろは書かれたまま印字します。
+ディレクティブから後ろを同じように印字します。
 
 [fixture: directives/root-on-header-line-spaced] [fixture:
 directives/root-on-header-line-touching] [fixture:
@@ -1430,8 +1451,8 @@ comment-space-before-a-directive-line]
 区切り文字の後ろの行頭にあるディレクティブは、
 他の行と同じ行頭のディレクティブです（[ディレクティブ](#ディレクティブ)
 を参照）。
-その行はディレクティブから書かれたまま印字し、
-ディレクティブの前の空白は印字が決めます。
+その行は、[ディレクティブ](#ディレクティブ)が、
+ディレクティブで始まる行について述べるとおりに印字します。
 区切り文字と、ディレクティブの後ろの空白は、ノードの字下げの文字で、
 ディレクティブは字下げの文字ではありません。
 そのためディレクティブの前の空白は、段の幅が求める字下げから、
@@ -1490,8 +1511,10 @@ mermaid.js はどちらの置き方も拒否します（既知の差異
 ### 空白の文字
 
 U+00A0、U+3000、U+FEFF は、字句解析器にとって空白です。
-ノードの前では、どれも字下げの 1 文字で、印字は、
-[インデント](#インデント)の節のとおりに、オプションの字下げ文字を置きます。
+ノードの前では（行の先頭のディレクティブの後ろも含みます）、
+どれも字下げの 1 文字で、印字は、[インデント](#インデント)の節のとおりに、
+オプションの字下げ文字を置きます（2
+つのディレクティブの間では[ディレクティブ](#ディレクティブ)のとおりです）。
 形の後ろでは落とし、コメントの前では空白 1 つにします。
 ノードのテキストと形のテキストの中では、テキストの文字なので残します。
 mindmap のノードのテキストの中の NBSP（U+00A0）は、書かれたまま残します。
