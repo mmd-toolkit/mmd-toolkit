@@ -1559,13 +1559,16 @@ example is written as strings, in which `\n` is a line break:
 
 [fixture: labels/blank-kept] [fixture: labels/blank-tab-kept]
 
-On a line that holds a `;`, whether whitespace follows the `:` of a label is
-kept as written. The line rule of mermaid.js ignores the last `;` of a line
-where the text `style` comes before a `:` that is followed by text without
+On a line that holds a `;` that stays, whether whitespace follows the `:` of a
+label is kept as written. The line rule of mermaid.js ignores the last `;` of a
+line where the text `style` comes before a `:` that is followed by text without
 whitespace up to a `#` (see
 [Statements one per line](./flowchart.md#statements-one-per-line)).
-`styleA fill:#f00;` adds the member `#f00` to the class `styleAfill`, and a
-space after the `:` would make the `;` part of the member.
+`styleA fill:#f00;%%{x}%%` adds the member `#f00` to the class `styleAfill`, and
+a space after the `:` would make the `;` part of the member. A `;` that the rule
+ignores at the end of a line is left out, and the label is then spaced as any
+other: `mystyle --> B :#z;` is printed `mystyle --> B : #z` (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
 
 [fixture: labels/semicolon-line-kept] [fixture:
 labels/semicolon-line-with-directive-kept] [fixture:
@@ -1576,7 +1579,7 @@ Input
 
 ```mmd
 classDiagram
-styleA fill:#f00;
+styleA fill:#f00;%%{x}%%
 styleA fill: #f00;
 ```
 
@@ -1585,7 +1588,7 @@ Output
 
 ```mmd
 classDiagram
-  styleA fill :#f00;
+  styleA fill :#f00;%%{x}%%
   styleA fill : #f00;
 ```
 
@@ -3015,8 +3018,8 @@ joining its lines cannot change which `;` the line rule ignores: a `;` does not
 keep them from being joined. The first line of a direction statement can hold a
 `;` before its end, as said above, so its line break stays where one line would
 change which `;` the line rule ignores: `style:#a direction;`, a line break, and
-`LR style:#b x;` stays on two lines. The colon after `accTitle` or `accDescr`
-gives a key its value, so
+`LR style:#b x;%%{x}%%` stays on two lines. The colon after `accTitle` or
+`accDescr` gives a key its value, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) joins an ordinary
 next-line value with one space after that colon. A `;` inside the value remains
 part of it.
@@ -3148,8 +3151,10 @@ A line with `direction` and a value is a direction line wherever the statement
 context reads it (the first rule of that context, tried at the start of every
 line): in a body, `direction LR` is a member line, and in a namespace body it is
 rejected. mermaid.js does not read the text before `direction` and after the
-value. That text is kept as written; the whitespace between it and `direction`,
-and between `direction` and the value, becomes one space, following
+value. A run of spaces and tabs inside that text is printed as one space (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
+and the whitespace between it and `direction`, and between `direction` and the
+value, becomes one space, following
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)'s one space for
 spaces and tabs on each side of a keyword between two things and between a
 keyword and what it takes, and text that touches the value keeps touching it.
@@ -3392,11 +3397,9 @@ spaces at the start of those lines change, as
   [Member lines](#member-lines));
 
 - the whitespace after the `:` of a label of only whitespace, and whether
-  whitespace follows the `:` of a label on a line that holds a `;`;
+  whitespace follows the `:` of a label on a line that holds a `;` that stays;
 
 - a line of only whitespace after the comment of a statement, as one space;
-
-- the text of a direction line before `direction` and after its value;
 
 - a statement protected by a semicolon line or a joining comment region, apart
   from the part of a block's opening line that
