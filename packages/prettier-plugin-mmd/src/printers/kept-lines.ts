@@ -6539,8 +6539,9 @@ const holdsLineTails = new Set<string>([
  * The layouts of these diagrams hold the rest of such a line with the unit
  * before it where its line break stays, and the break alone would then be
  * joined, so the gap is joined whole, as on one line (docs/compatibility.md,
- * Line breaks after a directive). Undefined too where the joined line could be
- * a direction line that it is not yet (see `turnsStatementIntoDirectionLine`).
+ * Line breaks after a directive). Undefined too where the joined line of an ER
+ * or requirement diagram could be a direction line that it is not yet (see
+ * `turnsStatementIntoDirectionLine`).
  */
 export function findLineFeedAfterIgnoredSemicolon(
   source: Source,

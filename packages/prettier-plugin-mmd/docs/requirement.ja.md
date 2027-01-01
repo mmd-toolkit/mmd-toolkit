@@ -2603,6 +2603,16 @@ style の文脈の改行の後で続きます。
 
 [fixture: direction/value-before-one-tried-first-kept]
 
+ディレクティブとその後の `;` に続く改行は、
+つないだ行が `direction` と値を持ちうる所では残します。
+mermaid.js は、そのような行の全体を向きの行として読むからです。
+`a - satisfies -> "style:#x" accTitle %%{x}%%;`、改行、`:`、改行、
+`direction LR` では、`;` の後の改行を残し、
+後ろの 2 行を `: direction LR` と印字します。
+
+[fixture:
+multi-line-statements/acctitle-after-a-directive-and-a-semicolon-before-direction-kept]
+
 コメントか、行の始めのディレクティブがあれば改行を保ち、
 構造の続きの行と間の注釈を 1 段深く置きます。
 ただし、
