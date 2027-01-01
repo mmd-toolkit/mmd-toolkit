@@ -184,22 +184,115 @@ export function printDecoration(
 /**
  * The edits of `collectDecorationWordEdits` for the icon at `range`, with one
  * space between the directives right after the `(` and the first word that they
- * touch (docs/compatibility.md, Mindmap texts that are drawn the same).
+ * touch (docs/compatibility.md, Mindmap texts that are drawn the same), and,
+ * where `spacesDirectives`, those of `collectSpacesBesideDirectives`.
  */
-export function collectIconWordEdits(source: Source, range: Range): TextEdit[] {
+export function collectIconWordEdits(
+  source: Source,
+  range: Range,
+  spacesDirectives: boolean,
+): TextEdit[] {
   const [from] = range
   const edits = collectDecorationWordEdits(source, range)
+  if (spacesDirectives)
+    appendItems(edits, collectSpacesBesideDirectives(source, range, true))
   let start = from
   let directive = findClosedDirectiveRangeEndingAt(source, start)
   while (directive !== undefined) {
     start = directive[0]
     directive = findClosedDirectiveRangeEndingAt(source, start)
   }
-  return start < from &&
+  if (
+    start < from &&
     source.text[start - 1] === "(" &&
     !isWhitespace(source.text[from])
-    ? [{ range: [from, from], replacement: " " }, ...edits]
-    : edits
+  )
+    edits.push({ range: [from, from], replacement: " " })
+  return edits.sort((a, b) => a.range[0] - b.range[0])
+}
+
+/**
+ * The edits of `collectDecorationWordEdits` for the class at `range`, and those
+ * of `collectSpacesBesideDirectives`.
+ */
+export function collectClassWordEdits(
+  source: Source,
+  range: Range,
+): TextEdit[] {
+  return [
+    ...collectSpacesBesideDirectives(source, range, false),
+    ...collectDecorationWordEdits(source, range),
+  ]
+}
+
+/**
+ * One space for the spaces and tabs beside the closed directives that stand
+ * before the first word of the class or the icon at `[from, to)`, and, in an
+ * icon, beside those after its last word too, where the run before the `)` goes
+ * unless nothing else of the icon is left (docs/mindmap.md, Directives;
+ * docs/kanban.md, Icons and classes). A run beside a line break stays, as
+ * between two words. The runs between two words are those of
+ * `collectDecorationWordEdits`, and the end of a class line has a rule of its
+ * own (see `keptWithDirectiveEnd`).
+ */
+function collectSpacesBesideDirectives(
+  source: Source,
+  [from, to]: Range,
+  isIcon: boolean,
+): TextEdit[] {
+  const edits: TextEdit[] = []
+  // The edits since the last word: a word that follows takes them over.
+  let pending: TextEdit[] = []
+  let holdsWord = false
+  let holdsBlank = false
+  let followsDirective =
+    findClosedDirectiveRangeEndingAt(source, from) !== undefined
+  let offset = from
+  while (offset < to) {
+    const directive = findClosedDirectiveRangeStartingAt(source, offset)
+    if (directive !== undefined) {
+      followsDirective = true
+      offset = directive[1]
+      continue
+    }
+    // A directive that is not closed takes the rest of the text, and the run
+    // before it stays.
+    if (findDirectiveRangeStartingAt(source, offset) !== undefined) {
+      if (pending.at(-1)?.range[1] === offset) pending.pop()
+      break
+    }
+    if (!isWhitespace(source.text[offset])) {
+      if (!holdsWord) appendItems(edits, pending)
+      pending = []
+      holdsWord = true
+      followsDirective = false
+      offset++
+      continue
+    }
+    const end = skipBlanks(source, offset, to)
+    if (end === offset) {
+      holdsBlank = true
+      offset++
+      continue
+    }
+    const precedesDirective =
+      findClosedDirectiveRangeStartingAt(source, end) !== undefined
+    const endsText = end === to && !precedesDirective
+    if (
+      (followsDirective || precedesDirective) &&
+      (isIcon || !endsText) &&
+      !isLineBreak(source.text[offset - 1]) &&
+      !isLineBreak(source.text[end])
+    ) {
+      const replacement = endsText && (holdsWord || holdsBlank) ? "" : " "
+      if (source.text.slice(offset, end) !== replacement)
+        pending.push({ range: [offset, end], replacement })
+    }
+    holdsBlank = true
+    offset = end
+  }
+  if (isIcon || !holdsWord) appendItems(edits, pending)
+  return edits
 }
 
 /**

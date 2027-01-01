@@ -541,14 +541,15 @@ A class line with a directive anywhere on it (`::: hot %%{x}%%`,
 `::: h%%{x}%%ot`, `%%{x}%%::: hot`) is printed as written (see
 [Directives](#directives)), except that a run of spaces and tabs between two
 words of the class is one space, on both sides of a directive between them too
-(`::: a  %%{x}%%  b` is printed `::: a %%{x}%% b`), and that the end of a class
-line that ends with a directive is printed as
-[Trailing whitespace](#trailing-whitespace) says: `::: hot  %%{x}%%  ` is
-printed `::: hot %%{x}%%`. The spaces and tabs that end another class line are
-dropped wherever a directive stands, as on a class line with none:
-`:::%%{x}%%hot  ` is printed `:::%%{x}%%hot`. A class line whose last character
-before the spaces and tabs that end it is another whitespace character stays as
-written where a directive stands before that character, as under
+(`::: a  %%{x}%%  b` is printed `::: a %%{x}%% b`), that the spaces and tabs
+beside a directive between the `:::` and the first word are printed as the next
+paragraph says, and that the end of a class line that ends with a directive is
+printed as [Trailing whitespace](#trailing-whitespace) says:
+`::: hot  %%{x}%%  ` is printed `::: hot %%{x}%%`. The spaces and tabs that end
+another class line are dropped wherever a directive stands, as on a class line
+with none: `:::%%{x}%%hot  ` is printed `:::%%{x}%%hot`. A class line whose last
+character before the spaces and tabs that end it is another whitespace character
+stays as written where a directive stands before that character, as under
 [Trailing whitespace](#trailing-whitespace): `:::%%{x}%%hot`, a U+00A0, and two
 spaces are not changed. The runs between words are one space on an icon line
 with a directive and on an icon or a class line with a comment too:
@@ -560,6 +561,26 @@ every version that counts draws the same board: `:::` followed by spaces and a
 U+00A0 is printed `:::` and one space. A line that stays as written for a
 directive, as said above, stays so also where its class is nothing but
 whitespace: `%%{x}%%:::` and a U+00A0 are not changed.
+
+On a class line or an icon line with no directive before its `:::` or `::icon(`,
+the spaces and tabs beside a directive that stands before the first word of the
+class or of the icon are one space too: `:::  %%{x}%%  hot` is printed
+`::: %%{x}%% hot`, and `::icon(  %%{x}%%  fa)` is printed `::icon( %%{x}%% fa)`.
+So are those before a directive after the last word of an icon, and those before
+the `)` go: `::icon(fa  %%{x}%%  )` is printed `::icon(fa %%{x}%%)`. One space
+stays after the last directive of an icon of nothing but directives, spaces, and
+tabs that has no space or tab before that directive, since `::icon()` is drawn
+otherwise than `::icon( )`. A run beside a line break stays in an icon. Every
+version that counts draws the same board for the written and the printed form,
+and [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
+takes the one space that a [mindmap](./mindmap.md#directives) prints there.
+
+[fixture: icons-and-classes/class-directives-before-the-first-word-spaced]
+[fixture: icons-and-classes/class-directive-before-the-class-marker-kept]
+[fixture: icons-and-classes/icon-directives-beside-the-ends-spaced] [fixture:
+icons-and-classes/icon-directive-before-the-icon-marker-kept] [test: kanban:
+class-spaces-then-no-break-space-and-a-directive] [test: kanban:
+class-directive-before-u3000] [test: kanban: icon-directive-before-u2028]
 
 [fixture: icons-and-classes/class-padding-after-marker-dropped] [fixture:
 icons-and-classes/class-with-directive-kept] [fixture:
@@ -1111,7 +1132,9 @@ first directive. A directive between two units of a line
 (`A  %%{init: {}}%%  B[x]`), between data blocks, inside an id, an icon, a
 class, or a markdown label, a directive that is not closed, and its line joins
 stay exactly as written, but for the whitespace at the ends of lines after a
-word argument. A directive that ends the line has one space before it, as
+word argument and for the runs on a class line or an icon line that
+[Icons and classes](#icons-and-classes) names. A directive that ends the line
+has one space before it, as
 [Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
 says, except after a node with neither a shape nor a data block. The whitespace
 around a directive on the line of a card with a bare id stays as written: in
@@ -1375,9 +1398,11 @@ After the first word of the class, the run before it and the run before each
 directive are one space, and the spaces and tabs at the end of the line are left
 out, since every version that counts draws the same board: `:::c`, two spaces,
 `%%{y}%%`, two spaces, `%% c`, and two spaces print `:::c %%{y}%% %% c`. Before
-the first directive of one of these lines, such a character other than U+2028
-and U+2029 is printed as one space, as in a [mindmap](./mindmap.md#directives):
-`A[x]`, a no-break space, and `%%{y}%%` print `A[x] %%{y}%%`.
+the first of the directives that end one of these lines, such a character other
+than U+2028 and U+2029 is printed as one space, as in a
+[mindmap](./mindmap.md#directives): `A[x]`, a no-break space, and `%%{y}%%`
+print `A[x] %%{y}%%`. Beside a directive inside a label or a data block, such a
+character is part of what the card shows and stays.
 [Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 a gap of a kind that Prettier does not have the form that the other diagram
 types print for it, and a mindmap prints this gap as one space because the
@@ -1396,26 +1421,30 @@ neither is `A`, two spaces, `%%{y}%%`, and two spaces on the line of a card.
 [test: spaces at the end of a card id that goes on after a comment] [test:
 spaces at the end of a card id that goes on after a comment behind a directive]
 [test: U+2028 inside the directive that ends the text of a card] [test: U+2029
-inside the directive that ends the text of a card] [test: a directive on the
-line of a column with a data block] [test: a no-break space before the directive
-on the line of a column] [test: kanban class line: U+2028 inside the directive
-of a column] [test: kanban icon line: U+2028 inside the directive of a card]
+inside the directive that ends the text of a card] [test: an ideographic space
+before a directive inside a label of a card] [test: an ideographic space before
+the directive after a label that holds one] [test: a no-break space before a
+directive inside a data block value of a card] [test: a directive on the line of
+a column with a data block] [test: a no-break space before the directive on the
+line of a column] [test: kanban class line: U+2028 inside the directive of a
+column] [test: kanban icon line: U+2028 inside the directive of a card]
 [fixture: trailing-whitespace/directives-end-blanks-dropped] [fixture:
 trailing-whitespace/directive-inside-shape-end-blanks-dropped] [fixture:
 trailing-whitespace/directives-bare-id-kept] [fixture:
 trailing-whitespace/column-directive-spaces-kept] [fixture:
-trailing-whitespace/decoration-directives-end] [test: kanban class line: U+3000
-and spaces after the directive of a card] [test: kanban class line: a comment
-and spaces after the directive of a card] [test: kanban class line: a no-break
-space before the directive of a card] [test: kanban class line: a directive with
-a semicolon of a card] [test: kanban icon line: U+3000 and spaces after the
-directive of a card] [test: kanban icon line: a comment and spaces after the
-directive of a card] [test: kanban icon line: a no-break space before the
-directive of a card] [test: kanban icon line: a directive with a semicolon of a
-card] [test: kanban icon line: a directive with a line break of a card] [test:
-kanban class line: a directive with a line break of a card] [test: kanban class
-line: U+3000 before the directive of a card] [test: kanban class line: tabs
-around the directive of a card] [test: kanban class line: a directive that
+trailing-whitespace/decoration-directives-end] [fixture:
+trailing-whitespace/directives-after-a-directive] [test: kanban class line:
+U+3000 and spaces after the directive of a card] [test: kanban class line: a
+comment and spaces after the directive of a card] [test: kanban class line: a
+no-break space before the directive of a card] [test: kanban class line: a
+directive with a semicolon of a card] [test: kanban icon line: U+3000 and spaces
+after the directive of a card] [test: kanban icon line: a comment and spaces
+after the directive of a card] [test: kanban icon line: a no-break space before
+the directive of a card] [test: kanban icon line: a directive with a semicolon
+of a card] [test: kanban icon line: a directive with a line break of a card]
+[test: kanban class line: a directive with a line break of a card] [test: kanban
+class line: U+3000 before the directive of a card] [test: kanban class line:
+tabs around the directive of a card] [test: kanban class line: a directive that
 touches the text of a card] [test: kanban class line: two directives of a card]
 [test: a whitespace character that is no space or tab after the directive of a
 kanban class line] [test: kanban icon line: U+3000 before the directive of a

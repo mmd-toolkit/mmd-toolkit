@@ -2514,8 +2514,8 @@ characters as escapes too (see
   direction). The gap before the `{` of a requirement or element body is printed
   as any other (see [Bodies](./requirement.md#bodies)), and so, in a class
   diagram, are the gaps before the `<<` of an annotation, before the `{` of a
-  class or a namespace, and before the first `~` of a generic type in any
-  statement (see
+  class or a namespace, before the first `~` of a generic type in any statement,
+  and before the arrow of a relation (see
   [Whitespace between tokens](./class.md#whitespace-between-tokens)). Before
   another `{`, it stays (`accDescr`, U+2028, and `{ direction RL }` is drawn
   differently with a space in every version that counts in a class diagram, and

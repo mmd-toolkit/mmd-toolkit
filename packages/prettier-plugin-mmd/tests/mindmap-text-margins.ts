@@ -1,6 +1,6 @@
 import type { DbSummary } from "@mmd-toolkit/tests"
 import { restoreStrings } from "./db-restore.ts"
-import { decorationWords, joinedIconLines, withoutBlanks } from "./db-values.ts"
+import { decorationWords, holdsIconWords, withoutBlanks } from "./db-values.ts"
 
 /** The diagram types whose node texts the formatter prints with fewer blanks. */
 export const mindmapTextDiagramTypes: ReadonlySet<string> = new Set(["mindmap"])
@@ -37,9 +37,11 @@ export function mindmapDbForFormattingComparison(
     const key = path.at(-1)
     if (key === undefined) return printed
     const read = key === "nodeId" ? withoutBlanks : decorationWords
-    const value = key === "icon" ? joinedIconLines(written) : written
-    if (mindmapTextKeys.has(key) && read(value) === read(printed))
-      return written
+    const isSame =
+      key === "icon"
+        ? holdsIconWords(written, printed)
+        : read(written) === read(printed)
+    if (mindmapTextKeys.has(key) && isSame) return written
     return key === "descr" && withoutBlanks(written) === "" && printed === " "
       ? written
       : printed

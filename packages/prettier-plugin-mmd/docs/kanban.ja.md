@@ -608,6 +608,8 @@ icons-and-classes/word-runs-joined]
 ただし、class の 2 つの語の間の空白とタブの連なりは空白 1 つにし、
 間にディレクティブがあれば、その両側の連なりも空白 1 つにします。
 `::: a  %%{x}%%  b` は `::: a %%{x}%% b` と印字します。
+`:::` と最初の語の間にあるディレクティブの両側の空白とタブは、
+次の段落のとおりに印字します。
 また、ディレクティブで終わるクラスの行の末尾は、
 [行末の空白](#行末の空白)のとおりに印字します。
 `::: hot  %%{x}%%  ` は `::: hot %%{x}%%` と印字します。
@@ -630,6 +632,32 @@ U+00A0 や U+3000 を含む空白文字だけのクラスは、
 上のようにディレクティブがあって書かれたまま残る行は、
 クラスが空白文字だけでも書かれたままです。
 `%%{x}%%:::` と U+00A0 の行は変わりません。
+
+クラスの行とアイコンの行では、
+同じ行の `:::` や `::icon(` より前にディレクティブがなければ、
+class やアイコンの最初の語より前にあるディレクティブの両側の空白とタブも、
+空白 1 つにします。
+`:::  %%{x}%%  hot` は `::: %%{x}%% hot` と印字し、
+`::icon(  %%{x}%%  fa)` は `::icon( %%{x}%% fa)` と印字します。
+アイコンの最後の語より後のディレクティブの前の空白とタブも空白 1 つにし、
+`)` の前の空白とタブは除きます。
+`::icon(fa  %%{x}%%  )` は `::icon(fa %%{x}%%)` と印字します。
+ディレクティブと空白とタブだけのアイコンで、
+最後のディレクティブより前に空白もタブもないものは、
+そのディレクティブの後に空白 1 つを残します。
+`::icon()` は `::icon( )` と違う描画になるからです。
+アイコンの中の改行の横の連なりは残します。
+数える版がどれも、書いた形と印字した形に同じボードを描くので、
+[規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)により、
+[mindmap](./mindmap.ja.md#ディレクティブ) がそこに印字する空白 1 つを取ります。
+
+[fixture: icons-and-classes/class-directives-before-the-first-word-spaced]
+[fixture: icons-and-classes/class-directive-before-the-class-marker-kept]
+[fixture: icons-and-classes/icon-directives-beside-the-ends-spaced]
+[fixture: icons-and-classes/icon-directive-before-the-icon-marker-kept]
+[test: kanban: class-spaces-then-no-break-space-and-a-directive]
+[test: kanban: class-directive-before-u3000]
+[test: kanban: icon-directive-before-u2028]
 
 [fixture: icons-and-classes/class-padding-after-marker-dropped]
 [fixture: icons-and-classes/class-with-directive-kept]
@@ -1230,7 +1258,9 @@ mermaid.js はディレクティブをインデントとテキストを読む前
 行の 2 つの単位の間（`A  %%{init: {}}%%  B[x]`）、データブロックの間、id、
 アイコン、クラス、markdown ラベルの中のディレクティブ、
 閉じていないディレクティブと、それがつなぐ行は、書かれたまま残します。
-ただし、語の引数の後の行末の空白は落とします。
+ただし、語の引数の後の行末の空白は落とし、
+クラスの行とアイコンの行の空白の連なりは、
+[アイコンとクラス](#アイコンとクラス)のとおりに 1 つにします。
 行を終えるディレクティブは、
 前に空白 1 つを置きます（詳しくは
 [行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
@@ -1518,10 +1548,12 @@ U+3000、U+FEFF）があるか、クラスの行でない行で、
 数える版がどれも同じボードを描くので、行末の空白とタブは落とします。
 `:::c`、空白 2 つ、`%%{y}%%`、空白 2 つ、`%% c`、空白 2 つは、
 `:::c %%{y}%% %% c` と印字します。
-これらの行の最初のディレクティブの前にある、
+これらの行を終えるディレクティブのうち、最初のものの前にある、
 U+2028 と U+2029 を除くそのような文字は、
 [mindmap](./mindmap.ja.md#ディレクティブ) と同じく空白 1 つにして印字します。
 `A[x]`、改行しない空白、`%%{y}%%` は `A[x] %%{y}%%` と印字します。
+ラベルやデータブロックの中にあるディレクティブの隣のそのような文字は、
+カードが表示するものの一部なので残します。
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)は、
 Prettier にない種類の隙間に、ほかの図の種類が印字する形を与え、
 mindmap がこの隙間を空白 1 つにするのは、その文字が空白に見え、
@@ -1544,6 +1576,9 @@ mindmap がこの隙間を空白 1 つにするのは、その文字が空白に
 [test: spaces at the end of a card id that goes on after a comment behind a directive]
 [test: U+2028 inside the directive that ends the text of a card]
 [test: U+2029 inside the directive that ends the text of a card]
+[test: an ideographic space before a directive inside a label of a card]
+[test: an ideographic space before the directive after a label that holds one]
+[test: a no-break space before a directive inside a data block value of a card]
 [test: a directive on the line of a column with a data block]
 [test: a no-break space before the directive on the line of a column]
 [test: kanban class line: U+2028 inside the directive of a column]
@@ -1553,6 +1588,7 @@ mindmap がこの隙間を空白 1 つにするのは、その文字が空白に
 [fixture: trailing-whitespace/directives-bare-id-kept]
 [fixture: trailing-whitespace/column-directive-spaces-kept]
 [fixture: trailing-whitespace/decoration-directives-end]
+[fixture: trailing-whitespace/directives-after-a-directive]
 [test: kanban class line: U+3000 and spaces after the directive of a card]
 [test: kanban class line: a comment and spaces after the directive of a card]
 [test: kanban class line: a no-break space before the directive of a card]

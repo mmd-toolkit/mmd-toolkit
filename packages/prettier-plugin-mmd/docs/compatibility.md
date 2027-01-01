@@ -14523,9 +14523,12 @@ the whitespace after its directives (see [Directives](./mindmap.md#directives)).
 A text over lines, and any other line with a `%%` or a directive on the same
 printed line, stay as written, except that the runs between the words of an icon
 or a class on such a line are one space, on both sides of a directive between
-two words too, while a run beside a line break stays, that on a class line with
-a directive, where no CSS reads the class, the spaces and tabs before the first
-directive are one space and those that end the line are left out (see
+two words too, while a run beside a line break stays, that a run beside a
+directive before the first word of an icon or a class, or after the last word of
+an icon, is one space too, the one before the `)` of an icon going (see
+[Directives](./mindmap.md#directives)), that on a class line with a directive,
+where no CSS reads the class, the spaces and tabs before each directive are one
+space and those that end the line are left out (see
 [Directives](./mindmap.md#directives)), and that the directives that end the
 text of a shape, of an icon, of a class, or of a card are printed as in
 [Texts after a keyword that are drawn the same](#texts-after-a-keyword-that-are-drawn-the-same).

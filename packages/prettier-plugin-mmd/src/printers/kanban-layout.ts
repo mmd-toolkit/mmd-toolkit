@@ -24,6 +24,7 @@ import {
   printShapeText,
   printDecoration,
   joinDecorationWords,
+  collectClassWordEdits,
   collectDecorationWordEdits,
   collectIconWordEdits,
   joinDecorationLines,
@@ -214,7 +215,7 @@ function layoutKanbanText(
   line: KanbanLine,
   start: number,
 ): AtomLayout {
-  const wordEdits = collectKanbanWordEdits(source, line.node)
+  const wordEdits = collectKanbanWordEdits(source, line)
   const { cssClass } = line
   if (cssClass === null) {
     const printed = printKanbanText(source, line)
@@ -301,19 +302,27 @@ function collectCommentSpaces(
   return edits
 }
 
-/** The edits of the words of an icon or a class line that stays otherwise. */
+/**
+ * The edits of the words of an icon or a class line that stays otherwise. On
+ * such a line that no directive stands before, they also space the directives
+ * beside the ends of the icon and before the first word of the class
+ * (docs/kanban.md, Icons and classes).
+ */
 function collectKanbanWordEdits(
   source: Source,
-  node: KanbanLine["node"],
+  { node, leading }: KanbanLine,
 ): readonly TextEdit[] {
+  const spacesDirectives = (leading?.directives.length ?? 0) === 0
   if (node.type === "KanbanIconStatement")
-    return collectIconWordEdits(source, node.icon.range)
+    return collectIconWordEdits(source, node.icon.range, spacesDirectives)
   if (node.type === "KanbanClassStatement") {
     // A class of spaces and tabs only is one space here too (see
     // `layoutKanbanText`). With another character it stays as written, as that
     // character does after a directive (docs/kanban.md, Trailing whitespace).
-    return [...source.text.slice(...node.cssClass.range)].every(isSpaceOrTab)
-      ? [{ range: node.cssClass.range, replacement: " " }]
+    if ([...source.text.slice(...node.cssClass.range)].every(isSpaceOrTab))
+      return [{ range: node.cssClass.range, replacement: " " }]
+    return spacesDirectives
+      ? collectClassWordEdits(source, node.cssClass.range)
       : collectDecorationWordEdits(source, node.cssClass.range)
   }
   return []

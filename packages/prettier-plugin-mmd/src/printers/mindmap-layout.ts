@@ -32,7 +32,7 @@ import {
   trimBlanksEnd,
   withoutIgnoredSemicolonsEnd,
   printDecoration,
-  collectDecorationWordEdits,
+  collectClassWordEdits,
   collectIconWordEdits,
 } from "./padded-text.ts"
 import type { Source } from "./source.ts"
@@ -43,11 +43,7 @@ import {
   isWhitespace,
 } from "./source.ts"
 import { printedStretch } from "./spelling.ts"
-import {
-  endsWithDirectives,
-  keptWithDirectiveEnd,
-  keptWithEdits,
-} from "./statement-rules.ts"
+import { endsWithDirectives, keptWithDirectiveEnd } from "./statement-rules.ts"
 
 /**
  * The node types of a mindmap whose text is a value, printed as written: the
@@ -194,8 +190,8 @@ export function layoutMindmapLine(
       line.type === "MindmapNode" || holdsReadableClassText(source, line)
         ? []
         : line.type === "MindmapIconStatement"
-          ? collectIconWordEdits(source, line.icon.range)
-          : collectDecorationWordEdits(source, line.cssClass.range)
+          ? collectIconWordEdits(source, line.icon.range, true)
+          : collectClassWordEdits(source, line.cssClass.range)
     if (line.type === "MindmapClassStatement") {
       if (holdsReadableClassText(source, line))
         return keptAsWritten(line.range[0], end)
@@ -219,9 +215,7 @@ export function layoutMindmapLine(
         ),
         ...added,
       ].sort((a, b) => a.range[0] - b.range[0])
-      return spaces.length > 0
-        ? keptWithEdits(source, line.range[0], end, edits)
-        : keptWithDirectiveEnd(source, line.range[0], end, "kept", edits)
+      return keptWithDirectiveEnd(source, line.range[0], end, "kept", edits)
     }
     return keptWithDirectiveEnd(source, line.range[0], end, "kept", wordEdits)
   }
@@ -234,8 +228,8 @@ export function layoutMindmapLine(
 }
 
 /**
- * One space for the spaces and tabs before the first directive of a class
- * line, and nothing for those at its end. None where the line holds no
+ * One space for the spaces and tabs before each directive of a class line,
+ * and nothing for those at its end. None where the line holds no
  * directive, or one that takes the whitespace at the end of the line, as one
  * that is not closed does (docs/mindmap.md, Directives).
  */
@@ -245,23 +239,22 @@ function collectClassSpaceEdits(source: Source, [from, to]: Range): TextEdit[] {
   )
   // The range of a line with no whitespace at its end stops before the
   // directive that ends it.
-  const first =
-    directives[0] ??
-    findTriviaBetween(source, to, to + 1).find(
-      (item) =>
-        item.type === "Directive" && item.range[0] === to && item.closed,
-    )
+  const after = findTriviaBetween(source, to, to + 1).filter(
+    (item) => item.type === "Directive" && item.range[0] === to && item.closed,
+  )
   const textEnd = from + trimBlanksEnd(source.text.slice(from, to)).length
-  if (first === undefined || directives.some((item) => item.range[1] > textEnd))
+  if (
+    directives.length + after.length === 0 ||
+    directives.some((item) => item.range[1] > textEnd)
+  )
     return []
   const edits: TextEdit[] = []
-  const gapStart =
-    from + trimBlanksEnd(source.text.slice(from, first.range[0])).length
-  if (
-    gapStart < first.range[0] &&
-    source.text.slice(gapStart, first.range[0]) !== " "
-  )
-    edits.push({ range: [gapStart, first.range[0]], replacement: " " })
+  for (const { range } of [...directives, ...after]) {
+    const gapStart =
+      from + trimBlanksEnd(source.text.slice(from, range[0])).length
+    if (gapStart < range[0] && source.text.slice(gapStart, range[0]) !== " ")
+      edits.push({ range: [gapStart, range[0]], replacement: " " })
+  }
   // The printed end can stop before a directive of the line, which the spaces
   // then stand in front of.
   if (

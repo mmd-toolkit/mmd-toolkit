@@ -957,8 +957,10 @@ A directive on a line of its own stands at the level of the line after it.
 every line inside a block stands at the level of the lines around it, whatever
 it holds. A directive on a line with a shape, an icon, or a class keeps whether
 whitespace is written on each side of it: where it is, one space stands there,
-and where it touches, it keeps touching. A directive that ends the line has one
-space before it also where it touches, except at the places that
+and where it touches, it keeps touching. Between the id of a node and its shape,
+the spaces and tabs stay as written (see [Node text](#node-text)), and so does a
+run beside a line break in an icon. A directive that ends the line has one space
+before it also where it touches, except at the places that
 [Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
 names, such as after a class that the CSS of the diagram can read, and one at
 the start of the text of an icon has one space after it, as said below. A
@@ -969,6 +971,11 @@ an icon, or of a class are printed with one space before each that has spaces or
 tabs before it, and the spaces and tabs after the last one are left out,
 whatever the spaces and tabs at the end of the line (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)).
+One space stays after the last directive of an icon of nothing but directives,
+spaces, and tabs that has no space or tab before that directive:
+`::icon(%%{x}%%  )` is printed `::icon(%%{x}%% )`, since `::icon()` draws
+another SVG than `::icon( )` (see
+[Mindmap texts that are drawn the same](./compatibility.md#mindmap-texts-that-are-drawn-the-same)).
 A directive is a mark of the kind of a block comment, and Prettier prints a
 block comment that follows something on its line with one space before it and
 with nothing after the last one at the end of the line (`x = 1;   /* c */   ` is
@@ -980,8 +987,8 @@ U+2029 cuts everywhere in a mindmap but after a character of the text of a shape
 (`a[t %%{init: {`, a U+2028, and `}}%% u]` are not changed, and neither are the
 spaces inside `a[  t %%{init: {`, a U+2028, and `}}%% u  ]`, since the text of a
 shape stays as written, see [Shapes](#shapes)) and on a class line. There the
-spaces and tabs before the first directive become one space and those that end
-the line are left out, since they are only whitespace of the `class` attribute:
+spaces and tabs before each directive become one space and those that end the
+line are left out, since they are only whitespace of the `class` attribute:
 `:::c`, two spaces, `%%{init: {`, a U+2028, `}}%%`, and two spaces print
 `:::c %%{init: {`, a U+2028, and `}}%%`. After a shape or an icon, a whitespace
 character that is no space or tab (U+000B, U+000C, a no-break space, U+1680,
@@ -1028,9 +1035,13 @@ A comment that touches the last directive has one space before it too:
 decorations/directives-end-blanks-dropped] [fixture: directives/kept] [fixture:
 directives/between-nodes] [fixture: directives/before-the-header] [fixture:
 directives/after-the-header-on-the-same-line] [fixture:
-directives/after-the-header-touching] [fixture: directives/after-a-shape] [test:
-U+2003 after the directive that follows a shape of a mindmap node] [test: a
-no-break space after the directive that follows an icon of a mindmap node]
+directives/after-the-header-touching] [fixture: directives/after-a-shape]
+[fixture: directives/after-a-directive] [fixture:
+directives/class-directives-before-the-first-word-spaced] [fixture:
+directives/icon-directives-beside-the-ends-spaced] [test: mindmap:
+class-directive-before-u3000] [test: mindmap: icon-directive-before-u2028]
+[test: U+2003 after the directive that follows a shape of a mindmap node] [test:
+a no-break space after the directive that follows an icon of a mindmap node]
 [test: U+2003 after the directive of a bare mindmap node] [test: U+2002 after
 the directive of a bare mindmap node] [test: U+2028 after the directive of a
 bare mindmap node] [test: a no-break space after the directive of the root text

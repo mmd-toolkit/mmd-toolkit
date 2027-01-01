@@ -518,13 +518,13 @@ mermaid.js の文書は、両方の置き場所をこの空白で書いていま
 
 [fixture: whitespace-between-tokens/annotation-beside-directive-runs]
 
-注釈の `<<` の前、クラスや名前空間の `{` の前、
-ジェネリック型の最初の `~` の前の U+2028 と U+2029 は、
-ディレクティブのない隙間では、そこの空白やタブと同じように印字します。
+注釈の `<<` の前、クラスや名前空間の `{` の前、ジェネリック型の最初の `~` の前、
+関係の矢印の前の U+2028 と U+2029 は、ディレクティブのない隙間では、
+そこの空白やタブと同じように印字します。
 [行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
 その文章を受け付ける数える版のすべてが、
 この文字があってもなくても同じ図を描くので、`class A`、U+2028、
-`~T~` は `class A~T~` と印字します。
+`~T~` は `class A~T~` と印字し、`A`、U+2028、`--> B` は `A --> B` と印字します。
 
 [test: U+2029 between a class name and its generic type]
 [test: U+2028 between a class name and an empty generic type]
@@ -536,6 +536,8 @@ mermaid.js の文書は、両方の置き場所をこの空白で書いていま
 [test: U+2028 before the `<<` of a class annotation on a line that the line rule reads by its separators]
 [test: U+2028 before the `{` of a class after a label that holds direction]
 [test: U+2028 and a directive before a generic type]
+[test: U+2028 before the arrow of a relation]
+[test: U+2029 before the arrow of a relation behind a cardinality]
 
 本体の中の注釈の行は、この種類の注釈ではありません。
 内側の余白を除くと、対象にするどの版もテキストと形状を違って描くため、

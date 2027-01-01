@@ -3787,6 +3787,16 @@ const classLineSeparatorExamples: readonly (readonly [
     'classDiagram\n  class A["direction LR"]\u2028{ }\n',
   ],
   [
+    "U+2028 before the arrow of a relation",
+    "classDiagram\nA\u2028<|-- B\n",
+    "classDiagram\n  A <|-- B\n",
+  ],
+  [
+    "U+2029 before the arrow of a relation behind a cardinality",
+    'classDiagram\nA "1"\u2029*-- "2" B\n',
+    'classDiagram\n  A "1" *-- "2" B\n',
+  ],
+  [
     "U+2028 and a directive before a generic type",
     "classDiagram\nclass A\u2028%%{x}%%~T~\n",
     "classDiagram\n  class A\u2028%%{x}%%~T~\n",
@@ -17425,6 +17435,31 @@ const kanbanExamples: readonly (readonly [string, string, string, Options?])[] =
       "kanban: class-spaces-then-no-break-space",
       "kanban\n S\n   A\n   :::  \u00a0hot\n",
       "kanban\n  S\n    A\n    :::\u00a0hot\n",
+    ],
+    [
+      "kanban: class-spaces-then-no-break-space-and-a-directive",
+      "kanban\n S\n   A\n   :::  \u00a0%%{x}%%hot\n",
+      "kanban\n  S\n    A\n    :::  \u00a0%%{x}%%hot\n",
+    ],
+    [
+      "kanban: class-directive-before-u3000",
+      "kanban\n S\n   A\n   :::  %%{x}%%  \u3000hot\n",
+      "kanban\n  S\n    A\n    ::: %%{x}%% \u3000hot\n",
+    ],
+    [
+      "mindmap: class-directive-before-u3000",
+      "mindmap\n root\n   :::  %%{x}%%  \u3000hot\n",
+      "mindmap\n  root\n  ::: %%{x}%% \u3000hot\n",
+    ],
+    [
+      "kanban: icon-directive-before-u2028",
+      "kanban\n S\n   A\n   ::icon(  %%{x}%%\u2028  fa)\n",
+      "kanban\n  S\n    A\n    ::icon( %%{x}%%\u2028  fa)\n",
+    ],
+    [
+      "mindmap: icon-directive-before-u2028",
+      "mindmap\n root\n   ::icon(  %%{x}%%\u2028  fa)\n",
+      "mindmap\n  root\n  ::icon( %%{x}%%\u2028  fa)\n",
     ],
     [
       "kanban: class-padding-then-u2028",
@@ -53028,8 +53063,8 @@ const mindmapClassLineForms = [
   [":::c  {d}\u00a0", ":::c {d}\u00a0"],
   [":::c  {d}  %% c  ", ":::c {d}  %% c"],
   [":::c  {d}%% c", ":::c {d}%% c"],
-  [":::c  {d}  %%{y}%%  ", ":::c {d}  %%{y}%%"],
-  [":::c  %%{y}%%  {d}  ", ":::c %%{y}%%  {d}"],
+  [":::c  {d}  %%{y}%%  ", ":::c {d} %%{y}%%"],
+  [":::c  %%{y}%%  {d}  ", ":::c %%{y}%% {d}"],
   [":::c  {d} d", ":::c {d} d"],
 ] as const
 
@@ -61470,5 +61505,32 @@ describe("a mindmap class line before a line separator and a directive", () => {
       "mindmap\n  A\n:::c%%{x}%% \u2028%%{x}%%\n",
       "mindmap\n  A\n  :::c %%{x}%% %%{x}%%\n",
     )
+  })
+})
+
+/**
+ * Beside a directive inside the text of a card, a space character that is no
+ * space or tab is part of what the card shows (docs/kanban.md, Trailing
+ * whitespace).
+ */
+describe("a kanban card with a directive inside its text", () => {
+  it.each([
+    [
+      "an ideographic space before a directive inside a label of a card",
+      "kanban\n  c[C]\n    a[x\u3000%%{a}%%y]  %%{b}%%\n",
+      "kanban\n  c[C]\n    a[x\u3000%%{a}%%y] %%{b}%%\n",
+    ],
+    [
+      "an ideographic space before the directive after a label that holds one",
+      "kanban\n  c[C]\n    a[x\u3000%%{a}%%y]\u3000%%{b}%%\n",
+      "kanban\n  c[C]\n    a[x\u3000%%{a}%%y] %%{b}%%\n",
+    ],
+    [
+      "a no-break space before a directive inside a data block value of a card",
+      "kanban\n  c[C]\n    a[x]@{ assigned: 'x\u00a0%%{a}%%y' }  %%{b}%%\n",
+      "kanban\n  c[C]\n    a[x]@{ assigned: 'x\u00a0%%{a}%%y' } %%{b}%%\n",
+    ],
+  ])("%s", async (_name, input, expected) => {
+    await expectKept(input, expected)
   })
 })
