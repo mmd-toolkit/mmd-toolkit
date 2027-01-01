@@ -100,12 +100,15 @@ default, one tab with `useTabs`. Every whitespace character before a node is one
 character of its indentation, a tab, a U+00A0, a U+3000, and a U+FEFF included
 (see [Whitespace characters](#whitespace-characters)), and the printer writes
 only the characters of the options, so the indentation of every line is of one
-kind of character. Only the one whitespace character after a directive that
-starts a line is a space also with `useTabs`, as beside a comment.
+kind of character, save a space after a closed directive in a line that starts
+with one and a space that is all that stands between two directives, which are
+spaces also with `useTabs`, as beside a comment (see
+[Directives](./mindmap.md#directives)).
 
-[fixture: indentation/tab-width-4] [fixture: indentation/use-tabs] [test:
-kanban: tab-one-space] [test: kanban: indent-whitespace-kind] [test: kanban:
-ls-indent-one-space] [test: kanban: ps-indent-count]
+[fixture: indentation/tab-width-4] [fixture: indentation/use-tabs] [fixture:
+directives/touching-each-other-use-tabs-spaced] [test: kanban: tab-one-space]
+[test: kanban: indent-whitespace-kind] [test: kanban: ls-indent-one-space]
+[test: kanban: ps-indent-count]
 
 A line that is printed as written in part still takes its indentation from the
 printer. On a line with a directive before its text, the whitespace after the
@@ -544,24 +547,36 @@ spaces and tabs between two words of the class is one space, on both sides of a
 directive between them too (`::: a  %%{x}%%  b` is printed `::: a %%{x}%% b`),
 and that the end of a class line that ends with a directive is printed as
 [Trailing whitespace](#trailing-whitespace) says: `::: hot  %%{x}%%  ` is
-printed `::: hot %%{x}%%`. Where a directive stands between two words of the
-class, the spaces and tabs that end the line are dropped too. The runs between
-words are one space on an icon line with a directive and on an icon or a class
-line with a comment too: `::icon(a  b) %% c` with two spaces is printed
-`::icon(a b) %% c`. Only spaces and tabs are dropped beside a word. A class of
-nothing but whitespace, a U+00A0 or a U+3000 included, is printed as one space,
-as under [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form),
-since every version that counts draws the same board: `:::` followed by spaces
-and a U+00A0 is printed `:::` and one space.
+printed `::: hot %%{x}%%`. The spaces and tabs that end another class line are
+dropped wherever a directive stands, as on a class line with none:
+`:::%%{x}%%hot  ` is printed `:::%%{x}%%hot`. A class line whose last character
+before the spaces and tabs that end it is another whitespace character stays as
+written where a directive stands before that character, as under
+[Trailing whitespace](#trailing-whitespace): `:::%%{x}%%hot`, a U+00A0, and two
+spaces are not changed. The runs between words are one space on an icon line
+with a directive and on an icon or a class line with a comment too:
+`::icon(a  b) %% c` with two spaces is printed `::icon(a b) %% c`. Only spaces
+and tabs are dropped beside a word. A class of nothing but whitespace, a U+00A0
+or a U+3000 included, is printed as one space, as under
+[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form), since
+every version that counts draws the same board: `:::` followed by spaces and a
+U+00A0 is printed `:::` and one space. A line that stays as written for a
+directive, as said above, stays so also where its class is nothing but
+whitespace: `%%{x}%%:::` and a U+00A0 are not changed.
 
 [fixture: icons-and-classes/class-padding-after-marker-dropped] [fixture:
 icons-and-classes/class-with-directive-kept] [fixture:
 icons-and-classes/class-directive-between-words-end-blanks-dropped] [fixture:
+icons-and-classes/class-directive-before-word-end-blanks-dropped] [fixture:
+icons-and-classes/blank-class-after-directive-one-space] [fixture:
 trailing-whitespace/decoration-directives-end] [test: kanban:
 class-of-spaces-and-a-no-break-space] [test: kanban:
 class-of-an-ideographic-space] [test: kanban: class-spaces-then-no-break-space]
 [test: kanban: class-padding-then-u2028] [test: kanban:
-class-padding-then-u2029]
+class-padding-then-u2029] [test: kanban:
+class-directive-then-no-break-space-and-spaces] [test: kanban:
+class-directive-then-no-break-space-inside-the-class] [test: kanban:
+blank-class-after-directive-with-a-no-break-space]
 
 A later icon replaces an earlier one in the Db, and both are kept, because the
 printer drops no text. The printer never moves a decoration onto the line of its
@@ -1346,27 +1361,30 @@ each directive is printed as one space (see
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)):
 `A[x]  %%{y}%%  ` is printed `A[x] %%{y}%%`, `A[x] %%{y}%%  %%{z}%%  ` is
 printed `A[x] %%{y}%% %%{z}%%`, and the class line `:::c  %%{y}%%  ` is printed
-`:::c %%{y}%%`. A directive is a mark of the kind of a block comment, and
-Prettier prints a block comment that follows something on its line with one
-space before it and with nothing after the last one at the end of the line
-(`x = 1;   /* c */   ` is printed `x = 1; /* c */`), so
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, on these
+`:::c %%{y}%%`. That holds where the last directive stands inside a shape or an
+icon too: `A(%%{y}%%x)  ` is printed `A(%%{y}%%x)`. A directive is a mark of the
+kind of a block comment, and Prettier prints a block comment that follows
+something on its line with one space before it and with nothing after the last
+one at the end of the line (`x = 1;   /* c */   ` is printed `x = 1; /* c */`),
+so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives, on these
 lines, one space before each directive that has spaces or tabs before it, and no
 spaces or tabs after the last one. A whitespace character that is no space or
 tab (U+000B, U+000C, a no-break space, U+1680, U+2000 to U+200A, U+2028, U+2029,
 U+202F, U+205F, U+3000, or U+FEFF) after a directive, and a `%%` after the last
-directive, keep one of these lines as written, the spaces after the directive
-included: `A[x] %%{y}%%`, U+3000, and two spaces are not changed. Only the
-spaces and tabs at the end of a comment are left out there too: `A[x] %%{y}%%`,
-two spaces, `%% c`, and two spaces lose the last two spaces. On a class line the
-`%% c` is part of the class and no comment. After the first word of the class,
-the run before it and the run before each directive are one space, and the
-spaces at the end of the line stay, so `:::c`, two spaces, `%%{y}%%`, two
-spaces, `%% c`, and two spaces print `:::c %%{y}%% %% c` and the two spaces.
-Before the first directive of one of these lines, such a character other than
-U+2028 and U+2029 is printed as one space, as in a
-[mindmap](./mindmap.md#directives): `A[x]`, a no-break space, and `%%{y}%%`
-print `A[x] %%{y}%%`.
+directive on a line that is no class line, keep one of these lines as written,
+the spaces after the directive included: `A[x] %%{y}%%`, U+3000, and two spaces
+are not changed. Only the spaces and tabs at the end of a comment are left out
+there too: `A[x] %%{y}%%`, two spaces, `%% c`, and two spaces lose the last two
+spaces. On a class line the `%% c` is part of the class and no comment, and such
+a whitespace character keeps the line only where nothing but spaces and tabs
+follows it: `:::%%{y}%%c`, a U+00A0, `d`, and two spaces lose the two spaces.
+After the first word of the class, the run before it and the run before each
+directive are one space, and the spaces and tabs at the end of the line are left
+out, since every version that counts draws the same board: `:::c`, two spaces,
+`%%{y}%%`, two spaces, `%% c`, and two spaces print `:::c %%{y}%% %% c`. Before
+the first directive of one of these lines, such a character other than U+2028
+and U+2029 is printed as one space, as in a [mindmap](./mindmap.md#directives):
+`A[x]`, a no-break space, and `%%{y}%%` print `A[x] %%{y}%%`.
 [Rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 a gap of a kind that Prettier does not have the form that the other diagram
 types print for it, and a mindmap prints this gap as one space because the
@@ -1390,6 +1408,7 @@ line of a column with a data block] [test: a no-break space before the directive
 on the line of a column] [test: kanban class line: U+2028 inside the directive
 of a column] [test: kanban icon line: U+2028 inside the directive of a card]
 [fixture: trailing-whitespace/directives-end-blanks-dropped] [fixture:
+trailing-whitespace/directive-inside-shape-end-blanks-dropped] [fixture:
 trailing-whitespace/directives-bare-id-kept] [fixture:
 trailing-whitespace/column-directive-spaces-kept] [fixture:
 trailing-whitespace/decoration-directives-end] [test: kanban class line: U+3000
@@ -1443,7 +1462,8 @@ trailing directive] [test: kanban card id: trailing spaces before a comment line
 and another card] [test: kanban card id: trailing spaces without a final line
 break] [test: kanban card id: trailing spaces under a deeply indented column]
 [test: kanban: closed-trailing-trim] [test: kanban: closed-whitespace-trim]
-[fixture: trailing-whitespace/class-trailing-trim] [fixture:
+[test: kanban: class-directive-then-no-break-space-inside-the-class] [fixture:
+trailing-whitespace/class-trailing-trim] [fixture:
 trailing-whitespace/column-icon-trailing-trim] [fixture:
 trailing-whitespace/column-class-trailing-trim] [fixture:
 trailing-whitespace/card-label-line-end-kept] [fixture:

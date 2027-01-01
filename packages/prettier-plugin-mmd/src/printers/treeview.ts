@@ -4,6 +4,7 @@ import type { Node, Range, Token, TreeviewDiagram } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
 import { printAtoms } from "./atoms.ts"
 import {
+  findDroppedDescriptionLineEnd,
   keptLinesOfBlock,
   openingLine,
   printBlock,
@@ -59,6 +60,8 @@ interface TreeviewLayout {
   readonly boxMode: boolean
   readonly keptRules: Pick<KeptLines, "joined" | "verbatim">
   readonly originalLines: readonly TreeviewLine[]
+  /** The bare `;` nodes that stay on the line of the node before them. */
+  readonly semicolonFollowers: ReadonlySet<Node>
   readonly protectedRows: boolean
   readonly holdsHiddenCommentLine: boolean
   readonly plan: TreeviewBoxPlan | undefined
@@ -84,14 +87,40 @@ function readTreeviewLayout(
     keyword.range[1],
     boxMode,
   )
-  const statements = originalLines.map((line) => ({
-    range: treeviewStatementRange(line.item),
-    isRow:
-      line.item.type === "TreeviewNode" &&
-      !isBareSemicolonName(
-        textReadBeforeLineRule(source, ...line.item.name.range),
-      ),
-  }))
+  // A node that is a bare `;` written against the node before it has no branch
+  // of its own. Where another node stands before that node on the line, the two
+  // are one row, so that the line is split like any other
+  // (docs/treeview.md, Statements one per line). Without box characters mermaid.js reads the `;` written after
+  // text as a node that is not indented, so a node that is not indented after
+  // it would become its child once it is printed indented: there the `;` is not
+  // joined.
+  const lastUnindented = originalLines.findLastIndex(
+    ({ item }) => item.type === "TreeviewNode" && item.indent === 0,
+  )
+  const semicolonFollowers = new Set<Node>()
+  const statements: { range: Range; isRow: boolean }[] = []
+  for (const [index, { item }] of originalLines.entries()) {
+    const range = treeviewStatementRange(item)
+    const isNode = item.type === "TreeviewNode"
+    const name = isNode
+      ? textReadBeforeLineRule(source, ...item.name.range)
+      : undefined
+    const isBare = name !== undefined && isBareSemicolonName(name)
+    const previous = originalLines[index - 1]?.item
+    const before = originalLines[index - 2]?.item
+    if (
+      name === ";" &&
+      (boxMode || index === lastUnindented) &&
+      previous?.type === "TreeviewNode" &&
+      treeviewStatementRange(previous)[1] === range[0] &&
+      before?.type === "TreeviewNode" &&
+      lineStartOf(source, before.range[0]) === lineStartOf(source, range[0])
+    ) {
+      semicolonFollowers.add(item)
+      const row = statements.pop()!
+      statements.push({ ...row, range: [row.range[0], range[1]] })
+    } else statements.push({ range, isRow: isNode && !isBare })
+  }
   // A line whose box characters follow a description block is kept as one with
   // a `;` is.
   const boxTextLines = diagram.body
@@ -165,6 +194,11 @@ function readTreeviewLayout(
         originalLines,
         keyword.range[1],
         protectedRows,
+        new Set(
+          [...semicolonFollowers].filter(
+            (node) => !keptRules.joined.has(lineStartOf(source, node.range[0])),
+          ),
+        ),
       )
     : undefined
   const layout = {
@@ -174,6 +208,7 @@ function readTreeviewLayout(
     originalLines,
     protectedRows,
     holdsHiddenCommentLine,
+    semicolonFollowers,
     plan,
   }
   layoutsBySource.set(source, layout)
@@ -250,6 +285,7 @@ export function printTreeview(
     originalLines,
     protectedRows,
     holdsHiddenCommentLine,
+    semicolonFollowers,
     plan,
   } = readTreeviewLayout(source, diagram)
   if (plan?.kind === "written")
@@ -403,7 +439,15 @@ export function printTreeview(
       indentsDirectiveLinesBeforeComments: true,
       extraIndentationOf: (line) => placements.get(line)!.indentation,
       joiningRegionsPrintedAsWritten: true,
+      joinsPreviousLine: (line) =>
+        semicolonFollowers.has(line.item) &&
+        !keptRules.joined.has(lineStartOf(source, line.range[0])),
       lineEndStatementOf: (line) => line.item,
+      // A unit here is a line, so the statement that it holds is asked
+      // (docs/compatibility.md, Whitespace at the end of a line of a
+      // description block).
+      writtenReplacements: (line) =>
+        findDroppedDescriptionLineEnd(source, line.item),
       printedEnd: (line) =>
         layouts.get(line) === undefined
           ? line.range[1]

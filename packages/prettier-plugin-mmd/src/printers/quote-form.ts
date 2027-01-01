@@ -3,13 +3,14 @@ import type {
   ClassDiagram,
   ClassName,
   ClassNamespaceStatement,
-  Node,
   FlowchartSubgraphStatement,
+  Node,
   Range,
+  Root,
   Token,
   KanbanShape,
 } from "@mmd-toolkit/ast"
-import { visitorKeys } from "@mmd-toolkit/parser"
+import { parse, visitorKeys } from "@mmd-toolkit/parser"
 import { addsC4Comma, findC4Adjacency } from "./c4-commas.ts"
 import type { C4Call } from "./c4-commas.ts"
 import { findNodes } from "./collections.ts"
@@ -31,7 +32,9 @@ import { followsLeadingPercents, isSeparatedComment } from "./gap.ts"
 import { findHiddenKeptLines } from "./hidden-forms.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import {
+  isAfterUnclosedDirective,
   findCommentAfter,
+  findFormsKeepingLines,
   holdsJoiningRegion,
   isFollowedByComment,
   printsSeparatorGapAsSpaces,
@@ -315,7 +318,7 @@ const requirementNameRule = bare(requirementName, { joins: runsOnUnquoted })
  * The text that a printer writes for a text in the form of the examples, or
  * undefined where the text must stay in the form that it is written in.
  */
-type Bare = (text: string) => string | undefined
+type Bare = (text: string, source: Source) => string | undefined
 
 /**
  * The form of the examples of a field: without quotes, or in quotes. `text` is
@@ -381,6 +384,19 @@ interface QuoteRule {
    */
   readonly partlyQuoted?: boolean
   /**
+   * The text without quotes keeps the runs of spaces that the quoted text
+   * holds, so a run does not keep the quotes where the printer writes the text
+   * with its runs.
+   */
+  readonly keepsRunsUnquoted?: boolean
+  /**
+   * The text loses its quotes also on a line that holds a `%%`: mermaid.js
+   * reads the comment or the directive there the same beside the text without
+   * quotes. A diagram type without a function in `keptLinesOf` otherwise keeps
+   * the quotes there (`isKept`).
+   */
+  readonly unquotedBesidePercents?: boolean
+  /**
    * Whether a text without quotes can stand before a comment that a space or a
    * tab comes before, as written or as printed (see `isSeparatedComment`).
    */
@@ -408,6 +424,8 @@ type QuoteOptions = Pick<
   | "afterTextOnItsLine"
   | "keepsQuotesForTab"
   | "partlyQuoted"
+  | "keepsRunsUnquoted"
+  | "unquotedBesidePercents"
   | "beforeSpacedComment"
   | "drawnWithoutRuns"
   | "keepsTextWithTrivia"
@@ -1279,7 +1297,7 @@ interface ClassContextKeyword {
    * Whether what follows the name makes the word the keyword, where only some
    * text does: `after` is the rest of the line after the name.
    */
-  readonly isReadBefore?: (after: string, node: ClassName) => boolean
+  readonly isReadBefore?: (after: string) => boolean
 }
 
 /** A keyword that only the statement context reads, whatever follows. */
@@ -1312,15 +1330,13 @@ const classContextKeywords: ReadonlyMap<string, ClassContextKeyword> = new Map<
     },
   ],
   // The statement context, rule 10: before whitespace. The word is taken for
-  // the keyword wherever no `~` touches the printed name: the printer puts no
-  // space before the `~` of a generic type, and keeps what is written before
-  // two `~` with nothing between them (docs/class.md, Generic types).
+  // the keyword unless the name has a generic type, before whose first `~` the
+  // printer puts no space (docs/class.md, Generic types).
   [
     "call",
     {
       contexts: ["statement"],
-      isReadBefore: (after, node) =>
-        node.generic === null && !after.startsWith("~"),
+      isReadBefore: (after) => !after.trimStart().startsWith("~"),
     },
   ],
   // The statement context, rule 8.
@@ -1400,6 +1416,13 @@ function joinsClassWord(
   const written = node as ClassName | ClassNamespaceStatement
   const { prefix, name } = written
   if (name.type !== "StringLiteral") return false
+  // Without its backquotes a name that touches an unclosed directive would be
+  // part of the argument of that directive (`%%{init: dark`A``).
+  if (
+    !isWhitespace(source.text[start - 1] ?? "") &&
+    isAfterUnclosedDirective(source, start)
+  )
+    return true
   if (wordsKeptAfterName.some((word) => after.startsWith(word))) return true
   if (prefix === null) return false
   const head = textRead(source, prefix.range[0], start)
@@ -1412,7 +1435,7 @@ function joinsClassWord(
     keyword === undefined
       ? classNameReserved.has(word)
       : keyword.contexts.includes(classNameContext(source, written)) &&
-        (keyword.isReadBefore?.(after, node as ClassName) ?? true)
+        (keyword.isReadBefore?.(after) ?? true)
   // The lexer tries the direction line in the statement context only, which no
   // line of the body of a namespace starts in (diagrams/class.md, The direction
   // line).
@@ -1616,44 +1639,91 @@ function isCutOffFromDirectionLine(
 }
 
 /**
- * The words that the lexer of a flowchart reads as a unit of its own where they
- * stand as a whole word in the name of a subgraph or of a flow, and `direction`,
- * which starts a direction where a direction follows it on its line: a name
- * with one of them is not read as a name without quotes.
+ * The name of a subgraph, a flow, or a connector without quotes, where every
+ * version of mermaid.js reads it the same as in quotes: ASCII letters, digits,
+ * `_`, `-`, spaces, and characters outside ASCII that are no whitespace, which
+ * the parser reads as that name where it stands alone after its keyword
+ * (`readsAsName`). Names with other characters, such as `&`, `~`, and `*`, are
+ * not read the same by every version. A name that starts with `-` looks like a
+ * link, the name `direction` like the direction of the subgraph, and the spaces
+ * at an end of a name would not show, so those keep their quotes
+ * (docs/printed-form.md, rule 3). Whether a name would join a
+ * line of a direction is judged with what follows it (`joinsHeadingName`).
  */
-const headingNameReserved: ReadonlySet<string> = new Set([
-  "_blank",
-  "_parent",
-  "_self",
-  "_top",
-  "call",
-  "click",
-  "default",
-  "direction",
-  "end",
-  "href",
-  "interpolate",
-])
-
-/**
- * The name of a subgraph, a flow, or a connector that every version of
- * mermaid.js reads the same without quotes: words of ASCII letters, digits, and
- * `_` with one space between them, whose parts may be joined by a single `-`
- * and which may end with one, none of them a word of `headingNameReserved`
- * (compared by the part before the first `-`, which ends a keyword). The names
- * of the same kind with other characters are not read the same in every
- * position: `end`, `~~~`, `--`, and a `"` in a name differ.
- */
-function headingName(text: string): string | undefined {
-  return text.split(" ").every((word) => {
-    const parts = (word.endsWith("-") ? word.slice(0, -1) : word).split("-")
-    return (
-      parts.every((part) => part !== "" && [...part].every(isWordCharacter)) &&
-      !headingNameReserved.has(parts[0])
-    )
-  })
+function headingName(text: string, source: Source): string | undefined {
+  return !text.startsWith("-") &&
+    !text.startsWith(" ") &&
+    !text.endsWith(" ") &&
+    text !== "direction" &&
+    [...text].every(isHeadingNameCharacter) &&
+    readsAsName(text, source)
     ? text
     : undefined
+}
+
+/** Whether a character can stand in a name without quotes. */
+function isHeadingNameCharacter(character: string): boolean {
+  return (
+    isWordCharacter(character) ||
+    character === "-" ||
+    character === " " ||
+    (character.codePointAt(0)! >= 0x80 && !isWhitespace(character))
+  )
+}
+
+/** The names that `readsAsName` has read, by source. */
+const headingNamesBySource = new WeakMap<Source, Map<string, boolean>>()
+
+/**
+ * Whether the parser reads `name` without quotes as the name of a subgraph, or,
+ * in an agentflow diagram, of a flow and of a connector, where nothing else
+ * stands in a diagram. Each name of a source is read once.
+ */
+function readsAsName(name: string, source: Source): boolean {
+  let names = headingNamesBySource.get(source)
+  if (names === undefined) headingNamesBySource.set(source, (names = new Map()))
+  let reads = names.get(name)
+  if (reads === undefined) {
+    const texts =
+      source.root.body.type === "AgentflowDiagram"
+        ? [
+            `agentflow-beta TB\nflow ${name}\nend\n`,
+            `agentflow-beta TB\nconnector ${name}\n`,
+          ]
+        : [`flowchart LR\nsubgraph ${name}\nend\n`]
+    names.set(
+      name,
+      (reads = texts.every((text) => parsedHeadingName(text) === name)),
+    )
+  }
+  return reads
+}
+
+/**
+ * The name that the parser reads in a diagram of one subgraph, flow, or
+ * connector, or undefined where it reads anything else.
+ */
+function parsedHeadingName(text: string): string | undefined {
+  let body: Root["body"]
+  try {
+    body = parse(text).body
+  } catch (error) {
+    if (error instanceof Error && error.name === "ParseError") return undefined
+    throw error
+  }
+  if (body.type !== "FlowchartDiagram" && body.type !== "AgentflowDiagram")
+    return undefined
+  const [statement, ...others] = body.body
+  if (others.length > 0) return undefined
+  if (statement?.type === "FlowchartSubgraphStatement")
+    return statement.name?.kind === "text" ? statement.name.value : undefined
+  if (
+    statement?.type !== "AgentflowFlowStatement" &&
+    statement?.type !== "AgentflowConnectorStatement"
+  )
+    return undefined
+  const [part, ...rest] = statement.name?.parts ?? []
+  return rest.length === 0 && part?.kind === "text" ? part.value : undefined
 }
 
 /**
@@ -1704,7 +1774,7 @@ function joinsSubgraphName(
 /**
  * The text of a label, or the title of a connector, that mermaid.js reads the
  * same in quotes and without them in every position where it stands, in every
- * version that reads it: it starts with a letter or a digit, so that the
+ * version that reads it: it starts with a letter, a digit, or `_`, so that the
  * padding inside its brackets is dropped and no `/`, `\`, or `-` opens another
  * shape, ends with no space, and holds ASCII letters, digits, spaces, and `_`,
  * `-`, `.`, `,`, `:`, `!`, and `?`. A text with another character, such as a
@@ -1714,7 +1784,6 @@ function labelText(text: string): string | undefined {
   const first = text[0]
   return first !== undefined &&
     isWordCharacter(first) &&
-    first !== "_" &&
     !text.endsWith(" ") &&
     [...text].every(
       (character) =>
@@ -2030,6 +2099,8 @@ const quoteRules: Readonly<
     parts: bare(headingName, {
       when: hasOnePart,
       joins: joinsHeadingName,
+      keepsQuotesForTab: true,
+      keepsRunsUnquoted: true,
       beforeSpacedComment: true,
     }),
   },
@@ -2040,9 +2111,19 @@ const quoteRules: Readonly<
     }),
   },
   C4BoundaryStatement: { arguments: c4Arguments },
-  ClassName: { name: bare(className, { joins: joinsClassWord }) },
+  ClassName: {
+    name: bare(className, {
+      joins: joinsClassWord,
+      unquotedBesidePercents: true,
+      beforeSpacedComment: true,
+    }),
+  },
   ClassNamespaceStatement: {
-    name: bare(className, { joins: joinsClassWord }),
+    name: bare(className, {
+      joins: joinsClassWord,
+      unquotedBesidePercents: true,
+      beforeSpacedComment: true,
+    }),
   },
   C4ElementStatement: { arguments: c4Arguments },
   C4RelationshipStatement: { arguments: c4Arguments },
@@ -2059,6 +2140,7 @@ const quoteRules: Readonly<
     name: bare(headingName, {
       joins: joinsSubgraphName,
       keepsQuotesForTab: true,
+      keepsRunsUnquoted: true,
       partlyQuoted: true,
     }),
     title: bare(bracketedTitleText),
@@ -2280,20 +2362,28 @@ function withoutIgnoredSemicolons(
  * keeps whole, because of a `;` or a number that the lexer reads with what
  * follows: the characters that touch a text stay there, and a text without
  * quotes could join them into one name. A diagram type without a function of
- * its own is told by a `;` or a `%%` on the printed line (see
- * `findUnkeptPrintedLine`).
+ * its own is told by a `;` on the printed line (see `findUnkeptPrintedLine`),
+ * and also by a `%%` there unless `unquotedBesidePercents`.
  * A line that mermaid.js reads together with the next one, because a comment
  * region or a directive that is not closed removes a line feed of it, is one
  * too: it is printed as written, and a quote that comes between a U+2028 and a
  * comment would make the comment text.
  */
-function isKept(source: Source, offset: number): boolean {
+function isKept(
+  source: Source,
+  offset: number,
+  unquotedBesidePercents: boolean,
+): boolean {
   const kept = keptLinesOfSource(source)
   if (kept?.releases?.(offset) === true) return false
   const line = lineStartOf(source, offset)
   return (
     (kept === null
-      ? holdsSemicolonOrPercents(source, findUnkeptPrintedLine(source, offset))
+      ? holdsSemicolonOrPercents(
+          source,
+          findUnkeptPrintedLine(source, offset),
+          unquotedBesidePercents,
+        )
       : (source.root.diagramType !== "usecase" &&
           kept.joined.has(line) &&
           !(
@@ -2484,7 +2574,8 @@ function keptByHiddenForm(source: Source, line: number): boolean {
     ])
   }
 
-  return findHiddenKeptLines(source, formsOf(body.body)).joined.has(line)
+  const forms = findFormsKeepingLines(source, formsOf(body.body))
+  return findHiddenKeptLines(source, forms).joined.has(line)
 }
 
 /**
@@ -2517,9 +2608,11 @@ function keptForDirectiveSemicolons(
 function holdsSemicolonOrPercents(
   source: Source,
   [start, end]: Range,
+  semicolonsOnly: boolean,
 ): boolean {
   const text = source.text.slice(start, end)
   if (text.includes(";")) return true
+  if (semicolonsOnly) return false
   for (let at = text.indexOf("%%"); at >= 0;) {
     // A directive is read whole: the `%%` that closes it is not a comment.
     const trivia = findTriviaAt(source, start + at)
@@ -2906,9 +2999,11 @@ function respell(
   if (drawn) {
     text = trimBlanks(collapseRuns(text))
   }
+  const keepsRuns =
+    runs === "kept" || (runs === "written" && rule.keepsRunsUnquoted === true)
   const readsAsWritten =
-    (!drawn && runs === "written") ||
-    (runs === "kept" && rule.keepsQuotesForTab === true && text.includes("\t"))
+    (!drawn && runs === "written" && !keepsRuns) ||
+    (keepsRuns && rule.keepsQuotesForTab === true && text.includes("\t"))
   const judged = holdsDirective
     ? withoutClosedDirectives(source, start + 1, stringEnd - 1)
     : (withoutDirectives ?? partly ?? text)
@@ -2918,9 +3013,10 @@ function respell(
       : item.type === "ArchitectureLabel"
         ? collapseLabelRuns(judged, false)
         : collapseRuns(judged),
+    source,
   )
   let printed =
-    (runs === "kept" ||
+    (keepsRuns ||
       holdsDirective ||
       withoutDirectives !== undefined ||
       partly !== undefined) &&
@@ -3004,11 +3100,11 @@ function respell(
             after === "%" &&
             (isSpaceOrTab(source.text[next - 1]) ||
               isSeparatedComment(source, next)) &&
-            findCommentAfter(source, textEnd) !== undefined)) &&
+            findTriviaAt(source, next)?.type === "Comment")) &&
         !(after === ":" && endsLikeStyleKeyword(printed))) &&
     joins !== true &&
     !(withoutDirectives === undefined
-      ? isKept(source, start)
+      ? isKept(source, start, rule.unquotedBesidePercents === true)
       : isKeptBesideLabel(source, writtenStart, written.length))
   ) {
     found.set(item.range[0], {

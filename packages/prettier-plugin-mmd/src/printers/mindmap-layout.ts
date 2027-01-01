@@ -385,6 +385,16 @@ export interface LeadingDirectiveRun {
     readonly range: Range
     readonly text: string
   }[]
+  /**
+   * The whitespace characters after the directives that the printer writes as
+   * it writes those of an indentation, each by its offset, in source order.
+   * `separatesDirectives` marks one that is all that stands between two
+   * directives.
+   */
+  readonly indentationCharacters: readonly {
+    readonly offset: number
+    readonly separatesDirectives: boolean
+  }[]
 }
 
 const leadingDirectiveRunsBySource = new WeakMap<
@@ -397,8 +407,9 @@ const leadingDirectiveRunsBySource = new WeakMap<
  * directives lie before their text on their line, which starts at a line feed
  * or at a U+2028 or U+2029 that ends a diagram comment (see
  * `findNodeLineStart`; docs/mindmap.md, Line separators). Such a line is
- * printed as written from its first directive, and only the whitespace before
- * the directive is the printer's. Found once per source.
+ * printed as written from its first directive, and the whitespace before the
+ * directive and the characters of the whitespace after each one are the
+ * printer's (docs/mindmap.md, Directives). Found once per source.
  */
 export function findLeadingDirectiveRuns(
   source: Source,
@@ -450,6 +461,8 @@ export function findLeadingDirectiveRun(
   let whitespaceAfter = 0
   let writtenAfter = 0
   const replacements: { range: Range; text: string }[] = []
+  const kept: { offset: number; separatesDirectives: boolean }[] = []
+  const last = directives.length - 1
   for (const [index, directive] of directives.entries()) {
     const gapEnd = directive[1] + gaps[index]
     for (let offset = directive[1]; offset < gapEnd; offset++) {
@@ -458,28 +471,38 @@ export function findLeadingDirectiveRun(
     // One space stands after each closed directive of a line that starts with
     // one (rule 1 of docs/printed-form.md); between two that touch, where
     // `takesSpaceBetweenDirectives`.
-    // Other whitespace than spaces and tabs stays as written.
     const next = directives[index + 1]
     const spaced =
       findClosedDirectiveRangeStartingAt(source, directive[0]) !== undefined &&
-      [...source.text.slice(directive[1], gapEnd)].every(isSpaceOrTab) &&
       ((startsLine && (gaps[index] > 0 || next === undefined)) ||
         (next !== undefined &&
           takesSpaceBetweenDirectives(source, next[0], startsPrintedLine)))
-    if (spaced && source.text.slice(directive[1], gapEnd) !== " ")
-      replacements.push({ range: [directive[1], gapEnd], text: " " })
+    if (spaced) {
+      if (source.text.slice(directive[1], gapEnd) !== " ")
+        replacements.push({ range: [directive[1], gapEnd], text: " " })
+    } else {
+      const separatesDirectives = index < last && gaps[index] === 1
+      for (let offset = directive[1]; offset < gapEnd; offset++) {
+        kept.push({ offset, separatesDirectives })
+      }
+    }
     whitespaceAfter += spaced ? 1 : gaps[index]
     writtenAfter += gaps[index]
   }
-  // A line that the directives do not start is printed as written, so each
-  // added space takes the column of one before the text, where one is there.
+  let indentationCharacters = kept
+  // A line that the directives do not start keeps what stands before them, so
+  // each added space takes the column of one before the text, where one is
+  // there. Only what is read as indentation is taken: a directive that is not
+  // closed takes the whitespace after it, and `gaps` counts none there.
   if (!startsLine) {
-    const added = replacements.length
-    const after = directives[directives.length - 1][1]
-    let taken = 0
-    while (taken < added && isSpaceOrTab(source.text[after + taken])) taken++
-    if (taken > 0)
+    const taken = Math.min(replacements.length, gaps[last])
+    const after = directives[last][1]
+    if (taken > 0) {
       replacements.push({ range: [after, after + taken], text: "" })
+      indentationCharacters = kept.filter(
+        ({ offset }) => offset < after || offset >= after + taken,
+      )
+    }
     whitespaceAfter -= taken
   }
   return {
@@ -487,6 +510,7 @@ export function findLeadingDirectiveRun(
     whitespaceAfter,
     widening: whitespaceAfter - writtenAfter,
     replacements,
+    indentationCharacters,
   }
 }
 

@@ -42,6 +42,8 @@ import {
   type TextStart,
 } from "./text-runs.ts"
 import {
+  findBreaksBesideTrivia,
+  isBlankBesideJoin,
   findLinesWithOwnSemicolons,
   isInsideStyleRuleStretch,
   lineEndOf,
@@ -67,6 +69,7 @@ import {
   holdsRemoved,
   previousRead,
   isAtLineEnd,
+  isInlineWhitespace,
   isLineSeparator,
   isSpaceOrTab,
   isStructural,
@@ -360,8 +363,8 @@ export function printsEveryColonSpaced(
 
 /**
  * ER and requirement discard simple same-line style-unit padding. Keep
- * comments, a directive between a `,` and its `:` with only spaces and tabs
- * around it, physical/Unicode line
+ * comments, a directive between a `,` and its `:` with only spaces, tabs, and
+ * line breaks that are joined around it, physical/Unicode line
  * boundaries and complete semicolon-sensitive lines (a line that holds a `;` of
  * its own, not one that separates statements and is dropped) on their original
  * path (diagrams/er.md and diagrams/requirement.md, Style context). `ownLines`
@@ -377,6 +380,8 @@ export function styleUnitsCanCompact(
   readsSeparatorsOf?: (source: Source, style: Range) => boolean,
   ownLines?: ReadonlySet<number>,
 ): boolean {
+  // The line breaks that stay beside a directive, found only where one is.
+  let keptBreaks: ReadonlySet<number> | undefined
   // The line rule reads the whitespace between a `:` and a later `#`, so a `;`
   // that the printer keeps matters for the styles of a line that holds a `#`.
   // One that the printer drops from the end of the statement is none.
@@ -413,24 +418,48 @@ export function styleUnitsCanCompact(
     ).every(
       (trivia) =>
         trivia.type === "Directive" &&
-        !standsBetweenCommaAndColon(source, trivia.range),
+        !standsBetweenCommaAndColon(
+          source,
+          trivia.range,
+          (keptBreaks ??= findBreaksBesideTrivia(source, start, end)),
+        ),
     )
   )
 }
 
 /**
  * Whether the directive at `range` stands between the `,` that starts a style
- * and the `:` of that style, with only spaces, tabs, and other removed text
- * around it.
+ * and the `:` of that style on the printed line, with only spaces, tabs, and
+ * other removed text around it. A line break that is not in `keptBreaks` is
+ * joined, so it is a space there.
  */
-function standsBetweenCommaAndColon(source: Source, range: Range): boolean {
+function standsBetweenCommaAndColon(
+  source: Source,
+  range: Range,
+  keptBreaks: ReadonlySet<number>,
+): boolean {
   let before = previousRead(source, range[0])
-  while (isSpaceOrTab(source.text.charAt(before)))
-    before = previousRead(source, before)
+  while (isBlankOnPrintedLine(before)) before = previousRead(source, before)
   let after = skipRemoved(source, range[1])
-  while (isSpaceOrTab(source.text.charAt(after)))
-    after = skipRemoved(source, after + 1)
+  while (isBlankOnPrintedLine(after)) after = skipRemoved(source, after + 1)
   return source.text[before] === "," && source.text[after] === ":"
+
+  /**
+   * Whether the character at `offset` is a blank of the printed line: a space
+   * or a tab, a line break that is joined, or the indentation after one.
+   */
+  function isBlankOnPrintedLine(offset: number): boolean {
+    const character = source.text.charAt(offset)
+    if (isSpaceOrTab(character)) return true
+    if (character === "\n") return !keptBreaks.has(offset)
+    // Only the side after a line feed is asked, which reads no gap.
+    if (!isBlankBesideJoin(source, offset, offset, offset, true)) return false
+    let lineFeed = previousRead(source, offset)
+    while (isInlineWhitespace(source.text.charAt(lineFeed))) {
+      lineFeed = previousRead(source, lineFeed)
+    }
+    return source.text[lineFeed] === "\n" && !keptBreaks.has(lineFeed)
+  }
 }
 
 /** What the styles of a statement reach: what stays as written follows. */

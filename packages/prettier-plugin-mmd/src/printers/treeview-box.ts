@@ -95,6 +95,26 @@ function isBarLineOfValue(
   )
 }
 
+/**
+ * The rows where a node of `followers`, which stays on the line of the node
+ * before it and takes no branch, is no next sibling that a branch is drawn for
+ * (docs/treeview.md, Branch prefixes).
+ */
+function withoutBranchesFor(
+  rows: readonly TreeviewLine[],
+  followers: ReadonlySet<Node>,
+): TreeviewLine[] {
+  const parents = new Set<Node | undefined>()
+  const result: TreeviewLine[] = []
+  // Right to left, so that the later siblings are seen first.
+  for (const row of rows.toReversed()) {
+    const parent = row.ancestors.at(-1)
+    result.push({ ...row, hasNextSibling: parents.has(parent) })
+    if (!followers.has(row.item)) parents.add(parent)
+  }
+  return result.reverse()
+}
+
 /** A source interval intersects another, without inventing token boundaries. */
 function overlaps(a: Range, b: Range): boolean {
   return a[0] < b[1] && b[0] < a[1]
@@ -286,6 +306,7 @@ export function planTreeviewBox(
   lines: readonly TreeviewLine[],
   headerEnd: number,
   protectedRows: boolean,
+  followers: ReadonlySet<Node>,
 ): TreeviewBoxPlan {
   const physical = treeviewPhysicalLines(source, headerEnd)
   const physicalByPrefix = new Map<number, TreeviewPhysicalLine>()
@@ -300,7 +321,10 @@ export function planTreeviewBox(
     return line !== undefined && offset <= line.range[1] ? line : undefined
   }
 
-  const rows = lines.filter((line) => line.item.type === "TreeviewNode")
+  const rows = withoutBranchesFor(
+    lines.filter((line) => line.item.type === "TreeviewNode"),
+    followers,
+  )
   const byNode = new Map(rows.map((line) => [line.item, line]))
   const forest = rows.some(
     (line) =>
@@ -314,7 +338,7 @@ export function planTreeviewBox(
     const ancestors = row.ancestors.slice(forest ? 0 : 1)
     heads.set(
       node,
-      forest || row.ancestors.length > 0
+      !followers.has(node) && (forest || row.ancestors.length > 0)
         ? ancestors
             .map((ancestor) =>
               byNode.get(ancestor)!.hasNextSibling ? "│   " : "    ",

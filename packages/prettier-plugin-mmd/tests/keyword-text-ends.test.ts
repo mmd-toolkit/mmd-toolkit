@@ -5349,14 +5349,12 @@ const titleFollowRows = [
         tail: "",
         rejectedByInfo: false,
         otherTail: null,
-        c4Tail: null,
       },
       {
         text: "\n",
         tail: "",
         rejectedByInfo: false,
         otherTail: null,
-        c4Tail: null,
       },
     ],
     moved: { langium: true, treeView: true, quadrant: true, other: false },
@@ -5371,7 +5369,6 @@ const titleFollowRows = [
         tail: "\n{S}",
         rejectedByInfo: true,
         otherTail: null,
-        c4Tail: null,
       },
     ],
     moved: { langium: true, treeView: true, quadrant: false, other: false },
@@ -5386,7 +5383,6 @@ const titleFollowRows = [
         tail: null,
         rejectedByInfo: false,
         otherTail: "  %% z\n",
-        c4Tail: "%% z\n",
       },
     ],
     moved: { langium: true, treeView: true, quadrant: true, other: false },
@@ -5401,14 +5397,12 @@ const titleFollowRows = [
         tail: "%% z\n{S0}",
         rejectedByInfo: false,
         otherTail: null,
-        c4Tail: null,
       },
       {
         text: "%% z\n%% w\n{ST}\n",
         tail: "%% z\n%% w\n{S0}",
         rejectedByInfo: false,
         otherTail: null,
-        c4Tail: null,
       },
     ],
     moved: { langium: false, treeView: false, quadrant: false, other: false },
@@ -5423,7 +5417,6 @@ const titleFollowRows = [
         tail: "%% z\n\n{S}",
         rejectedByInfo: true,
         otherTail: null,
-        c4Tail: null,
       },
     ],
     moved: { langium: true, treeView: true, quadrant: false, other: false },
@@ -5439,7 +5432,6 @@ const titleFollowRows = [
         rejectedAsALineBreak: true,
         rejectedByInfo: false,
         otherTail: null,
-        c4Tail: null,
       },
     ],
     moved: { langium: true, treeView: true, quadrant: true, other: false },
@@ -5454,7 +5446,6 @@ const titleFollowRows = [
         tail: "   \n{S}",
         rejectedByInfo: true,
         otherTail: null,
-        c4Tail: null,
       },
     ],
     moved: { langium: true, treeView: true, quadrant: false, other: false },
@@ -5469,7 +5460,6 @@ const titleFollowRows = [
         tail: "%%{y}%%\n",
         rejectedByInfo: false,
         otherTail: null,
-        c4Tail: null,
       },
     ],
     moved: { langium: true, treeView: true, quadrant: false, other: false },
@@ -5484,7 +5474,6 @@ const titleFollowRows = [
         tail: "%%{y}%%\n{S}",
         rejectedByInfo: true,
         otherTail: null,
-        c4Tail: null,
       },
     ],
     moved: { langium: true, treeView: true, quadrant: false, other: false },
@@ -5500,14 +5489,12 @@ const titleFollowRows = [
         rejectedAsALineBreak: true,
         rejectedByInfo: false,
         otherTail: null,
-        c4Tail: null,
       },
       {
         text: " %%{y}%%\n{ST}\n",
         tail: " %%{y}%%\n{S}",
         rejectedByInfo: true,
         otherTail: null,
-        c4Tail: null,
       },
     ],
     moved: { langium: true, treeView: true, quadrant: false, other: false },
@@ -5522,21 +5509,18 @@ const titleFollowRows = [
         tail: null,
         rejectedByInfo: false,
         otherTail: "  %%{y}%% %% d\n",
-        c4Tail: "%%{y}%% %% d\n",
       },
       {
         text: "%%{y}%%%% d\n",
         tail: null,
         rejectedByInfo: false,
         otherTail: "  %%{y}%%%% d\n",
-        c4Tail: "%%{y}%%%% d\n",
       },
       {
         text: " %%{y}%% %% d\n",
         tail: null,
         rejectedByInfo: false,
         otherTail: "  %%{y}%% %% d\n",
-        c4Tail: " %%{y}%% %% d\n",
       },
     ],
     moved: { langium: true, treeView: true, quadrant: true, other: false },
@@ -5551,21 +5535,18 @@ const titleFollowRows = [
         tail: "%%{y}%% %% d\n{S0}",
         rejectedByInfo: false,
         otherTail: null,
-        c4Tail: null,
       },
       {
         text: "%%{y}%%%% d\n{ST}\n",
         tail: "%%{y}%%%% d\n{S0}",
         rejectedByInfo: false,
         otherTail: null,
-        c4Tail: null,
       },
       {
         text: " %%{y}%% %% d\n{ST}\n",
         tail: " %%{y}%% %% d\n{S0}",
         rejectedByInfo: false,
         otherTail: null,
-        c4Tail: null,
       },
     ],
     moved: { langium: false, treeView: false, quadrant: false, other: false },
@@ -5580,7 +5561,6 @@ const titleFollowRows = [
         tail: "{S0}",
         rejectedByInfo: false,
         otherTail: null,
-        c4Tail: null,
       },
     ],
     moved: { langium: false, treeView: false, quadrant: false, other: false },
@@ -5616,7 +5596,6 @@ describe("a U+2028 or U+2029 before the directive of a title of a directive and 
                   row.unstableInATreemap
                 )
                   continue
-                const isC4 = type.name === "a C4 diagram"
                 let expected: string
                 if (row.moved[type.group]) {
                   // The moved form prints the text as if the U+2028 were a line break.
@@ -5631,15 +5610,16 @@ describe("a U+2028 or U+2029 before the directive of a title of a directive and 
                         )
                 } else {
                   const tail =
-                    (isC4 ? follow.c4Tail : null) ??
                     follow.tail ??
                     follow.otherTail ??
                     (() => {
                       throw new Error("no tail")
                     })()
-                  // The types of the last group but a C4 diagram print one space
-                  // before the comment, after spaces or touching, where the text
-                  // ends after the line (docs/compatibility.md).
+                  // The types of the last group print one space before the
+                  // comment, after spaces or touching, where the text ends after
+                  // the line (docs/compatibility.md). A C4 diagram does so on the
+                  // line after the title, and keeps the title line.
+                  const isC4 = type.name === "a C4 diagram"
                   const oneSpace =
                     type.group === "other" && !isC4 && row.oneSpace
                   // The Langium types leave out the blanks at the end of the line.
@@ -5651,7 +5631,7 @@ describe("a U+2028 or U+2029 before the directive of a title of a directive and 
                     .replace("{S0}", statementAfterTheTitleLine(type.statement))
                     .replace("{S}", type.printedStatement)
                   expected = `${type.printedHeader}\n${type.indent}title ${character}${gap}${oneSpace ? "%%{x}%% %% c" : kept}\n${
-                    oneSpace
+                    oneSpace || (isC4 && row.oneSpace)
                       ? printedTail.replace("%%%% d", "%% %% d")
                       : printedTail
                   }`

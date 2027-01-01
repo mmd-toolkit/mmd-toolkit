@@ -218,10 +218,24 @@ function lineBlockRules(
     kept: findMindmapKeptLines(source),
     printedEnd: findMindmapPrintedEnd,
     lineEndStatementOf: (line) => line,
-    writtenReplacements: (line) => [
-      ...(leadingRuns.get(line)?.replacements ?? []),
-      ...findTouchingCommentSpaces(source, findMindmapPrintedEnd(line)),
-    ],
+    writtenReplacements: (line) => {
+      const run = leadingRuns.get(line)
+      // The whitespace after a leading directive is indentation, save one
+      // character that is all that stands between two directives, which is a
+      // space as between two comments (docs/mindmap.md, Directives).
+      const indentation = (run?.indentationCharacters ?? []).map(
+        ({ offset, separatesDirectives }) => ({
+          range: [offset, offset + 1] as Range,
+          text: separatesDirectives ? " " : character,
+        }),
+      )
+      return [
+        ...[...(run?.replacements ?? []), ...indentation].toSorted(
+          (a, b) => a.range[0] - b.range[0] || a.range[1] - b.range[1],
+        ),
+        ...findTouchingCommentSpaces(source, findMindmapPrintedEnd(line)),
+      ]
+    },
     holdsStatements: () => false,
     isDroppedAtTopLevel: () => false,
     keepsWhitespaceLineAfterComment: false,
