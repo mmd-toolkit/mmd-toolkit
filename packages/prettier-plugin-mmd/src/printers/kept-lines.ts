@@ -6687,6 +6687,29 @@ export function spansKeptBreaks(
 }
 
 /**
+ * Whether a line feed of the statement from `start` to `end` stays: one of
+ * `kept`, or one that is not joined after a directive. `spansKeptBreaks`
+ * also says yes for a directive within a line, though a title with such a
+ * directive is printed on one line and has to be decided as that line.
+ */
+export function keepsLineFeed(
+  source: Source,
+  kept: ReadonlySet<number>,
+  start: number,
+  end: number,
+): boolean {
+  if (kept.size > 0) return true
+  for (
+    let at = source.text.indexOf("\n", start);
+    at !== -1 && at < end;
+    at = source.text.indexOf("\n", at + 1)
+  ) {
+    if (!isInGapJoinedAfterDirective(source, at, start, end)) return true
+  }
+  return false
+}
+
+/**
  * Whether any line feed of the gap stays. The line rule and a comment touching
  * a brace can keep the last line feed even where a directive allows the first
  * one to join (docs/state.md, Composite states).

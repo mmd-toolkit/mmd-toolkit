@@ -20000,9 +20000,8 @@ CSS の `margin: 1px /* c */` と `2px;` の 2 行を 1 行にします。
 `autonumber 5 %%{init: {}}%%2` と印字し、
 `state D %%{init: {}}%%` の次の行の `{` は、その行に印字します。
 ディレクティブの横の空白は、行の中のディレクティブと同じに印字します。
-ディレクティブの横の U+2028 と U+2029 は書かれたまま印字するので、
-改行も残します。
-ただし、整形器がこの文字を空白で印字する所では、改行もつなぎます。
+整形器がディレクティブの横の U+2028 と U+2029 を空白で印字する所では、
+改行もつなぎます。
 `accDescr` ブロックと C4 の boundary の `{` の前、空の `accDescr` ブロック、
 空の class の本体、空の ER の属性ブロックの波括弧の間、
 flowchart と agentflow の `accTitle` と `accDescr` の行、
@@ -20013,9 +20012,27 @@ state 図では、次の所です。
 空の複合状態の、`}` がある行です。
 [行区切り文字](./state.ja.md#行区切り文字)が、
 スペースやタブと同じに印字する所です。
-C4、class、ER、Gantt、journey、quadrant、requirement、sequence、timeline、
-XY chart の `accTitle` と `accDescr` の行では、
-改行の後のこの文字は字下げなので印字せず、その改行もつなぎます。
+それ以外で、flowchart、swimlane、agentflow でない図では、
+ディレクティブの前のこの文字は書かれたまま印字し、改行も残します。
+ディレクティブと改行の間のこの文字は、それだけでは改行を残しません。
+sequence、block、quadrant、XY chart、requirement の図の文と、class、ER、
+state の図の `direction` の文と、C4、class、ER、Gantt、journey、quadrant、
+requirement、sequence、timeline、
+XY chart の図の `accTitle` と `accDescr` の行では、
+この文字を書かれたまま印字して、行はつなぎます。
+そのため `autonumber 5 %%{init: {}}%%`、U+2028、改行、`2` は、
+ディレクティブの後に U+2028 を置いた 1 行に印字します。
+journey 図と ishikawa 図の行末では、この文字を印字しません。
+state 図を除き、改行の後のこの文字は、値に含まれなければ字下げなので印字せず、
+その改行もつなぎます。
+sequence 図の `title%%{init: {}}%%`、改行、U+2028、`x` では、
+この文字がタイトルに含まれるので、文字も改行も残します。
+`autonumber 5 %%{init: {}}%%`、改行、U+2028、`2` は、
+`autonumber 5 %%{init: {}}%%2` と印字します。
+flowchart、swimlane、agentflow の図では、`style`、`classDef`、
+`linkStyle` を除く文の途中なら、改行の前のこの文字も印字せず、
+その改行をつなぎます。
+ディレクティブの中のこの文字はディレクティブの一部なので、書かれたまま残します。
 ER 図では、`~` の語が改行を越えて伸びる所で、
 ディレクティブの後の改行を残します。
 詳しくは [複数行の文](./er.ja.md#複数行の文) を参照してください。
@@ -20075,6 +20092,61 @@ ER 図では、`~` の語が改行を越えて伸びる所で、
 [test: a gantt accTitle keeps the separator before the line feed]
 [test: a gantt accTitle keeps an empty line before the value]
 [test: a gantt accTitle keeps a comment line after the separator]
+[fixture: journey/multi-line-statements/title-after-a-directive-before-next-line-joined]
+[fixture: timeline/multi-line-statements/title-after-a-directive-before-next-line-joined]
+[test: a sequence autonumber, a number after a directive and a U+2028 line]
+[test: a requirement relationship, a name after a directive and a U+2029 line]
+[test: a block link, a block after a directive and a U+2028 line]
+[test: a quadrant point, the position after a directive and a U+2028 line]
+[test: an xychart bar, the values after a directive and a U+2028 line]
+[test: a flowchart link, a node after a directive and a U+2028 line]
+[test: a flowchart link, a U+2028 on both sides of the line break]
+[test: a flowchart link, the separator before the line break]
+[test: a swimlane link, the separator before the line break]
+[test: an agentflow link, the separator before the line break]
+[test: a link in a flowchart subgraph, the separator before the line break]
+[test: a flowchart style keeps the separator before the line break]
+[test: a flowchart linkStyle keeps the separator before the line break]
+[test: an agentflow classDef keeps the separator before the line break]
+[test: a flowchart style keeps the separator at the end of the statement]
+[test: a sequence autonumber keeps a U+2028 inside a directive]
+[test: an er attribute, a key after a directive and a U+2028 line]
+[test: a sequence title keeps a U+2028 after the line break as its text]
+[test: a sequence autonumber keeps a U+2029 inside a directive]
+[test: a flowchart link keeps a U+2028 inside a directive]
+[test: a flowchart accTitle keeps a U+2028 inside a directive]
+[test: an eventmodeling frame keeps a U+2028 inside a directive]
+[test: the brace of a composite state keeps a U+2028 inside a directive]
+[test: a block link keeps the break where a U+2028 stands before the directive]
+[test: a sequence autonumber joins the line after a directive and a U+2028]
+[test: a block link joins the line after a directive and a U+2028]
+[test: a quadrant point joins the line after a directive and a U+2028]
+[test: an xychart bar joins the line after a directive and a U+2028]
+[test: a requirement relationship joins the line after a directive and a U+2029]
+[test: the class direction joins the line after a directive and a U+2028]
+[test: the er direction joins the line after a directive and a U+2028]
+[test: the state direction joins the line after a directive and a U+2028]
+[test: a C4 accTitle joins the line after a directive and a U+2028]
+[test: a C4 accDescr joins the line after a directive and a U+2029]
+[test: a class accTitle joins the line after a directive and a U+2028]
+[test: a class accDescr joins the line after a directive and a U+2029]
+[test: an er accTitle joins the line after a directive and a U+2028]
+[test: an er accDescr joins the line after a directive and a U+2029]
+[test: a gantt accDescr joins the line after a directive and a U+2029]
+[test: a journey accTitle joins the line after a directive and a U+2028]
+[test: a journey accDescr joins the line after a directive and a U+2029]
+[test: a quadrant accTitle joins the line after a directive and a U+2028]
+[test: a quadrant accDescr joins the line after a directive and a U+2029]
+[test: a requirement accTitle joins the line after a directive and a U+2028]
+[test: a requirement accDescr joins the line after a directive and a U+2029]
+[test: a sequence diagram accTitle joins the line after a directive and a U+2028]
+[test: a sequence diagram accDescr joins the line after a directive and a U+2029]
+[test: a timeline accTitle joins the line after a directive and a U+2028]
+[test: a timeline accDescr joins the line after a directive and a U+2029]
+[test: an xychart accTitle joins the line after a directive and a U+2028]
+[test: an xychart accDescr joins the line after a directive and a U+2029]
+[test: a journey task leaves out a U+2028 at the end of a line after a directive]
+[test: an ishikawa node leaves out a U+2028 at the end of a line after a directive]
 
 `radar-beta` の軸の名前のように、
 `accDescr` ブロックの行のブロックより前に `style` や `classDef` があり、

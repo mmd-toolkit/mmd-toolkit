@@ -57814,6 +57814,271 @@ describe("a U+2028 or U+2029 beside a line break after a directive", () => {
       "gantt\naccTitle: T %%{x}%%\n\u2028%% c\n",
       "gantt\n  accTitle: T %%{x}%%\n  %% c\n",
     ],
+    [
+      "a sequence autonumber, a number after a directive and a U+2028 line",
+      "sequenceDiagram\nautonumber 5 %%{x}%%\n\u20282\n",
+      "sequenceDiagram\n  autonumber 5 %%{x}%%2\n",
+    ],
+    [
+      "a requirement relationship, a name after a directive and a U+2029 line",
+      "requirementDiagram\nA - contains -> %%{x}%%\n\u2029B\n",
+      "requirementDiagram\n  A - contains -> %%{x}%% B\n",
+    ],
+    [
+      "a block link, a block after a directive and a U+2028 line",
+      "block-beta\nA --> %%{x}%%\n\u2028B\n",
+      "block-beta\n  A --> %%{x}%% B\n",
+    ],
+    [
+      "a quadrant point, the position after a directive and a U+2028 line",
+      "quadrantChart\nA: %%{x}%%\n\u2028[0.1, 0.2]\n",
+      "quadrantChart\n  A: %%{x}%% [0.1, 0.2]\n",
+    ],
+    [
+      "an xychart bar, the values after a directive and a U+2028 line",
+      "xychart-beta\nbar %%{x}%%\n\u2028[1]\n",
+      "xychart-beta\n  bar %%{x}%% [1]\n",
+    ],
+    [
+      "a flowchart link, a node after a directive and a U+2028 line",
+      "flowchart\nA --> %%{x}%%\n\u2028B\n",
+      "flowchart TD\n  A --> %%{x}%% B\n",
+    ],
+    [
+      "a flowchart link, a U+2028 on both sides of the line break",
+      "flowchart\nA --> %%{x}%%\u2028\n\u2028B\n",
+      "flowchart TD\n  A --> %%{x}%% B\n",
+    ],
+    [
+      "a flowchart link, the separator before the line break",
+      "flowchart\nA --> %%{x}%%\u2028\nB\n",
+      "flowchart TD\n  A --> %%{x}%% B\n",
+    ],
+    [
+      "a swimlane link, the separator before the line break",
+      "swimlane-beta\nA --> %%{x}%%\u2028\nB\n",
+      "swimlane-beta\n  A --> %%{x}%% B\n",
+    ],
+    [
+      "an agentflow link, the separator before the line break",
+      "agentflow-beta\nA --> %%{x}%%\u2029\nB\n",
+      "agentflow-beta TB\n  A --> %%{x}%% B\n",
+    ],
+    [
+      "a link in a flowchart subgraph, the separator before the line break",
+      "flowchart\nsubgraph s\nA --> %%{x}%%\u2028\nB\nend\n",
+      "flowchart\n  subgraph s\n    A --> %%{x}%% B\n  end\n",
+    ],
+    [
+      "a flowchart style keeps the separator before the line break",
+      "flowchart\nstyle A fill:#f9f %%{x}%%\u2028\nstroke:#333\n",
+      "flowchart TD\n  style A fill:#f9f %%{x}%%\u2028\n  stroke:#333\n",
+    ],
+    [
+      "an agentflow classDef keeps the separator before the line break",
+      "agentflow-beta\nclassDef a fill:#f9f %%{x}%%\u2028\nstroke:#333\n",
+      "agentflow-beta TB\n  classDef a fill:#f9f %%{x}%%\u2028\n  stroke:#333\n",
+    ],
+    [
+      "a flowchart style keeps the separator at the end of the statement",
+      "flowchart\nstyle A fill:#f9f %%{x}%%\u2028\nB --> C\n",
+      "flowchart TD\n  style A fill:#f9f %%{x}%%\u2028\n  B --> C\n",
+    ],
+    [
+      "a flowchart linkStyle keeps the separator before the line break",
+      "flowchart\nA --> B\nlinkStyle 0 stroke:red %%{x}%%\u2028\nstroke-width:2px\n",
+      "flowchart TD\n  A --> B\n  linkStyle 0 stroke:red %%{x}%%\u2028\n  stroke-width:2px\n",
+    ],
+    [
+      "an er attribute, a key after a directive and a U+2028 line",
+      "erDiagram\nA {\n  string x %%{x}%%\n\u2028PK\n}\n",
+      "erDiagram\n  A {\n    string x %%{x}%% PK\n  }\n",
+    ],
+    [
+      "a sequence title keeps a U+2028 after the line break as its text",
+      "sequenceDiagram\ntitle%%{x}%%\n\u2028x\n",
+      "sequenceDiagram\n  title%%{x}%%\n\u2028x\n",
+    ],
+    [
+      "a sequence autonumber keeps a U+2029 inside a directive",
+      "sequenceDiagram\nautonumber 5 %%{init:\n{}\u2029}%%\n2\n",
+      "sequenceDiagram\n  autonumber 5 %%{init:\n{}\u2029}%%2\n",
+    ],
+    [
+      "a sequence autonumber keeps a U+2028 inside a directive",
+      "sequenceDiagram\nautonumber 5 %%{init:\n{}\u2028}%%\n2\n",
+      "sequenceDiagram\n  autonumber 5 %%{init:\n{}\u2028}%%2\n",
+    ],
+    [
+      "a flowchart link keeps a U+2028 inside a directive",
+      "flowchart\nA --> %%{init:\n{}\u2028}%%\u2028\n\u2028B\n",
+      "flowchart TD\n  A --> %%{init:\n{}\u2028}%% B\n",
+    ],
+    [
+      "a flowchart accTitle keeps a U+2028 inside a directive",
+      "flowchart\naccTitle: %%{init:\n{}\u2028}%%\n\u2028T\n",
+      "flowchart TD\n  accTitle: %%{init:\n{}\u2028}%% T\n",
+    ],
+    [
+      "an eventmodeling frame keeps a U+2028 inside a directive",
+      "eventmodeling\ntf 01 ui %%{init:\n{}\u2028}%%\n  A\n",
+      "eventmodeling\ntf 01 ui %%{init:\n{}\u2028}%% A\n",
+    ],
+    [
+      "the brace of a composite state keeps a U+2028 inside a directive",
+      "stateDiagram-v2\nstate A %%{init:\n{}\u2028}%%\n{\nB\n}\n",
+      "stateDiagram-v2\n  state A %%{init:\n{}\u2028}%% {\n    B\n  }\n",
+    ],
+    [
+      "a block link keeps the break where a U+2028 stands before the directive",
+      "block-beta\nA -->\u2028%%{x}%%\nB\n",
+      "block-beta\n  A -->\u2028%%{x}%%\n    B\n",
+    ],
+    [
+      "a sequence autonumber joins the line after a directive and a U+2028",
+      "sequenceDiagram\nautonumber 5 %%{x}%%\u2028\n2\n",
+      "sequenceDiagram\n  autonumber 5 %%{x}%%\u2028 2\n",
+    ],
+    [
+      "a block link joins the line after a directive and a U+2028",
+      "block-beta\nA --> %%{x}%%\u2028\nB\n",
+      "block-beta\n  A --> %%{x}%%\u2028 B\n",
+    ],
+    [
+      "a quadrant point joins the line after a directive and a U+2028",
+      "quadrantChart\nA: %%{x}%%\u2028\n[0.1, 0.2]\n",
+      "quadrantChart\n  A: %%{x}%%\u2028 [0.1, 0.2]\n",
+    ],
+    [
+      "an xychart bar joins the line after a directive and a U+2028",
+      "xychart-beta\nbar %%{x}%%\u2028\n[1]\n",
+      "xychart-beta\n  bar %%{x}%%\u2028 [1]\n",
+    ],
+    [
+      "a requirement relationship joins the line after a directive and a U+2029",
+      "requirementDiagram\nA - contains -> %%{x}%%\u2029\nB\n",
+      "requirementDiagram\n  A - contains -> %%{x}%%\u2029 B\n",
+    ],
+    [
+      "the class direction joins the line after a directive and a U+2028",
+      "classDiagram\ndirection %%{x}%%\u2028\nTB\n",
+      "classDiagram\n  direction %%{x}%%\u2028 TB\n",
+    ],
+    [
+      "the er direction joins the line after a directive and a U+2028",
+      "erDiagram\ndirection %%{x}%%\u2028\nTB\n",
+      "erDiagram\n  direction %%{x}%%\u2028 TB\n",
+    ],
+    [
+      "the state direction joins the line after a directive and a U+2028",
+      "stateDiagram-v2\ndirection %%{x}%%\u2028\nTB\n",
+      "stateDiagram-v2\n  direction %%{x}%%\u2028 TB\n",
+    ],
+    [
+      "a C4 accTitle joins the line after a directive and a U+2028",
+      "C4Context\naccTitle: %%{x}%%\u2028\nT\n",
+      "C4Context\n  accTitle: %%{x}%%\u2028 T\n",
+    ],
+    [
+      "a C4 accDescr joins the line after a directive and a U+2029",
+      "C4Context\naccDescr: %%{x}%%\u2029\nT\n",
+      "C4Context\n  accDescr: %%{x}%%\u2029 T\n",
+    ],
+    [
+      "a class accTitle joins the line after a directive and a U+2028",
+      "classDiagram\naccTitle: %%{x}%%\u2028\nT\n",
+      "classDiagram\n  accTitle: %%{x}%%\u2028 T\n",
+    ],
+    [
+      "a class accDescr joins the line after a directive and a U+2029",
+      "classDiagram\naccDescr: %%{x}%%\u2029\nT\n",
+      "classDiagram\n  accDescr: %%{x}%%\u2029 T\n",
+    ],
+    [
+      "an er accTitle joins the line after a directive and a U+2028",
+      "erDiagram\naccTitle: %%{x}%%\u2028\nT\n",
+      "erDiagram\n  accTitle: %%{x}%%\u2028 T\n",
+    ],
+    [
+      "an er accDescr joins the line after a directive and a U+2029",
+      "erDiagram\naccDescr: %%{x}%%\u2029\nT\n",
+      "erDiagram\n  accDescr: %%{x}%%\u2029 T\n",
+    ],
+    [
+      "a gantt accDescr joins the line after a directive and a U+2029",
+      "gantt\naccDescr: %%{x}%%\u2029\nT\n",
+      "gantt\n  accDescr: %%{x}%%\u2029 T\n",
+    ],
+    [
+      "a journey accTitle joins the line after a directive and a U+2028",
+      "journey\naccTitle: %%{x}%%\u2028\nT\n",
+      "journey\n  accTitle: %%{x}%%\u2028 T\n",
+    ],
+    [
+      "a journey accDescr joins the line after a directive and a U+2029",
+      "journey\naccDescr: %%{x}%%\u2029\nT\n",
+      "journey\n  accDescr: %%{x}%%\u2029 T\n",
+    ],
+    [
+      "a quadrant accTitle joins the line after a directive and a U+2028",
+      "quadrantChart\naccTitle: %%{x}%%\u2028\nT\n",
+      "quadrantChart\n  accTitle: %%{x}%%\u2028 T\n",
+    ],
+    [
+      "a quadrant accDescr joins the line after a directive and a U+2029",
+      "quadrantChart\naccDescr: %%{x}%%\u2029\nT\n",
+      "quadrantChart\n  accDescr: %%{x}%%\u2029 T\n",
+    ],
+    [
+      "a requirement accTitle joins the line after a directive and a U+2028",
+      "requirementDiagram\naccTitle: %%{x}%%\u2028\nT\n",
+      "requirementDiagram\n  accTitle: %%{x}%%\u2028 T\n",
+    ],
+    [
+      "a requirement accDescr joins the line after a directive and a U+2029",
+      "requirementDiagram\naccDescr: %%{x}%%\u2029\nT\n",
+      "requirementDiagram\n  accDescr: %%{x}%%\u2029 T\n",
+    ],
+    [
+      "a sequence diagram accTitle joins the line after a directive and a U+2028",
+      "sequenceDiagram\naccTitle: %%{x}%%\u2028\nT\n",
+      "sequenceDiagram\n  accTitle: %%{x}%%\u2028 T\n",
+    ],
+    [
+      "a sequence diagram accDescr joins the line after a directive and a U+2029",
+      "sequenceDiagram\naccDescr: %%{x}%%\u2029\nT\n",
+      "sequenceDiagram\n  accDescr: %%{x}%%\u2029 T\n",
+    ],
+    [
+      "a timeline accTitle joins the line after a directive and a U+2028",
+      "timeline\naccTitle: %%{x}%%\u2028\nT\n",
+      "timeline\n  accTitle: %%{x}%%\u2028 T\n",
+    ],
+    [
+      "a timeline accDescr joins the line after a directive and a U+2029",
+      "timeline\naccDescr: %%{x}%%\u2029\nT\n",
+      "timeline\n  accDescr: %%{x}%%\u2029 T\n",
+    ],
+    [
+      "an xychart accTitle joins the line after a directive and a U+2028",
+      "xychart-beta\naccTitle: %%{x}%%\u2028\nT\n",
+      "xychart-beta\n  accTitle: %%{x}%%\u2028 T\n",
+    ],
+    [
+      "an xychart accDescr joins the line after a directive and a U+2029",
+      "xychart-beta\naccDescr: %%{x}%%\u2029\nT\n",
+      "xychart-beta\n  accDescr: %%{x}%%\u2029 T\n",
+    ],
+    [
+      "a journey task leaves out a U+2028 at the end of a line after a directive",
+      "journey\na : %%{x}%%\u2028\n5 : b\n",
+      "journey\n  a: %%{x}%%\n  5: b\n",
+    ],
+    [
+      "an ishikawa node leaves out a U+2028 at the end of a line after a directive",
+      "ishikawa\nx %%{x}%%\u2028\ny\n",
+      "ishikawa\n  x %%{x}%%\n    y\n",
+    ],
   ])("%s", async (_name, input, output) => {
     expect(await format(input)).toBe(output)
     expect(await format(output)).toBe(output)

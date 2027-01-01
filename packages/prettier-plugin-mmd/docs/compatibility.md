@@ -19844,22 +19844,38 @@ formatter joins the next line onto it, in every diagram type:
 `autonumber 5 %%{init: {}}%%` with `2` on the next line is printed
 `autonumber 5 %%{init: {}}%%2`, and a `{` on the line after
 `state D %%{init: {}}%%` is printed on that line. The whitespace beside the
-directive is printed as beside any directive within a line. A U+2028 or a U+2029
-beside the directive is printed as written and keeps the line break, except
-where the formatter prints it as a space: before the `{` of an `accDescr` block
-and of a C4 boundary, between the braces of an empty `accDescr` block, class
-body, or ER attribute block, in an `accTitle` or `accDescr` line of flowchart
-and of agentflow, in the statements of an eventmodeling diagram other than its
-title and its accessibility statements, and in a state diagram before the `{` of
-a composite state whose opening line is not kept as written (see
+directive is printed as beside any directive within a line. Where the formatter
+prints a U+2028 or a U+2029 beside the directive as a space, the line break is
+joined too: before the `{` of an `accDescr` block and of a C4 boundary, between
+the braces of an empty `accDescr` block, class body, or ER attribute block, in
+an `accTitle` or `accDescr` line of flowchart and of agentflow, in the
+statements of an eventmodeling diagram other than its title and its
+accessibility statements, and in a state diagram before the `{` of a composite
+state whose opening line is not kept as written (see
 [Composite states](./state.md#composite-states)), on the line of the `}` of an
 empty one, and where [Line separators](./state.md#line-separators) prints it as
-spaces and tabs are. There the line break is joined too. After the line break,
-in an `accTitle` or `accDescr` line of a C4, class, ER, Gantt, journey,
-quadrant, requirement, sequence, timeline, or XY chart diagram, it is
-indentation, which is not printed, so that line break is joined as well. In an
-ER diagram a line break after a directive stays where a `~` word would run on
-over it (see [Multi-line statements](./er.md#multi-line-statements)).
+spaces and tabs are. Elsewhere, in a diagram other than a flowchart, a swimlane,
+and an agentflow diagram, one before the directive is printed as written and
+keeps the line break. One between the directive and the line break does not keep
+it by itself: in a statement of a sequence, block, quadrant, XY chart, or
+requirement diagram, in the `direction` statement of a class, ER, or state
+diagram, and in an `accTitle` or `accDescr` line of a C4, class, ER, Gantt,
+journey, quadrant, requirement, sequence, timeline, or XY chart diagram, it is
+printed as written and the line is joined all the same, so
+`autonumber 5 %%{init: {}}%%`, U+2028, a line break, and `2` are printed on one
+line, with the U+2028 after the directive. At the end of a line of a journey or
+an ishikawa diagram such a character is left out. After the line break, outside
+a state diagram, it is indentation, which is not printed, unless it belongs to a
+value, as to the title of `title%%{init: {}}%%`, a line break, U+2028, and `x`
+in a sequence diagram: there it stays, and the line break with it. Where it is
+indentation, that line break is joined as well: `autonumber 5 %%{init: {}}%%`, a
+line break, U+2028, and `2` are printed `autonumber 5 %%{init: {}}%%2`. In a
+flowchart, a swimlane, and an agentflow diagram one before the line break is not
+printed either, inside a statement other than `style`, `classDef`, and
+`linkStyle`, and that line break is joined too. One inside a directive is part
+of it and stays as written. In an ER diagram a line break after a directive
+stays where a `~` word would run on over it (see
+[Multi-line statements](./er.md#multi-line-statements)).
 
 [fixture: sequence/multi-line-statements/breaks-decided-one-by-one] [fixture:
 state/multi-line-statements/brace-after-directive-joined] [fixture:
@@ -19913,6 +19929,59 @@ after a directive and a U+2028 line] [test: a gantt accTitle, the separator
 after a directive on the value line] [test: a gantt accTitle keeps the separator
 before the line feed] [test: a gantt accTitle keeps an empty line before the
 value] [test: a gantt accTitle keeps a comment line after the separator]
+[fixture:
+journey/multi-line-statements/title-after-a-directive-before-next-line-joined]
+[fixture:
+timeline/multi-line-statements/title-after-a-directive-before-next-line-joined]
+[test: a sequence autonumber, a number after a directive and a U+2028 line]
+[test: a requirement relationship, a name after a directive and a U+2029 line]
+[test: a block link, a block after a directive and a U+2028 line] [test: a
+quadrant point, the position after a directive and a U+2028 line] [test: an
+xychart bar, the values after a directive and a U+2028 line] [test: a flowchart
+link, a node after a directive and a U+2028 line] [test: a flowchart link, a
+U+2028 on both sides of the line break] [test: a flowchart link, the separator
+before the line break] [test: a swimlane link, the separator before the line
+break] [test: an agentflow link, the separator before the line break] [test: a
+link in a flowchart subgraph, the separator before the line break] [test: a
+flowchart style keeps the separator before the line break] [test: a flowchart
+linkStyle keeps the separator before the line break] [test: an agentflow
+classDef keeps the separator before the line break] [test: a flowchart style
+keeps the separator at the end of the statement] [test: a sequence autonumber
+keeps a U+2028 inside a directive] [test: an er attribute, a key after a
+directive and a U+2028 line] [test: a sequence title keeps a U+2028 after the
+line break as its text] [test: a sequence autonumber keeps a U+2029 inside a
+directive] [test: a flowchart link keeps a U+2028 inside a directive] [test: a
+flowchart accTitle keeps a U+2028 inside a directive] [test: an eventmodeling
+frame keeps a U+2028 inside a directive] [test: the brace of a composite state
+keeps a U+2028 inside a directive] [test: a block link keeps the break where a
+U+2028 stands before the directive] [test: a sequence autonumber joins the line
+after a directive and a U+2028] [test: a block link joins the line after a
+directive and a U+2028] [test: a quadrant point joins the line after a directive
+and a U+2028] [test: an xychart bar joins the line after a directive and a
+U+2028] [test: a requirement relationship joins the line after a directive and a
+U+2029] [test: the class direction joins the line after a directive and a
+U+2028] [test: the er direction joins the line after a directive and a U+2028]
+[test: the state direction joins the line after a directive and a U+2028] [test:
+a C4 accTitle joins the line after a directive and a U+2028] [test: a C4
+accDescr joins the line after a directive and a U+2029] [test: a class accTitle
+joins the line after a directive and a U+2028] [test: a class accDescr joins the
+line after a directive and a U+2029] [test: an er accTitle joins the line after
+a directive and a U+2028] [test: an er accDescr joins the line after a directive
+and a U+2029] [test: a gantt accDescr joins the line after a directive and a
+U+2029] [test: a journey accTitle joins the line after a directive and a U+2028]
+[test: a journey accDescr joins the line after a directive and a U+2029] [test:
+a quadrant accTitle joins the line after a directive and a U+2028] [test: a
+quadrant accDescr joins the line after a directive and a U+2029] [test: a
+requirement accTitle joins the line after a directive and a U+2028] [test: a
+requirement accDescr joins the line after a directive and a U+2029] [test: a
+sequence diagram accTitle joins the line after a directive and a U+2028] [test:
+a sequence diagram accDescr joins the line after a directive and a U+2029]
+[test: a timeline accTitle joins the line after a directive and a U+2028] [test:
+a timeline accDescr joins the line after a directive and a U+2029] [test: an
+xychart accTitle joins the line after a directive and a U+2028] [test: an
+xychart accDescr joins the line after a directive and a U+2029] [test: a journey
+task leaves out a U+2028 at the end of a line after a directive] [test: an
+ishikawa node leaves out a U+2028 at the end of a line after a directive]
 
 Where `style` or `classDef` stands before an `accDescr` block on its line, as in
 the label of a `radar-beta` axis, and printing the block in the `:` form would
