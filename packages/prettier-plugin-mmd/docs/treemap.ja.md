@@ -2368,10 +2368,21 @@ mermaid.js は、
 ただし、語の引数の後の行末の空白は落とします。
 二つの行を 1 行に書き、その間に閉じていないディレクティブがある場合も同じです。
 ディレクティブが引数の後の空白、つまり二つ目の行の字下げを取り込むためです。
+`accDescr:` の行になる説明ブロックと、同じ行のその後の文も、
+間の最後のディレクティブが閉じていなければ、同じ行に残します。
+整形ツールはその文の前で行を分けることになり、
+ディレクティブがその改行を取り込みます。
+`accDescr:` の行は行末まで読まれるので、その文が説明の一部になります。
+ブロックは波括弧を保ち、文が行のときは本体を書かれたまま出力します。
 
 [fixture: treemap/directives/unclosed-directive-joins-rows-kept]
 [fixture: treemap/directives/unclosed-directive-between-rows-kept]
 [fixture: treemap/directives/unclosed-directive-child-kept]
+[fixture: treemap/directives/unclosed-directive-after-a-description-block-kept]
+[fixture: treemap/directives/unclosed-directive-after-a-description-block-before-a-title-kept]
+[fixture: treemap/directives/unclosed-directive-after-a-block-over-lines-kept]
+[fixture: treemap/directives/unclosed-directive-after-a-block-with-two-lines-of-text]
+[fixture: treemap/directives/closed-directive-after-an-unclosed-one-after-a-block]
 
 `useTabs` のときは、保つ隙間も補う字下げもすべてタブで印字します。
 ディレクティブの前後の空白は一つの字下げ単位で、
@@ -2397,6 +2408,14 @@ mermaid.js は、
 [fixture: treemap/directives/style]
 
 [fixture: treemap/directives/selector]
+
+ヘッダーの行に残る `title` や説明ブロックと、
+その前のディレクティブの間の空白とタブは、空白 1 つで印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+ディレクティブの前の空白と同じく後の空白も保つためです。
+
+[fixture: treemap/directives/before-header-line-description-block-spaced]
+[fixture: treemap/directives/before-header-line-title-spaced]
 
 入力（エスケープ表記）: `"treemap\n\"Top\"\n %%{wrap}%% \"Tip\":2"`
 

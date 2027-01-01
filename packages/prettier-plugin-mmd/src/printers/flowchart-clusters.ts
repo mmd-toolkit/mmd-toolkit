@@ -10,13 +10,21 @@ import type {
   FlowchartStatement,
   FlowchartSubgraphStatement,
   FlowchartVertexGroup,
+  Node,
 } from "@mmd-toolkit/ast"
 import { appendItems, findNodes } from "./collections.ts"
 import { hasSpaceAroundBlocks } from "./flowchart-kept-lines.ts"
 import { startsWithPercents } from "./kept-lines.ts"
-import { asPlaceholders } from "./member-descriptions.ts"
 import type { Source } from "./source.ts"
-import { findStructuralToken, isWhitespace, textRead } from "./source.ts"
+import { asPlaceholders } from "./member-descriptions.ts"
+import {
+  findFirstIndex,
+  findStructuralToken,
+  findTriviaAt,
+  isWhitespace,
+  textRead,
+} from "./source.ts"
+import { findQuotesReadAsSingle } from "./tag-attributes.ts"
 
 /**
  * The id that a version that counts gives a subgraph whose one-word name,
@@ -200,13 +208,7 @@ function idsWithoutDirection(
 function idsHoldingThemselves(
   clusters: readonly Cluster[],
 ): ReadonlySet<string> {
-  // mermaid.js compares the names and the values with their entities replaced.
-  const read = clusters.map((item) => ({
-    ...item,
-    id: asPlaceholders(item.id),
-    members: item.members.map(asPlaceholders),
-  }))
-  const merged = withMembersLeftOut(read, true)
+  const merged = withMembersLeftOut(clusters, true)
   const children = new Map(merged.map((item) => [item.id, item.members]))
   return new Set(
     merged
@@ -296,6 +298,68 @@ export function directionsTaken(source: Source): ReadonlySet<number> {
 }
 
 /**
+ * An id or a member as mermaid.js compares it: the value of `node` with each
+ * entity as its placeholder (member-descriptions.ts, asPlaceholders), and each
+ * `"` that mermaid.js reads as `'` in an HTML tag as `'`. The tag can start
+ * and end outside the node (common.md of the specification, HTML attribute
+ * quotes).
+ */
+function asComparedId(source: Source, node: Node, value: string): string {
+  return asPlaceholders(asQuotesAreRead(source, node, value))
+}
+
+/**
+ * The value of `node` with the quotes as mermaid.js reads them. The `"` of
+ * the value are those of the node outside its comments and directives, in
+ * order, without the delimiters of the string that the node starts with. A
+ * `"` in that string that mermaid.js reads as `"` delimits it or a string
+ * inside it, and one that it reads as `'` is content.
+ */
+function asQuotesAreRead(source: Source, node: Node, value: string): string {
+  if (!value.includes('"')) return value
+  const written: number[] = []
+  const [start, end] = node.range
+  for (let offset = start; offset < end; offset++) {
+    if (
+      source.text[offset] === '"' &&
+      findTriviaAt(source, offset) === undefined
+    )
+      written.push(offset)
+  }
+  const single = findQuotesReadAsSingle(source)
+  const stringEnd = findStringEnd(source, node)
+  const inValue = written.filter(
+    (offset) => single.has(offset) || offset >= stringEnd,
+  )
+  return value
+    .split('"')
+    .reduce(
+      (read, part, index) =>
+        `${read}${single.has(inValue[index - 1]) ? "'" : '"'}${part}`,
+    )
+}
+
+/**
+ * The end of the string that `node` starts with. A directive, a comment line
+ * or an ignored `;` in the string cuts it into several tokens, so it ends where
+ * the last token of a string in the node ends.
+ */
+function findStringEnd(source: Source, node: Node): number {
+  const [start, end] = node.range
+  const { tokens } = source.root
+  let stringEnd = start
+  for (
+    let index = findFirstIndex(tokens, (token) => token.range[0] >= start);
+    index < tokens.length && tokens[index].range[0] < end;
+    index++
+  ) {
+    const { type, range } = tokens[index]
+    if (type === "String" || type === "StringFragment") stringEnd = range[1]
+  }
+  return stringEnd
+}
+
+/**
  * The subgraphs with the members that are nodes of the figure: a member that is
  * no vertex and no subgraph, such as the value of an accessibility statement or
  * a `;`, is left out.
@@ -339,7 +403,7 @@ function factsOf(
     collectMembers(source, diagram.body, false, facts, spacedNameId)
   } else {
     const global = new Set<string>()
-    collectFlowMembers(diagram.body, facts, global)
+    collectFlowMembers(source, diagram.body, facts, global)
     // mermaid.js takes the members of a `global` block out of every flow.
     for (const [index, cluster] of facts.clusters.entries()) {
       facts.clusters[index] = {
@@ -380,7 +444,7 @@ export function namesSubgraphId(
     }
   }
   for (const { name } of headers) {
-    const id = name.value.trim()
+    const id = asComparedId(source, name, name.value).trim()
     if (vertices.has(id) || otherIds.has(id) || (names.get(id) ?? 0) > 1)
       return true
   }
@@ -476,7 +540,7 @@ function findFlowMembers(
   const [first] = statements
   if (first === undefined) return []
   const facts = factsBefore(source, first.range[0])
-  const members = collectFlowMembers(statements, facts, new Set())
+  const members = collectFlowMembers(source, statements, facts, new Set())
   return members.filter((member) => member.trim() !== "")
 }
 
@@ -566,6 +630,21 @@ function hasOwnSemicolon(
 }
 
 /**
+ * Whether the `;` of an empty statement in a block can show in the figure.
+ * mermaid.js lists it among the members of a subgraph or a flow, and draws
+ * something for it only where a subgraph, a flow, or a node has the id `;`, as
+ * the node of an agentflow `connector` can (docs/flowchart.md, Semicolons, and
+ * docs/agentflow.md, Semicolons).
+ */
+export function drawsSemicolonMembers(source: Source): boolean {
+  const { body } = source.root
+  if (body.type !== "FlowchartDiagram" && body.type !== "AgentflowDiagram")
+    return true
+  const { clusters, vertices } = factsOf(source, body, "name")
+  return vertices.has(";") || clusters.some(({ id }) => id === ";")
+}
+
+/**
  * Whether 10.9.8 draws a diagram by which `subgraph` statement of an id gives
  * its `;` member. It does where a subgraph has the id `;`; without one, 10.9.8
  * rejects a diagram with such a member. 10.9.8 has no swimlane.
@@ -599,6 +678,20 @@ interface GivenMembers {
   readonly members: readonly string[]
 }
 
+/** The members of the subgraphs or the flows, as they are compared. */
+interface MemberLists {
+  /**
+   * Each list with its id as one text, without the `;` where no `;` member
+   * draws, in the order of the clusters, and then the statements that give a
+   * `;` member (see `drawsSemicolonByStatement`), or only `rejected`.
+   */
+  readonly compared: readonly string[]
+  /** Whether a subgraph or a flow lists a `;` member. */
+  readonly listsSemicolon: boolean
+  /** Whether a subgraph, a flow, or a global is given a `;` member. */
+  readonly givesSemicolon: boolean
+}
+
 /** The members of a diagram as it is written. */
 interface WrittenMembers {
   /**
@@ -612,7 +705,7 @@ interface WrittenMembers {
    * The lists that `writeMemberLists` writes with each effect that lines were
    * compared with. The one that changes nothing gives the lists as written.
    */
-  readonly lists: Map<MemberEffect, string>
+  readonly lists: Map<MemberEffect, MemberLists>
 }
 
 const writtenMembersBySource = new WeakMap<Source, WrittenMembers>()
@@ -624,13 +717,13 @@ const writtenMembersBySource = new WeakMap<Source, WrittenMembers>()
 function writtenMembersOf(source: Source): WrittenMembers {
   const cached = writtenMembersBySource.get(source)
   if (cached !== undefined) return cached
-  const blocks = findNodes(
+  const blocks: MemberBlock[] = findNodes(
     source.root.body,
     (node) =>
       node.type === "FlowchartSubgraphStatement" ||
       node.type === "AgentflowFlowStatement" ||
       node.type === "AgentflowGlobalStatement",
-  ) as MemberBlock[]
+  )
   const given = new Map(
     blocks.map((block) => [
       block,
@@ -661,11 +754,15 @@ const noEffect: MemberEffect = { lost: [], gained: [] }
  * Whether the subgraphs or the flows are drawn with other members once the `;`
  * of all `effects` are lost and gained together: mermaid.js lists other members
  * in them, or, where 10.9.8 draws by it, another statement gives a `;` member
- * (docs/flowchart.md, Semicolons, and docs/agentflow.md, Kept lines). One `;`
- * can hide or show another, as a `;` of a `global` takes the `;` from every
- * flow, so they are compared at once. `unavoidable` is what the printed text
- * changes whatever is decided: the lists with it alone are then what is compared
- * with, so that a second formatting, which reads it as written, decides alike.
+ * (docs/flowchart.md, Semicolons, and docs/agentflow.md, Kept lines). Where no
+ * `;` member draws (`drawsSemicolonMembers`), which lists have a `;` does not
+ * matter in a diagram with a `;` member, as it is written or before its lines
+ * were split (`Source.writesSemicolonMember`), and a diagram without one gets
+ * none. One `;` can hide or show another, as a `;` of a `global` takes the `;`
+ * from every flow, so they are compared at once. `unavoidable` is what the
+ * printed text changes whatever is decided: the lists with it alone are then
+ * what is compared with, so that a second formatting, which reads it as
+ * written, decides alike.
  */
 export function changesMemberLists(
   source: Source,
@@ -681,13 +778,28 @@ export function changesMemberLists(
     expected = writeMemberLists(source, [unavoidable])
     lists.set(unavoidable, expected)
   }
-  return writeMemberLists(source, [unavoidable, ...effects]) !== expected
+  const changed = writeMemberLists(source, [unavoidable, ...effects])
+  return (
+    changed.compared.length !== expected.compared.length ||
+    changed.compared.some((list, index) => list !== expected.compared[index]) ||
+    (changed.listsSemicolon &&
+      !expected.givesSemicolon &&
+      source.writesSemicolonMember !== true)
+  )
 }
 
 /**
- * The members that mermaid.js lists in each subgraph or flow, written out as
- * one text, as they are without the statements that the `effects` lose and with
- * an empty statement for each `;` that they gain. It takes the members of a
+ * Whether a subgraph, a flow, or a global has a `;` member, which a text read
+ * again from this one is told (`Source.writesSemicolonMember`).
+ */
+export function writesSemicolonMember(source: Source): boolean {
+  return writeMemberLists(source, []).givesSemicolon
+}
+
+/**
+ * The members that mermaid.js lists in each subgraph or flow, as they are
+ * without the statements that the `effects` lose and with an empty statement for
+ * each `;` that they gain. It takes the members of a
  * `global` block out of every flow, a subgraph or a flow does not list its own
  * id or a member that one closed before it has, and the statements of one id
  * give their members to one subgraph or flow (db-from-tree/flowchart.md and
@@ -700,10 +812,10 @@ export function changesMemberLists(
 function writeMemberLists(
   source: Source,
   effects: readonly MemberEffect[],
-): string {
+): MemberLists {
   const { body } = source.root
   if (body.type !== "FlowchartDiagram" && body.type !== "AgentflowDiagram")
-    return ""
+    return { compared: [], listsSemicolon: false, givesSemicolon: false }
   const lost = new Set(effects.flatMap((effect) => effect.lost))
   const gained = new Set(effects.flatMap((effect) => effect.gained))
   const { given, blocksByOffset } = writtenMembersOf(source)
@@ -722,6 +834,7 @@ function writeMemberLists(
     else others.push(added)
   }
   let rejected = false
+  let givesSemicolon = false
 
   /** The members that the statements of a block give it. */
   function membersOf(block: MemberBlock): string[] {
@@ -745,6 +858,7 @@ function writeMemberLists(
       )
       appendItems(members, item.members)
     }
+    givesSemicolon ||= members.includes(";")
     return members
   }
 
@@ -789,9 +903,22 @@ function writeMemberLists(
     if (earlier === undefined) lists.set(id, kept)
     else appendItems(earlier, kept)
   }
-  return rejected
-    ? "rejected"
-    : JSON.stringify([[...lists], semicolonStatements])
+  if (rejected)
+    return { compared: ["rejected"], listsSemicolon: false, givesSemicolon }
+  const draws = drawsSemicolonMembers(source)
+  const compared = [...lists].map(([id, members]) =>
+    JSON.stringify([
+      id,
+      draws ? members : members.filter((member) => member !== ";"),
+    ]),
+  )
+  return {
+    compared: [...compared, JSON.stringify(semicolonStatements)],
+    listsSemicolon: [...lists.values()].some((members) =>
+      members.includes(";"),
+    ),
+    givesSemicolon,
+  }
 }
 
 /**
@@ -814,12 +941,13 @@ function collectMembers(
     switch (statement.type) {
       case "FlowchartVertexStatement": {
         for (const link of statement.links) {
-          if (link.id !== null) facts.otherIds.add(link.id.name)
+          if (link.id !== null)
+            facts.otherIds.add(asComparedId(source, link.id, link.id.name))
         }
         const groups = [
           statement.first,
           ...statement.links.map((link) => link.target),
-        ].map((group) => collectVertexGroup(group, facts))
+        ].map((group) => collectVertexGroup(source, group, facts))
         for (const [index, group] of groups.entries()) {
           const next = groups[index + 1]
           if (next === undefined) continue
@@ -834,24 +962,30 @@ function collectMembers(
         members.push(collectSubgraph(source, statement, facts, spacedNameId))
         break
       case "FlowchartStyleStatement":
-        facts.vertices.add(statement.id.name)
+        facts.vertices.add(
+          asComparedId(source, statement.id, statement.id.name),
+        )
         break
       case "FlowchartClassStatement":
         for (const id of statement.ids) {
-          if (id !== null) facts.vertices.add(id.name)
+          if (id !== null) facts.vertices.add(asComparedId(source, id, id.name))
         }
         break
       case "FlowchartClickCallbackStatement":
       case "FlowchartClickUrlStatement":
         for (const id of statement.ids) {
-          if (id !== null) facts.otherIds.add(id.name)
+          if (id !== null) facts.otherIds.add(asComparedId(source, id, id.name))
         }
         break
       case "FlowchartAccTitleStatement":
       case "FlowchartAccDescrStatement":
       case "FlowchartAccDescrBlockStatement":
         if (statement.value !== null) {
-          const value = statement.value.value
+          const value = asComparedId(
+            source,
+            statement.value,
+            statement.value.value,
+          )
           members.push(value)
           // Only a subgraph takes the value as a member. It can name a
           // subgraph without naming a vertex (docs/flowchart.md, Subgraph header).
@@ -874,12 +1008,13 @@ function collectMembers(
  * flowchart.md, Vertex statements).
  */
 function collectVertexGroup(
+  source: Source,
   group: FlowchartVertexGroup,
   facts: Facts,
 ): string[] {
   const ids: string[] = []
   for (const vertex of group.vertices) {
-    const id = vertex.id.name
+    const id = asComparedId(source, vertex.id, vertex.id.name)
     ids.push(id)
     facts.vertices.add(id)
     if (vertex.cssClass !== null && id.includes(",")) {
@@ -896,6 +1031,7 @@ function collectVertexGroup(
  * `global` block go to `global`.
  */
 function collectFlowMembers(
+  source: Source,
   statements: readonly AgentflowStatement[],
   facts: Facts,
   global: Set<string>,
@@ -907,7 +1043,11 @@ function collectFlowMembers(
         const groups = [
           statement.first,
           ...statement.links.map((link) => link.target),
-        ].map((group) => group.vertices.map((vertex) => vertex.id.name))
+        ].map((group) =>
+          group.vertices.map((vertex) =>
+            asComparedId(source, vertex.id, vertex.id.name),
+          ),
+        )
         for (const group of groups) {
           for (const id of group) facts.vertices.add(id)
         }
@@ -922,25 +1062,35 @@ function collectFlowMembers(
         break
       }
       case "AgentflowFlowStatement":
-        members.push(collectFlow(statement, facts, global))
+        members.push(collectFlow(source, statement, facts, global))
         break
       case "AgentflowConnectorStatement": {
-        const id = nameText(statement.name)
+        const id = nameText(source, statement.name)
         facts.vertices.add(id)
         members.push(id)
         break
       }
       case "AgentflowGlobalStatement":
-        for (const id of collectFlowMembers(statement.body, facts, global))
+        for (const id of collectFlowMembers(
+          source,
+          statement.body,
+          facts,
+          global,
+        ))
           global.add(id)
         break
       case "AgentflowStyleStatement":
-        facts.vertices.add(statement.id.name)
+        facts.vertices.add(
+          asComparedId(source, statement.id, statement.id.name),
+        )
         break
       case "AgentflowAccTitleStatement":
       case "AgentflowAccDescrStatement":
       case "AgentflowAccDescrBlockStatement":
-        if (statement.value !== null) members.push(statement.value.value)
+        if (statement.value !== null)
+          members.push(
+            asComparedId(source, statement.value, statement.value.value),
+          )
         break
       case "AgentflowEmptyStatement":
         members.push(";")
@@ -954,15 +1104,16 @@ function collectFlowMembers(
 
 /** Records a flow after its body, and returns its id. */
 function collectFlow(
+  source: Source,
   statement: AgentflowFlowStatement,
   facts: Facts,
   global: Set<string>,
 ): string {
-  const members = collectFlowMembers(statement.body, facts, global)
+  const members = collectFlowMembers(source, statement.body, facts, global)
   const id =
     statement.name === null
       ? `subGraph${facts.clusters.length}`
-      : nameText(statement.name)
+      : nameText(source, statement.name)
   facts.clusters.push({
     id,
     members,
@@ -975,11 +1126,16 @@ function collectFlow(
 }
 
 /** The text of the name of a flow or a connector, without the whitespace at its ends. */
-function nameText(name: AgentflowName): string {
-  return name.parts
-    .map((part) => (part.type === "AgentflowLabel" ? part.value : ""))
+function nameText(source: Source, name: AgentflowName): string {
+  const text = name.parts
+    .map((part) =>
+      part.type === "AgentflowLabel"
+        ? asQuotesAreRead(source, part, part.value)
+        : "",
+    )
     .join("")
     .trim()
+  return asPlaceholders(text)
 }
 
 /** Whether `member` is the id of the flow, from its name or generated. */
@@ -1012,7 +1168,7 @@ function collectSubgraph(
     spacedNameId,
   )
   const id = subgraphId(source, statement, facts.clusters.length, spacedNameId)
-  const name = statement.name.value.trim()
+  const name = asComparedId(source, statement.name, statement.name.value).trim()
   facts.names.set(name, (facts.names.get(name) ?? 0) + 1)
   facts.clusters.push({
     id,
@@ -1045,7 +1201,7 @@ function subgraphId(
         hasSpaceBeforeOneWordName(source, statement)) ||
       hasSpaceAroundBlocks(source, statement))
     ? `subGraph${closed}`
-    : text.trim()
+    : asComparedId(source, statement.name, text).trim()
 }
 
 /**

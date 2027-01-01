@@ -33,9 +33,11 @@ import {
   findLinesWithOwnSemicolons,
   holdsIgnoredSemicolon,
   printsClosingOnOwnLine,
+  findBreaksBelowHeader,
   statementBreaksOf,
   holdsOwnSemicolonIn,
   holdsJoiningRegion,
+  partsFromStatementsBefore,
 } from "./kept-lines.ts"
 import { appendItems } from "./collections.ts"
 import { isHeldByColonForm } from "./accessibility-form.ts"
@@ -325,8 +327,23 @@ export function keepFirstGapLineTails(
         if (!keepsBreak(atom.end, next.start)) return atom
         let from = end
         while (from > atom.end && isSpaceOrTab(source.text[from - 1])) from--
-        const tailed = [{ ...atom, end }]
-        if (space !== undefined && from < end && trims(atom))
+        const trimmed = space !== undefined && from < end && trims(atom)
+        // A doc of its own holds nothing past the atom, so the tail follows it.
+        const tailed = [
+          atom.doc === undefined
+            ? { ...atom, end }
+            : {
+                ...atom,
+                end,
+                doc: [
+                  atom.doc,
+                  trimmed
+                    ? [printAsWritten(source, atom.end, from), space]
+                    : printAsWritten(source, atom.end, end),
+                ],
+              },
+        ]
+        if (trimmed)
           replaceInAtoms(source, tailed, [
             { range: [from, end], replacement: space },
           ])
@@ -1118,9 +1135,10 @@ function isOnTimelineHeaderLine(source: Source, block: AccDescrBlock): boolean {
 }
 
 /**
- * Whether a statement stays before the keyword on its line and the line rule
- * ignores a `;` on the line of `from`: the lines stay as they are there. A
- * statement that goes to a line of its own does not count.
+ * Whether a statement that stays before the keyword on its line, and cannot
+ * leave that line (see `partsFromStatementsBefore`), stands before it and the
+ * line rule ignores a `;` on the line of `from`: the lines stay as they are
+ * there. A statement that goes to a line of its own does not count.
  */
 function followsIgnoredSemicolon(
   source: Source,
@@ -1130,24 +1148,35 @@ function followsIgnoredSemicolon(
   const [start] = findSplitStretch(source, block.range[0])
   return (
     textRead(source, start, block.range[0]).trim() !== "" &&
+    !partsFromStatementsBefore(source, block.range[0]) &&
     findIgnoredSemicolonsOfLine(source, from).length > 0
   )
 }
 
 /**
  * The stretch of the line of `offset` that stays on one line with it: a
- * statement that goes to a line of its own starts another one (see
- * `statementBreaksOf`).
+ * statement that goes to a line of its own starts another one, as a `;` decides
+ * it (see `statementBreaksOf`) or as the printer breaks the line of the header
+ * (`printedBreaks` and `findBreaksBelowHeader`: that line is split also where a
+ * `;` stands in the text of a block on it).
  */
 function findSplitStretch(
   source: Source,
   offset: number,
 ): readonly [number, number] {
   const line = lineStartOf(source, offset)
+  const end = lineEndOf(source, offset)
   const breaks = statementBreaksOf(source, line)
+  const printed = source.printedBreaks ?? findBreaksBelowHeader(source)
   return [
-    breaks.findLast((at) => at <= offset) ?? line,
-    breaks.find((at) => at > offset) ?? lineEndOf(source, offset),
+    Math.max(
+      breaks.findLast((at) => at <= offset) ?? line,
+      printed.findLast((at) => at <= offset) ?? line,
+    ),
+    Math.min(
+      breaks.find((at) => at > offset) ?? end,
+      printed.find((at) => at > offset) ?? end,
+    ),
   ]
 }
 
@@ -1193,6 +1222,10 @@ function leavesStatementsWithoutSemicolon(
     },
   ] as const
   return sides.some(({ statements: [start, end], moved: [from, to] }) => {
+    // Statements before the keyword that can leave its line leave it in any
+    // case.
+    if (end === block.range[0] && partsFromStatementsBefore(source, end))
+      return false
     return (
       textRead(source, start, end).trim() !== "" &&
       // A `;` that only separates them does not keep them together.
