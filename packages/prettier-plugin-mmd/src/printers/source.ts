@@ -99,6 +99,11 @@ export interface Source {
    * text: what the line rule reads of the printed text ends there.
    */
   readonly printedBreaks?: readonly number[]
+  /**
+   * Whether the text before its lines were split has a `;` member (see
+   * `changesMemberLists`).
+   */
+  readonly writesSemicolonMember?: boolean
   /** Lines whose description would change if the line were formatted. */
   readonly verbatimDescriptionLines?: ReadonlySet<number>
   /**

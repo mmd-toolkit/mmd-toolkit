@@ -14,6 +14,7 @@ import {
   defaultEmbedded,
   writtenEmbeddedTexts,
 } from "./db-reading.ts"
+import { dbForFormattingComparison } from "./db-comparison.ts"
 
 interface MarkdownAgentflowCase {
   readonly name: string
@@ -38,10 +39,10 @@ const cases: readonly MarkdownAgentflowCase[] = [
     input:
       "- item\n\n  ```mermaid\n  agentflow-beta TB\n  flow F;global;A-->B;end;C;end\n  ```\n",
     output:
-      "- item\n\n  ```mermaid\n  agentflow-beta TB\n    flow F\n      global\n        A --> B\n      end\n      ;\n      C\n    end\n  ```\n",
+      "- item\n\n  ```mermaid\n  agentflow-beta TB\n    flow F\n      global\n        A --> B\n      end\n      C\n    end\n  ```\n",
     before: "agentflow-beta TB\nflow F;global;A-->B;end;C;end\n",
     after:
-      "agentflow-beta TB\n  flow F\n    global\n      A --> B\n    end\n    ;\n    C\n  end\n",
+      "agentflow-beta TB\n  flow F\n    global\n      A --> B\n    end\n    C\n  end\n",
   },
   {
     name: "agentflow Markdown: quote with name continuation",
@@ -106,9 +107,15 @@ describe("agentflow Markdown", () => {
       }),
     ).toBe(output)
     expect(await formatMermaid(before, "diagram.mmd", options)).toBe(after)
-    expect(dbOfText(after, defaultEmbedded())).toEqual(
-      dbOfText(before, defaultEmbedded()),
-    )
+    const dbBefore = dbOfText(before, defaultEmbedded())
+    expect(
+      dbForFormattingComparison(
+        dbBefore,
+        dbOfText(after, defaultEmbedded()),
+        before,
+        after,
+      ),
+    ).toEqual(dbBefore)
     expect(writtenEmbeddedTexts(after)).toEqual(writtenEmbeddedTexts(before))
   })
 
