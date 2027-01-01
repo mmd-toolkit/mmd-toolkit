@@ -27,6 +27,7 @@ import {
   walk,
 } from "./layout.ts"
 import type { Source } from "./source.ts"
+import { startsWithPercentWord } from "./state-older-readings.ts"
 import {
   printsEveryColonSpaced,
   readStyleList,
@@ -42,7 +43,6 @@ import {
   findFirstIndex,
   findSeparatorGapAround,
   findStructuralToken,
-  findTokenStartingAt,
   findTokensBetween,
   findTriviaAt,
   isSeparatorGapBeforeMark,
@@ -695,29 +695,6 @@ function opensOnLine(
     (token) => token.value === "{",
   )
   return brace !== undefined && lineStartOf(source, brace.range[0]) === line
-}
-
-/**
- * Whether a state or a transition starts with a word that starts with `%` but
- * is no `%%` comment: `%`, `%a`, `% --> b`. The words after the `state`
- * keyword and the words in braces are read in other contexts of the lexer of
- * the oldest versions that count, which do not read the `%` as a comment.
- */
-function startsWithPercentWord(
-  source: Source,
-  statement: StateStatement,
-): boolean {
-  if (
-    statement.type !== "StateDefinitionStatement" &&
-    statement.type !== "StateTransitionStatement"
-  )
-    return false
-  const first = findTokenStartingAt(source, statement.range[0])
-  return (
-    first?.type === "Identifier" &&
-    first.value.startsWith("%") &&
-    !first.value.startsWith("%%")
-  )
 }
 
 /** Whether the text of a range, without its directives, holds a `:`. */
