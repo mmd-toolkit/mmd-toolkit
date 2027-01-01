@@ -2085,7 +2085,7 @@ statements-one-per-line/comment-entity-after-a-block-with-its-own-semicolon-kept
 その後に `%%{init: {}}%%` がある場合や、
 `and` 区切りの前で U+2028 が続く場合も同じです。
 エンティティがない `end #; %%{init: {}}%%` も自分の行に移り、
-`end # %%{init: {}}%%` になります。
+コメントにある `;` は残ります。
 テキストの終わりの `accDescr {style:#x} end #12; %%{init: {}}%%` は、
 `accDescr: style:#x` と `end #12 %%{init: {}}%%` に印字します。
 

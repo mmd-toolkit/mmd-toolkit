@@ -20931,6 +20931,7 @@ eventmodeling/semicolons/description-block-end-line-splits-next-statement]
 行の規則が 1 行では無視し、分けた行のどれかでは読むことになる `;` は、
 改行とともに除きます。
 mermaid.js は行を読む前にその `;` を取り除くので、読むものは何も失われません。
+下で述べる `#` のコメントの `;` は残ります。
 user journey 図の `accDescr { style:#x } A;B: 5` はタスク `AB` で、
 `accDescr: style:#x` と `AB: 5` に印字します。
 mermaid.js が新しい行を 1 行のときと同じに読む所でだけ除きます。
@@ -20950,6 +20951,7 @@ mermaid.js はそれを `'` で書き換えます。
 [fixture:
 journey/statements-one-per-line/ignored-semicolon-in-task-name-left-out]
 [fixture:
+timeline/statements-one-per-line/hash-in-section-semicolon-left-out] [fixture:
 c4/statements-one-per-line/description-null-adjacency-with-a-semicolon]
 [fixture: c4/line-rule-and-semicolons/semicolon-split] [fixture:
 timeline/statements-one-per-line/two-description-blocks-ignored-semicolon-left-out]
@@ -20977,6 +20979,36 @@ journey/statements-one-per-line/ignored-semicolon-left-out-after-a-directive-tha
 gantt/statements-one-per-line/ignored-semicolon-left-out-after-a-directive-over-lines]
 [fixture:
 gantt/statements-one-per-line/ignored-semicolon-left-out-after-blocks-that-hold-one]
+
+`#` のコメントの中か直後にある `;` は除きません。
+新しい行では、それは mermaid.js が読まないコメントの一部だからです。
+user journey 図の `accDescr {style:#x} section s # c;` は、
+`accDescr: style:#x` と `section s # c;` に印字します。
+`section s #c;` のように、
+新しい行ではコメントの代わりに文字参照として読まれるときは、
+その `;` はほかの `;` と同じく除きます。
+
+[fixture:
+journey/statements-one-per-line/hash-comment-semicolon-after-block-kept]
+[fixture:
+journey/statements-one-per-line/hash-comment-semicolon-after-block-over-lines-kept]
+[fixture:
+journey/statements-one-per-line/hash-comment-holding-semicolon-after-block-kept]
+[fixture:
+journey/statements-one-per-line/hash-comment-semicolon-before-directive-kept]
+[fixture:
+journey/statements-one-per-line/hash-comment-semicolon-before-comment-line-kept]
+[fixture:
+journey/statements-one-per-line/hash-comment-semicolon-before-empty-line-kept]
+[fixture:
+state/statements-one-per-line/hash-comment-semicolon-after-block-kept] [fixture:
+requirement/statements-one-per-line/hash-comment-semicolon-after-block-kept]
+[fixture:
+railroad/statements-one-per-line/hash-comment-semicolon-after-block-kept]
+[fixture:
+timeline/statements-one-per-line/hash-comment-semicolon-after-two-blocks-kept]
+[fixture:
+journey/statements-one-per-line/hash-comment-semicolon-completing-an-entity-left-out]
 
 `;` を除かなくてよいときは、そのような行のすべての文を、ブロックより前の文も、
 自分の行に印字します。
