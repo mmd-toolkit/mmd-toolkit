@@ -23,7 +23,7 @@ import {
   isInsideStyleRuleStretch,
   lineStartOf,
   spansKeptBreaks,
-  separatorsDecideLineRule,
+  findKeptSeparatorStart,
 } from "./kept-lines.ts"
 import { takesSpaceAtLineEnd } from "./gap.ts"
 import type { Source } from "./source.ts"
@@ -120,7 +120,6 @@ export function layoutQuadrantStatement(
       : [],
   )
   const words = wordStarts(statement)
-  const keepsSeparators = separatorsDecideLineRule(source, statement.range[0])
   const rules = statementRules(source, statement)
   const styledAtoms = atoms.flatMap((atom) => {
     if (styleStarts.has(atom.start)) return splitStyleAtom(source, atom, rules)
@@ -131,7 +130,6 @@ export function layoutQuadrantStatement(
         statement,
         atom,
         isTextBeforeLoneArrow(statement, atom.start),
-        keepsSeparators,
       ),
     ]
   })
@@ -183,15 +181,8 @@ function formatWordsAtom(
   statement: QuadrantStatement,
   atom: Atom,
   keepsEnd: boolean,
-  keepsSeparators: boolean,
 ): Atom {
-  const ranges = findPrintedWordRanges(
-    source,
-    atom.start,
-    atom.end,
-    keepsEnd,
-    keepsSeparators,
-  )
+  const ranges = findPrintedWordRanges(source, atom.start, atom.end, keepsEnd)
   if (ranges === null) return atom
   const { leading, word, trailing } = ranges
   const parts = [...leading, word, ...trailing]
@@ -253,13 +244,16 @@ function findPrintedWordRanges(
   from: number,
   to: number,
   keepsEnd: boolean,
-  keepsSeparators: boolean,
 ): PrintedWordRanges | null {
   const leading: Range[] = []
   const trailing: Range[] = []
   let start = from
   for (;;) {
-    while (start < to && isLeftOut(source.text[start], keepsSeparators)) start++
+    while (
+      start < to &&
+      isLeftOut(source, start, findKeptSeparatorStart(source))
+    )
+      start++
     const trivia = findTriviaBetween(source, start, start + 1).at(0)
     if (trivia?.type !== "Directive" || trivia.range[0] !== start) break
     leading.push(trivia.range)
@@ -273,7 +267,13 @@ function findPrintedWordRanges(
   }
   const end = keepsEnd
     ? to
-    : findQuadrantWordEnd(source, start, to, trailing, keepsSeparators)
+    : findQuadrantWordEnd(
+        source,
+        start,
+        to,
+        trailing,
+        findKeptSeparatorStart(source),
+      )
   if (start >= end) return null
   return { leading, word: [start, end], trailing }
 }
@@ -535,13 +535,7 @@ export function findQuadrantPrintedEnd(
   ) {
     return end
   }
-  const ranges = findPrintedWordRanges(
-    source,
-    word.range[0],
-    end,
-    false,
-    separatorsDecideLineRule(source, statement.range[0]),
-  )
+  const ranges = findPrintedWordRanges(source, word.range[0], end, false)
   if (ranges === null) return end
   return (ranges.trailing.at(-1) ?? ranges.word)[1]
 }

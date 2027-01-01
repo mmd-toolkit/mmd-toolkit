@@ -82,8 +82,7 @@ import {
   findSeparatorBeforeLastComment,
   findValueLineEnd,
   gapKeepsLineBreak,
-  findLineSeparators,
-  separatorsDecideLineRule,
+  findKeptSeparatorStart,
 } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import {
@@ -479,20 +478,21 @@ export function layoutCommonLine(
     // at that character, so a `;` that the line rule ignores can come before
     // the first character that is read. It is a gap item, as it is when one
     // whitespace character stands before it.
-    let textStart = valueStart
     while (
-      textStart < valueEnd &&
-      (source.text[textStart].trim() === "" ||
-        source.ignoredSemicolons.has(textStart))
+      valueStart < valueEnd &&
+      (source.text[valueStart].trim() === "" ||
+        source.ignoredSemicolons.has(valueStart))
     )
-      textStart++
-    const leading = findLineSeparators(source, valueStart, textStart)
-    // The U+2028 and U+2029 that the line rule needs stay, from the first one.
-    const [separator] = leading
-    valueStart =
-      separator !== undefined && separatorsDecideLineRule(source, separator)
-        ? separator
-        : textStart
+      valueStart++
+    // The U+2028 and U+2029 before a value that the line rule needs stay, from
+    // the first one on, also where the value of the tree starts after them.
+    const keptFrom = findKeptSeparatorStart(source)
+    for (let at = delimiter.range[1]; at < valueStart; at++) {
+      if (at >= keptFrom && isLineSeparator(source.text[at])) {
+        valueStart = at
+        break
+      }
+    }
     // A `%%` right after the value of an `accTitle` is a comment to the
     // pinned grammar and the end of the title to the later versions, and a part
     // of the title to the oldest version that counts, which shows the title as

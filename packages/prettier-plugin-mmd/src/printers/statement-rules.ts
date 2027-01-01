@@ -48,8 +48,7 @@ import {
   holdsDirectionLineText,
   joiningChangesIgnoredSemicolon,
   holdsIgnoredSemicolon,
-  findLineSeparators,
-  separatorsDecideLineRule,
+  findKeptSeparatorStart,
 } from "./kept-lines.ts"
 import { printAsWritten } from "./lines.ts"
 import type { Source, Trivia } from "./source.ts"
@@ -765,6 +764,13 @@ interface StyleListStatement {
   readonly styles: readonly (Node | null)[]
 }
 
+/** Whether a `,` or a `;` follows `offset`, after whitespace only. */
+function standsBeforeMark(source: Source, offset: number): boolean {
+  let next = offset
+  while (next < source.text.length && isWhitespace(source.text[next])) next++
+  return source.text[next] === "," || source.text[next] === ";"
+}
+
 /**
  * The edits that `normalizeStyleList` makes in a statement, none where its
  * styles stay as written. `ownLines` is as for `styleUnitsCanCompact`.
@@ -772,10 +778,7 @@ interface StyleListStatement {
 export function styleListEdits(
   source: Source,
   statement: StyleListStatement,
-  use: StyleListUse,
-  ownLines?: ReadonlySet<number>,
-): readonly TextEdit[] {
-  const {
+  {
     keepsSpaceBeforeFill = false,
     isLinkStyle = false,
     joinsStyles = false,
@@ -795,19 +798,18 @@ export function styleListEdits(
     dropsGapBeforeFirstColon = false,
     formatsBesideDirectiveOrSemicolon = false,
     readsSeparators = false,
-    trimsSeparators: mayTrimSeparators = false,
-  } = use
+    trimsSeparators = false,
+  }: StyleListUse,
+  ownLines?: ReadonlySet<number>,
+): readonly TextEdit[] {
   const styles = statement.styles.filter((style) => style !== null)
   const first = styles.at(0)
   const last = styles.at(-1)
-  // The U+2028 and U+2029 stay where the line rule needs them, and the styles
-  // are formatted around them.
-  const trimsSeparators =
-    mayTrimSeparators &&
-    !(
-      findLineSeparators(source, ...statement.range).size > 0 &&
-      separatorsDecideLineRule(source, statement.range[0])
-    )
+  // A U+2028 or U+2029 before a `,` or a `;` that stays is not trimmed, and
+  // the styles are formatted around it (see `findKeptSeparatorStart`). The
+  // keyword of the statement stands before all of them.
+  const keepsBeforeMarks =
+    trimsSeparators && findKeptSeparatorStart(source) < statement.range[1]
   if (
     styles.length !== statement.styles.length ||
     first === undefined ||
@@ -820,7 +822,7 @@ export function styleListEdits(
       formatsBesideDirectiveOrSemicolon,
       readsSeparators
         ? holdsSeparatorsBesideColonOnly
-        : mayTrimSeparators
+        : trimsSeparators
           ? holdsSeparatorsAtEndsOnly
           : undefined,
       ownLines,
@@ -863,6 +865,12 @@ export function styleListEdits(
           isBlank,
         })
     if (core[0] === core[1]) return []
+    if (keepsBeforeMarks && standsBeforeMark(source, core[1])) {
+      const untrimmed = trimStyle(source, [start, comma], {
+        keepsEscapedSpace: escapesComma,
+      })
+      core = [core[0], untrimmed[1]]
+    }
     if (
       joinsStyles &&
       !keepsValue &&

@@ -3945,12 +3945,12 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+2028 after a U+2028 in an ER attribute name that ends a `~` word",
     'erDiagram\n"style:#x" A { List~int~ a\u2028c "x;"\u2028string b "~" }\n',
-    'erDiagram\n  "style:#x" A { List~int~ a\u2028c "x;" string b "~"\n  }\n',
+    'erDiagram\n  "style:#x" A { List~int~ a\u2028c "x;"\u2028string b "~"\n  }\n',
   ],
   [
     "U+2028 after a U+2028 in an ER attribute comment that ends a `~` word",
     'erDiagram\n"style:#x" A { List~int~ a "x\u2028;"\u2028string b "~" }\n',
-    'erDiagram\n  "style:#x" A { List~int~ a "x\u2028;" string b "~"\n  }\n',
+    'erDiagram\n  "style:#x" A { List~int~ a "x\u2028;"\u2028string b "~"\n  }\n',
   ],
   [
     "U+2028 between a directive and the closing brace before a direction title in a requirement diagram",
@@ -8752,7 +8752,7 @@ const requirementLineSeparatorExamples: readonly (readonly [
   [
     "U+2028 between two relationships after a string where a U+2028 parts `style` from `:#`, in a requirement diagram",
     'requirementDiagram\na - satisfies -> "style\u2028:#x;a;"\u2028c - satisfies -> "d"\n',
-    'requirementDiagram\n  a - satisfies -> "style\u2028:#x;a;" c - satisfies -> "d"\n',
+    'requirementDiagram\n  a - satisfies -> "style\u2028:#x;a;"\u2028c - satisfies -> "d"\n',
   ],
   [
     "U+2028 between two relationships where a comment holds a U+2028 between `style` and `:#`, in a requirement diagram",
@@ -11009,7 +11009,7 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "U+2029 before the comma of a block classDef statement",
     "block-beta\nA\nclassDef c fill:#f00\u2029 ,color:white\n",
-    "block-beta\n  A\n  classDef c fill: #f00, color: white\n",
+    "block-beta\n  A\n  classDef c fill: #f00\u2029, color: white\n",
   ],
   [
     "U+2029 after the comma and before a colon in a classDef line of a block diagram",
@@ -11614,12 +11614,12 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "U+2028 before a comma in a class definition that a line break joins, the color before it is printed in lower case",
     "block-beta\na\nclassDef c \nfill:#F00\u2028,stroke:#ABC;\n",
-    "block-beta\n  a\n  classDef c fill: #f00, stroke: #ABC;\n",
+    "block-beta\n  a\n  classDef c fill: #f00\u2028, stroke: #ABC;\n",
   ],
   [
     "U+2029 before a comma in a class definition that a line break joins, the color before it is printed in lower case",
     "block-beta\na\nclassDef c \nfill:#F00\u2029,stroke:#ABC;\n",
-    "block-beta\n  a\n  classDef c fill: #f00, stroke: #ABC;\n",
+    "block-beta\n  a\n  classDef c fill: #f00\u2029, stroke: #ABC;\n",
   ],
   [
     "a color that a semicolon that the line rule keeps touches in a class definition of one line stays as written",
@@ -20540,7 +20540,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a second semicolon touching the semicolon that the line rule ignores, U+2028 and a directive after them, in a title of an architecture diagram",
     "title style:#red;;\u2028%%{x}%%",
-    "title style:#red;; %%{x}%%",
+    "title style:#red;;\u2028%%{x}%%",
   ],
   [
     "two semicolons after the semicolon that the line rule ignores, a directive after them, in a title of an architecture diagram",
@@ -30631,7 +30631,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a second semicolon touching the semicolon that the line rule ignores, U+2028 and a directive after them, in a title of a radar chart",
     "title style:#red;;\u2028%%{x}%%",
-    "title style:#red;; %%{x}%%",
+    "title style:#red;;\u2028%%{x}%%",
   ],
   [
     "two semicolons after the semicolon that the line rule ignores, a directive after them, in a title of a radar chart",
@@ -39455,7 +39455,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a second semicolon touching the semicolon that the line rule ignores, U+2028 and a directive after them, in a title of a Wardley map",
     "title style:#red;;\u2028%%{x}%%",
-    "title style:#red;; %%{x}%%",
+    "title style:#red;;\u2028%%{x}%%",
   ],
   [
     "two semicolons after the semicolon that the line rule ignores, a directive after them, in a title of a Wardley map",
@@ -58397,8 +58397,8 @@ describe("a direction line that starts with %% after another statement on its li
     ],
     [
       "ER: keeps a direction line that starts with %% where an ignored `;` keeps the U+2028 of the line before",
-      "erDiagram\ndirection LR\u2028[direction TB] style\u2028a:#x;\naccDescr {\na} %% direction TB\nA ||--o{ B : x\n",
-      "erDiagram\n  direction LR [direction TB] style\u2028a:#x;\n  accDescr: a\n  %% direction TB\n  A ||--o{ B : x\n",
+      "erDiagram\ndirection LR\u2028[direction TB] style a:#x;\naccDescr {\na} %% direction TB\nA ||--o{ B : x\n",
+      "erDiagram\n  direction LR\u2028[direction TB] style a:#x;\n  accDescr {\n    a} %% direction TB\n  A ||--o{ B : x\n",
     ],
     [
       "ER: keeps a direction line that starts with %% where the value of the line before stands on another line",
@@ -61020,9 +61020,9 @@ describe("a U+2028 outside a string on the line that a join would make", () => {
       "stateDiagram-v2\n  mystyle \u2028\n    --> B : :#x;\n",
     ],
     [
-      "class: U+2028 before the dot of a name stays on the joined line of call arguments",
+      "class: U+2028 before the dot of a name leaves the line break of call arguments",
       'classDiagram\nclick mystyle\u2028.X call cb(\n":#x;")\n',
-      'classDiagram\n  click mystyle\u2028.X call cb(":#x;")\n',
+      'classDiagram\n  click mystyle.X call cb(\n":#x;")\n',
     ],
     [
       "class: U+2028 before a backquoted name leaves the line break of call arguments",
@@ -61030,9 +61030,9 @@ describe("a U+2028 outside a string on the line that a join would make", () => {
       'classDiagram\n  click mystyle X call cb(\n":#x;")\n',
     ],
     [
-      "class: U+2028 between a dot and a name that keeps its backquotes stays on the joined line of call arguments",
+      "class: U+2028 between a dot and a name that keeps its backquotes leaves the line break of call arguments",
       'classDiagram\nclick mystyle.\u2028`a b` call cb(\n":#x;")\n',
-      'classDiagram\n  click mystyle.\u2028`a b` call cb(":#x;")\n',
+      'classDiagram\n  click mystyle.`a b` call cb(\n":#x;")\n',
     ],
     [
       "quadrant: U+2028 before a text that the line rule needs stays",
@@ -61045,14 +61045,14 @@ describe("a U+2028 outside a string on the line that a join would make", () => {
       'quadrantChart\n  x-axis style\u2028 --> a\u2028; ":#x;": [0.2, 0.3]\n',
     ],
     [
-      "quadrant: a U+2029 inside a word parts the line, so the U+2028 before the arrow goes",
+      "quadrant: U+2028 before the arrow stays after a U+2029 inside a word",
       'quadrantChart\nx-axis style\u2029a\u2028--> ":#x;"\n',
-      'quadrantChart\n  x-axis style\u2029a --> ":#x;"\n',
+      'quadrantChart\n  x-axis style\u2029a\u2028 --> ":#x;"\n',
     ],
     [
-      "radar: a U+2029 inside a value parts the line, so the U+2028 before it goes",
+      "radar: U+2028 before a value stays with a U+2029 inside it",
       "radar-beta\naxis style %%{}%% accDescr:\u2028a\u2029:#x;\n",
-      "radar-beta\n  axis style %%{}%% accDescr: a\u2029:#x;\n",
+      "radar-beta\n  axis style %%{}%% accDescr: \u2028a\u2029:#x;\n",
     ],
     [
       "block: U+2028 before the comma of a classDef value with two colons stays",
@@ -61060,9 +61060,9 @@ describe("a U+2028 outside a string on the line that a join would make", () => {
       "block-beta\n  classDef A x: v\u2028, b: :#y;\n",
     ],
     [
-      "block: the space after a colon of a classDef lets the U+2028 before the comma go",
+      "block: U+2028 before the comma of a classDef stays although the added space keeps the `;`",
       "block-beta\nclassDef\nA x:v\u2028,b:#y;z\n",
-      "block-beta\n  classDef A x: v, b: #y;z\n",
+      "block-beta\n  classDef A x: v\u2028, b: #y;z\n",
     ],
     [
       "sequence: U+2028 before a directive between two statements stays",
@@ -61080,9 +61080,9 @@ describe("a U+2028 outside a string on the line that a join would make", () => {
       'quadrantChart\n  x-axis style\u2028 --> R; quadrant-1 "a"\u2028; ":#x;": [0.2, 0.3]\n',
     ],
     [
-      "sequence: U+2028 before a directive goes where the added space keeps the `;`",
+      "sequence: U+2028 before a directive stays although the added space keeps the `;`",
       "sequenceDiagram\nparticipant style; \u2028%%{init: {}}%% A->>B:#x;\n",
-      "sequenceDiagram\n  participant style; %%{init: {}}%% A ->> B: #x;\n",
+      "sequenceDiagram\n  participant style; \u2028%%{init: {}}%% A ->> B: #x;\n",
     ],
     [
       "sequence: U+2028 stays before a text that ends with a `;` of its own",
@@ -61115,14 +61115,109 @@ describe("a U+2028 outside a string on the line that a join would make", () => {
       'block-beta\n  block: mystyle A \u2028%%{init: {}}%% end B[":#x;"]\n',
     ],
     [
-      "radar: U+2028 before `accDescr:` on the next printed line goes",
+      "radar: U+2028 before a value on the next printed line stays",
       "radar-beta\naxis style accDescr:\u2028:#x;\n",
-      "radar-beta\n  axis style\n  accDescr: :#x;\n",
+      "radar-beta\n  axis style\n  accDescr: \u2028:#x;\n",
     ],
     [
-      "cynefin: U+2028 before `accDescr:` on the next printed line goes",
+      "cynefin: U+2028 before a value on the next printed line stays",
       'cynefin-beta\ncomplex\n"style" accDescr:\u2028:#x;\n',
-      'cynefin-beta\n  complex\n    "style"\n  accDescr: :#x;\n',
+      'cynefin-beta\n  complex\n    "style"\n  accDescr: \u2028:#x;\n',
+    ],
+    [
+      "journey: U+2028 before the value of `accTitle:` stays after a description that holds `style`",
+      "journey\naccDescr {style} accTitle:\u2028:#x;\n",
+      "journey\n  accDescr: style\n  accTitle:\u2028:#x;\n",
+    ],
+    [
+      "er: U+2028 before the value of `accTitle:` stays after a description that holds `style`",
+      "erDiagram\naccDescr {style} accTitle:\u2028:#x;\n",
+      "erDiagram\n  accDescr: style\n  accTitle:\u2028:#x;\n",
+    ],
+    [
+      "requirement: U+2028 before the value of `accTitle:` stays after a description that holds `style`",
+      "requirementDiagram\naccDescr {style} accTitle:\u2028:#x;\n",
+      "requirementDiagram\n  accDescr: style\n  accTitle:\u2028:#x;\n",
+    ],
+    [
+      "gantt: U+2028 before the value of `accTitle:` stays after a description that holds `style`",
+      "gantt\naccDescr {style} accTitle:\u2028:#x;\n",
+      "gantt\n  accDescr: style\n  accTitle:\u2028:#x;\n",
+    ],
+    [
+      "timeline: U+2028 before the value of `accTitle:` stays after a description that holds `style`",
+      "timeline\naccDescr {style} accTitle:\u2028:#x;\n",
+      "timeline\n  accDescr: style\n  accTitle:\u2028:#x;\n",
+    ],
+    [
+      "journey: U+2028 before the value of `accDescr:` stays after a description that holds `style`",
+      "journey\naccDescr {style} accDescr:\u2028:#x;\n",
+      "journey\n  accDescr: style\n  accDescr:\u2028:#x;\n",
+    ],
+    [
+      "journey: U+2028 before the value of a title stays after a description that holds `style`",
+      "journey\naccDescr {style} title\u2028:#x;\n",
+      "journey\n  accDescr: style\n  title\u2028:#x;\n",
+    ],
+    [
+      "journey: U+2028 before the value of a title before an entity stays after a description that holds `style`",
+      "journey\naccDescr {style} title \u2028#35;x\n",
+      "journey\n  accDescr: style\n  title \u2028#35;x\n",
+    ],
+    [
+      "gantt: U+2028 before the value of a title stays after a description that holds `style`",
+      "gantt\naccDescr {style} title\u2028:#x;\n",
+      "gantt\n  accDescr: style\n  title\u2028:#x;\n",
+    ],
+    [
+      "timeline: U+2028 before the value of a title stays after a description that holds `style`",
+      "timeline\naccDescr {style} title\u2028:#x;\n",
+      "timeline\n  accDescr: style\n  title\u2028:#x;\n",
+    ],
+    [
+      "xychart: U+2028 before the value of `accTitle:` stays after a description that holds `style`",
+      "xychart-beta\naccDescr {style} accTitle:\u2028:#x;\n",
+      "xychart-beta\n  accDescr: style\n  accTitle:\u2028:#x;\n",
+    ],
+    [
+      "sequence: U+2028 before a directive goes where `style` stands only after it",
+      "sequenceDiagram\nA->>B: #35;x\u2028%%{init: {}}%%; participant style\n",
+      "sequenceDiagram\n  A ->> B: #35;x %%{init: {}}%%; participant style\n",
+    ],
+    [
+      "sequence: U+2028 before a `;` goes where `style` stands only after it",
+      "sequenceDiagram\nA->>B: #35;x\u2028; participant style\n",
+      "sequenceDiagram\n  A ->> B: #35;x ; participant style\n",
+    ],
+    [
+      "radar: U+2028 before a value goes where `style` stands only after it",
+      "radar-beta\naccTitle:\u2028#35;x;\naxis style\n",
+      "radar-beta\n  accTitle: #35;x;\n  axis style\n",
+    ],
+    [
+      "block: U+2028 before a comma stays where the `#` stands only before it",
+      'block-beta\nA["#35;x"]\nclassDef c fill:#f00\u2028,stroke:#0f0;x\nclassDef d fill:#f00\n',
+      'block-beta\n  A["#35;x"]\n  classDef c fill:#f00\u2028,stroke:#0f0;x\n  classDef d fill: #f00\n',
+    ],
+    [
+      "sequence: U+2028 between two statements goes where the formatter breaks the line",
+      "sequenceDiagram\nparticipant style;\u2028participant B\nA->>B::#x;\n",
+      "sequenceDiagram\n  participant style\n  participant B\n  A ->> B: :#x;\n",
+    ],
+    [
+      "sequence: the U+2028 between statements of one line go where the formatter breaks the lines",
+      "sequenceDiagram\nparticipant C;\u2028participant B;\u2028A->>B:style:#x;\n",
+      "sequenceDiagram\n  participant C\n  participant B\n  A ->> B: style:#x;\n",
+    ],
+    [
+      "quadrant: U+2028 before an arrow goes where `style` stands only after it",
+      'quadrantChart\nx-axis "#35;x"\u2028--> b\nclassDef style color: #f00\n',
+      'quadrantChart\n  x-axis "#35;x" --> b\n  classDef style color: #f00\n',
+    ],
+    [
+      "sequence: U+2028 between two statements goes where `style` stands only after it",
+      "sequenceDiagram\nA->>B: #35;x;\u2028participant style\n",
+      "sequenceDiagram\n  A ->> B: #35;x; participant style\n",
     ],
     [
       "sequence: U+2028 before a `;` that ends a statement stays",
@@ -61140,9 +61235,9 @@ describe("a U+2028 outside a string on the line that a join would make", () => {
       'classDiagram\n  click mystyle.X call cb("a\n:#x;")\n',
     ],
     [
-      "sequence: a U+00A0 parts a `:` from a `#` as written, so the U+2028 goes",
+      "sequence: U+2028 between two statements stays with a U+00A0 after its `:`",
       "sequenceDiagram\nparticipant style;\u2028A->>B::a\u00a0#35;\n",
-      "sequenceDiagram\n  participant style; A ->> B: :a\u00a0#35;\n",
+      "sequenceDiagram\n  participant style;\u2028A ->> B: :a\u00a0#35;\n",
     ],
     [
       "sequence: a part whose `;` the rule ignores keeps its colon as written, so the U+2028 stays",

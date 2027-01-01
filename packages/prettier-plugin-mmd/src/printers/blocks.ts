@@ -35,8 +35,7 @@ import {
   isPlainPartOfLine,
   keepsLineSemicolons,
   holdsOwnSemicolonIn,
-  findLineSeparators,
-  separatorsDecideLineRule,
+  holdsKeptSeparator,
   keepsTrailingLineSeparators,
   lineEndOf,
   lineStartOf,
@@ -803,16 +802,11 @@ export function printBlock<Statement extends Positioned>(
   function keptInlineGapEnd(start: number, end: number): number {
     const own = rules.keptInlineGapEnd?.(start, end)
     if (own !== undefined && own > start) return own
-    // A layout without its own rule for the gaps of a line keeps the U+2028
-    // and U+2029 that the line rule needs.
-    if (rules.keptInlineGapEnd === undefined) {
-      const [separator] = findLineSeparators(source, start, end)
-      if (
-        separator !== undefined &&
-        separatorsDecideLineRule(source, separator)
-      )
-        return end
-    }
+    if (
+      rules.keptInlineGapEnd === undefined &&
+      holdsKeptSeparator(source, start, end)
+    )
+      return end
     return rules.joiningRegionsPrintedAsWritten === true
       ? findJoiningRegionEndInLine(source, start, end)
       : (own ?? start)
@@ -2364,10 +2358,8 @@ export function printBlock<Statement extends Positioned>(
    * written for the U+2028 or U+2029 that it holds.
    */
   function keepsWrittenTail(from: number, to: number): boolean {
-    // The tail of a directive is printed again, with a space for a U+2028.
     return (
-      (findLineSeparators(source, from, to).size > 0 &&
-        separatorsDecideLineRule(source, from)) ||
+      holdsKeptSeparator(source, from, to, true) ||
       (rules.dropsTrailingLineSeparators !== true &&
         keepsTrailingLineSeparators(source, from, to))
     )

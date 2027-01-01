@@ -1484,10 +1484,10 @@ the text reads better without it
 and every version that counts that reads the written form draws the same figure.
 `quadrant-1 A` followed by U+2028 is printed `quadrant-1 A`, and `x-axis`,
 U+2028, and `L --> R` is printed `x-axis L --> R`. One that the
-[line rule](../../spec/docs/common.md#style-and-classdef-lines) needs stays: in
+[line rule](../../spec/docs/common.md#style-and-classdef-lines) needs stays, as
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) says: in
 `x-axis style`, U+2028, and `--> ":#x;"`, leaving it out would make mermaid.js
-read the second text without its `;`. The U+2028 and U+2029 of a line that no
-other rule keeps stay or go together.
+read the second text without its `;`.
 
 [test: quadrant: U+2028 that the line rule needs stays before an arrow] [test:
 quadrant: U+2028 after a string that the line rule needs stays] [test: quadrant:

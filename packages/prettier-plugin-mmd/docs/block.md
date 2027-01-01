@@ -939,8 +939,8 @@ spaces and tabs between values that follow one another, as above.
 [fixture: styles/style-hex-escape-run-spaced]
 
 A U+2028 or U+2029 beside the `,` of the styles of a `classDef` goes away with
-the spaces and tabs there, unless the line rule needs it
-([Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)):
+the spaces and tabs there, though one before the `,` stays where the line rule
+needs it ([Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)):
 `classDef c fill:red,`, U+2029, `stroke:blue` is printed
 `classDef c fill: red, stroke: blue`. Every version of mermaid.js that counts
 takes the whitespace at the ends of each style of a `classDef` away, so both

@@ -20530,7 +20530,6 @@ mermaid.js は、`style`、続いて空白をはさまずに `#` が後に続く
 [test: usecase: U+2028 that stays before the closer of a stereotype keeps the lines]
 [test: er: U+2028 that the line rule keeps between two statements keeps the lines]
 [test: er: U+2028 that ends a `~` word before a joined block keeps the lines]
-[test: block: U+2028 before the comma of a classDef stays on a joined line]
 [test: sequence: a `;` after `->>+` and a U+2028 leaves the line break joined]
 [test: xychart: a line break inside a string before U+2028 leaves the next one joined]
 [test: block: a line break inside a string before U+2028 leaves the next one joined]
@@ -20543,64 +20542,75 @@ mermaid.js は、`style`、続いて空白をはさまずに `#` が後に続く
 [test: block: U+2028 before a line break between a node and a link keeps the lines]
 [test: state: U+2028 before a line break before a transition arrow keeps the lines]
 [test: gantt: U+2028 before a line break after href keeps the lines]
+[test: class: U+2028 before the dot of a name leaves the line break of call arguments]
 [test: class: U+2028 before a backquoted name leaves the line break of call arguments]
+[test: class: U+2028 between a dot and a name that keeps its backquotes leaves the line break of call arguments]
 
-整形は印字する 1 行ごとに 1 度、
-別の規則が残すものを除く U+2028 と U+2029 を全部落とすと、
-行の規則が別の `;` を無視しうるかを調べます。
-無視しうる場合は、その全部を残します。
-行をつながない所でも同じで、ディレクティブの前、`;` の前、2 つの文の間、
-`accDescr:` の後、`classDef` のコンマの横、
-quadrant chart のテキストと名前の端が当たります。
-行のほかの部分は、いつもどおり整形します。
-印字する 1 行は、整形が改行を残すか書く所で終わります。
-呼び出しの引用符付きの引数の中の改行は残ります。
-radar と cynefin は文を 1 つずつ別の行に置きますが、
-同じ行のディレクティブに続く文は別です。
+図をディレクティブを除いて読んで、どこかに `#` があり、
+U+2028 か U+2029 より前に `style` か `classDef` がある場合は、
+行の規則のためにその文字を残すことがあります。
+残すのは、ディレクティブの前、`;` の前、1 行の 2 つの文の間、`accTitle`、
+`accDescr`、title の値の前、`classDef` のスタイルを終える `,` か `;` の前、
+quadrant chart のテキストと名前の端です。
+flowchart のディレクティブの前と同じく、行ではなく図の全体に尋ねます。
+1 行に何が印字されるかは、ほかの文で変わるためです。
+整形は行末の `;` を落とすので、規則の `;` は条件にしません。
+flowchart と違い、数えるのは文字より前の語だけです。
+規則は `style` か `classDef` から始まるので、その前は読まないためです。
+行のほかの部分はいつもどおり整形します。
+整形が 2 つの文を別の行に置く所では、改行が文字に代わります。
 
-[test: class: U+2028 before the dot of a name stays on the joined line of call arguments]
-[test: class: U+2028 between a dot and a name that keeps its backquotes stays on the joined line of call arguments]
-[test: class: a line break inside call arguments parts the line, so the U+2028 goes]
-[test: quadrant: the U+2028 of two statements of a line stay]
-[test: quadrant: the U+2028 of a word end and of a gap stay]
-[test: sequence: U+2028 stays before a text that ends with a `;` of its own]
-[test: sequence: the U+2028 of two gaps stay]
-[test: sequence: U+2028 before a `;` that ends a statement stays]
-[test: xychart: U+2028 before a `;` that ends a statement stays]
-[test: radar: U+2028 after `accDescr:` stays on a style line]
-[test: radar: U+2028 before `accDescr:` on the next printed line goes]
-[test: cynefin: U+2028 before `accDescr:` on the next printed line goes]
-[test: er: U+2028 before a directive that ends an attribute block]
-[test: block: U+2028 before a directive that ends a block]
-[test: sequence: U+2028 before a directive that ends a loop]
+[test: quadrant: U+2028 that the line rule needs stays before an arrow]
+[test: quadrant: U+2028 after a string that the line rule needs stays]
+[test: quadrant: U+2029 before spaces that the line rule needs stays]
+[test: quadrant: U+2028 before a directive that the line rule needs stays]
 [test: quadrant: U+2028 before a text that the line rule needs stays]
 [test: quadrant: the U+2028 at two ends of a statement that the line rule needs stay]
-[test: quadrant: a U+2029 inside a word parts the line, so the U+2028 before the arrow goes]
-[test: radar: a U+2029 inside a value parts the line, so the U+2028 before it goes]
+[test: quadrant: U+2028 before the arrow stays after a U+2029 inside a word]
+[test: radar: U+2028 before a value stays with a U+2029 inside it]
 [test: block: U+2028 before the comma of a classDef value with two colons stays]
+[test: block: U+2028 before the comma of a classDef stays although the added space keeps the `;`]
 [test: sequence: U+2028 before a directive between two statements stays]
-
-この問いでは、構文のコロンの後と、
-スタイルのキーのコロンの後の空白は整形が印字するとおりに読み、
-ほかの空白は書かれたとおりに読みます。
-セレクターの `:` の横の空白も同じです。
-規則が無視するものを変えるのは `:` と `#` の間の空白だけで、
-整形がそこに空白を足すか取るのは、これらのコロンの後だけだからです。
-行のうち規則がすでに `;` を無視している部分は、書かれたとおりに読みます。
-整形はそこの空白を保つためです。
-先頭の行に整形が残す `;` がある文のスタイルも、書かれたまま出すので、
-書かれたとおりに読みます。
-こうすると、書かれた行と印字した行で答えが同じになり、
-1 回目に残したものは 2 回目も残ります。
-
+[test: quadrant: the U+2028 of two statements of a line stay]
+[test: quadrant: the U+2028 of a word end and of a gap stay]
+[test: sequence: U+2028 before a directive stays although the added space keeps the `;`]
+[test: sequence: U+2028 stays before a text that ends with a `;` of its own]
+[test: sequence: the U+2028 of two gaps stay]
+[test: block: U+2028 before the comma of a classDef stays on a joined line]
+[test: radar: U+2028 after `accDescr:` stays on a style line]
+[test: er: U+2028 before a directive that ends an attribute block]
+[test: block: U+2028 before a directive that ends a block]
+[test: radar: U+2028 before a value on the next printed line stays]
+[test: cynefin: U+2028 before a value on the next printed line stays]
+[test: journey: U+2028 before the value of `accTitle:` stays after a description that holds `style`]
+[test: er: U+2028 before the value of `accTitle:` stays after a description that holds `style`]
+[test: requirement: U+2028 before the value of `accTitle:` stays after a description that holds `style`]
+[test: gantt: U+2028 before the value of `accTitle:` stays after a description that holds `style`]
+[test: timeline: U+2028 before the value of `accTitle:` stays after a description that holds `style`]
+[test: journey: U+2028 before the value of `accDescr:` stays after a description that holds `style`]
+[test: journey: U+2028 before the value of a title stays after a description that holds `style`]
+[test: journey: U+2028 before the value of a title before an entity stays after a description that holds `style`]
+[test: gantt: U+2028 before the value of a title stays after a description that holds `style`]
+[test: timeline: U+2028 before the value of a title stays after a description that holds `style`]
+[test: xychart: U+2028 before the value of `accTitle:` stays after a description that holds `style`]
+[test: sequence: U+2028 before a directive goes where `style` stands only after it]
+[test: sequence: U+2028 before a `;` goes where `style` stands only after it]
+[test: radar: U+2028 before a value goes where `style` stands only after it]
+[test: block: U+2028 before a comma stays where the `#` stands only before it]
+[test: sequence: U+2028 between two statements goes where the formatter breaks the line]
+[test: sequence: the U+2028 between statements of one line go where the formatter breaks the lines]
+[test: quadrant: U+2028 before an arrow goes where `style` stands only after it]
+[test: sequence: U+2028 between two statements goes where `style` stands only after it]
+[test: sequence: U+2028 before a `;` that ends a statement stays]
+[test: xychart: U+2028 before a `;` that ends a statement stays]
+[test: class: a line break inside call arguments parts the line, so the U+2028 goes]
+[test: sequence: U+2028 between two statements stays with a U+00A0 after its `:`]
+[test: sequence: a part whose `;` the rule ignores keeps its colon as written, so the U+2028 stays]
 [test: block: the `:` of a selector of a classDef is read as written, so the U+2028 stays]
-[test: sequence: U+2028 before a directive goes where the added space keeps the `;`]
-[test: block: the space after a colon of a classDef lets the U+2028 before the comma go]
-[test: sequence: a U+00A0 parts a `:` from a `#` as written, so the U+2028 goes]
 [test: block: a `style` line that holds a `;` keeps its styles as written, so the U+2028 stays]
 [test: class: a `classDef` line that holds a `;` keeps its styles as written, so the U+2028 stays]
 [test: class: a `style` line that holds a `;` keeps its styles as written, so the U+2028 stays]
-[test: sequence: a part whose `;` the rule ignores keeps its colon as written, so the U+2028 stays]
+[test: sequence: U+2028 before a directive that ends a loop]
 
 そこで整形は、規則が読む行について 2 つを保ちます。
 `:` と `#` の間に空白があるかないか（数は変えることがあります）と、

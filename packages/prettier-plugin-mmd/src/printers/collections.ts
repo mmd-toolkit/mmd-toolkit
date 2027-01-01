@@ -51,18 +51,16 @@ export function findNodes(
 }
 
 /**
- * A value of an object, such as a diagram or a source, that is read off it
- * once, however often it is asked for.
+ * A value of a diagram that is read off its tree once, however often it is
+ * asked for.
  */
-export function readOnce<T, Owner extends object = Node>(
-  read: (owner: Owner) => T,
-): (owner: Owner) => T {
-  const values = new WeakMap<Owner, T>()
-  return (owner) => {
-    let value = values.get(owner)
+export function readOnce<T>(read: (diagram: Node) => T): (diagram: Node) => T {
+  const values = new WeakMap<Node, T>()
+  return (diagram) => {
+    let value = values.get(diagram)
     if (value === undefined) {
-      value = read(owner)
-      values.set(owner, value)
+      value = read(diagram)
+      values.set(diagram, value)
     }
     return value
   }
