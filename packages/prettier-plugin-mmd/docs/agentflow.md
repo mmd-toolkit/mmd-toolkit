@@ -2679,11 +2679,13 @@ a comment on the line without them, that `;` keeps no statements together, and
 the line is printed as it is without it: `A-->B; connector style:end %%#x;` is
 printed as two statements on lines of their own, and in
 `connector style:x ;%%#x;` the `;` before the comment is dropped. A name that
-keeps its space keeps the line, as `connector style:x %%#x;` does.
+keeps its space keeps the line, as `connector style:x %%#x;` does, and so does a
+space between two `;`, as in `connector style:x; ;%%#x;`.
 
 [fixture: semicolons/line-rule-comment-after-end-name-split] [fixture:
 semicolons/line-rule-comment-after-spaced-semicolon-split] [fixture:
-semicolons/line-rule-comment-after-spaced-name-kept]
+semicolons/line-rule-comment-after-spaced-name-kept] [fixture:
+semicolons/line-rule-comment-after-two-spaced-semicolons-kept]
 
 On a line whose statements stay together, a U+2028 or U+2029 follows the
 [flowchart rule](./flowchart.md#semicolons). Within a statement, it stays if the

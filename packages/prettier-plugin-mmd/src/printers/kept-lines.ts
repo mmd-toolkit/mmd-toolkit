@@ -1238,7 +1238,8 @@ function ignoredSemicolonEndingComment(
 /**
  * The removals of the spaces and tabs that the printer takes from the line of an
  * agentflow before the comment at `commentStart`, in source order: those before
- * a `;`, and those after a name of one part that ends with `end` or `global`.
+ * a `;`, save between two `;`, and those after a name of one part that ends with
+ * `end` or `global`.
  * They can part a `:` of a statement from a `#` of the comment, so the line rule
  * is asked about the line without them; mermaid.js reads no comment, so the
  * answer changes only where the line breaks and what is spaced
@@ -1257,7 +1258,7 @@ function findBlanksTakenBeforeComment(
     let start = end - 1
     while (start > lineStart && isSpaceOrTab(source.text[start - 1])) start--
     if (
-      source.text[end] === ";" ||
+      (source.text[end] === ";" && source.text[start - 1] !== ";") ||
       (end === commentStart && endsNameWithSpaceTakingKeyword(source, end))
     )
       edits.push({ range: [start, end], replacement: "" })

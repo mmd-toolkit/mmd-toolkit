@@ -2890,10 +2890,12 @@ mermaid.js はそれを読みません。
 `A-->B; connector style:end %%#x;` は 2 つの文をそれぞれの行に印字し、
 `connector style:x ;%%#x;` ではコメントの前の `;` を落とします。
 `connector style:x %%#x;` のように空白を保つ名前は、行を残します。
+`connector style:x; ;%%#x;` のように 2 つの `;` の間にある空白も、行を残します。
 
 [fixture: semicolons/line-rule-comment-after-end-name-split]
 [fixture: semicolons/line-rule-comment-after-spaced-semicolon-split]
 [fixture: semicolons/line-rule-comment-after-spaced-name-kept]
+[fixture: semicolons/line-rule-comment-after-two-spaced-semicolons-kept]
 
 文が同じ行に残るとき、
 U+2028 と U+2029 には
