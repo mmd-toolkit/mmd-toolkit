@@ -21709,13 +21709,15 @@ line that holds
   U+2028] [test: style semicolons: agentflow before U+2028 and a directive]
   [test: style semicolons: block before U+2028 and a directive]
 
-- a U+2028 or a U+2029 before a `;`, in a sequence diagram or an XY chart, that
-  a comment or a directive and no statement follows, where the line rule would
-  ignore another `;` with a space in place of the character. Elsewhere the
-  character is printed as other whitespace between a statement and its `;`, so
-  here it stays where it is: after `title "style:#x"` of an XY chart, U+2028 and
-  `; %%{x}%%` stay as written. With a space, the rule would ignore that `;`,
-  which a second formatting would then leave out.
+- a U+2028 or a U+2029 before a `;` that follows the title of an XY chart, or an
+  `accDescr { }` block of a sequence diagram or an XY chart, and that a comment
+  or a directive and no statement follows, where the line rule would ignore
+  another `;` with a space in place of the character. The formatter leaves out
+  the `;` that the rule ignores after such a title or block, so with a space a
+  second formatting would change the line: after `title "style:#x"`, U+2028 and
+  `; %%{x}%%` stay as written. After another statement, as after
+  `x-axis "style:#x" [a]`, the `;` stays also when the rule ignores it, and the
+  character is printed as a space.
 
   [test: U+2028 before a semicolon that a directive follows, after an XY chart
   title] [test: U+2029 before a semicolon that a directive follows, after an XY
@@ -21725,7 +21727,8 @@ line that holds
   semicolon after a sequence description block] [test: U+2028 before a semicolon
   at the end of a line] [test: U+2028 before two semicolons at the end of a
   line] [test: U+2028 before a semicolon that a statement follows] [test: U+2028
-  before a semicolon that the line rule reads either way]
+  before a semicolon that the line rule reads either way] [test: U+2028 before a
+  semicolon after an XY chart x-axis]
 
 A `;` after a directive that is closed, with no other `;`, is dropped where the
 `;` that ends the same statement without the directive is dropped, since

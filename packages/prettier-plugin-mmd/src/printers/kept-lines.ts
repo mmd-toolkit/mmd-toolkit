@@ -1638,8 +1638,9 @@ function holdsSeparatorsOnlyAtItsEnd(
  *   rule reads the text up to the character as the line, so the `;` that ends
  *   it is another one when the character is printed as a space;
  * - in a sequence diagram and an XY chart, a U+2028 or U+2029 before a `;`
- *   that a comment or a directive and no statement follows on its line, where
- *   the rule ignores another `;` once the character is printed as other
+ *   that follows a description block or the title of an XY chart, with a
+ *   comment or a directive and no statement after it on its line, where the
+ *   rule ignores another `;` once the character is printed as other
  *   whitespace.
  *
  * Whether the rule applies to a line also depends on the statements on it, so
@@ -1672,8 +1673,8 @@ export function findLinesEndedBySemicolon(
 }
 
 /**
- * The diagram types that print a U+2028 or U+2029 between a statement and its
- * `;` as other whitespace, on one line with both.
+ * The diagram types that print a U+2028 or U+2029 between such a statement and
+ * its `;` (see `canEndPrintedLine`) as other whitespace, on one line with both.
  */
 const bodiesReplacingSeparatorsBeforeSemicolons = new Set<Node["type"]>([
   "SequenceDiagram",
@@ -1683,9 +1684,9 @@ const bodiesReplacingSeparatorsBeforeSemicolons = new Set<Node["type"]>([
 /**
  * The lines of the last item of the list of `findLinesEndedBySemicolon`: those
  * where the line rule ignores other `;` once the U+2028 and U+2029 that only
- * whitespace parts from a `;`, and that no token holds, are read past. A `;`
- * that ends its line, or that a statement follows, is dropped either way, with
- * the line broken there.
+ * whitespace parts from a `;` after a statement of `canEndPrintedLine`, and
+ * that no token holds, are read past. A `;` that a statement follows is
+ * dropped either way, with the line broken there.
  */
 function findLinesWithSeparatorBeforeSemicolon(
   source: Source,
@@ -1694,30 +1695,16 @@ function findLinesWithSeparatorBeforeSemicolon(
   if (!bodiesReplacingSeparatorsBeforeSemicolons.has(source.root.body.type))
     return lines
   const separators = new Set<number>()
-  for (const token of source.root.tokens) {
-    if (token.value !== ";") continue
-    const end = lineEndOf(source, token.range[0])
-    if (
-      findTriviaBetween(source, token.range[1], end).length === 0 ||
-      findTokensBetween(source, token.range[1], end).some(
-        (next) => next.value !== ";" && next.type !== "Directive",
-      )
-    )
-      continue
-    for (
-      let offset = token.range[0] - 1;
-      offset >= 0 && isWhitespace(source.text[offset]);
-      offset--
-    ) {
-      if (
-        isLineSeparator(source.text[offset]) &&
-        findTokensBetween(source, offset, offset + 1).length === 0
-      )
-        separators.add(offset)
-    }
-  }
-  for (const separator of separators) {
-    const first = lineStartOf(source, separator)
+  walk(source.root.body, (node) => {
+    if (!canEndPrintedLine(node)) return
+    for (const offset of findSeparatorsBeforeSemicolonsAfter(source, node))
+      separators.add(offset)
+  })
+  // The separators of one line have one answer, so each line is read once.
+  const firsts = new Set(
+    [...separators].map((separator) => lineStartOf(source, separator)),
+  )
+  for (const first of firsts) {
     const end = lineEndOf(source, first)
     const written = ignoredSemicolonsIn(readSegments(source, first, end))
     const replaced = ignoredSemicolonsIn(
@@ -1726,6 +1713,47 @@ function findLinesWithSeparatorBeforeSemicolon(
     if (written.join() !== replaced.join()) lines.add(first)
   }
   return lines
+}
+
+/**
+ * The U+2028 and U+2029 that only whitespace parts from a `;` after `node`, and
+ * that no token holds, where a comment or a directive follows that `;` on its
+ * line and no statement follows `node` there.
+ */
+function findSeparatorsBeforeSemicolonsAfter(
+  source: Source,
+  node: Node,
+): number[] {
+  const end = lineEndOf(source, node.range[1])
+  const lastTrivia = findTriviaBetween(source, node.range[1], end).at(-1)
+  if (lastTrivia === undefined) return []
+  const { tokens } = source.root
+  const found: number[] = []
+  for (
+    let index = findFirstIndex(
+      tokens,
+      ({ range }) => range[0] >= node.range[1],
+    );
+    index < tokens.length && tokens[index].range[0] < end;
+    index++
+  ) {
+    const token = tokens[index]
+    if (token.type === "Directive") continue
+    if (token.value !== ";") return []
+    if (token.range[0] > lastTrivia.range[0]) continue
+    for (
+      let offset = token.range[0] - 1;
+      offset >= node.range[1] && isWhitespace(source.text[offset]);
+      offset--
+    ) {
+      if (
+        isLineSeparator(source.text[offset]) &&
+        findTokensBetween(source, offset, offset + 1).length === 0
+      )
+        found.push(offset)
+    }
+  }
+  return found
 }
 
 /**
@@ -2784,12 +2812,7 @@ export function findTextLineSemicolons(source: Source): ReadonlySet<number> {
       // Closed directives, which mermaid.js removes before it applies the
       // rule, may follow the `;` on its line.
       let offset = findLast(source, end)
-      // A `;` ends the block, and the title of an xychart, which the printed
-      // line can end after.
-      if (
-        node.type.endsWith("AccDescrBlockStatement") ||
-        node.type === "XychartTitleStatement"
-      )
+      if (canEndPrintedLine(node))
         offset =
           findSeparatorBeforeDirectives(source, node, isLeftOut) ?? offset
       // The `;` ends this statement, not a later one of the line: it is in the
@@ -2805,6 +2828,18 @@ export function findTextLineSemicolons(source: Source): ReadonlySet<number> {
     textLineSemicolonsBySource.set(source, found)
   }
   return found
+}
+
+/**
+ * Whether the printed line can end after the `;` that follows the statement,
+ * whatever stands after that `;`: a description block and the title of an
+ * xychart.
+ */
+function canEndPrintedLine(node: Node): boolean {
+  return (
+    node.type.endsWith("AccDescrBlockStatement") ||
+    node.type === "XychartTitleStatement"
+  )
 }
 
 /** Whether anything but directives stands before `offset` on its line. */
