@@ -21743,6 +21743,27 @@ ishikawa 図と sankey 図、use case 図の `accTitle:` と `accDescr:` の行�
   [test: style semicolons: agentflow before U+2028 and a directive]
   [test: style semicolons: block before U+2028 and a directive]
 
+- sequence 図と XY チャートの、`;` の前の U+2028 か U+2029。
+  後ろにコメントかディレクティブがあって文はなく、
+  この文字を空白にすると行の規則が別の `;` を無視するようになる所です。
+  ほかの所では、文とその `;` の間のこの文字は別の空白として印字するので、
+  ここではそのまま残します。
+  XY チャートの `title "style:#x"` の後の U+2028 と `; %%{x}%%` は、
+  書かれたままです。
+  空白にすると規則がその `;` を無視し、
+  2 回目の整形がそれを落とすことになるからです。
+
+  [test: U+2028 before a semicolon that a directive follows, after an XY chart title]
+  [test: U+2029 before a semicolon that a directive follows, after an XY chart title]
+  [test: U+2028 before a semicolon that a directive and a semicolon follow]
+  [test: U+2028 before a semicolon that a comment follows]
+  [test: U+2028 before a semicolon after an XY chart description block]
+  [test: U+2028 before a semicolon after a sequence description block]
+  [test: U+2028 before a semicolon at the end of a line]
+  [test: U+2028 before two semicolons at the end of a line]
+  [test: U+2028 before a semicolon that a statement follows]
+  [test: U+2028 before a semicolon that the line rule reads either way]
+
 閉じたディレクティブの後の、ほかの `;` がない `;` は、
 ディレクティブがない同じ文を終える `;` を落とす所では落とします。
 そこでは落としても何も変わらないからです。

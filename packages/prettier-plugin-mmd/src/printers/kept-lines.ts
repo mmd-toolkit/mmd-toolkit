@@ -1636,7 +1636,11 @@ function holdsSeparatorsOnlyAtItsEnd(
  *   one that the rule ignores;
  * - a `;` that the line rule ignores and, after it, a U+2028 or U+2029: the
  *   rule reads the text up to the character as the line, so the `;` that ends
- *   it is another one when the character is printed as a space.
+ *   it is another one when the character is printed as a space;
+ * - in a sequence diagram and an XY chart, a U+2028 or U+2029 before a `;`
+ *   that a comment or a directive and no statement follows on its line, where
+ *   the rule ignores another `;` once the character is printed as other
+ *   whitespace.
  *
  * Whether the rule applies to a line also depends on the statements on it, so
  * the line keeps them together.
@@ -1662,6 +1666,65 @@ export function findLinesEndedBySemicolon(
   )
   for (const line of findLinesWithIgnoredSemicolonNextToSemicolon(source))
     lines.add(line)
+  for (const line of findLinesWithSeparatorBeforeSemicolon(source))
+    lines.add(line)
+  return lines
+}
+
+/**
+ * The diagram types that print a U+2028 or U+2029 between a statement and its
+ * `;` as other whitespace, on one line with both.
+ */
+const bodiesReplacingSeparatorsBeforeSemicolons = new Set<Node["type"]>([
+  "SequenceDiagram",
+  "XychartDiagram",
+])
+
+/**
+ * The lines of the last item of the list of `findLinesEndedBySemicolon`: those
+ * where the line rule ignores other `;` once the U+2028 and U+2029 that only
+ * whitespace parts from a `;`, and that no token holds, are read past. A `;`
+ * that ends its line, or that a statement follows, is dropped either way, with
+ * the line broken there.
+ */
+function findLinesWithSeparatorBeforeSemicolon(
+  source: Source,
+): ReadonlySet<number> {
+  const lines = new Set<number>()
+  if (!bodiesReplacingSeparatorsBeforeSemicolons.has(source.root.body.type))
+    return lines
+  const separators = new Set<number>()
+  for (const token of source.root.tokens) {
+    if (token.value !== ";") continue
+    const end = lineEndOf(source, token.range[0])
+    if (
+      findTriviaBetween(source, token.range[1], end).length === 0 ||
+      findTokensBetween(source, token.range[1], end).some(
+        (next) => next.value !== ";" && next.type !== "Directive",
+      )
+    )
+      continue
+    for (
+      let offset = token.range[0] - 1;
+      offset >= 0 && isWhitespace(source.text[offset]);
+      offset--
+    ) {
+      if (
+        isLineSeparator(source.text[offset]) &&
+        findTokensBetween(source, offset, offset + 1).length === 0
+      )
+        separators.add(offset)
+    }
+  }
+  for (const separator of separators) {
+    const first = lineStartOf(source, separator)
+    const end = lineEndOf(source, first)
+    const written = ignoredSemicolonsIn(readSegments(source, first, end))
+    const replaced = ignoredSemicolonsIn(
+      readSegments(source, first, end, { omitted: separators }),
+    )
+    if (written.join() !== replaced.join()) lines.add(first)
+  }
   return lines
 }
 

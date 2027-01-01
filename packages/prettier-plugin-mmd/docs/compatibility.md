@@ -21709,6 +21709,24 @@ line that holds
   U+2028] [test: style semicolons: agentflow before U+2028 and a directive]
   [test: style semicolons: block before U+2028 and a directive]
 
+- a U+2028 or a U+2029 before a `;`, in a sequence diagram or an XY chart, that
+  a comment or a directive and no statement follows, where the line rule would
+  ignore another `;` with a space in place of the character. Elsewhere the
+  character is printed as other whitespace between a statement and its `;`, so
+  here it stays where it is: after `title "style:#x"` of an XY chart, U+2028 and
+  `; %%{x}%%` stay as written. With a space, the rule would ignore that `;`,
+  which a second formatting would then leave out.
+
+  [test: U+2028 before a semicolon that a directive follows, after an XY chart
+  title] [test: U+2029 before a semicolon that a directive follows, after an XY
+  chart title] [test: U+2028 before a semicolon that a directive and a semicolon
+  follow] [test: U+2028 before a semicolon that a comment follows] [test: U+2028
+  before a semicolon after an XY chart description block] [test: U+2028 before a
+  semicolon after a sequence description block] [test: U+2028 before a semicolon
+  at the end of a line] [test: U+2028 before two semicolons at the end of a
+  line] [test: U+2028 before a semicolon that a statement follows] [test: U+2028
+  before a semicolon that the line rule reads either way]
+
 A `;` after a directive that is closed, with no other `;`, is dropped where the
 `;` that ends the same statement without the directive is dropped, since
 dropping it there changes nothing: `A-->B %%{init: {}}%% ;` is printed as

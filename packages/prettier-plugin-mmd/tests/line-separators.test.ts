@@ -60766,3 +60766,60 @@ describe("a mindmap class line before a line separator and a directive", () => {
     )
   })
 })
+
+describe("a U+2028 or U+2029 before a semicolon that the line rule reads", () => {
+  it.each([
+    [
+      "U+2028 before a semicolon that a directive follows, after an XY chart title",
+      'xychart-beta\ntitle "style:#x"\u2028; %%{x}%%\nline [1]\n',
+      'xychart-beta\n  title "style:#x"\u2028; %%{x}%%\n  line [1]\n',
+    ],
+    [
+      "U+2029 before a semicolon that a directive follows, after an XY chart title",
+      'xychart-beta\ntitle "style:#x"\u2029; %%{x}%%\nline [1]\n',
+      'xychart-beta\n  title "style:#x"\u2029; %%{x}%%\n  line [1]\n',
+    ],
+    [
+      "U+2028 before a semicolon that a directive and a semicolon follow",
+      'xychart-beta\ntitle "style:#x"\u2028; %%{x}%%;\nline [1]\n',
+      'xychart-beta\n  title "style:#x"\u2028; %%{x}%%;\n  line [1]\n',
+    ],
+    [
+      "U+2028 before a semicolon that a comment follows",
+      'xychart-beta\ntitle "style:#x"\u2028; %% c\nline [1]\n',
+      'xychart-beta\n  title "style:#x"\u2028; %% c\n  line [1]\n',
+    ],
+    [
+      "U+2028 before a semicolon after an XY chart description block",
+      "xychart-beta\naccDescr {style:#x}\u2028; %%{x}%%\nline [1]\n",
+      "xychart-beta\n  accDescr {style:#x}\u2028; %%{x}%%\n  line [1]\n",
+    ],
+    [
+      "U+2028 before a semicolon after a sequence description block",
+      "sequenceDiagram\naccDescr {style:#x}\u2028; %%{x}%%\nA->>B: x\n",
+      "sequenceDiagram\n  accDescr {style:#x}\u2028; %%{x}%%\n  A ->> B: x\n",
+    ],
+    [
+      "U+2028 before a semicolon at the end of a line",
+      'xychart-beta\ntitle "style:#x"\u2028;\nline [1]\n',
+      'xychart-beta\n  title "style:#x"\n  line [1]\n',
+    ],
+    [
+      "U+2028 before two semicolons at the end of a line",
+      'xychart-beta\ntitle "style:#x"\u2028;;\nline [1]\n',
+      'xychart-beta\n  title "style:#x"\n  line [1]\n',
+    ],
+    [
+      "U+2028 before a semicolon that a statement follows",
+      'xychart-beta\ntitle "style:#x"\u2028; %%{x}%% line [1]\n',
+      'xychart-beta\n  title "style:#x"\n  %%{x}%%\n  line [1]\n',
+    ],
+    [
+      "U+2028 before a semicolon that the line rule reads either way",
+      'xychart-beta\ntitle "a"\u2028; %%{x}%%\nline [1]\n',
+      'xychart-beta\n  title "a" ; %%{x}%%\n  line [1]\n',
+    ],
+  ])("keeps %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+})
