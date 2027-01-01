@@ -1125,7 +1125,7 @@ Prettier も、`{ a: 1, a: 2 }` の 2 つのプロパティ、CSS の 1 つの�
 
 [fixture: radar/source-order/duplicate-zero-resolution]
 [fixture: usecase/multiline-values-and-order/repeated-order]
-[fixture: state/whitespace-between-tokens/direction-line-text-kept]
+[fixture: state/whitespace-between-tokens/direction-line-text-collapsed]
 [fixture: wardley/component-spacing/keyword-evolve]
 [fixture: journey/empty-description-blocks/touching-kept]
 [fixture: xychart/quotes/empty-strings-where-the-grammar-takes-them]
@@ -1194,7 +1194,9 @@ mermaid.js が HTML の属性の一部として読むときは足さない。
 
 - 文はそれぞれ自分の行に置く。
   `;` で区切って 1 行に書いた文は、行に分ける。
-- 文の終わりの `;` は取り除き、トップレベルでそれだけで置かれた `;` も取り除く。
+- 文の終わりの `;` は取り除き、トップレベルでそれだけで置かれた `;` と、
+  subgraph や flow の中でそれだけで置かれ、
+  mermaid.js が何も描かない `;` も取り除く。
 - Prettier の `printWidth` オプションにかかわらず、行を折り返さない。
 - Gantt 図では、`weekday`、`weekend`、`includes`、`excludes` の曜日名を、
   どれも小文字で印字する。
@@ -1352,7 +1354,16 @@ mermaid.js が HTML の属性の一部として読むときは足さない。
     `}` の後の `;` は、
     自分の行に移る文より前にあるものだけを数える（詳しくは
     [`;` を含む行](./compatibility.ja.md#-を含む行)を参照）。
+    キーワードの前の文がその行から離れられるときは、その文は数えない。
+    `;` がその行をまとめて保たず、
+    文を除いてキーワードから読んでも規則が同じ `;` を無視する場合である。
 
+    [fixture: flowchart/statements-one-per-line/description-block-after-a-node]
+    [fixture: flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-of-its-own-before-keyword]
+    [fixture: sequence/multi-line-values/accdescr-block-braces-kept-semicolon-ignored-only-after-a-statement]
+    [fixture: agentflow/multiline-statements-and-values/accdescr-block-split-after-a-statement]
+    [fixture: sequence/multi-line-values/accdescr-block-braces-kept-semicolon-inside-the-description]
+    [fixture: quadrant/multi-line-values/accdescr-block-braces-kept-blank-after-semicolon-in-the-description]
     [fixture:
     flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-before-keyword]
     [fixture:
@@ -1638,6 +1649,11 @@ Db を変えても描くものを変えない整形は、例外とする。
   同じ subgraph か flow のもの、前の subgraph か flow のもの、
   または `global` の本文のものと同じになったメンバーが載らないこと。
   [subgraph か flow の中の説明ブロック](./compatibility.ja.md#subgraph-か-flow-の中の説明ブロック)
+  が定める。
+- flowchart、swimlane、agentflow の各図で、
+  subgraph か flow がメンバーに載せる `;`。
+  id が `;` の subgraph、flow、connector がないときは、取り除く。
+  [subgraph か flow の中のセミコロン](./compatibility.ja.md#subgraph-か-flow-の中のセミコロン)
   が定める。
 - mermaid.js が取り除いて描く文章の中の、空白とタブの連なり。
   タイトル、アクセシビリティの説明、
