@@ -4254,8 +4254,11 @@ semicolons-at-the-end-of-a-style-statement/touching-directive-and-comment-line-b
 
 [fixture: semicolons-at-the-end-of-a-style-statement/empty-description-block]
 
-文に `#` がない場合は、文を終える `;` の単位も、直前の空白と一緒に削除します。
-ただし、最後のスタイルに接するほかの空白（たとえばノーブレークスペース）は、
+文に `#` がない場合は、文を終える `;` の単位も、最初の空白、タブ、垂直タブ、
+改ページのどれかから `;` までの空白や、
+`;` のすぐ前の U+2028 か U+2029 と一緒に削除します。
+ただし、
+最後のスタイルに接するほかの種類の空白（たとえばノーブレークスペース）は、
 `;` が終えない文と同じく残します。
 [flowchart](./flowchart.ja.md#セミコロン) と
 [swimlane](./flowchart.ja.md#セミコロン) も文の終端を削除するので、
@@ -4265,6 +4268,7 @@ semicolons-at-the-end-of-a-style-statement/touching-directive-and-comment-line-b
 [test: ER: keeps a no-break space that touches the last style before the dropped `;`]
 [test: ER: keeps U+3000 that touches the last style before the dropped `;`]
 [test: ER: drops a no-break space after a space before the dropped `;`]
+[test: ER: drops U+2028 between a style and the dropped `;`]
 
 最後のスタイルとその単位の間のディレクティブが、
 スタイルと互いに接しているときは、ディレクティブはそのまま残し、
@@ -4279,13 +4283,24 @@ semicolons-at-the-end-of-a-style-statement/touching-directive-and-comment-line-b
 [fixture:
 semicolons-at-the-end-of-a-style-statement/directive-then-whitespace-before-unit]
 
-そのディレクティブのうち最後のものに、`;` の手前で、
-ノーブレークスペースや U+2028 のような、
-空白とタブと改行以外の空白が接するときは、`;` をその空白とともに残します。
-その空白が U+2028 か U+2029 のときは、スタイルも書かれたまま残します。
+そのディレクティブのうち最後のものの後も、U+2028 と U+2029 を除いて同じです。
+それに接するノーブレークスペースは残し、最初の空白、タブ、垂直タブ、
+改ページのどれかから `;` までの空白を、`;` と一緒に削除します。
 
-[test: ER: keeps a no-break space after a directive and the `;` of a style]
+[test: ER: keeps a no-break space after a directive before the dropped `;` of a style]
+[test: ER: keeps a no-break space after two directives before the dropped `;` of a classDef]
+[test: ER: drops a blank after a no-break space after a directive with the `;`]
+[test: ER: drops a no-break space after a blank after a directive with the `;`]
+[test: ER: drops a no-break space after a blank that follows one after a directive]
+[test: ER: drops a vertical tab after a directive with the `;`]
+[test: ER: drops U+2028 after a blank after a directive with the `;`]
+
+そのディレクティブのうち最後のものの後に、空白、タブ、垂直タブ、
+改ページを挟まずに U+2028 か U+2029 が続き、`;` が同じ行にあるときは、
+`;` とスタイルを書かれたまま残します。
+
 [test: ER: keeps U+2028 after a directive and the `;` of a style on the same line]
+[test: ER: keeps U+2029 after a no-break space after a directive and the `;` of a style]
 
 削除する `;` が後の行にある場合、
 そのディレクティブのうち最後のものから `;` までの空白と改行は、

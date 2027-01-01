@@ -1589,6 +1589,12 @@ sequenceDiagram
 
 [fixture: title/title-blank-kept]
 
+後ろにテキストがないディレクティブの後の空白も残します。
+`title %%{x}%% ;` は `;` を落として空白を残します。
+対象にする版の mermaid.js はすべて、`title %%{x}%%` を拒否するためです。
+
+[fixture: title/semicolon-after-leading-directive-space]
+
 キーワードとその後の空白 1 文字の間のディレクティブは、
 キーワードに接したまま残します。
 `title%%{init: {}}%% U` と `title:%%{init: {}}%% V` は変えません。

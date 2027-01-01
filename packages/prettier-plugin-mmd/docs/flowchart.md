@@ -973,9 +973,9 @@ statements-one-per-line/direction-before-semicolon-of-joined-line] [fixture:
 statements-one-per-line/direction-before-semicolon-of-verbatim-line]
 
 In `B:[%%{init: {}}%% %%#z];D` after `A-->click;style A fill:red;`, the label
-starts with `%%`, which touches the directive when printed. The space goes
-before the directive so that the `:` still cannot reach the `#` and the `;`
-still separates `D`.
+starts with `%%`, which takes one space after the directive, as a letter would.
+With that space the `:` still cannot reach the `#`, and the `;` still separates
+`D`.
 
 [fixture: statements-one-per-line/directive-before-percent-label]
 

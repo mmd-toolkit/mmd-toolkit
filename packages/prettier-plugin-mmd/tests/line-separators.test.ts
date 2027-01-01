@@ -12619,7 +12619,7 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "a node, a directive, and a comment after a space, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nb %%{x}%% %% x\u2028%% c\n",
-    "block-beta\n  a\n  b %%{x}%%%% x\n  %% c\n",
+    "block-beta\n  a\n  b %%{x}%% %% x\n  %% c\n",
   ],
   [
     "a style statement and a comment after a space, to the end of the text, after a U+2028: the U+2028 is dropped",
@@ -12709,12 +12709,12 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "a node, a directive after a space and a comment that touches the directive, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nb %%{x}%%%% x\u2028%% c\n",
-    "block-beta\n  a\n  b %%{x}%%%% x\n  %% c\n",
+    "block-beta\n  a\n  b %%{x}%% %% x\n  %% c\n",
   ],
   [
     "an edge, a directive after a space and a comment that touches the directive, to the end of the text, after a U+2028: the U+2028 is dropped",
     "block-beta\na\nb-->c %%{x}%%%% x\u2028%% c\n",
-    "block-beta\n  a\n  b --> c %%{x}%%%% x\n  %% c\n",
+    "block-beta\n  a\n  b --> c %%{x}%% %% x\n  %% c\n",
   ],
   [
     "an edge and a directive that touches it, to the end of the text, after a U+2028: the U+2028 is dropped",
@@ -24494,7 +24494,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a `;` between two directives, spaces around it, a value of directives only, in a title of an architecture diagram",
     "title %%{x}%%  ;  %%{y}%%",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a `;` after the last directive, in an accTitle line of an architecture diagram",
@@ -24564,7 +24564,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a `;` after the last directive, a value of directives only, in a title of an architecture diagram",
     "title %%{x}%%;",
-    "title %%{x}%%;",
+    "title %%{x}%% ;",
   ],
   [
     "a U+2028 before two directives that a wide space separates, a comment after them, one space before the first directive, in a title of an architecture diagram",
@@ -24674,7 +24674,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a `;` after the last directive, a U+2028 before the directives, a comment after it, a value of directives only, in a title of an architecture diagram",
     "title %%{x}%%;  %% c",
-    "title %%{x}%%; %% c",
+    "title %%{x}%% ; %% c",
   ],
   [
     "a `;` between two directives, a U+2028 before the directives, a comment after them, in a title of an architecture diagram",
@@ -24754,7 +24754,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a `;` between two directives, a U+2028 before the directives, a comment after them, a value of directives only, in a title of an architecture diagram",
     "title %%{x}%%  ;  %%{y}%%  %% c",
-    "title %%{x}%%; %%{y}%% %% c",
+    "title %%{x}%% ; %%{y}%% %% c",
   ],
   [
     "a U+2028 after the last directive that spaces and a comment follow, one space after the last directive, in a title of an architecture diagram",
@@ -24799,37 +24799,37 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a directive, a `;`, two spaces, a directive, in a title of directives only of an architecture diagram",
     "title %%{x}%%;  %%{y}%%",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a directive, a space, a `;`, two spaces, a directive, in a title of directives only of an architecture diagram",
     "title %%{x}%% ;  %%{y}%%",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a directive, a tab, a `;`, two spaces, a directive, in a title of directives only of an architecture diagram",
     "title %%{x}%%\t;  %%{y}%%",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a directive, a no-break space, a `;`, two spaces, a directive, in a title of directives only of an architecture diagram",
     "title %%{x}%%\u00a0;  %%{y}%%",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a directive, U+3000, a `;`, two spaces, a directive, in a title of directives only of an architecture diagram",
     "title %%{x}%%\u3000;  %%{y}%%",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a directive, a vertical tab, a `;`, two spaces, a directive, in a title of directives only of an architecture diagram",
     "title %%{x}%%\u000b;  %%{y}%%",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a directive, a form feed, a `;`, two spaces, a directive, in a title of directives only of an architecture diagram",
     "title %%{x}%%\f;  %%{y}%%",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a directive, U+2028, a `;`, two spaces, a directive, in a title of directives only of an architecture diagram",
@@ -24854,57 +24854,57 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a directive, two spaces, a `;`, a directive, in a title of directives only of an architecture diagram",
     "title %%{x}%%  ;%%{y}%%",
-    "title %%{x}%%;%%{y}%%",
+    "title %%{x}%% ;%%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, a space, a directive, in a title of directives only of an architecture diagram",
     "title %%{x}%%  ; %%{y}%%",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, a tab, a directive, in a title of directives only of an architecture diagram",
     "title %%{x}%%  ;\t%%{y}%%",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, a no-break space, a directive, in a title of directives only of an architecture diagram",
     "title %%{x}%%  ;\u00a0%%{y}%%",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, U+3000, a directive, in a title of directives only of an architecture diagram",
     "title %%{x}%%  ;\u3000%%{y}%%",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, U+2028, a directive, in a title of directives only of an architecture diagram",
     "title %%{x}%%  ;\u2028%%{y}%%",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, U+2029, a directive, in a title of directives only of an architecture diagram",
     "title %%{x}%%  ;\u2029%%{y}%%",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, a space, U+2028, a directive, in a title of directives only of an architecture diagram",
     "title %%{x}%%  ; \u2028%%{y}%%",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, a space, in a title of directives only of an architecture diagram",
     "title %%{x}%%  ;  %%{y}%% ",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, two spaces, in a title of directives only of an architecture diagram",
     "title %%{x}%%  ;  %%{y}%%  ",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, a tab, in a title of directives only of an architecture diagram",
     "title %%{x}%%  ;  %%{y}%%\t",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, a no-break space, in a title of directives only of an architecture diagram",
@@ -24934,17 +24934,17 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a directive, two spaces, a `;`, two spaces, a directive, a comment, in a title of directives only of an architecture diagram",
     "title %%{x}%%  ;  %%{y}%%%% c",
-    "title %%{x}%%; %%{y}%% %% c",
+    "title %%{x}%% ; %%{y}%% %% c",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, a space, a comment, in a title of directives only of an architecture diagram",
     "title %%{x}%%  ;  %%{y}%% %% c",
-    "title %%{x}%%; %%{y}%% %% c",
+    "title %%{x}%% ; %%{y}%% %% c",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, a tab, a comment, in a title of directives only of an architecture diagram",
     "title %%{x}%%  ;  %%{y}%%\t%% c",
-    "title %%{x}%%; %%{y}%% %% c",
+    "title %%{x}%% ; %%{y}%% %% c",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, a no-break space, a comment, in a title of directives only of an architecture diagram",
@@ -24954,87 +24954,87 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a directive, two spaces, a `;`, in a title of directives only of an architecture diagram",
     "title %%{x}%%  ;",
-    "title %%{x}%%;",
+    "title %%{x}%% ;",
   ],
   [
     "a directive, a `;`, two spaces, in a title of directives only of an architecture diagram",
     "title %%{x}%%;  ",
-    "title %%{x}%%;",
+    "title %%{x}%% ;",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, in a title of directives only of an architecture diagram",
     "title %%{x}%%  ;  ",
-    "title %%{x}%%;",
+    "title %%{x}%% ;",
   ],
   [
     "a directive, two spaces, a `;`, a comment, in a title of directives only of an architecture diagram",
     "title %%{x}%%  ;%% c",
-    "title %%{x}%%; %% c",
+    "title %%{x}%% ; %% c",
   ],
   [
     "a directive, a `;`, a space, a comment, in a title of directives only of an architecture diagram",
     "title %%{x}%%; %% c",
-    "title %%{x}%%; %% c",
+    "title %%{x}%% ; %% c",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a comment, in a title of directives only of an architecture diagram",
     "title %%{x}%%  ;  %% c",
-    "title %%{x}%%; %% c",
+    "title %%{x}%% ; %% c",
   ],
   [
     "a directive, a `;`, a comment, in a title of directives only of an architecture diagram",
     "title %%{x}%%;%% c",
-    "title %%{x}%%; %% c",
+    "title %%{x}%% ; %% c",
   ],
   [
     "a directive, two spaces, a `;`, a tab, a comment, in a title of directives only of an architecture diagram",
     "title %%{x}%%  ;\t%% c",
-    "title %%{x}%%; %% c",
+    "title %%{x}%% ; %% c",
   ],
   [
     "a directive, a `;`, a `;`, in a title of directives only of an architecture diagram",
     "title %%{x}%%;;",
-    "title %%{x}%%;;",
+    "title %%{x}%% ;;",
   ],
   [
     "a directive, two spaces, a `;`, a `;`, in a title of directives only of an architecture diagram",
     "title %%{x}%%  ;;",
-    "title %%{x}%%;;",
+    "title %%{x}%% ;;",
   ],
   [
     "a directive, a `;`, two spaces, a `;`, in a title of directives only of an architecture diagram",
     "title %%{x}%%;  ;",
-    "title %%{x}%%; ;",
+    "title %%{x}%% ; ;",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a `;`, in a title of directives only of an architecture diagram",
     "title %%{x}%%  ;  ;",
-    "title %%{x}%%; ;",
+    "title %%{x}%% ; ;",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a `;`, two spaces, a directive, in a title of directives only of an architecture diagram",
     "title %%{x}%%  ;  ;  %%{y}%%",
-    "title %%{x}%%; ; %%{y}%%",
+    "title %%{x}%% ; ; %%{y}%%",
   ],
   [
     "a directive, a `;`, a `;`, two spaces, a directive, in a title of directives only of an architecture diagram",
     "title %%{x}%%;;  %%{y}%%",
-    "title %%{x}%%;; %%{y}%%",
+    "title %%{x}%% ;; %%{y}%%",
   ],
   [
     "a directive, a directive, two spaces, a `;`, two spaces, a directive, in a title of directives only of an architecture diagram",
     "title %%{x}%%%%{y}%%  ;  %%{z}%%",
-    "title %%{x}%% %%{y}%%; %%{z}%%",
+    "title %%{x}%% %%{y}%% ; %%{z}%%",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, a directive, in a title of directives only of an architecture diagram",
     "title %%{x}%%  ;  %%{y}%%%%{z}%%",
-    "title %%{x}%%; %%{y}%%%%{z}%%",
+    "title %%{x}%% ; %%{y}%%%%{z}%%",
   ],
   [
     "a directive, a `;`, a directive, a `;`, a directive, in a title of directives only of an architecture diagram",
     "title %%{x}%%;%%{y}%%;%%{z}%%",
-    "title %%{x}%%;%%{y}%%;%%{z}%%",
+    "title %%{x}%% ;%%{y}%%;%%{z}%%",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, two spaces, a `;`, two spaces, a directive, in a title of directives only of an architecture diagram",
@@ -25059,17 +25059,17 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a directive, two spaces, a `;`, two spaces, a directive, two spaces, a directive, in a title of directives only of an architecture diagram",
     "title %%{x}%%  ;  %%{y}%%  %%{z}%%",
-    "title %%{x}%%; %%{y}%% %%{z}%%",
+    "title %%{x}%% ; %%{y}%% %%{z}%%",
   ],
   [
     "a directive, a `;`, two spaces, a directive, two spaces, a `;`, two spaces, a directive, in a title of directives only of an architecture diagram",
     "title %%{x}%%;  %%{y}%%  ;  %%{z}%%",
-    "title %%{x}%%;  %%{y}%%  ;  %%{z}%%",
+    "title %%{x}%% ;  %%{y}%%  ;  %%{z}%%",
   ],
   [
     "a directive, a `;`, a directive, a `;`, in a title of directives only of an architecture diagram",
     "title %%{x}%%;%%{y}%%;",
-    "title %%{x}%%;%%{y}%%;",
+    "title %%{x}%% ;%%{y}%%;",
   ],
   [
     "a `;`, a directive, in a title of directives only of an architecture diagram",
@@ -25084,37 +25084,37 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "a directive, a `;`, two spaces, a `;`, two spaces, in a title of directives only of an architecture diagram",
     "title %%{x}%%;  ;  ",
-    "title %%{x}%%; ;",
+    "title %%{x}%% ; ;",
   ],
   [
     "a `;` in the comment after the last directive, two spaces around the `;` between two directives, in a title of directives only of an architecture diagram",
     "title %%{x}%%  ;  %%{y}%%%% c;",
-    "title %%{x}%%; %%{y}%% %% c;",
+    "title %%{x}%% ; %%{y}%% %% c;",
   ],
   [
     "a directive, a `;`, a no-break space, a `;`, two spaces, a directive, in a title of directives only of an architecture diagram",
     "title %%{x}%%;\u00a0;  %%{y}%%",
-    "title %%{x}%%;\u00a0; %%{y}%%",
+    "title %%{x}%% ;\u00a0; %%{y}%%",
   ],
   [
     "a directive, a no-break space, a `;`, two spaces, a `;`, two spaces, a directive, in a title of directives only of an architecture diagram",
     "title %%{x}%%\u00a0;  ;  %%{y}%%",
-    "title %%{x}%%; ; %%{y}%%",
+    "title %%{x}%% ; ; %%{y}%%",
   ],
   [
     "a directive, a `;`, U+2028, a `;`, a directive, in a title of directives only of an architecture diagram",
     "title %%{x}%%;\u2028;%%{y}%%",
-    "title %%{x}%%;\u2028; %%{y}%%",
+    "title %%{x}%% ;\u2028; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a no-break space, two spaces, a `;`, two spaces, a directive, in a title of directives only of an architecture diagram",
     "title %%{x}%%  ;  \u00a0  ;  %%{y}%%",
-    "title %%{x}%%; \u00a0 ; %%{y}%%",
+    "title %%{x}%% ; \u00a0 ; %%{y}%%",
   ],
   [
     "a directive, a `;`, a no-break space, a `;`, two spaces, a `;`, two spaces, a directive, in a title of directives only of an architecture diagram",
     "title %%{x}%%;\u00a0;  ;  %%{y}%%",
-    "title %%{x}%%;\u00a0; ; %%{y}%%",
+    "title %%{x}%% ;\u00a0; ; %%{y}%%",
   ],
   [
     "a directive, U+2028, a `;`, two spaces, a `;`, two spaces, a directive, in a title of directives only of an architecture diagram",
@@ -27640,122 +27640,122 @@ const architectureDirectiveCommentExamples: readonly (readonly [
   [
     "a `;` after the last directive, touching the directive, U+2028 after it, the text ends, in a title of an architecture diagram",
     "architecture-beta\ntitle %%{x}%%;\u2028\n",
-    "architecture-beta\n  title %%{x}%%;\u2028\n",
+    "architecture-beta\n  title %%{x}%% ;\u2028\n",
   ],
   [
     "a `;` after the last directive, two spaces after the directive, U+2028 after it, the text ends, in a title of an architecture diagram",
     "architecture-beta\ntitle %%{x}%%  ;\u2028\n",
-    "architecture-beta\n  title %%{x}%%;\u2028\n",
+    "architecture-beta\n  title %%{x}%% ;\u2028\n",
   ],
   [
     "a `;` after the last directive, touching the directive, U+2029 after it, the text ends, in a title of an architecture diagram",
     "architecture-beta\ntitle %%{x}%%;\u2029\n",
-    "architecture-beta\n  title %%{x}%%;\u2029\n",
+    "architecture-beta\n  title %%{x}%% ;\u2029\n",
   ],
   [
     "a `;` after the last directive, two spaces after the directive, U+2029 after it, the text ends, in a title of an architecture diagram",
     "architecture-beta\ntitle %%{x}%%  ;\u2029\n",
-    "architecture-beta\n  title %%{x}%%;\u2029\n",
+    "architecture-beta\n  title %%{x}%% ;\u2029\n",
   ],
   [
     "a `;` after the last directive, touching the directive, a space and U+2028 after it, the text ends, in a title of an architecture diagram",
     "architecture-beta\ntitle %%{x}%%; \u2028\n",
-    "architecture-beta\n  title %%{x}%%; \u2028\n",
+    "architecture-beta\n  title %%{x}%% ; \u2028\n",
   ],
   [
     "a `;` after the last directive, two spaces after the directive, a space and U+2028 after it, the text ends, in a title of an architecture diagram",
     "architecture-beta\ntitle %%{x}%%  ; \u2028\n",
-    "architecture-beta\n  title %%{x}%%; \u2028\n",
+    "architecture-beta\n  title %%{x}%% ; \u2028\n",
   ],
   [
     "a `;` after the last directive, touching the directive, U+2028 and a space after it, the text ends, in a title of an architecture diagram",
     "architecture-beta\ntitle %%{x}%%;\u2028 \n",
-    "architecture-beta\n  title %%{x}%%;\u2028\n",
+    "architecture-beta\n  title %%{x}%% ;\u2028\n",
   ],
   [
     "a `;` after the last directive, two spaces after the directive, U+2028 and a space after it, the text ends, in a title of an architecture diagram",
     "architecture-beta\ntitle %%{x}%%  ;\u2028 \n",
-    "architecture-beta\n  title %%{x}%%;\u2028\n",
+    "architecture-beta\n  title %%{x}%% ;\u2028\n",
   ],
   [
     "a `;` after the last directive, touching the directive, a no-break space and U+2028 after it, the text ends, in a title of an architecture diagram",
     "architecture-beta\ntitle %%{x}%%;\u00a0\u2028\n",
-    "architecture-beta\n  title %%{x}%%;\u00a0\u2028\n",
+    "architecture-beta\n  title %%{x}%% ;\u00a0\u2028\n",
   ],
   [
     "a `;` after the last directive, two spaces after the directive, a no-break space and U+2028 after it, the text ends, in a title of an architecture diagram",
     "architecture-beta\ntitle %%{x}%%  ;\u00a0\u2028\n",
-    "architecture-beta\n  title %%{x}%%;\u00a0\u2028\n",
+    "architecture-beta\n  title %%{x}%% ;\u00a0\u2028\n",
   ],
   [
     "a `;` after the last directive, touching the directive, U+2028 and a no-break space after it, the text ends, in a title of an architecture diagram",
     "architecture-beta\ntitle %%{x}%%;\u2028\u00a0\n",
-    "architecture-beta\n  title %%{x}%%;\u2028\u00a0\n",
+    "architecture-beta\n  title %%{x}%% ;\u2028\u00a0\n",
   ],
   [
     "a `;` after the last directive, two spaces after the directive, U+2028 and a no-break space after it, the text ends, in a title of an architecture diagram",
     "architecture-beta\ntitle %%{x}%%  ;\u2028\u00a0\n",
-    "architecture-beta\n  title %%{x}%%;\u2028\u00a0\n",
+    "architecture-beta\n  title %%{x}%% ;\u2028\u00a0\n",
   ],
   [
     "a `;` after the last directive, touching the directive, U+2028, a space, and U+2028 after it, the text ends, in a title of an architecture diagram",
     "architecture-beta\ntitle %%{x}%%;\u2028 \u2028\n",
-    "architecture-beta\n  title %%{x}%%;\u2028 \u2028\n",
+    "architecture-beta\n  title %%{x}%% ;\u2028 \u2028\n",
   ],
   [
     "a `;` after the last directive, two spaces after the directive, U+2028, a space, and U+2028 after it, the text ends, in a title of an architecture diagram",
     "architecture-beta\ntitle %%{x}%%  ;\u2028 \u2028\n",
-    "architecture-beta\n  title %%{x}%%;\u2028 \u2028\n",
+    "architecture-beta\n  title %%{x}%% ;\u2028 \u2028\n",
   ],
   [
     "a `;` after the last directive, touching the directive, two spaces and U+2028 after it, the text ends, in a title of an architecture diagram",
     "architecture-beta\ntitle %%{x}%%;  \u2028\n",
-    "architecture-beta\n  title %%{x}%%;  \u2028\n",
+    "architecture-beta\n  title %%{x}%% ;  \u2028\n",
   ],
   [
     "a `;` after the last directive, two spaces after the directive, two spaces and U+2028 after it, the text ends, in a title of an architecture diagram",
     "architecture-beta\ntitle %%{x}%%  ;  \u2028\n",
-    "architecture-beta\n  title %%{x}%%;  \u2028\n",
+    "architecture-beta\n  title %%{x}%% ;  \u2028\n",
   ],
   [
     "a `;` after the last directive, touching the directive, a no-break space after it, the text ends, in a title of an architecture diagram",
     "architecture-beta\ntitle %%{x}%%;\u00a0\n",
-    "architecture-beta\n  title %%{x}%%;\n",
+    "architecture-beta\n  title %%{x}%% ;\n",
   ],
   [
     "a `;` after the last directive, two spaces after the directive, a no-break space after it, the text ends, in a title of an architecture diagram",
     "architecture-beta\ntitle %%{x}%%  ;\u00a0\n",
-    "architecture-beta\n  title %%{x}%%;\n",
+    "architecture-beta\n  title %%{x}%% ;\n",
   ],
   [
     "a `;` after the last directive, touching the directive, U+3000 after it, the text ends, in a title of an architecture diagram",
     "architecture-beta\ntitle %%{x}%%;\u3000\n",
-    "architecture-beta\n  title %%{x}%%;\n",
+    "architecture-beta\n  title %%{x}%% ;\n",
   ],
   [
     "a `;` after the last directive, two spaces after the directive, U+3000 after it, the text ends, in a title of an architecture diagram",
     "architecture-beta\ntitle %%{x}%%  ;\u3000\n",
-    "architecture-beta\n  title %%{x}%%;\n",
+    "architecture-beta\n  title %%{x}%% ;\n",
   ],
   [
     "a `;` after the last directive, U+2028 after it, a statement follows, in a title of an architecture diagram",
     "architecture-beta\ntitle %%{x}%%  ;\u2028\nservice a(server)[A]\n",
-    "architecture-beta\n  title %%{x}%%;\u2028\n  service a(server)[A]\n",
+    "architecture-beta\n  title %%{x}%% ;\u2028\n  service a(server)[A]\n",
   ],
   [
     "a `;` after the last directive, two spaces and U+2028 after it, a statement follows, in a title of an architecture diagram",
     "architecture-beta\ntitle %%{x}%%  ;  \u2028\nservice a(server)[A]\n",
-    "architecture-beta\n  title %%{x}%%;  \u2028\n  service a(server)[A]\n",
+    "architecture-beta\n  title %%{x}%% ;  \u2028\n  service a(server)[A]\n",
   ],
   [
     "a `;` after the last directive, a no-break space after it, a statement follows, in a title of an architecture diagram",
     "architecture-beta\ntitle %%{x}%%  ;\u00a0\nservice a(server)[A]\n",
-    "architecture-beta\n  title %%{x}%%;\n  service a(server)[A]\n",
+    "architecture-beta\n  title %%{x}%% ;\n  service a(server)[A]\n",
   ],
   [
     "a `;`, two spaces, a `;`, and U+2028 after the last directive, the text ends, in a title of an architecture diagram",
     "architecture-beta\ntitle %%{x}%%;  ;\u2028\n",
-    "architecture-beta\n  title %%{x}%%; ;\u2028\n",
+    "architecture-beta\n  title %%{x}%% ; ;\u2028\n",
   ],
   [
     "accTitle with a gap before the colon, a `;` before a U+2028, the text ends, in an accTitle line of an architecture diagram",
@@ -34585,7 +34585,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a `;` between two directives, spaces around it, a value of directives only, in a title of a radar chart",
     "title %%{x}%%  ;  %%{y}%%",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a `;` after the last directive, in an accTitle line of a radar chart",
@@ -34655,7 +34655,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a `;` after the last directive, a value of directives only, in a title of a radar chart",
     "title %%{x}%%;",
-    "title %%{x}%%;",
+    "title %%{x}%% ;",
   ],
   [
     "a U+2028 before two directives that a wide space separates, a comment after them, one space before the first directive, in a title of a radar chart",
@@ -34765,7 +34765,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a `;` after the last directive, a U+2028 before the directives, a comment after it, a value of directives only, in a title of a radar chart",
     "title %%{x}%%;  %% c",
-    "title %%{x}%%; %% c",
+    "title %%{x}%% ; %% c",
   ],
   [
     "a `;` between two directives, a U+2028 before the directives, a comment after them, in a title of a radar chart",
@@ -34845,7 +34845,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a `;` between two directives, a U+2028 before the directives, a comment after them, a value of directives only, in a title of a radar chart",
     "title %%{x}%%  ;  %%{y}%%  %% c",
-    "title %%{x}%%; %%{y}%% %% c",
+    "title %%{x}%% ; %%{y}%% %% c",
   ],
   [
     "a U+2028 after the last directive that spaces and a comment follow, one space after the last directive, in a title of a radar chart",
@@ -34890,37 +34890,37 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a directive, a `;`, two spaces, a directive, in a title of directives only of a radar chart",
     "title %%{x}%%;  %%{y}%%",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a directive, a space, a `;`, two spaces, a directive, in a title of directives only of a radar chart",
     "title %%{x}%% ;  %%{y}%%",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a directive, a tab, a `;`, two spaces, a directive, in a title of directives only of a radar chart",
     "title %%{x}%%\t;  %%{y}%%",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a directive, a no-break space, a `;`, two spaces, a directive, in a title of directives only of a radar chart",
     "title %%{x}%%\u00a0;  %%{y}%%",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a directive, U+3000, a `;`, two spaces, a directive, in a title of directives only of a radar chart",
     "title %%{x}%%\u3000;  %%{y}%%",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a directive, a vertical tab, a `;`, two spaces, a directive, in a title of directives only of a radar chart",
     "title %%{x}%%\u000b;  %%{y}%%",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a directive, a form feed, a `;`, two spaces, a directive, in a title of directives only of a radar chart",
     "title %%{x}%%\f;  %%{y}%%",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a directive, U+2028, a `;`, two spaces, a directive, in a title of directives only of a radar chart",
@@ -34945,57 +34945,57 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a directive, two spaces, a `;`, a directive, in a title of directives only of a radar chart",
     "title %%{x}%%  ;%%{y}%%",
-    "title %%{x}%%;%%{y}%%",
+    "title %%{x}%% ;%%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, a space, a directive, in a title of directives only of a radar chart",
     "title %%{x}%%  ; %%{y}%%",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, a tab, a directive, in a title of directives only of a radar chart",
     "title %%{x}%%  ;\t%%{y}%%",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, a no-break space, a directive, in a title of directives only of a radar chart",
     "title %%{x}%%  ;\u00a0%%{y}%%",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, U+3000, a directive, in a title of directives only of a radar chart",
     "title %%{x}%%  ;\u3000%%{y}%%",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, U+2028, a directive, in a title of directives only of a radar chart",
     "title %%{x}%%  ;\u2028%%{y}%%",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, U+2029, a directive, in a title of directives only of a radar chart",
     "title %%{x}%%  ;\u2029%%{y}%%",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, a space, U+2028, a directive, in a title of directives only of a radar chart",
     "title %%{x}%%  ; \u2028%%{y}%%",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, a space, in a title of directives only of a radar chart",
     "title %%{x}%%  ;  %%{y}%% ",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, two spaces, in a title of directives only of a radar chart",
     "title %%{x}%%  ;  %%{y}%%  ",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, a tab, in a title of directives only of a radar chart",
     "title %%{x}%%  ;  %%{y}%%\t",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, a no-break space, in a title of directives only of a radar chart",
@@ -35025,17 +35025,17 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a directive, two spaces, a `;`, two spaces, a directive, a comment, in a title of directives only of a radar chart",
     "title %%{x}%%  ;  %%{y}%%%% c",
-    "title %%{x}%%; %%{y}%% %% c",
+    "title %%{x}%% ; %%{y}%% %% c",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, a space, a comment, in a title of directives only of a radar chart",
     "title %%{x}%%  ;  %%{y}%% %% c",
-    "title %%{x}%%; %%{y}%% %% c",
+    "title %%{x}%% ; %%{y}%% %% c",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, a tab, a comment, in a title of directives only of a radar chart",
     "title %%{x}%%  ;  %%{y}%%\t%% c",
-    "title %%{x}%%; %%{y}%% %% c",
+    "title %%{x}%% ; %%{y}%% %% c",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, a no-break space, a comment, in a title of directives only of a radar chart",
@@ -35045,87 +35045,87 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a directive, two spaces, a `;`, in a title of directives only of a radar chart",
     "title %%{x}%%  ;",
-    "title %%{x}%%;",
+    "title %%{x}%% ;",
   ],
   [
     "a directive, a `;`, two spaces, in a title of directives only of a radar chart",
     "title %%{x}%%;  ",
-    "title %%{x}%%;",
+    "title %%{x}%% ;",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, in a title of directives only of a radar chart",
     "title %%{x}%%  ;  ",
-    "title %%{x}%%;",
+    "title %%{x}%% ;",
   ],
   [
     "a directive, two spaces, a `;`, a comment, in a title of directives only of a radar chart",
     "title %%{x}%%  ;%% c",
-    "title %%{x}%%; %% c",
+    "title %%{x}%% ; %% c",
   ],
   [
     "a directive, a `;`, a space, a comment, in a title of directives only of a radar chart",
     "title %%{x}%%; %% c",
-    "title %%{x}%%; %% c",
+    "title %%{x}%% ; %% c",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a comment, in a title of directives only of a radar chart",
     "title %%{x}%%  ;  %% c",
-    "title %%{x}%%; %% c",
+    "title %%{x}%% ; %% c",
   ],
   [
     "a directive, a `;`, a comment, in a title of directives only of a radar chart",
     "title %%{x}%%;%% c",
-    "title %%{x}%%; %% c",
+    "title %%{x}%% ; %% c",
   ],
   [
     "a directive, two spaces, a `;`, a tab, a comment, in a title of directives only of a radar chart",
     "title %%{x}%%  ;\t%% c",
-    "title %%{x}%%; %% c",
+    "title %%{x}%% ; %% c",
   ],
   [
     "a directive, a `;`, a `;`, in a title of directives only of a radar chart",
     "title %%{x}%%;;",
-    "title %%{x}%%;;",
+    "title %%{x}%% ;;",
   ],
   [
     "a directive, two spaces, a `;`, a `;`, in a title of directives only of a radar chart",
     "title %%{x}%%  ;;",
-    "title %%{x}%%;;",
+    "title %%{x}%% ;;",
   ],
   [
     "a directive, a `;`, two spaces, a `;`, in a title of directives only of a radar chart",
     "title %%{x}%%;  ;",
-    "title %%{x}%%; ;",
+    "title %%{x}%% ; ;",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a `;`, in a title of directives only of a radar chart",
     "title %%{x}%%  ;  ;",
-    "title %%{x}%%; ;",
+    "title %%{x}%% ; ;",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a `;`, two spaces, a directive, in a title of directives only of a radar chart",
     "title %%{x}%%  ;  ;  %%{y}%%",
-    "title %%{x}%%; ; %%{y}%%",
+    "title %%{x}%% ; ; %%{y}%%",
   ],
   [
     "a directive, a `;`, a `;`, two spaces, a directive, in a title of directives only of a radar chart",
     "title %%{x}%%;;  %%{y}%%",
-    "title %%{x}%%;; %%{y}%%",
+    "title %%{x}%% ;; %%{y}%%",
   ],
   [
     "a directive, a directive, two spaces, a `;`, two spaces, a directive, in a title of directives only of a radar chart",
     "title %%{x}%%%%{y}%%  ;  %%{z}%%",
-    "title %%{x}%% %%{y}%%; %%{z}%%",
+    "title %%{x}%% %%{y}%% ; %%{z}%%",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, a directive, in a title of directives only of a radar chart",
     "title %%{x}%%  ;  %%{y}%%%%{z}%%",
-    "title %%{x}%%; %%{y}%%%%{z}%%",
+    "title %%{x}%% ; %%{y}%%%%{z}%%",
   ],
   [
     "a directive, a `;`, a directive, a `;`, a directive, in a title of directives only of a radar chart",
     "title %%{x}%%;%%{y}%%;%%{z}%%",
-    "title %%{x}%%;%%{y}%%;%%{z}%%",
+    "title %%{x}%% ;%%{y}%%;%%{z}%%",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, two spaces, a `;`, two spaces, a directive, in a title of directives only of a radar chart",
@@ -35150,17 +35150,17 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a directive, two spaces, a `;`, two spaces, a directive, two spaces, a directive, in a title of directives only of a radar chart",
     "title %%{x}%%  ;  %%{y}%%  %%{z}%%",
-    "title %%{x}%%; %%{y}%% %%{z}%%",
+    "title %%{x}%% ; %%{y}%% %%{z}%%",
   ],
   [
     "a directive, a `;`, two spaces, a directive, two spaces, a `;`, two spaces, a directive, in a title of directives only of a radar chart",
     "title %%{x}%%;  %%{y}%%  ;  %%{z}%%",
-    "title %%{x}%%;  %%{y}%%  ;  %%{z}%%",
+    "title %%{x}%% ;  %%{y}%%  ;  %%{z}%%",
   ],
   [
     "a directive, a `;`, a directive, a `;`, in a title of directives only of a radar chart",
     "title %%{x}%%;%%{y}%%;",
-    "title %%{x}%%;%%{y}%%;",
+    "title %%{x}%% ;%%{y}%%;",
   ],
   [
     "a `;`, a directive, in a title of directives only of a radar chart",
@@ -35175,37 +35175,37 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "a directive, a `;`, two spaces, a `;`, two spaces, in a title of directives only of a radar chart",
     "title %%{x}%%;  ;  ",
-    "title %%{x}%%; ;",
+    "title %%{x}%% ; ;",
   ],
   [
     "a `;` in the comment after the last directive, two spaces around the `;` between two directives, in a title of directives only of a radar chart",
     "title %%{x}%%  ;  %%{y}%%%% c;",
-    "title %%{x}%%; %%{y}%% %% c;",
+    "title %%{x}%% ; %%{y}%% %% c;",
   ],
   [
     "a directive, a `;`, a no-break space, a `;`, two spaces, a directive, in a title of directives only of a radar chart",
     "title %%{x}%%;\u00a0;  %%{y}%%",
-    "title %%{x}%%;\u00a0; %%{y}%%",
+    "title %%{x}%% ;\u00a0; %%{y}%%",
   ],
   [
     "a directive, a no-break space, a `;`, two spaces, a `;`, two spaces, a directive, in a title of directives only of a radar chart",
     "title %%{x}%%\u00a0;  ;  %%{y}%%",
-    "title %%{x}%%; ; %%{y}%%",
+    "title %%{x}%% ; ; %%{y}%%",
   ],
   [
     "a directive, a `;`, U+2028, a `;`, a directive, in a title of directives only of a radar chart",
     "title %%{x}%%;\u2028;%%{y}%%",
-    "title %%{x}%%;\u2028; %%{y}%%",
+    "title %%{x}%% ;\u2028; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a no-break space, two spaces, a `;`, two spaces, a directive, in a title of directives only of a radar chart",
     "title %%{x}%%  ;  \u00a0  ;  %%{y}%%",
-    "title %%{x}%%; \u00a0 ; %%{y}%%",
+    "title %%{x}%% ; \u00a0 ; %%{y}%%",
   ],
   [
     "a directive, a `;`, a no-break space, a `;`, two spaces, a `;`, two spaces, a directive, in a title of directives only of a radar chart",
     "title %%{x}%%;\u00a0;  ;  %%{y}%%",
-    "title %%{x}%%;\u00a0; ; %%{y}%%",
+    "title %%{x}%% ;\u00a0; ; %%{y}%%",
   ],
   [
     "a directive, U+2028, a `;`, two spaces, a `;`, two spaces, a directive, in a title of directives only of a radar chart",
@@ -37704,122 +37704,122 @@ const radarDirectiveCommentExamples: readonly (readonly [
   [
     "a `;` after the last directive, touching the directive, U+2028 after it, the text ends, in a title of a radar chart",
     "radar-beta\ntitle %%{x}%%;\u2028\n",
-    "radar-beta\n  title %%{x}%%;\u2028\n",
+    "radar-beta\n  title %%{x}%% ;\u2028\n",
   ],
   [
     "a `;` after the last directive, two spaces after the directive, U+2028 after it, the text ends, in a title of a radar chart",
     "radar-beta\ntitle %%{x}%%  ;\u2028\n",
-    "radar-beta\n  title %%{x}%%;\u2028\n",
+    "radar-beta\n  title %%{x}%% ;\u2028\n",
   ],
   [
     "a `;` after the last directive, touching the directive, U+2029 after it, the text ends, in a title of a radar chart",
     "radar-beta\ntitle %%{x}%%;\u2029\n",
-    "radar-beta\n  title %%{x}%%;\u2029\n",
+    "radar-beta\n  title %%{x}%% ;\u2029\n",
   ],
   [
     "a `;` after the last directive, two spaces after the directive, U+2029 after it, the text ends, in a title of a radar chart",
     "radar-beta\ntitle %%{x}%%  ;\u2029\n",
-    "radar-beta\n  title %%{x}%%;\u2029\n",
+    "radar-beta\n  title %%{x}%% ;\u2029\n",
   ],
   [
     "a `;` after the last directive, touching the directive, a space and U+2028 after it, the text ends, in a title of a radar chart",
     "radar-beta\ntitle %%{x}%%; \u2028\n",
-    "radar-beta\n  title %%{x}%%; \u2028\n",
+    "radar-beta\n  title %%{x}%% ; \u2028\n",
   ],
   [
     "a `;` after the last directive, two spaces after the directive, a space and U+2028 after it, the text ends, in a title of a radar chart",
     "radar-beta\ntitle %%{x}%%  ; \u2028\n",
-    "radar-beta\n  title %%{x}%%; \u2028\n",
+    "radar-beta\n  title %%{x}%% ; \u2028\n",
   ],
   [
     "a `;` after the last directive, touching the directive, U+2028 and a space after it, the text ends, in a title of a radar chart",
     "radar-beta\ntitle %%{x}%%;\u2028 \n",
-    "radar-beta\n  title %%{x}%%;\u2028\n",
+    "radar-beta\n  title %%{x}%% ;\u2028\n",
   ],
   [
     "a `;` after the last directive, two spaces after the directive, U+2028 and a space after it, the text ends, in a title of a radar chart",
     "radar-beta\ntitle %%{x}%%  ;\u2028 \n",
-    "radar-beta\n  title %%{x}%%;\u2028\n",
+    "radar-beta\n  title %%{x}%% ;\u2028\n",
   ],
   [
     "a `;` after the last directive, touching the directive, a no-break space and U+2028 after it, the text ends, in a title of a radar chart",
     "radar-beta\ntitle %%{x}%%;\u00a0\u2028\n",
-    "radar-beta\n  title %%{x}%%;\u00a0\u2028\n",
+    "radar-beta\n  title %%{x}%% ;\u00a0\u2028\n",
   ],
   [
     "a `;` after the last directive, two spaces after the directive, a no-break space and U+2028 after it, the text ends, in a title of a radar chart",
     "radar-beta\ntitle %%{x}%%  ;\u00a0\u2028\n",
-    "radar-beta\n  title %%{x}%%;\u00a0\u2028\n",
+    "radar-beta\n  title %%{x}%% ;\u00a0\u2028\n",
   ],
   [
     "a `;` after the last directive, touching the directive, U+2028 and a no-break space after it, the text ends, in a title of a radar chart",
     "radar-beta\ntitle %%{x}%%;\u2028\u00a0\n",
-    "radar-beta\n  title %%{x}%%;\u2028\u00a0\n",
+    "radar-beta\n  title %%{x}%% ;\u2028\u00a0\n",
   ],
   [
     "a `;` after the last directive, two spaces after the directive, U+2028 and a no-break space after it, the text ends, in a title of a radar chart",
     "radar-beta\ntitle %%{x}%%  ;\u2028\u00a0\n",
-    "radar-beta\n  title %%{x}%%;\u2028\u00a0\n",
+    "radar-beta\n  title %%{x}%% ;\u2028\u00a0\n",
   ],
   [
     "a `;` after the last directive, touching the directive, U+2028, a space, and U+2028 after it, the text ends, in a title of a radar chart",
     "radar-beta\ntitle %%{x}%%;\u2028 \u2028\n",
-    "radar-beta\n  title %%{x}%%;\u2028 \u2028\n",
+    "radar-beta\n  title %%{x}%% ;\u2028 \u2028\n",
   ],
   [
     "a `;` after the last directive, two spaces after the directive, U+2028, a space, and U+2028 after it, the text ends, in a title of a radar chart",
     "radar-beta\ntitle %%{x}%%  ;\u2028 \u2028\n",
-    "radar-beta\n  title %%{x}%%;\u2028 \u2028\n",
+    "radar-beta\n  title %%{x}%% ;\u2028 \u2028\n",
   ],
   [
     "a `;` after the last directive, touching the directive, two spaces and U+2028 after it, the text ends, in a title of a radar chart",
     "radar-beta\ntitle %%{x}%%;  \u2028\n",
-    "radar-beta\n  title %%{x}%%;  \u2028\n",
+    "radar-beta\n  title %%{x}%% ;  \u2028\n",
   ],
   [
     "a `;` after the last directive, two spaces after the directive, two spaces and U+2028 after it, the text ends, in a title of a radar chart",
     "radar-beta\ntitle %%{x}%%  ;  \u2028\n",
-    "radar-beta\n  title %%{x}%%;  \u2028\n",
+    "radar-beta\n  title %%{x}%% ;  \u2028\n",
   ],
   [
     "a `;` after the last directive, touching the directive, a no-break space after it, the text ends, in a title of a radar chart",
     "radar-beta\ntitle %%{x}%%;\u00a0\n",
-    "radar-beta\n  title %%{x}%%;\n",
+    "radar-beta\n  title %%{x}%% ;\n",
   ],
   [
     "a `;` after the last directive, two spaces after the directive, a no-break space after it, the text ends, in a title of a radar chart",
     "radar-beta\ntitle %%{x}%%  ;\u00a0\n",
-    "radar-beta\n  title %%{x}%%;\n",
+    "radar-beta\n  title %%{x}%% ;\n",
   ],
   [
     "a `;` after the last directive, touching the directive, U+3000 after it, the text ends, in a title of a radar chart",
     "radar-beta\ntitle %%{x}%%;\u3000\n",
-    "radar-beta\n  title %%{x}%%;\n",
+    "radar-beta\n  title %%{x}%% ;\n",
   ],
   [
     "a `;` after the last directive, two spaces after the directive, U+3000 after it, the text ends, in a title of a radar chart",
     "radar-beta\ntitle %%{x}%%  ;\u3000\n",
-    "radar-beta\n  title %%{x}%%;\n",
+    "radar-beta\n  title %%{x}%% ;\n",
   ],
   [
     "a `;` after the last directive, U+2028 after it, a statement follows, in a title of a radar chart",
     "radar-beta\ntitle %%{x}%%  ;\u2028\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title %%{x}%%;\u2028\n  axis a, b\n  curve c {1, 2}\n",
+    "radar-beta\n  title %%{x}%% ;\u2028\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a `;` after the last directive, two spaces and U+2028 after it, a statement follows, in a title of a radar chart",
     "radar-beta\ntitle %%{x}%%  ;  \u2028\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title %%{x}%%;  \u2028\n  axis a, b\n  curve c {1, 2}\n",
+    "radar-beta\n  title %%{x}%% ;  \u2028\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a `;` after the last directive, a no-break space after it, a statement follows, in a title of a radar chart",
     "radar-beta\ntitle %%{x}%%  ;\u00a0\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title %%{x}%%;\n  axis a, b\n  curve c {1, 2}\n",
+    "radar-beta\n  title %%{x}%% ;\n  axis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a `;`, two spaces, a `;`, and U+2028 after the last directive, the text ends, in a title of a radar chart",
     "radar-beta\ntitle %%{x}%%;  ;\u2028\n",
-    "radar-beta\n  title %%{x}%%; ;\u2028\n",
+    "radar-beta\n  title %%{x}%% ; ;\u2028\n",
   ],
   [
     "accTitle with a gap before the colon, a `;` before a U+2028, the text ends, in an accTitle line of a radar chart",
@@ -43639,7 +43639,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a `;` between two directives, spaces around it, a value of directives only, in a title of a Wardley map",
     "title %%{x}%%  ;  %%{y}%%",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a `;` after the last directive, in an accTitle line of a Wardley map",
@@ -43709,7 +43709,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a `;` after the last directive, a value of directives only, in a title of a Wardley map",
     "title %%{x}%%;",
-    "title %%{x}%%;",
+    "title %%{x}%% ;",
   ],
   [
     "a U+2028 before two directives that a wide space separates, a comment after them, one space before the first directive, in a title of a Wardley map",
@@ -43869,7 +43869,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a `;` after the last directive, a U+2028 before the directives, a comment after it, a value of directives only, in a title of a Wardley map",
     "title %%{x}%%;  %% c",
-    "title %%{x}%%; %% c",
+    "title %%{x}%% ; %% c",
   ],
   [
     "a `;` between two directives, a U+2028 before the directives, a comment after them, in a title of a Wardley map",
@@ -43949,7 +43949,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a `;` between two directives, a U+2028 before the directives, a comment after them, a value of directives only, in a title of a Wardley map",
     "title %%{x}%%  ;  %%{y}%%  %% c",
-    "title %%{x}%%; %%{y}%% %% c",
+    "title %%{x}%% ; %%{y}%% %% c",
   ],
   [
     "a U+2028 after the last directive that spaces and a comment follow, one space after the last directive, in a title of a Wardley map",
@@ -44034,37 +44034,37 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a directive, a `;`, two spaces, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%%;  %%{y}%%",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a directive, a space, a `;`, two spaces, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%% ;  %%{y}%%",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a directive, a tab, a `;`, two spaces, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%%\t;  %%{y}%%",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a directive, a no-break space, a `;`, two spaces, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%%\u00a0;  %%{y}%%",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a directive, U+3000, a `;`, two spaces, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%%\u3000;  %%{y}%%",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a directive, a vertical tab, a `;`, two spaces, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%%\u000b;  %%{y}%%",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a directive, a form feed, a `;`, two spaces, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%%\f;  %%{y}%%",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a directive, U+2028, a `;`, two spaces, a directive, in a title of directives only of a Wardley map",
@@ -44089,57 +44089,57 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a directive, two spaces, a `;`, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;%%{y}%%",
-    "title %%{x}%%;%%{y}%%",
+    "title %%{x}%% ;%%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, a space, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%%  ; %%{y}%%",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, a tab, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;\t%%{y}%%",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, a no-break space, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;\u00a0%%{y}%%",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, U+3000, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;\u3000%%{y}%%",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, U+2028, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;\u2028%%{y}%%",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, U+2029, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;\u2029%%{y}%%",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, a space, U+2028, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%%  ; \u2028%%{y}%%",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, a space, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;  %%{y}%% ",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, two spaces, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;  %%{y}%%  ",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, a tab, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;  %%{y}%%\t",
-    "title %%{x}%%; %%{y}%%",
+    "title %%{x}%% ; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, a no-break space, in a title of directives only of a Wardley map",
@@ -44169,17 +44169,17 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a directive, two spaces, a `;`, two spaces, a directive, a comment, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;  %%{y}%%%% c",
-    "title %%{x}%%; %%{y}%% %% c",
+    "title %%{x}%% ; %%{y}%% %% c",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, a space, a comment, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;  %%{y}%% %% c",
-    "title %%{x}%%; %%{y}%% %% c",
+    "title %%{x}%% ; %%{y}%% %% c",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, a tab, a comment, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;  %%{y}%%\t%% c",
-    "title %%{x}%%; %%{y}%% %% c",
+    "title %%{x}%% ; %%{y}%% %% c",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, a no-break space, a comment, in a title of directives only of a Wardley map",
@@ -44189,87 +44189,87 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a directive, two spaces, a `;`, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;",
-    "title %%{x}%%;",
+    "title %%{x}%% ;",
   ],
   [
     "a directive, a `;`, two spaces, in a title of directives only of a Wardley map",
     "title %%{x}%%;  ",
-    "title %%{x}%%;",
+    "title %%{x}%% ;",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;  ",
-    "title %%{x}%%;",
+    "title %%{x}%% ;",
   ],
   [
     "a directive, two spaces, a `;`, a comment, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;%% c",
-    "title %%{x}%%; %% c",
+    "title %%{x}%% ; %% c",
   ],
   [
     "a directive, a `;`, a space, a comment, in a title of directives only of a Wardley map",
     "title %%{x}%%; %% c",
-    "title %%{x}%%; %% c",
+    "title %%{x}%% ; %% c",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a comment, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;  %% c",
-    "title %%{x}%%; %% c",
+    "title %%{x}%% ; %% c",
   ],
   [
     "a directive, a `;`, a comment, in a title of directives only of a Wardley map",
     "title %%{x}%%;%% c",
-    "title %%{x}%%; %% c",
+    "title %%{x}%% ; %% c",
   ],
   [
     "a directive, two spaces, a `;`, a tab, a comment, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;\t%% c",
-    "title %%{x}%%; %% c",
+    "title %%{x}%% ; %% c",
   ],
   [
     "a directive, a `;`, a `;`, in a title of directives only of a Wardley map",
     "title %%{x}%%;;",
-    "title %%{x}%%;;",
+    "title %%{x}%% ;;",
   ],
   [
     "a directive, two spaces, a `;`, a `;`, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;;",
-    "title %%{x}%%;;",
+    "title %%{x}%% ;;",
   ],
   [
     "a directive, a `;`, two spaces, a `;`, in a title of directives only of a Wardley map",
     "title %%{x}%%;  ;",
-    "title %%{x}%%; ;",
+    "title %%{x}%% ; ;",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a `;`, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;  ;",
-    "title %%{x}%%; ;",
+    "title %%{x}%% ; ;",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a `;`, two spaces, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;  ;  %%{y}%%",
-    "title %%{x}%%; ; %%{y}%%",
+    "title %%{x}%% ; ; %%{y}%%",
   ],
   [
     "a directive, a `;`, a `;`, two spaces, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%%;;  %%{y}%%",
-    "title %%{x}%%;; %%{y}%%",
+    "title %%{x}%% ;; %%{y}%%",
   ],
   [
     "a directive, a directive, two spaces, a `;`, two spaces, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%%%%{y}%%  ;  %%{z}%%",
-    "title %%{x}%% %%{y}%%; %%{z}%%",
+    "title %%{x}%% %%{y}%% ; %%{z}%%",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;  %%{y}%%%%{z}%%",
-    "title %%{x}%%; %%{y}%%%%{z}%%",
+    "title %%{x}%% ; %%{y}%%%%{z}%%",
   ],
   [
     "a directive, a `;`, a directive, a `;`, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%%;%%{y}%%;%%{z}%%",
-    "title %%{x}%%;%%{y}%%;%%{z}%%",
+    "title %%{x}%% ;%%{y}%%;%%{z}%%",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a directive, two spaces, a `;`, two spaces, a directive, in a title of directives only of a Wardley map",
@@ -44294,17 +44294,17 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a directive, two spaces, a `;`, two spaces, a directive, two spaces, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;  %%{y}%%  %%{z}%%",
-    "title %%{x}%%; %%{y}%% %%{z}%%",
+    "title %%{x}%% ; %%{y}%% %%{z}%%",
   ],
   [
     "a directive, a `;`, two spaces, a directive, two spaces, a `;`, two spaces, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%%;  %%{y}%%  ;  %%{z}%%",
-    "title %%{x}%%;  %%{y}%%  ;  %%{z}%%",
+    "title %%{x}%% ;  %%{y}%%  ;  %%{z}%%",
   ],
   [
     "a directive, a `;`, a directive, a `;`, in a title of directives only of a Wardley map",
     "title %%{x}%%;%%{y}%%;",
-    "title %%{x}%%;%%{y}%%;",
+    "title %%{x}%% ;%%{y}%%;",
   ],
   [
     "a `;`, a directive, in a title of directives only of a Wardley map",
@@ -44319,37 +44319,37 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "a directive, a `;`, two spaces, a `;`, two spaces, in a title of directives only of a Wardley map",
     "title %%{x}%%;  ;  ",
-    "title %%{x}%%; ;",
+    "title %%{x}%% ; ;",
   ],
   [
     "a `;` in the comment after the last directive, two spaces around the `;` between two directives, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;  %%{y}%%%% c;",
-    "title %%{x}%%; %%{y}%% %% c;",
+    "title %%{x}%% ; %%{y}%% %% c;",
   ],
   [
     "a directive, a `;`, a no-break space, a `;`, two spaces, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%%;\u00a0;  %%{y}%%",
-    "title %%{x}%%;\u00a0; %%{y}%%",
+    "title %%{x}%% ;\u00a0; %%{y}%%",
   ],
   [
     "a directive, a no-break space, a `;`, two spaces, a `;`, two spaces, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%%\u00a0;  ;  %%{y}%%",
-    "title %%{x}%%; ; %%{y}%%",
+    "title %%{x}%% ; ; %%{y}%%",
   ],
   [
     "a directive, a `;`, U+2028, a `;`, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%%;\u2028;%%{y}%%",
-    "title %%{x}%%;\u2028; %%{y}%%",
+    "title %%{x}%% ;\u2028; %%{y}%%",
   ],
   [
     "a directive, two spaces, a `;`, two spaces, a no-break space, two spaces, a `;`, two spaces, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%%  ;  \u00a0  ;  %%{y}%%",
-    "title %%{x}%%; \u00a0 ; %%{y}%%",
+    "title %%{x}%% ; \u00a0 ; %%{y}%%",
   ],
   [
     "a directive, a `;`, a no-break space, a `;`, two spaces, a `;`, two spaces, a directive, in a title of directives only of a Wardley map",
     "title %%{x}%%;\u00a0;  ;  %%{y}%%",
-    "title %%{x}%%;\u00a0; ; %%{y}%%",
+    "title %%{x}%% ;\u00a0; ; %%{y}%%",
   ],
   [
     "a directive, U+2028, a `;`, two spaces, a `;`, two spaces, a directive, in a title of directives only of a Wardley map",
@@ -46923,122 +46923,122 @@ const wardleyDirectiveCommentExamples: readonly (readonly [
   [
     "a `;` after the last directive, touching the directive, U+2028 after it, the text ends, in a title of a Wardley map",
     "wardley-beta\ntitle %%{x}%%;\u2028\n",
-    "wardley-beta\n  title %%{x}%%;\u2028\n",
+    "wardley-beta\n  title %%{x}%% ;\u2028\n",
   ],
   [
     "a `;` after the last directive, two spaces after the directive, U+2028 after it, the text ends, in a title of a Wardley map",
     "wardley-beta\ntitle %%{x}%%  ;\u2028\n",
-    "wardley-beta\n  title %%{x}%%;\u2028\n",
+    "wardley-beta\n  title %%{x}%% ;\u2028\n",
   ],
   [
     "a `;` after the last directive, touching the directive, U+2029 after it, the text ends, in a title of a Wardley map",
     "wardley-beta\ntitle %%{x}%%;\u2029\n",
-    "wardley-beta\n  title %%{x}%%;\u2029\n",
+    "wardley-beta\n  title %%{x}%% ;\u2029\n",
   ],
   [
     "a `;` after the last directive, two spaces after the directive, U+2029 after it, the text ends, in a title of a Wardley map",
     "wardley-beta\ntitle %%{x}%%  ;\u2029\n",
-    "wardley-beta\n  title %%{x}%%;\u2029\n",
+    "wardley-beta\n  title %%{x}%% ;\u2029\n",
   ],
   [
     "a `;` after the last directive, touching the directive, a space and U+2028 after it, the text ends, in a title of a Wardley map",
     "wardley-beta\ntitle %%{x}%%; \u2028\n",
-    "wardley-beta\n  title %%{x}%%; \u2028\n",
+    "wardley-beta\n  title %%{x}%% ; \u2028\n",
   ],
   [
     "a `;` after the last directive, two spaces after the directive, a space and U+2028 after it, the text ends, in a title of a Wardley map",
     "wardley-beta\ntitle %%{x}%%  ; \u2028\n",
-    "wardley-beta\n  title %%{x}%%; \u2028\n",
+    "wardley-beta\n  title %%{x}%% ; \u2028\n",
   ],
   [
     "a `;` after the last directive, touching the directive, U+2028 and a space after it, the text ends, in a title of a Wardley map",
     "wardley-beta\ntitle %%{x}%%;\u2028 \n",
-    "wardley-beta\n  title %%{x}%%;\u2028\n",
+    "wardley-beta\n  title %%{x}%% ;\u2028\n",
   ],
   [
     "a `;` after the last directive, two spaces after the directive, U+2028 and a space after it, the text ends, in a title of a Wardley map",
     "wardley-beta\ntitle %%{x}%%  ;\u2028 \n",
-    "wardley-beta\n  title %%{x}%%;\u2028\n",
+    "wardley-beta\n  title %%{x}%% ;\u2028\n",
   ],
   [
     "a `;` after the last directive, touching the directive, a no-break space and U+2028 after it, the text ends, in a title of a Wardley map",
     "wardley-beta\ntitle %%{x}%%;\u00a0\u2028\n",
-    "wardley-beta\n  title %%{x}%%;\u00a0\u2028\n",
+    "wardley-beta\n  title %%{x}%% ;\u00a0\u2028\n",
   ],
   [
     "a `;` after the last directive, two spaces after the directive, a no-break space and U+2028 after it, the text ends, in a title of a Wardley map",
     "wardley-beta\ntitle %%{x}%%  ;\u00a0\u2028\n",
-    "wardley-beta\n  title %%{x}%%;\u00a0\u2028\n",
+    "wardley-beta\n  title %%{x}%% ;\u00a0\u2028\n",
   ],
   [
     "a `;` after the last directive, touching the directive, U+2028 and a no-break space after it, the text ends, in a title of a Wardley map",
     "wardley-beta\ntitle %%{x}%%;\u2028\u00a0\n",
-    "wardley-beta\n  title %%{x}%%;\u2028\u00a0\n",
+    "wardley-beta\n  title %%{x}%% ;\u2028\u00a0\n",
   ],
   [
     "a `;` after the last directive, two spaces after the directive, U+2028 and a no-break space after it, the text ends, in a title of a Wardley map",
     "wardley-beta\ntitle %%{x}%%  ;\u2028\u00a0\n",
-    "wardley-beta\n  title %%{x}%%;\u2028\u00a0\n",
+    "wardley-beta\n  title %%{x}%% ;\u2028\u00a0\n",
   ],
   [
     "a `;` after the last directive, touching the directive, U+2028, a space, and U+2028 after it, the text ends, in a title of a Wardley map",
     "wardley-beta\ntitle %%{x}%%;\u2028 \u2028\n",
-    "wardley-beta\n  title %%{x}%%;\u2028 \u2028\n",
+    "wardley-beta\n  title %%{x}%% ;\u2028 \u2028\n",
   ],
   [
     "a `;` after the last directive, two spaces after the directive, U+2028, a space, and U+2028 after it, the text ends, in a title of a Wardley map",
     "wardley-beta\ntitle %%{x}%%  ;\u2028 \u2028\n",
-    "wardley-beta\n  title %%{x}%%;\u2028 \u2028\n",
+    "wardley-beta\n  title %%{x}%% ;\u2028 \u2028\n",
   ],
   [
     "a `;` after the last directive, touching the directive, two spaces and U+2028 after it, the text ends, in a title of a Wardley map",
     "wardley-beta\ntitle %%{x}%%;  \u2028\n",
-    "wardley-beta\n  title %%{x}%%;  \u2028\n",
+    "wardley-beta\n  title %%{x}%% ;  \u2028\n",
   ],
   [
     "a `;` after the last directive, two spaces after the directive, two spaces and U+2028 after it, the text ends, in a title of a Wardley map",
     "wardley-beta\ntitle %%{x}%%  ;  \u2028\n",
-    "wardley-beta\n  title %%{x}%%;  \u2028\n",
+    "wardley-beta\n  title %%{x}%% ;  \u2028\n",
   ],
   [
     "a `;` after the last directive, touching the directive, a no-break space after it, the text ends, in a title of a Wardley map",
     "wardley-beta\ntitle %%{x}%%;\u00a0\n",
-    "wardley-beta\n  title %%{x}%%;\n",
+    "wardley-beta\n  title %%{x}%% ;\n",
   ],
   [
     "a `;` after the last directive, two spaces after the directive, a no-break space after it, the text ends, in a title of a Wardley map",
     "wardley-beta\ntitle %%{x}%%  ;\u00a0\n",
-    "wardley-beta\n  title %%{x}%%;\n",
+    "wardley-beta\n  title %%{x}%% ;\n",
   ],
   [
     "a `;` after the last directive, touching the directive, U+3000 after it, the text ends, in a title of a Wardley map",
     "wardley-beta\ntitle %%{x}%%;\u3000\n",
-    "wardley-beta\n  title %%{x}%%;\n",
+    "wardley-beta\n  title %%{x}%% ;\n",
   ],
   [
     "a `;` after the last directive, two spaces after the directive, U+3000 after it, the text ends, in a title of a Wardley map",
     "wardley-beta\ntitle %%{x}%%  ;\u3000\n",
-    "wardley-beta\n  title %%{x}%%;\n",
+    "wardley-beta\n  title %%{x}%% ;\n",
   ],
   [
     "a `;` after the last directive, U+2028 after it, a statement follows, in a title of a Wardley map",
     "wardley-beta\ntitle %%{x}%%  ;\u2028\ncomponent A [0.5, 0.5]\n",
-    "wardley-beta\n  title %%{x}%%;\u2028\n  component A [0.5, 0.5]\n",
+    "wardley-beta\n  title %%{x}%% ;\u2028\n  component A [0.5, 0.5]\n",
   ],
   [
     "a `;` after the last directive, two spaces and U+2028 after it, a statement follows, in a title of a Wardley map",
     "wardley-beta\ntitle %%{x}%%  ;  \u2028\ncomponent A [0.5, 0.5]\n",
-    "wardley-beta\n  title %%{x}%%;  \u2028\n  component A [0.5, 0.5]\n",
+    "wardley-beta\n  title %%{x}%% ;  \u2028\n  component A [0.5, 0.5]\n",
   ],
   [
     "a `;` after the last directive, a no-break space after it, a statement follows, in a title of a Wardley map",
     "wardley-beta\ntitle %%{x}%%  ;\u00a0\ncomponent A [0.5, 0.5]\n",
-    "wardley-beta\n  title %%{x}%%;\n  component A [0.5, 0.5]\n",
+    "wardley-beta\n  title %%{x}%% ;\n  component A [0.5, 0.5]\n",
   ],
   [
     "a `;`, two spaces, a `;`, and U+2028 after the last directive, the text ends, in a title of a Wardley map",
     "wardley-beta\ntitle %%{x}%%;  ;\u2028\n",
-    "wardley-beta\n  title %%{x}%%; ;\u2028\n",
+    "wardley-beta\n  title %%{x}%% ; ;\u2028\n",
   ],
   [
     "accTitle with a gap before the colon, a `;` before a U+2028, the text ends, in an accTitle line of a Wardley map",
@@ -58165,12 +58165,12 @@ describe("a U+2028 or U+2029 beside a line break after a directive", () => {
     [
       "a gantt accTitle, a `%%` value after a directive and a U+2028 line",
       "gantt\naccTitle: %%{x}%%\n\u2028%%%%{y}%%\n",
-      "gantt\n  accTitle: %%{x}%%%%%%{y}%%\n",
+      "gantt\n  accTitle: %%{x}%% %%%%{y}%%\n",
     ],
     [
       "a sequence diagram accDescr, a `%%` value after a directive and a U+2028 line",
       "sequenceDiagram\naccDescr: %%{x}%%\n\u2028%%%%{y}%%\n",
-      "sequenceDiagram\n  accDescr: %%{x}%%%%%%{y}%%\n",
+      "sequenceDiagram\n  accDescr: %%{x}%% %%%%{y}%%\n",
     ],
     [
       "a gantt accTitle, the separator after a directive on the value line",
@@ -59673,19 +59673,59 @@ describe("whitespace before the `;` that ends an ER style", () => {
       "erDiagram\n  style A fill: red\u3000\n  A\n",
     ],
     [
+      "ER: drops U+2028 between a style and the dropped `;`",
+      "erDiagram\nA\nstyle A fill:red\u2028;\nB\n",
+      "erDiagram\n  A\n  style A fill: red\n  B\n",
+    ],
+    [
       "ER: drops a no-break space after a space before the dropped `;`",
       "erDiagram\nstyle A fill:red \u00a0;\nA\n",
       "erDiagram\n  style A fill: red\n  A\n",
     ],
     [
-      "ER: keeps a no-break space after a directive and the `;` of a style",
+      "ER: keeps a no-break space after a directive before the dropped `;` of a style",
       "erDiagram\nA\nstyle A fill:red%%{a}%%\u00a0;\nB\n",
-      "erDiagram\n  A\n  style A fill: red%%{a}%%\u00a0;\n  B\n",
+      "erDiagram\n  A\n  style A fill: red%%{a}%%\u00a0\n  B\n",
+    ],
+    [
+      "ER: keeps a no-break space after two directives before the dropped `;` of a classDef",
+      "erDiagram\nA\nclassDef c fill:red%%{a}%%%%{b}%%\u00a0;\nB\n",
+      "erDiagram\n  A\n  classDef c fill: red%%{a}%%%%{b}%%\u00a0\n  B\n",
+    ],
+    [
+      "ER: drops a blank after a no-break space after a directive with the `;`",
+      "erDiagram\nA\nstyle A fill:red%%{a}%%\u3000 ;\nB\n",
+      "erDiagram\n  A\n  style A fill: red%%{a}%%\u3000\n  B\n",
+    ],
+    [
+      "ER: drops a no-break space after a blank after a directive with the `;`",
+      "erDiagram\nA\nstyle A fill:red%%{a}%% \u00a0;\nB\n",
+      "erDiagram\n  A\n  style A fill: red%%{a}%%\n  B\n",
+    ],
+    [
+      "ER: drops a no-break space after a blank that follows one after a directive",
+      "erDiagram\nA\nstyle A fill:red%%{a}%%\u00a0 \u00a0;\nB\n",
+      "erDiagram\n  A\n  style A fill: red%%{a}%%\u00a0\n  B\n",
+    ],
+    [
+      "ER: drops a vertical tab after a directive with the `;`",
+      "erDiagram\nA\nstyle A fill:red%%{a}%%\u000b;\nB\n",
+      "erDiagram\n  A\n  style A fill: red%%{a}%%\n  B\n",
+    ],
+    [
+      "ER: drops U+2028 after a blank after a directive with the `;`",
+      "erDiagram\nA\nstyle A fill:red%%{a}%% \u2028;\nB\n",
+      "erDiagram\n  A\n  style A fill: red%%{a}%%\n  B\n",
     ],
     [
       "ER: keeps U+2028 after a directive and the `;` of a style on the same line",
       "erDiagram\nA\nstyle A fill:red%%{a}%%\u2028;\nB\n",
       "erDiagram\n  A\n  style A fill:red%%{a}%%\u2028;\n  B\n",
+    ],
+    [
+      "ER: keeps U+2029 after a no-break space after a directive and the `;` of a style",
+      "erDiagram\nA\nstyle A fill:red%%{a}%%\u00a0\u2029;\nB\n",
+      "erDiagram\n  A\n  style A fill:red%%{a}%%\u00a0\u2029;\n  B\n",
     ],
   ])("%s", async (_title, input, output) => {
     await expectKept(input, output)
@@ -60296,12 +60336,12 @@ describe("a directive that follows whitespace after the colon of an accessibilit
     [
       "U+00A0 before a directive that a `%%` text follows in an accTitle line of a use case diagram",
       "usecase-beta\naccTitle:\u00a0%%{x}%%%% c\nactor A\n",
-      "usecase-beta\n  accTitle: %%{x}%%%% c\n  actor A\n",
+      "usecase-beta\n  accTitle: %%{x}%% %% c\n  actor A\n",
     ],
     [
       "U+00A0 before a directive that a `;` text follows in an accTitle line of a use case diagram",
       "usecase-beta\naccTitle:\u00a0%%{x}%%;T\nactor A\n",
-      "usecase-beta\n  accTitle: %%{x}%%;T\n  actor A\n",
+      "usecase-beta\n  accTitle: %%{x}%% ;T\n  actor A\n",
     ],
     [
       "U+00A0 before two directives that are all an accTitle line of a use case diagram holds",
@@ -60473,12 +60513,12 @@ describe("a directive that touches the colon of an accessibility line of a use c
     [
       "a no-break space before a percent text after a directive that touches the colon of an accTitle line of a use case diagram",
       "usecase-beta\naccTitle:%%{x}%%\u00a0%% c\nactor A\n",
-      "usecase-beta\n  accTitle: %%{x}%%%% c\n  actor A\n",
+      "usecase-beta\n  accTitle: %%{x}%% %% c\n  actor A\n",
     ],
     [
       "a no-break space before a semicolon text after a directive that touches the colon of an accTitle line of a use case diagram",
       "usecase-beta\naccTitle:%%{x}%%\u00a0;T\nactor A\n",
-      "usecase-beta\n  accTitle: %%{x}%%;T\n  actor A\n",
+      "usecase-beta\n  accTitle: %%{x}%% ;T\n  actor A\n",
     ],
     [
       "U+2028 and a comment after a directive that touches the colon of an accTitle line of a use case diagram",

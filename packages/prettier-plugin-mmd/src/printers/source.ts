@@ -409,16 +409,16 @@ export function isDigit(character: string | undefined): boolean {
 }
 
 /**
- * Whether a `;` or a comment stands at `offset`, as one that follows the
- * directives of a text start and stands against them: no space is put between
- * them.
+ * Whether a `;` that ends a statement or that the line rule ignores, or a
+ * comment, stands at `offset`, as one that follows the directives of a text
+ * start and stands against them: no space is put between them. A `;` or a `%%`
+ * that is a character of the text is neither, and takes the space.
  */
 export function standsAgainst(source: Source, offset: number): boolean {
-  return (
-    source.text.charAt(offset) === ";" ||
-    (source.text.startsWith("%%", offset) &&
-      !source.text.startsWith("%%{", offset))
-  )
+  if (findTriviaAt(source, offset)?.type === "Comment") return true
+  if (source.text.charAt(offset) !== ";") return false
+  const type = findTokenStartingAt(source, offset)?.type
+  return type === "Punctuator" || type === "IgnoredSemicolon"
 }
 
 /** Whether the text ends at `offset` or a line terminator stands there. */

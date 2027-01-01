@@ -623,8 +623,8 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
     written: "%%{x}%%  %% c  ",
     printed: {
       langium: "%%{x}%%  %% c",
-      quadrant: "%%{x}%%%% c",
-      gantt: "%%{x}%%%% c",
+      quadrant: "%%{x}%% %% c",
+      gantt: "%%{x}%% %% c",
       venn: "%%{x}%% %% c",
       c4: "%%{x}%% %% c",
     },
@@ -634,8 +634,8 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
     written: "%%{x}%%  %%{y}%%  %% c  ",
     printed: {
       langium: "%%{x}%%  %%{y}%%  %% c",
-      quadrant: "%%{x}%% %%{y}%%%% c",
-      gantt: "%%{x}%% %%{y}%%%% c",
+      quadrant: "%%{x}%% %%{y}%% %% c",
+      gantt: "%%{x}%% %%{y}%% %% c",
       venn: "%%{x}%% %%{y}%% %% c",
       c4: "%%{x}%% %%{y}%% %% c",
     },
@@ -738,10 +738,10 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
     written: " %%{x}%%%% c",
     printed: {
       langium: "%%{x}%%%% c",
-      quadrant: "%%{x}%%%% c",
-      gantt: "%%{x}%%%% c",
-      venn: "%%{x}%%%% c",
-      c4: "%%{x}%%%% c",
+      quadrant: "%%{x}%% %% c",
+      gantt: "%%{x}%% %% c",
+      venn: "%%{x}%% %% c",
+      c4: "%%{x}%% %% c",
     },
   },
   {
@@ -818,29 +818,29 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
     name: "a no-break space between a directive and a comment only as a title",
     written: "%%{x}%%\u00a0%% c",
     printed: {
-      quadrant: "%%{x}%%%% c",
+      quadrant: "%%{x}%% %% c",
     },
   },
   {
     name: "U+3000 between a directive and a comment only as a title",
     written: "%%{x}%%\u3000%% c",
     printed: {
-      quadrant: "%%{x}%%%% c",
+      quadrant: "%%{x}%% %% c",
     },
   },
   {
     name: "U+2003 between a directive and a comment only as a title",
     written: "%%{x}%%\u2003%% c",
     printed: {
-      quadrant: "%%{x}%%%% c",
+      quadrant: "%%{x}%% %% c",
     },
   },
   {
     name: "a tab between a directive and a comment only as a title",
     written: "%%{x}%%\t%% c",
     printed: {
-      quadrant: "%%{x}%%%% c",
-      gantt: "%%{x}%%%% c",
+      quadrant: "%%{x}%% %% c",
+      gantt: "%%{x}%% %% c",
       venn: "%%{x}%% %% c",
       c4: "%%{x}%% %% c",
     },
@@ -849,7 +849,7 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
     name: "a tab between a directive and a comment only as a title, after a no-break space",
     written: "\u00a0%%{x}%%\t%% c",
     printed: {
-      quadrant: "%%{x}%%%% c",
+      quadrant: "%%{x}%% %% c",
     },
   },
   {
@@ -950,7 +950,7 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
     written: "\u00a0%%{x}%%%% c",
     printed: {
       langium: "%%{x}%%%% c",
-      quadrant: "%%{x}%%%% c",
+      quadrant: "%%{x}%% %% c",
     },
   },
   {
@@ -958,7 +958,7 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
     written: "\u00a0%%{x}%%  %% c  ",
     printed: {
       langium: "\u00a0%%{x}%%  %% c",
-      quadrant: "%%{x}%%%% c",
+      quadrant: "%%{x}%% %% c",
       gantt: "\u00a0%%{x}%%  %% c",
       venn: "\u00a0%%{x}%%  %% c",
       c4: "\u00a0%%{x}%%  %% c",
@@ -969,8 +969,8 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
     written: " %%{x}%%  %% c  ",
     printed: {
       langium: " %%{x}%%  %% c",
-      quadrant: "%%{x}%%%% c",
-      gantt: "%%{x}%%%% c",
+      quadrant: "%%{x}%% %% c",
+      gantt: "%%{x}%% %% c",
       venn: "%%{x}%% %% c",
       c4: "%%{x}%% %% c",
     },
@@ -980,10 +980,10 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
     written: "\t%%{x}%%%% c",
     printed: {
       langium: "%%{x}%%%% c",
-      quadrant: "%%{x}%%%% c",
-      gantt: "%%{x}%%%% c",
-      venn: "%%{x}%%%% c",
-      c4: "%%{x}%%%% c",
+      quadrant: "%%{x}%% %% c",
+      gantt: "%%{x}%% %% c",
+      venn: "%%{x}%% %% c",
+      c4: "%%{x}%% %% c",
     },
   },
   {
@@ -2576,32 +2576,32 @@ const accessibilityDirectiveCases: readonly AccessibilityDirectiveCase[] = [
     name: "a directive and a comment only as an accessibility line",
     written: "%%{x}%%  %% c  ",
     langium: "%%{x}%%  %% c",
-    otherAccTitle: "%%{x}%%%% c",
-    otherAccDescr: "%%{x}%%%% c",
+    otherAccTitle: "%%{x}%% %% c",
+    otherAccDescr: "%%{x}%% %% c",
   },
   {
     name: "a no-break space between a directive and a comment only as an accessibility line",
     written: "%%{x}%%\u00a0%% c",
-    otherAccTitle: "%%{x}%%%% c",
-    otherAccDescr: "%%{x}%%%% c",
+    otherAccTitle: "%%{x}%% %% c",
+    otherAccDescr: "%%{x}%% %% c",
   },
   {
     name: "U+3000 between a directive and a comment only as an accessibility line",
     written: "%%{x}%%\u3000%% c",
-    otherAccTitle: "%%{x}%%%% c",
-    otherAccDescr: "%%{x}%%%% c",
+    otherAccTitle: "%%{x}%% %% c",
+    otherAccDescr: "%%{x}%% %% c",
   },
   {
     name: "U+2003 between a directive and a comment only as an accessibility line",
     written: "%%{x}%%\u2003%% c",
-    otherAccTitle: "%%{x}%%%% c",
-    otherAccDescr: "%%{x}%%%% c",
+    otherAccTitle: "%%{x}%% %% c",
+    otherAccDescr: "%%{x}%% %% c",
   },
   {
     name: "a tab between a directive and a comment only as an accessibility line",
     written: "%%{x}%%\t%% c",
-    otherAccTitle: "%%{x}%%%% c",
-    otherAccDescr: "%%{x}%%%% c",
+    otherAccTitle: "%%{x}%% %% c",
+    otherAccDescr: "%%{x}%% %% c",
   },
   {
     name: "U+2028 and then spaces at the end of an accessibility line",
@@ -3191,7 +3191,11 @@ describe("a whitespace character that is no space or tab before the first direct
           input.replace("{title}", written),
           output.replace(
             "{title}",
-            droppedHere ? withSpaceBeforeComment(name, "%%{x}%%%% c") : written,
+            group === "quadrant"
+              ? "%%{x}%% %% c"
+              : droppedHere
+                ? withSpaceBeforeComment(name, "%%{x}%%%% c")
+                : written,
           ),
         )
       }
@@ -3203,7 +3207,7 @@ describe("a whitespace character that is no space or tab before the first direct
       for (const character of whitespaceThatIsNoSpaceOrTab) {
         const written = `${character}%%{x}%%  %% c  `
         let printed = written
-        if (group === "quadrant") printed = "%%{x}%%%% c"
+        if (group === "quadrant") printed = "%%{x}%% %% c"
         if (group === "gantt") printed = `${character}%%{x}%%  %% c`
         // A Venn and a C4 title leave out the blanks at the end of the line.
         if (group === "venn" || group === "c4")
@@ -6510,14 +6514,14 @@ const spacedLeadingDirectiveExamples: readonly (readonly [
   string,
   string,
 ])[] = [
-  ["a no-break space before a `;`", "%%{x}%% \u00a0;", "%%{x}%%;"],
-  ["an ideographic space before a `;`", "%%{x}%%\u3000 ;", "%%{x}%%;"],
-  ["a no-break space after a `;`", "%%{x}%% ;\u00a0", "%%{x}%%;"],
-  ["U+2028 after a `;`", "%%{x}%% ;\u2028a", "%%{x}%%;\u2028a"],
+  ["a no-break space before a `;`", "%%{x}%% \u00a0;", "%%{x}%% ;"],
+  ["an ideographic space before a `;`", "%%{x}%%\u3000 ;", "%%{x}%% ;"],
+  ["a no-break space after a `;`", "%%{x}%% ;\u00a0", "%%{x}%% ;"],
+  ["U+2028 after a `;`", "%%{x}%% ;\u2028a", "%%{x}%% ;\u2028a"],
   [
     "a no-break space between a `;` and a directive",
     "%%{x}%% ;\u00a0%%{y}%%",
-    "%%{x}%%; %%{y}%%",
+    "%%{x}%% ; %%{y}%%",
   ],
   ["a no-break space before the text", "%%{x}%%\u00a0T", "%%{x}%% T"],
   ["an ideographic space after the text", "%%{x}%% T\u3000", "%%{x}%% T"],
