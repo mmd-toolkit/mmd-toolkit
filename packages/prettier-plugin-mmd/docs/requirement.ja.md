@@ -2208,8 +2208,8 @@ Prettier が関数本体の文を印字する形です。
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
 同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
-U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、行末の空白、
-タブ、フォームフィードを残します。
+印字に残る U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
+行末の空白、タブ、フォームフィードを残します。
 ただし、独立した行の `}` まで空白しか続かないところは除きます。
 詳しくは
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
@@ -2341,7 +2341,11 @@ Prettier もブロックの文をそう印字します。
 [fixture: accessibility-statements/direction-text-statement-on-its-own-line]
 
 その文が始まる行かテキストの行に `;` か `%%` があるときは、
-テキストを次の行に残し、行の字下げも書かれたまま残します。
+テキストを次の行に残します。
+行の字下げは書かれたまま残します。
+ただし `;` のために文が書かれたまま残るときは、
+後の行を [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)のとおりに、
+字下げします。
 行の中の空白は、ふつうに整えます。
 `accDescr {x}    accTitle:` は、`accDescr { x } accTitle:` になります。
 `;` は行全体と一緒に読まれます。
@@ -2356,6 +2360,7 @@ Prettier もブロックの文をそう印字します。
 [fixture: accessibility-statements/direction-text-with-semicolon-after-a-statement-kept]
 [fixture: accessibility-statements/direction-text-of-accdescr-after-directive]
 [fixture: accessibility-statements/direction-text-whitespace-in-the-line-formatted]
+[fixture: accessibility-statements/direction-style-text-line-indented-kept]
 
 行頭の `}` より前にある閉じたディレクティブと、
 閉じたディレクティブの前にある閉じていないディレクティブは、
@@ -2377,6 +2382,7 @@ Prettier もブロックの文をそう印字します。
 ディレクティブの前の空白と同じく後の空白も保つためです。
 
 [fixture: accessibility-statements/directive-on-the-line-of-the-closing-spaced]
+[fixture: accessibility-statements/directive-on-the-line-of-the-closing-before-a-block-spaced]
 
 入力
 ([accessibility-statements/colon-touches-keyword-input.mmd](../tests/fixtures/requirement/accessibility-statements/colon-touches-keyword-input.mmd)):

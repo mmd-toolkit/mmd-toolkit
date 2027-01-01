@@ -1398,7 +1398,7 @@ timeline について対象にする版は、
 詳しくは、
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
 を参照してください。
-period か event のテキストがその文字を持つときは、
+period、event、title、section、`accTitle` などのテキストがその文字を持つときは、
 そのテキストを書かれたままにして、ブロックは整形します。
 ブロック自身のテキストがその文字を持つときは、
 そのブロックは書かれたまま残ります。
@@ -1421,6 +1421,10 @@ period か event のテキストがその文字を持つときは、
 [fixture: header-and-direction/description-block-empty-over-lines-blank-line-on-the-header-line-formatted]
 [test: U+00A0 after the closing brace of a description block over lines on the header line]
 [test: U+2028 after the closing brace of a description block over lines on the header line]
+
+[test: a comment beside a separator: a timeline title that holds one leaves the block of the header line formatted]
+[test: a comment beside a separator: a timeline section that holds one leaves the block of the header line formatted]
+[test: a comment beside a separator: a timeline accessibility title that holds one leaves the block of the header line formatted]
 
 方向のないヘッダーの後ろのブロックは、そこのテキストと同じく、
 自分の行に移します。
@@ -1894,8 +1898,8 @@ Db の設定処理はこの字下げを捨てるので、section の中でも、
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
 同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
-U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、行末の空白、
-タブ、フォームフィードを残します。
+印字に残る U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
+行末の空白、タブ、フォームフィードを残します。
 ただし、独立した行の `}` まで空白しか続かないところは除きます。
 詳しくは、
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
@@ -2284,6 +2288,14 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: directives/whitespace-on-both-sides-collapsed]
 [fixture: directives/statement-after-directive-line]
 
+ヘッダーの行に残る `title` や説明ブロックと、
+その前のディレクティブの間の空白とタブは、空白 1 つで印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+ディレクティブの前の空白と同じく後の空白も保つためです。
+
+[fixture: directives/before-header-line-description-block-spaced]
+[fixture: directives/before-header-line-title-spaced]
+
 印字した行の最後の単位の後ろのディレクティブは、その単位に接している場合も、
 前に空白 1 つを置いて印字します。
 ただし、
@@ -2548,7 +2560,7 @@ U+2028 と U+2029 の後ろでも、
 [test: U+2029 at the end of the last event of a line after one space of a run]
 
 U+2028 か U+2029 の後のコメント行は、次の行をその行につなぎます。
-period か event のテキストがその文字を持つときは、
+period、event、title、section、`accTitle` などのテキストがその文字を持つときは、
 そのテキストを書かれたままにして、文はほかの文と同じく印字します。
 それ以外で文字が残るとき、
 たとえばヘッダーと同じ行で始まる description block の `}` の後で、

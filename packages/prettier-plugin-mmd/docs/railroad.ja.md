@@ -118,7 +118,8 @@ Prettier がブロックの中の行をそう印字するためです。
 保持する前置部分の隠れた形は元の列を保ちます。
 
 セミコロンの保護区間の最初の行は、本文の1段に揃えます。
-2行目以降は保護された本文に属するため、書かれた列を保ちます。
+2行目以降は [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
+に従います。
 最初の行の段は[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
 Prettier がブロックの中の行を印字する形です。
 
@@ -1660,7 +1661,7 @@ Db で LF 後の字下げが取り除かれるためです。
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
 同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
-U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
+印字に残る U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
 行末の空白文字を残します。
 ただし、独立した行の `}` まで空白しか続かないところは除きます。
 詳しくは
@@ -2112,6 +2113,7 @@ mermaid.js がそれを `;` のコメント行の続きとして読むので、`
 
 [test: railroad/comments/abnf-semicolon-pair-on-a-style-line] [test:
 railroad/comments/abnf-semicolon-pair-on-a-style-line-eot]
+[test: railroad/comments/abnf-semicolon-pair-and-a-tab-on-a-style-line]
 
 [test: railroad/comments/abnf-semicolon-sp-comment-bl-ls]
 [test: railroad/comments/abnf-semicolon-tight-comment-bl-ls]
@@ -2209,6 +2211,8 @@ mermaid.js がその行を読む前に取り除くので、改行の後の行と
 ディレクティブが閉じていない場合と、コメントと並ぶ場合は、
 ディレクティブを次の単位に付け、右側の接触・分離は保ち、左側の接触は切ります。
 保護された行は、配置を書かれたまま残します。
+ただし後の行の字下げは、
+[`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)に従います。
 通常の独立したディレクティブを本文で1段字下げします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 図の本文の中の独立したディレクティブ行の深さを与えます。
@@ -2303,7 +2307,9 @@ mermaid.js はこの字下げを読みません。
 ディレクティブやコメントで始まる行も、同じように字下げします。
 改行を含むディレクティブやコメントの中の行は、書かれたまま残します。
 呼出しの中の行は、呼出しの深さで字下げします。
-セミコロンのために書かれたまま残す文は、行の字下げも残します。
+`;` のために書かれたまま残す文の後の行は、
+[`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)が述べるとおりに、
+字下げします。
 
 [fixture: railroad/hidden-forms/continuation-directive-indented]
 [fixture: railroad/hidden-forms/continuation-block-comment-indented]
@@ -2657,7 +2663,8 @@ railroad-peg-beta
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 ブロックの中の行にそう与えます。
 最初の行の列に文法上の意味はありません。
-2行目以降は書かれた列を保ち、字下げを足しません。
+2行目以降は [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)
+に従います。
 
 [fixture: railroad/long-lines/ir-semicolon-kept]
 
@@ -3253,7 +3260,7 @@ railroad-ebnf-beta
 ```mmd
 railroad-abnf-beta
   r="first" ; content; protected
- "last";
+    "last";
 ```
 
 入力（エスケープ表記）:

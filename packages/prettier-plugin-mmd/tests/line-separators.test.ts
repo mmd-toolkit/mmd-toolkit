@@ -721,6 +721,16 @@ const examples: readonly (readonly [string, string, string])[] = [
     'stateDiagram-v2\n  state "d" as A :  \u2028x\n  B\n',
   ],
   [
+    "a U+2028 keeps the runs of a description of a state with two",
+    "stateDiagram-v2\nA: x  \u2028  z\nA: c\n",
+    "stateDiagram-v2\n  A: x  \u2028  z\n  A: c\n",
+  ],
+  [
+    "a U+2029 keeps the runs of a description of a state with two",
+    "stateDiagram-v2\nA: x  \u2029  z\nA: c\n",
+    "stateDiagram-v2\n  A: x  \u2029  z\n  A: c\n",
+  ],
+  [
     "U+2028 before a fork mark in brackets stays",
     "stateDiagram-v2\nstate a\u2028[[fork]]\n",
     "stateDiagram-v2\n  state a\u2028[[fork]]\n",
@@ -4880,7 +4890,7 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "a color before the semicolon that the line rule ignores on the line after a comment line after U+2028 in a class definition",
     "erDiagram\nclassDef c fill:#ABC\u2028%% c\n,stroke:#DEF;\n",
-    "erDiagram\n  classDef c fill:#abc\u2028%% c\n,stroke:#DEF;\n",
+    "erDiagram\n  classDef c fill:#abc\u2028%% c\n    ,stroke:#DEF;\n",
   ],
   [
     "a color that characters follow after whitespace in a style on a line that a comment line after U+2028 joins with the next line",
@@ -5090,7 +5100,7 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "a color before a semicolon that the line rule ignores on the line after a comment line after U+2028 in a style, where a comma starts the line",
     "erDiagram\nA\nstyle A fill:#F00\u2028%% c\n,stroke:#ABC;\n",
-    "erDiagram\n  A\n  style A fill:#f00\u2028%% c\n,stroke:#ABC;\n",
+    "erDiagram\n  A\n  style A fill:#f00\u2028%% c\n    ,stroke:#ABC;\n",
   ],
   [
     "a run of spaces after a comma at the end of a line of a class definition that whitespace and a comment line break stays as written",
@@ -6115,22 +6125,22 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "a color before a semicolon after whitespace in a style statement that a comment line after U+2028 cuts",
     "erDiagram\nA\nstyle A fill:#F00\u2028%% c\n,stroke:#ABC ;\n",
-    "erDiagram\n  A\n  style A fill:#f00\u2028%% c\n,stroke:#abc ;\n",
+    "erDiagram\n  A\n  style A fill:#f00\u2028%% c\n    ,stroke:#abc ;\n",
   ],
   [
     "a color before a semicolon followed by a second semicolon in a style statement that a comment line after U+2028 cuts",
     "erDiagram\nA\nstyle A fill:#F00\u2028%% c\n,stroke:#ABC;;\n",
-    "erDiagram\n  A\n  style A fill:#f00\u2028%% c\n,stroke:#ABC;;\n",
+    "erDiagram\n  A\n  style A fill:#f00\u2028%% c\n    ,stroke:#ABC;;\n",
   ],
   [
     "a color before a semicolon followed by a space and a second semicolon in a style statement that a comment line after U+2028 cuts",
     "erDiagram\nA\nstyle A fill:#F00\u2028%% c\n,stroke:#ABC; ;\n",
-    "erDiagram\n  A\n  style A fill:#f00\u2028%% c\n,stroke:#ABC; ;\n",
+    "erDiagram\n  A\n  style A fill:#f00\u2028%% c\n    ,stroke:#ABC; ;\n",
   ],
   [
     "a color before a semicolon that touches it in a style statement that a comment line after U+2028 cuts",
     "erDiagram\nA\nstyle A fill:#F00\u2028%% c\n,stroke:#ABC;\n",
-    "erDiagram\n  A\n  style A fill:#f00\u2028%% c\n,stroke:#ABC;\n",
+    "erDiagram\n  A\n  style A fill:#f00\u2028%% c\n    ,stroke:#ABC;\n",
   ],
   [
     "a color before a semicolon after whitespace in a class definition that whitespace and a comment line break",
@@ -6525,12 +6535,12 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "a no-break space between a color and the semicolon that the line rule ignores in a style statement that a comment line after U+2028 cuts",
     "erDiagram\nA\nstyle A fill:#F00\u2028%% c\n,stroke:#ABC\u00a0;\n",
-    "erDiagram\n  A\n  style A fill:#f00\u2028%% c\n,stroke:#abc\u00a0;\n",
+    "erDiagram\n  A\n  style A fill:#f00\u2028%% c\n    ,stroke:#abc\u00a0;\n",
   ],
   [
     "a tab between a color and the semicolon that the line rule ignores in a style statement that a comment line after U+2028 cuts",
     "erDiagram\nA\nstyle A fill:#F00\u2028%% c\n,stroke:#ABC\t;\n",
-    "erDiagram\n  A\n  style A fill:#f00\u2028%% c\n,stroke:#abc\t;\n",
+    "erDiagram\n  A\n  style A fill:#f00\u2028%% c\n    ,stroke:#abc\t;\n",
   ],
   [
     "a tab before a comma in a class definition that whitespace and a comment line break is printed as one space",
@@ -9965,7 +9975,7 @@ const timelineLineSeparatorExamples: readonly (readonly [
   [
     "timeline: an event with an ignored semicolon that a comment after U+2028 joins to a directive line, with an event after it",
     "timeline\n2004 : style:#x; \u2028 %% c\n%%{y}%%\n   : Apple\n",
-    "timeline\n  2004 : style:#x; \u2028 %% c\n%%{y}%%\n   : Apple\n",
+    "timeline\n  2004 : style:#x; \u2028 %% c\n    %%{y}%%\n    : Apple\n",
   ],
   [
     "timeline: an event that a comment after U+2028 joins to a directive line at the end of the text",
@@ -10974,7 +10984,7 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "block: color-before-a-semicolon-on-the-line-after-a-ls-comment-line-in-a-classdef",
     "block-beta\nclassDef c fill:#ABC\u2028%% c\n,stroke:#DEF;\n",
-    "block-beta\n  classDef c fill:#abc\u2028%% c\n,stroke:#DEF;\n",
+    "block-beta\n  classDef c fill:#abc\u2028%% c\n    ,stroke:#DEF;\n",
   ],
   [
     "block: style-ls-before-a-comment-and-a-directive-line-is-dropped",
@@ -11054,12 +11064,12 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "block: last-color-before-a-semicolon-that-the-line-rule-ignores-on-the-line-after-a-ls-comment-line-in-a-style-stays",
     "block-beta\na\nstyle a fill:#F00\u2028%% c\n,stroke:#ABC;\n",
-    "block-beta\n  a\n  style a fill:#f00\u2028%% c\n,stroke:#ABC;\n",
+    "block-beta\n  a\n  style a fill:#f00\u2028%% c\n    ,stroke:#ABC;\n",
   ],
   [
     "block: last-color-before-a-semicolon-that-the-line-rule-ignores-on-the-line-after-a-ls-comment-line-in-a-classdef-stays",
     "block-beta\nclassDef c fill:#F00\u2028%% c\n,stroke:#ABC;\n",
-    "block-beta\n  classDef c fill:#f00\u2028%% c\n,stroke:#ABC;\n",
+    "block-beta\n  classDef c fill:#f00\u2028%% c\n    ,stroke:#ABC;\n",
   ],
   [
     "block: a-directive-between-two-styles-lowers-the-colors",
@@ -12909,7 +12919,7 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "block: color-before-an-ignored-semicolon-and-a-ls",
     "block-beta\na\nstyle a fill:#ABC;\u2028%% c\n,x:a;b,y:c;\n",
-    "block-beta\n  a\n  style a fill:#abc;\u2028%% c\n,x:a;b,y:c;\n",
+    "block-beta\n  a\n  style a fill:#abc;\u2028%% c\n    ,x:a;b,y:c;\n",
   ],
   [
     "block: color-before-a-no-break-space-and-a-semicolon-in-a-style",
@@ -12919,7 +12929,7 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "block: color-before-a-no-break-space-that-a-semicolon-follows-stays",
     "block-beta\na\nstyle a fill:#F00\u2028%% c\n,stroke:#ABC\u00a0;\n",
-    "block-beta\n  a\n  style a fill:#f00\u2028%% c\n,stroke:#ABC\u00a0;\n",
+    "block-beta\n  a\n  style a fill:#f00\u2028%% c\n    ,stroke:#ABC\u00a0;\n",
   ],
 ]
 
@@ -60010,7 +60020,7 @@ describe("a data block of a statement kept whole for a comment after a line sepa
   it("sequence: a hash comment after a data block kept for a comment after U+2028", async () => {
     await expectKept(
       "sequenceDiagram\nparticipant\u2028%% e\n A@{\nstyle} as x:# y;\n",
-      "sequenceDiagram\n  participant\u2028%% e\n A@{\nstyle} as x:# y;\n",
+      "sequenceDiagram\n  participant\u2028%% e\n    A@{\nstyle} as x:# y;\n",
     )
   })
 })
@@ -60049,12 +60059,12 @@ describe("a line break after a directive and an ignored `;` before the value of 
     [
       "U+2028 before the line break after a directive and an ignored `;` of a direction line, in a class diagram",
       "classDiagram\nstyle:#a direction %%{x}%%;\u2028\nLR\nA --> B\n",
-      "classDiagram\n  style:#a direction %%{x}%%;\u2028\nLR\n  A --> B\n",
+      "classDiagram\n  style:#a direction %%{x}%%;\u2028\n    LR\n  A --> B\n",
     ],
     [
       "U+2029 before the line break after a directive and an ignored `;` of a direction line, in a class diagram",
       "classDiagram\nstyle:#a direction %%{x}%%;\u2029\nLR\nA --> B\n",
-      "classDiagram\n  style:#a direction %%{x}%%;\u2029\nLR\n  A --> B\n",
+      "classDiagram\n  style:#a direction %%{x}%%;\u2029\n    LR\n  A --> B\n",
     ],
     [
       "U+2028 in the indentation of the value after a directive and an ignored `;`, in a state diagram",
@@ -60079,12 +60089,12 @@ describe("a line break after a directive and an ignored `;` before the value of 
     [
       "U+2028 before the line break after a directive and an ignored `;` of a direction line, in a state diagram",
       "stateDiagram-v2\nstyle:#a direction %%{x}%%;\u2028\nLR\nA --> B\n",
-      "stateDiagram-v2\n  style:#a direction %%{x}%%;\u2028\nLR\n  A --> B\n",
+      "stateDiagram-v2\n  style:#a direction %%{x}%%;\u2028\n    LR\n  A --> B\n",
     ],
     [
       "U+2029 before the line break after a directive and an ignored `;` of a direction line, in a state diagram",
       "stateDiagram-v2\nstyle:#a direction %%{x}%%;\u2029\nLR\nA --> B\n",
-      "stateDiagram-v2\n  style:#a direction %%{x}%%;\u2029\nLR\n  A --> B\n",
+      "stateDiagram-v2\n  style:#a direction %%{x}%%;\u2029\n    LR\n  A --> B\n",
     ],
     [
       "U+2028 in the indentation of the value after a directive and an ignored `;`, in an ER diagram",
@@ -60109,12 +60119,12 @@ describe("a line break after a directive and an ignored `;` before the value of 
     [
       "U+2028 before the line break after a directive and an ignored `;` of a direction line, in an ER diagram",
       "erDiagram\nstyle:#a direction %%{x}%%;\u2028\nLR\nA ||--o{ B : x\n",
-      "erDiagram\n  style:#a direction %%{x}%%;\u2028\nLR\n  A ||--o{ B : x\n",
+      "erDiagram\n  style:#a direction %%{x}%%;\u2028\n    LR\n  A ||--o{ B : x\n",
     ],
     [
       "U+2029 before the line break after a directive and an ignored `;` of a direction line, in an ER diagram",
       "erDiagram\nstyle:#a direction %%{x}%%;\u2029\nLR\nA ||--o{ B : x\n",
-      "erDiagram\n  style:#a direction %%{x}%%;\u2029\nLR\n  A ||--o{ B : x\n",
+      "erDiagram\n  style:#a direction %%{x}%%;\u2029\n    LR\n  A ||--o{ B : x\n",
     ],
     [
       "U+2028 in the indentation of the value after a directive and an ignored `;`, in a requirement diagram",
@@ -60139,12 +60149,12 @@ describe("a line break after a directive and an ignored `;` before the value of 
     [
       "U+2028 before the line break after a directive and an ignored `;` of a direction line, in a requirement diagram",
       "requirementDiagram\nstyle:#a direction %%{x}%%;\u2028\nLR\nelement A {\n}\n",
-      "requirementDiagram\n  style:#a direction %%{x}%%;\u2028\nLR\n  element A {\n  }\n",
+      "requirementDiagram\n  style:#a direction %%{x}%%;\u2028\n    LR\n  element A {\n  }\n",
     ],
     [
       "U+2029 before the line break after a directive and an ignored `;` of a direction line, in a requirement diagram",
       "requirementDiagram\nstyle:#a direction %%{x}%%;\u2029\nLR\nelement A {\n}\n",
-      "requirementDiagram\n  style:#a direction %%{x}%%;\u2029\nLR\n  element A {\n  }\n",
+      "requirementDiagram\n  style:#a direction %%{x}%%;\u2029\n    LR\n  element A {\n  }\n",
     ],
   ])("%s", async (_name, input, output) => {
     await expectKept(input, output)
@@ -61237,7 +61247,7 @@ describe("a U+2028 or U+2029 beside a comment", () => {
       "journey\n  accDescr: a\u2028%% c\nb   d\n  section s\n",
     ],
     [
-      "a comment beside a separator: one that would read the text otherwise keeps them all, of an er diagram",
+      "a comment beside a separator: one that would be rejected keeps them all, of an er diagram",
       "erDiagram\n accTitle: x\u2028%% d\n\n classDef\u2028%% c\n c fill:red\n",
       "erDiagram\n  accTitle: x\u2028%% d\n\n  classDef\u2028%% c\n c fill:red\n",
     ],
@@ -61357,14 +61367,69 @@ describe("a U+2028 or U+2029 beside a comment", () => {
       "gantt\n  title T\u2028%% c\n\n  accTitle: x\n  %% d\n\n  section S\n    a : 1d\n",
     ],
     [
-      "a comment beside a separator: a composite head that stays with the region after its colon, of a block diagram",
+      "a comment beside a separator: a composite head with a region after its colon, before a class statement that keeps one, of a block diagram",
       "block-beta\nblock:\u2028%% keep\n group:2\nA\nend\nclass a\u2028%% d\n k\n",
-      "block-beta\n  block:\u2028%% keep\n group:2\n    A\n  end\n  class a\u2028%% d\n k\n",
+      "block-beta\n  block:\n    %% keep\n    group:2\n    A\n  end\n  class a\u2028%% d\n k\n",
     ],
     [
-      "a comment beside a separator: a composite head that stays with a name on the line of its colon, of a block diagram",
+      "a comment beside a separator: a composite head with a name on the line of its colon, before a class statement that keeps one, of a block diagram",
       "block-beta\nblock:   G\u2028%% c\n  a\nend\nclass a\u2028%% d\n k\n",
-      "block-beta\n  block: G\u2028%% c\n    a\n  end\n  class a\u2028%% d\n k\n",
+      "block-beta\n  block: G\n    %% c\n    a\n  end\n  class a\u2028%% d\n k\n",
+    ],
+    [
+      "a comment beside a separator: the line of a direction keeps it, of a flowchart",
+      "flowchart TB\nsubgraph S\ndirection LR\u2028%% c\n X\nend\n",
+      "flowchart TD\n  subgraph S\n    direction LR\u2028%% c\n X\n  end\n",
+    ],
+    [
+      "a comment beside a separator: the line of a direction keeps it, of a state diagram",
+      "stateDiagram-v2\ndirection LR\u2028%% c\n X\n",
+      "stateDiagram-v2\n  direction LR\u2028%% c\n X\n",
+    ],
+    [
+      "a comment beside a separator: the line of a direction keeps it, of a class diagram",
+      "classDiagram\ndirection LR\u2028%% c\n class X\n",
+      "classDiagram\n  direction LR\u2028%% c\n class X\n",
+    ],
+    [
+      "a comment beside a separator: the line of a direction keeps it, of an ER diagram",
+      "erDiagram\ndirection LR\u2028%% c\n X\n",
+      "erDiagram\n  direction LR\u2028%% c\n X\n",
+    ],
+    [
+      "a comment beside a separator: the targets of a class statement of a state diagram keep one before the class name",
+      "stateDiagram-v2\nclassDef k fill:red\nA --> B\nclass A\u2028%% c\n k\n",
+      "stateDiagram-v2\n  classDef k fill: red\n  A --> B\n  class A\u2028%% c\n k\n",
+    ],
+    [
+      "a comment beside a separator: a fork mark ends the names of states",
+      "stateDiagram-v2\nstate A\u2028B <<fork>>\u2028%% c\nC --> D\n",
+      "stateDiagram-v2\n  state A\u2028B <<fork>>\n  %% c\n  C --> D\n",
+    ],
+    [
+      "a comment beside a separator: a comment that goes on with a statement keeps it, of a state diagram",
+      "stateDiagram-v2\n# c\u2028%% d\nx\n",
+      "stateDiagram-v2\n  # c\u2028%% d\nx\n",
+    ],
+    [
+      "a comment beside a separator: a comment that goes on with a direction keeps it, of a state diagram",
+      "stateDiagram-v2\n# c\u2028%% d\n# direction LR\n",
+      "stateDiagram-v2\n  # c\u2028%% d\n# direction LR\n",
+    ],
+    [
+      "a comment beside a separator: the names of states go on past a comment line",
+      "stateDiagram-v2\nstate A\u2028%% c\nB <<fork>>\n",
+      "stateDiagram-v2\n  state A\u2028%% c\n  B <<fork>>\n",
+    ],
+    [
+      "a comment beside a separator: a `;` after the comment line in a subgraph keeps it",
+      "flowchart LR\nsubgraph S\nA\u2028%% c\n;B\nend\n",
+      "flowchart LR\n  subgraph S\n    A\u2028%% c\n;B\n  end\n",
+    ],
+    [
+      "a comment beside a separator: a `;` of a description in a subgraph keeps none",
+      "flowchart TD\nsubgraph S\naccDescr {\u2028%% c\n;x\n}\nend\n",
+      "flowchart TD\n  subgraph S\n    accDescr {\n      %% c\n      ;x\n    }\n  end\n",
     ],
     [
       "a comment beside a separator: a message with an empty text keeps it",
@@ -61476,9 +61541,200 @@ describe("a U+2028 or U+2029 beside a comment", () => {
       "timeline LR A : style:#x;\u2028%% c\nB : c\n",
       "timeline LR A : style:#x;\u2028%% c\nB : c\n",
     ],
+    [
+      "a comment beside a separator: the line of a direction keeps it, of a requirement diagram",
+      "requirementDiagram\ndirection TB\u2028%% c\ndirection LR\n",
+      "requirementDiagram\n  direction TB\u2028%% c\ndirection LR\n",
+    ],
+    [
+      "a comment beside a separator: a note with an empty text keeps it",
+      "sequenceDiagram\nNote over A:\u2028%% c\n",
+      "sequenceDiagram\n  Note over A:\u2028%% c\n",
+    ],
+    [
+      "a comment beside a separator: a message with an empty text at the end of the text keeps it",
+      "sequenceDiagram\nA->>B:\u2028%% c\n",
+      "sequenceDiagram\n  A->>B:\u2028%% c\n",
+    ],
+    [
+      "a comment beside a separator: a link statement with an empty text keeps it",
+      "sequenceDiagram\nlink A:\u2028%% c\n",
+      "sequenceDiagram\n  link A:\u2028%% c\n",
+    ],
+    [
+      "a comment beside a separator: a links statement with an empty text keeps it",
+      "sequenceDiagram\nlinks A:\u2028%% c\n",
+      "sequenceDiagram\n  links A:\u2028%% c\n",
+    ],
+    [
+      "a comment beside a separator: a properties statement with an empty text keeps it",
+      "sequenceDiagram\nproperties A:\u2028%% c\n",
+      "sequenceDiagram\n  properties A:\u2028%% c\n",
+    ],
+    [
+      "a comment beside a separator: a details statement with an empty text keeps it",
+      "sequenceDiagram\ndetails A:\u2028%% c\n",
+      "sequenceDiagram\n  details A:\u2028%% c\n",
+    ],
+    [
+      "a comment beside a separator: a message whose text follows a wrap mark on a later line keeps it",
+      "sequenceDiagram\nA->>B:wrap:\u2028%% c\nA->>B: x\n",
+      "sequenceDiagram\n  A ->> B: wrap:\u2028%% c\nA->>B: x\n",
+    ],
+    [
+      "a comment beside a separator: a message whose text follows a nowrap mark on a later line keeps it",
+      "sequenceDiagram\nA->>B:nowrap:\u2028%% c\nA->>B: x\n",
+      "sequenceDiagram\n  A ->> B: nowrap:\u2028%% c\nA->>B: x\n",
+    ],
+    [
+      "a comment beside a separator: a note whose text is on a later line keeps it",
+      "sequenceDiagram\nNote over A:\u2028%% c\nA->>B: x\n",
+      "sequenceDiagram\n  Note over A:\u2028%% c\nA->>B: x\n",
+    ],
+    [
+      "a comment beside a separator: a link statement whose text is on a later line keeps it",
+      "sequenceDiagram\nlink A:\u2028%% c\nA->>B: x\n",
+      "sequenceDiagram\n  link A:\u2028%% c\nA->>B: x\n",
+    ],
+    [
+      "a comment beside a separator: a kanban line that ends with the character keeps the depth of the node after the comment line",
+      "kanban\n a\n%%{}%%\u2028\n%% c\n  b\n   e\n",
+      "kanban\n  a\n    %%{}%%\n    %% c\n    b\n    e\n",
+    ],
+    [
+      "a comment beside a separator: a mindmap line that ends with the character keeps the depth of the node after the comment line",
+      "mindmap\n root\n  A\n%%{}%%\u2028\n%% c\n   B\n    E\n",
+      "mindmap\n  root\n   A\n     %%{}%%\n     %% c\n     B\n     E\n",
+    ],
+    [
+      "a comment beside a separator: a quadrant title whose text is on a later line keeps it",
+      "quadrantChart\ntitle \u2028%% c\nx-axis L --> R\n",
+      "quadrantChart\n  title \u2028%% c\nx-axis L --> R\n",
+    ],
+    [
+      "a comment beside a separator: a title whose text is on a later line keeps it",
+      "sequenceDiagram\ntitle:\u2028%% c\nfoo\n",
+      "sequenceDiagram\n  title:\u2028%% c\nfoo\n",
+    ],
+    [
+      "a comment beside a separator: a message with a nowrap mark and no text keeps none",
+      "sequenceDiagram\nA->>B:nowrap:\u2028%% c\n",
+      "sequenceDiagram\n  A ->> B: nowrap:\n  %% c\n",
+    ],
+    [
+      "a comment beside a separator: a message with a wrap mark and no text keeps none",
+      "sequenceDiagram\nA->>B:wrap:\u2028%% c\n",
+      "sequenceDiagram\n  A ->> B: wrap:\n  %% c\n",
+    ],
+    [
+      "a comment beside a separator: a message whose text ends with `:` keeps none",
+      "sequenceDiagram\nA->>B: see:\u2028%% c\n",
+      "sequenceDiagram\n  A ->> B: see:\n  %% c\n",
+    ],
+    [
+      "a comment beside a separator: an accessibility title with an empty text keeps none",
+      "sequenceDiagram\naccTitle:\u2028%% c\nA->>B: x\n",
+      "sequenceDiagram\n  accTitle:\n    %% c\n    A->>B: x\n",
+    ],
+    [
+      "a comment beside a separator: an accessibility description with an empty text keeps none",
+      "sequenceDiagram\naccDescr:\u2028%% c\nA->>B: x\n",
+      "sequenceDiagram\n  accDescr:\n    %% c\n    A->>B: x\n",
+    ],
+    [
+      "a comment beside a separator: an alias that ends with `:` keeps none",
+      "sequenceDiagram\nparticipant A as x:\u2028%% c\n",
+      "sequenceDiagram\n  participant A as x:\n  %% c\n",
+    ],
+    [
+      "a comment beside a separator: a loop line that ends with `:` keeps none",
+      "sequenceDiagram\nloop a:\u2028%% c\n\nA->>B: y\nend\n",
+      "sequenceDiagram\n  loop a:\n    %% c\n\n    A ->> B: y\n  end\n",
+    ],
+    [
+      "a comment beside a separator: a style that a `;` ends keeps none",
+      "flowchart TD\nA\nstyle A fill:red;\u2028%% c\nB\n",
+      "flowchart TD\n  A\n  style A fill: red\n  %% c\n  B\n",
+    ],
+    [
+      "a comment beside a separator: a class definition that a `;` ends keeps none",
+      "flowchart TD\nA:::k\nclassDef k fill:red;\u2028%% c\nB\n",
+      "flowchart TD\n  A:::k\n  classDef k fill: red\n  %% c\n  B\n",
+    ],
+    [
+      "a comment beside a separator: a link style that a `;` ends keeps none",
+      "flowchart TD\nA-->B\nlinkStyle 0 stroke:red;\u2028%% c\nC\n",
+      "flowchart TD\n  A --> B\n  linkStyle 0 stroke: red\n  %% c\n  C\n",
+    ],
+    [
+      "a comment beside a separator: a default link style that a `;` ends keeps none",
+      "flowchart TD\nA-->B\nlinkStyle default stroke:red;\u2028%% c\nC\n",
+      "flowchart TD\n  A --> B\n  linkStyle default stroke: red\n  %% c\n  C\n",
+    ],
+    [
+      "a comment beside a separator: a statement after a style that a `;` ends keeps none",
+      "flowchart TD\nA\nstyle A fill:red; B\u2028%% c\n--> C\n",
+      "flowchart TD\n  A\n  style A fill: red\n  B\n    %% c\n    --> C\n",
+    ],
+    [
+      "a comment beside a separator: a second style on the line of one that a `;` ends keeps it",
+      "flowchart TD\nA\nB\nstyle A fill:red; style B fill:blue\u2028%% c\nC\n",
+      "flowchart TD\n  A\n  B\n  style A fill:red; style B fill:blue\u2028%% c\nC\n",
+    ],
+    [
+      "a comment beside a separator: a style with a `;` that the line rule ignores keeps it",
+      "flowchart TD\nA\nstyle A fill:#f00;\u2028%% c\nB\n",
+      "flowchart TD\n  A\n  style A fill:#f00;\u2028%% c\nB\n",
+    ],
+    [
+      "a comment beside a separator: a style of a block diagram reads a `;` and keeps it",
+      "block-beta\nA\nstyle A fill:red;\u2028%% c\nB\n",
+      "block-beta\n  A\n  style A fill:red;\u2028%% c\nB\n",
+    ],
+    [
+      "a comment beside a separator: a timeline title that holds one leaves the block of the header line formatted",
+      "timeline TD accDescr {\n a  \n   b  \n} title t\u2028%% c\n u\n",
+      "timeline TD accDescr {\n  a\n  b\n} title t\u2028%% c\n u\n",
+    ],
+    [
+      "a comment beside a separator: a timeline section that holds one leaves the block of the header line formatted",
+      "timeline TD accDescr {\n a  \n   b  \n} section s\u2028%% c\n t\n",
+      "timeline TD accDescr {\n  a\n  b\n} section s\u2028%% c\n t\n",
+    ],
+    [
+      "a comment beside a separator: a timeline accessibility title that holds one leaves the block of the header line formatted",
+      "timeline TD accDescr {\n a  \n   b  \n} accTitle: t\u2028%% c\n u\n",
+      "timeline TD accDescr {\n  a\n  b\n} accTitle: t\u2028%% c\n u\n",
+    ],
   ])("%s", async (_name, input, output) => {
     await expectKept(input, output)
   })
+})
+
+/**
+ * A statement that a `;` keeps as written is indented also where a text of it
+ * is replaced on the way (docs/compatibility.md, A line that a `;` ends).
+ */
+it("state: later lines of a statement kept for a ; after a line separator", async () => {
+  await expectKept(
+    'stateDiagram-v2\nstate "a;\u2028c" as\n s : d\n',
+    'stateDiagram-v2\n  state "a;\u2028c" as\n    s : d\n',
+  )
+})
+
+it.each([
+  [
+    "flowchart: later lines of a statement kept for a ; before U+2028",
+    'flowchart LR\nA -->\nB["style:#x;"];\u2028%%{init: {}}%%\n',
+    'flowchart LR\n  A -->\nB["style:#x;"];\u2028%%{init: {}}%%\n',
+  ],
+  [
+    "flowchart: later lines of a statement kept for a ; before U+2029",
+    'flowchart LR\nA -->\nB["style:#x;"];\u2029\n',
+    'flowchart LR\n  A -->\nB["style:#x;"];\u2029\n',
+  ],
+])("%s", async (_name, input, expected) => {
+  await expectKept(input, expected)
 })
 
 /**

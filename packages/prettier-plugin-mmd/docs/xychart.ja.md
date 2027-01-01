@@ -959,8 +959,8 @@ xychart
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
 同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
-U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、行末の空白、
-タブ、フォームフィードを残します。
+印字に残る U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
+行末の空白、タブ、フォームフィードを残します。
 ただし、独立した行の `}` まで空白しか続かないところは除きます。
 詳しくは
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
@@ -1417,6 +1417,13 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: directives/directive-over-several-lines]
 [fixture: directives/directive-not-closed-at-the-end]
 [fixture: directives/directive-and-comment-on-a-line]
+
+ディレクティブと同じ行に残る説明ブロックと、
+そのディレクティブの間の空白とタブは、空白 1 つで印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+ディレクティブの前の空白と同じく後の空白も保つためです。
+
+[fixture: directives/before-header-line-description-block-spaced]
 
 元は同じ行にあった単位を別の行へ分けるときは、
 間のディレクティブを次の単位に付けます。
