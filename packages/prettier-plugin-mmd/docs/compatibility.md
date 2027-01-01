@@ -16822,10 +16822,18 @@ a `%%` of the text and only whitespace stands between the `;` and the `}`, as
 diagram types the `;` stays where without it the line rule would ignore a `;` of
 the text (`accDescr { style:#x y;z; }` is printed `accDescr: style:#x y;z;`),
 and the block keeps its braces where a statement or the header of the diagram
-stands before it on its line (`A; accDescr {style:#x;}` in a flowchart, and
-`quadrantChart; accDescr {style:#x;}`): the form with the colon would drop the
-`;` there, and a second formatting would then put the statements on lines of
-their own. In an ER diagram, a block that stands after a statement on its line
+stands before it on its printed line (`A; accDescr {style:#x;}` in a flowchart,
+and `quadrantChart; accDescr {style:#x;}`): the form with the colon would drop
+the `;` there, and a second formatting would then put the statements on lines of
+their own. Where the statements of the line on which the block starts do not
+stay together (see [Lines that hold a `;`](#lines-that-hold-a-)), the block
+starts a printed line and takes the form with the colon:
+`participant A; accDescr {style:#x;}`, followed by ` participant B`, in a
+sequence diagram is printed as `participant A`, `accDescr: style:#x`, and
+`participant B`, each on its line. So does a block written over lines after a
+statement whose line holds no `;` for the line rule to ignore, such as
+`A; accDescr {`, a line break, `style:#x;y`, a line break, and `} B` in a
+flowchart. In an ER diagram, a block that stands after a statement on its line
 goes to a line of its own, and its `;` is left out there too:
 `A accDescr {style:#x;}` is printed `A` and, on the next line,
 `accDescr: style:#x`. Where the line rule reads that `;` as a character of the
@@ -16897,8 +16905,10 @@ of the line written with the colon: `accDescr {style:#x;y}` is printed
 `accDescr: classDef:#x;style:#y;`. Like a block that ends with such a `;`, it
 keeps its braces in a flowchart, an agentflow, a sequence diagram, a quadrant
 chart, an XY chart, and a swimlane diagram where a statement or the header of
-the diagram stands before it on its line: `A; accDescr {style:#x;y}` in a
-flowchart stays so.
+the diagram stands before it on its printed line: `A; accDescr {style:#x;y}` in
+a flowchart stays so, and in `line [1]; accDescr {style:#x;y} bar [2]` of an XY
+chart, whose line is split at the block, the block is printed
+`accDescr: style:#x;y` on a line of its own.
 
 The `;` does not end the text, and the block stays as written with the runs of
 the text and the whitespace before the `;`, where a U+2028 or U+2029 stands
@@ -17039,6 +17049,26 @@ er/accessibility-statements/block-semicolon-before-a-style-statement-kept]
 flowchart/accessibility-lines/block-ignored-semicolon-after-semicolon-and-hash-kept]
 [fixture: pie/description-blocks/block-two-ignored-semicolons-one-line]
 [fixture: c4/description-blocks/semicolon-in-a-directive-after-the-brace-padded]
+[fixture:
+sequence/multi-line-values/block-ignored-semicolon-before-a-split-statement]
+[fixture:
+sequence/multi-line-values/block-ending-semicolon-before-a-split-statement]
+[fixture:
+sequence/multi-line-values/block-ignored-semicolon-after-a-directive-on-a-split-line]
+[fixture:
+xychart/accessibility-statements/block-ignored-semicolon-before-a-split-statement]
+[fixture:
+xychart/accessibility-statements/block-ending-semicolon-before-a-split-statement]
+[fixture:
+flowchart/accessibility-lines/block-ignored-semicolon-over-lines-after-a-statement]
+[fixture:
+flowchart/accessibility-lines/block-ending-semicolon-over-lines-after-a-statement]
+[fixture:
+agentflow/accessibility/block-ignored-semicolon-over-lines-after-a-statement]
+[fixture:
+sequence/multi-line-values/block-ignored-semicolon-over-lines-before-a-split-statement]
+[fixture:
+quadrant/titles-and-accessibility-statements/block-ignored-semicolon-over-lines-after-a-statement]
 
 A block also stays a block where the form with the colon would drop a U+2028 or
 U+2029 and so change which `;` the line rule ignores. The line rule does not

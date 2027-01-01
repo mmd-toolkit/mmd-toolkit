@@ -195,9 +195,15 @@ export function printIshikawa(
     extraIndentationOf: (line) =>
       placement(line).column.slice(indentationOf(options, 1).length),
     // Comments and directives align with the node that follows them, also
-    // where the nodes keep their written indentation (docs/ishikawa.md,
-    // Comments).
-    gapIndentationOf: (line) => placement(line).gapIndentation,
+    // where the nodes keep their written indentation. Only its spaces and tabs
+    // are copied: a U+2028 there would show as a line break that the source
+    // does not have (docs/ishikawa.md, Comments).
+    gapIndentationOf: (line) => {
+      const written = placement(line).gapIndentation
+      return written === undefined
+        ? undefined
+        : [...written].filter(isSpaceOrTab).join("")
+    },
     writtenIndentationOf: (line) => placement(line).indentation,
     keptIndentationOf: (line) => placement(line).indentation,
     // Only actual diagram-comment endings cut kept stretches, never value

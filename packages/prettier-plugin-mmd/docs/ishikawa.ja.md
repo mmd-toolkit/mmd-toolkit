@@ -368,10 +368,14 @@ Prettier は `root:\n # c\n child: 1\n # tail\n` のコメントと子の行を�
 
 節点の字下げを保つ図（[字下げ](#indentation)）でも、
 コメント行と指令の行は節点にそろえます。
-その節点の前に書かれた空白をそのまま取ります。
+その節点の前に書かれた空白とタブを取ります。
 行の頭の指令を除いて mermaid.js が読む空白で、1 段より浅いこともあります。
+そこのほかの空白は写しません。
+mermaid.js はそうした行の字下げから節点を読まず、
+そこに U+2028 か U+2029 があると、書いていない改行に見えるためです。
 
 [fixture: ishikawa/comments/comments-beside-kept-nodes]
+[test: a comment before a node with a line separator in its indentation]
 
 直前の部分に接するコメントも、前に空白を 1 つ置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、この空白を与えます。

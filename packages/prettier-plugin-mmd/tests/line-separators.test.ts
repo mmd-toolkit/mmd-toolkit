@@ -48489,6 +48489,21 @@ describe("an ishikawa diagram with a node after a comment that ends at a line se
   })
 })
 
+/**
+ * A comment line before a node that keeps its written indentation takes the
+ * spaces and tabs of that indentation, and not a U+2028 in it, which would show
+ * as a line break (docs/ishikawa.md, Comments).
+ */
+describe("an ishikawa comment before a node whose indentation holds a line separator", () => {
+  it("a comment before a node with a line separator in its indentation", async () => {
+    const input = "ishikawa\n         R\n A\n%% c\n \u2028 B\n"
+    const output = await format(input)
+    expect(output).toBe("ishikawa\n         R\n A\n  %% c\n \u2028 B\n")
+    expect(await format(output)).toBe(output)
+    expect(writtenTextKeptUpToSeparators(input, output)).toBe(true)
+  })
+})
+
 /** Tabs inside requirement styles are rejected (diagrams/requirement.md, The style context). */
 describe("requirement color words with rejected tabs", () => {
   it.each([
