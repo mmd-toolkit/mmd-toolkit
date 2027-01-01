@@ -21825,6 +21825,121 @@ a semicolon that the line rule ignores and U+2028]
 
 See [Statements one per line](./flowchart.md#statements-one-per-line).
 
+A statement that stays as written for a `;`, holds no other statement, and is
+written over lines still takes the indentation of a statement over lines: each
+later line that starts between two tokens is printed one level deeper than the
+first. A line that holds only `;` takes the level of the first line. A line that
+starts with a closing mark (`}`, `)`, `]`, `/]`, or `\]`) takes the level of the
+line where its bracket is opened. A line that goes on inside a token, a string,
+a comment, or a directive counts for this as standing where the line that
+started it does. On a line before the last one of the statement, the spaces and
+tabs that end it outside a token, a comment, or a directive are left out; those
+that are part of one stay, and the next line takes its level all the same. The
+line breaks and every `;` stay, so the line rule ignores the same `;`, and the
+drawing is the same, so no other column has a reason;
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the level, as
+Prettier prints the later lines of a statement. A railroad rule, a radar curve,
+and an `accTitle:` whose value stands on the next line are printed so.
+
+[fixture: railroad/semicolons/abnf-protected-multiline-indent] [fixture:
+radar/multi-line-statements/semicolon-terminal-line-beside-directive-holding-semicolon]
+[fixture: flowchart/semicolons/ignored-semicolon-before-value-on-next-line-kept]
+[fixture:
+flowchart/semicolons/ignored-semicolon-closers-of-shapes-at-the-statement-level]
+[fixture:
+flowchart/semicolons/ignored-semicolon-blanks-ending-earlier-lines-dropped]
+[fixture: railroad/semicolons/ebnf-closer-and-lone-terminator-at-the-rule-level]
+[fixture: railroad/semicolons/ebnf-nested-closer-at-its-opener-level] [fixture:
+flowchart/semicolons/ignored-semicolon-closer-of-a-shape-opened-on-a-later-line]
+[fixture:
+flowchart/semicolons/ignored-semicolon-closer-on-a-closing-line-kept-level]
+[fixture: railroad/semicolons/abnf-closer-on-a-closing-line-at-its-level]
+[fixture:
+flowchart/semicolons/ignored-semicolon-closer-of-a-shape-opened-after-a-string]
+[fixture: railroad/semicolons/abnf-closer-of-a-bracket-opened-after-a-string]
+[test: state: later lines of a statement kept for a ; after a line separator]
+[fixture:
+flowchart/semicolons/ignored-semicolon-line-after-comment-ending-in-space]
+[fixture: railroad/semicolons/ebnf-statement-level-after-comment-continuation]
+[fixture: railroad/semicolons/ebnf-closer-after-directive-continuation]
+[fixture: railroad/semicolons/ebnf-later-lines-of-statement-ending-in-blanks]
+[fixture:
+radar/multi-line-statements/semicolon-terminal-line-after-line-ending-in-space]
+
+The later lines keep their columns where a U+2028 or U+2029 follows the
+statement on a line that is printed as written, and an eventmodeling diagram
+keeps the columns of the lines that [Long lines](./eventmodeling.md#long-lines)
+names.
+
+[test: flowchart: later lines of a statement kept for a ; before U+2028] [test:
+flowchart: later lines of a statement kept for a ; before U+2029] [test: an
+eventmodeling statement with a `;` that the line rule ignores and U+2028 after
+it is printed as written]
+
+A line also keeps its column where the blanks that start it are part of a value:
+the value of a title, a section name, or a setting written on the line after its
+keyword in a `gantt`, `journey`, `sequence`, `C4`, or `timeline` diagram, and an
+event of a `timeline` written on the line after its `:`. Where a directive
+starts the line of such a value, the blanks before the directive are part of the
+value too, so the line where the directive starts keeps its column, also where
+the value follows on its last line.
+
+[fixture: gantt/multi-line-statements/title-on-the-next-line-kept] [fixture:
+gantt/multi-line-statements/title-on-the-next-line-at-column-one-kept] [fixture:
+gantt/multi-line-statements/section-name-on-the-next-line-kept] [fixture:
+gantt/multi-line-statements/date-format-on-the-next-line-kept] [fixture:
+gantt/multi-line-statements/axis-format-on-the-next-line-kept] [fixture:
+gantt/multi-line-statements/tick-interval-on-the-next-line-kept] [fixture:
+gantt/multi-line-statements/today-marker-on-the-next-line-kept] [fixture:
+journey/multi-line-statements/title-on-the-next-line-kept] [fixture:
+sequence/multi-line-statements/title-on-the-next-line-kept] [fixture:
+sequence/multi-line-statements/title-after-colon-on-the-next-line-kept]
+[fixture: c4/line-rule-and-semicolons/title-on-the-next-line-kept] [fixture:
+timeline/multi-line-statements/event-on-the-next-line-kept] [fixture:
+timeline/multi-line-statements/title-on-the-next-line-kept] [fixture:
+timeline/multi-line-statements/line-rule-first-hash-after-colon-kept] [fixture:
+gantt/multi-line-statements/directive-touching-the-line-start-before-a-value-at-its-column]
+[fixture:
+gantt/multi-line-statements/directive-over-lines-before-a-value-on-its-last-line-at-its-column]
+[fixture:
+journey/multi-line-statements/directive-over-lines-before-a-value-on-its-last-line-at-its-column]
+
+A line of comments and directives that stands between the keyword, or the `:` of
+an event, and such a value takes the column of the line of the value, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a comment line
+at the level of the line after it. mermaid.js removes such a line with the
+whitespace before it.
+
+[fixture:
+journey/multi-line-statements/comment-lines-before-a-value-with-semicolons-at-its-column]
+[fixture:
+journey/multi-line-statements/directive-and-comment-before-a-value-with-semicolons-at-its-column]
+[fixture:
+journey/multi-line-statements/comment-line-before-a-directive-with-a-semicolon-at-its-column]
+[fixture:
+journey/multi-line-statements/directive-over-lines-before-a-value-at-its-column]
+
+A statement that a data block over lines keeps as written under `useTabs` (see
+[Data blocks](./flowchart.md#data-blocks)) keeps the columns of all its lines:
+its first line stays at its column, so no level counts from it.
+
+[fixture:
+flowchart/semicolons/ignored-semicolon-statement-with-a-data-block-under-tabs-kept]
+
+A later line keeps its column inside a token, a string, a comment, or a
+directive, where the column is part of the text. The line after `title;` in a
+Venn diagram keeps it too, since every version that counts that accepts the
+input draws another figure where that line moves. The lines of an `accDescr`
+block and of a note follow their own rules, and a treemap reads the columns of
+its lines.
+
+[fixture: venn/title/ignored-semicolon-before-text-on-next-line-kept] [fixture:
+flowchart/semicolons/ignored-semicolon-before-end-text-on-next-line-kept]
+[fixture:
+radar/multi-line-statements/semicolon-terminal-line-after-directive-over-lines]
+[fixture: railroad/semicolons/ir-comment-lines-kept-in-protected-rule] [corpus
+fixture: railroad/lex-string-line-separator-comment-line-line-rule-after]
+
 ## A line that a directive that is not closed joins
 
 The whitespace that follows the argument of a directive that is not closed is
@@ -27404,10 +27519,10 @@ other statements. Only the header's own hidden forms use the header-edge
 exception. Keep the retained prefix so ignored YAML does not become effective
 frontmatter; safe real frontmatter alone uses guarded YAML formatting. All
 authored semicolons but those that [Lines that hold a `;`](#lines-that-hold-a-)
-drops or leaves out stay under shared segment protection, preserving
-continuation columns without added indentation inside each protected segment,
-including a semicolon on the last line of a multiline statement: joining a
-style-like label to it can change another statement's value.
+drops or leaves out stay under shared segment protection, with later lines
+indented as [A line that a `;` ends](#a-line-that-a--ends) says, including a
+semicolon on the last line of a multiline statement: joining a style-like label
+to it can change another statement's value.
 
 [fixture: radar/title/title-edge-trim] [fixture:
 radar/description-blocks/block-empty-fixed] [fixture:
@@ -28001,11 +28116,11 @@ terminator must meet LF or EOF immediately. Every rule's required visible `;`
 stays attached where safe. Ordinary IR rules retain semicolons inside values
 without freezing their layout; every other authored semicolon stays under shared
 segment protection, including crossing values. Each protected segment's first
-line uses one body step, matching other flat diagrams; its later lines keep
-their written columns. A directive whose lines after the first start with `*` is
-the exception: the spaces at the start of those lines change, as
-[Directives](./flowchart.md#directives) says. A railroad line that holds a `;`
-follows [Lines that hold a `;`](#lines-that-hold-a-). In
+line uses one body step, matching other flat diagrams; its later lines follow
+[A line that a `;` ends](#a-line-that-a--ends). A directive whose lines after
+the first start with `*` is the exception: the spaces at the start of those
+lines change, as [Directives](./flowchart.md#directives) says. A railroad line
+that holds a `;` follows [Lines that hold a `;`](#lines-that-hold-a-). In
 `accDescr { style:#x; } r = 2;*4"tail"` followed by a line of a `;`, the form
 that the rules give, with the description in the form with a colon (see
 [Description blocks](./railroad.md#description-blocks)) and the statement on a

@@ -21861,6 +21861,112 @@ ER の属性ブロックの開始波括弧の前を空白 1 つにし、セミ�
 
 [1 行に 1 文](./flowchart.ja.md#1-行に-1-文)を参照してください。
 
+`;` のために書かれたまま残る文で、ほかの文を含まず、複数行にわたるものも、
+複数行の文の字下げは受けます。
+2 行目以降のうちトークンの間から始まる行は、最初の行より 1 段深く印字します。
+`;` だけの行は、最初の行の段に置きます。
+閉じる記号（`}`、`)`、`]`、`/]`、`\]`）で始まる行は、
+その括弧を開いた行の段に置きます。
+トークン、文字列、コメント、ディレクティブの続きから始まる行は、
+それが始まった行の段にあるものとして数えます。
+文の最後の行より前の行では、トークン、コメント、
+ディレクティブの外にある行末の空白とタブを落とします。
+それらの一部である空白とタブは残り、次の行は同じように段を取ります。
+改行とすべての `;` は残るので、行の規則が無視する `;` は変わらず、
+図も同じなので、ほかの桁にする理由はありません。
+段は[規則 1](./printed-form.ja.md#1-記号の横の空白)が与えます。
+Prettier が文の 2 行目以降を印字する形です。
+railroad の規則、radar の曲線、値が次の行にある `accTitle:` は、
+このように印字します。
+
+[fixture: railroad/semicolons/abnf-protected-multiline-indent]
+[fixture: radar/multi-line-statements/semicolon-terminal-line-beside-directive-holding-semicolon]
+[fixture: flowchart/semicolons/ignored-semicolon-before-value-on-next-line-kept]
+[fixture:
+flowchart/semicolons/ignored-semicolon-closers-of-shapes-at-the-statement-level]
+[fixture:
+flowchart/semicolons/ignored-semicolon-blanks-ending-earlier-lines-dropped]
+[fixture:
+railroad/semicolons/ebnf-closer-and-lone-terminator-at-the-rule-level]
+[fixture: railroad/semicolons/ebnf-nested-closer-at-its-opener-level] [fixture:
+flowchart/semicolons/ignored-semicolon-closer-of-a-shape-opened-on-a-later-line]
+[fixture: flowchart/semicolons/ignored-semicolon-closer-on-a-closing-line-kept-level]
+[fixture: railroad/semicolons/abnf-closer-on-a-closing-line-at-its-level]
+[fixture: flowchart/semicolons/ignored-semicolon-closer-of-a-shape-opened-after-a-string]
+[fixture: railroad/semicolons/abnf-closer-of-a-bracket-opened-after-a-string]
+[test: state: later lines of a statement kept for a ; after a line separator]
+[fixture: flowchart/semicolons/ignored-semicolon-line-after-comment-ending-in-space]
+[fixture: railroad/semicolons/ebnf-statement-level-after-comment-continuation]
+[fixture: railroad/semicolons/ebnf-closer-after-directive-continuation]
+[fixture: railroad/semicolons/ebnf-later-lines-of-statement-ending-in-blanks]
+[fixture: radar/multi-line-statements/semicolon-terminal-line-after-line-ending-in-space]
+
+書かれたまま印字する行で、文の後に U+2028 か U+2029 が続く場合は、
+後の行は桁を保ちます。
+eventmodeling 図は、
+[Long lines](./eventmodeling.ja.md#long-lines) が挙げる行の桁を保ちます。
+
+[test: flowchart: later lines of a statement kept for a ; before U+2028]
+[test: flowchart: later lines of a statement kept for a ; before U+2029]
+[test: an eventmodeling statement with a `;` that the line rule ignores and U+2028 after it is printed as written]
+
+行頭の空白が値の一部になる行も、桁を保ちます。
+`gantt`、`journey`、`sequence`、`C4`、`timeline` の図で、
+キーワードの次の行に書いたタイトル、セクション名、設定の値と、
+`timeline` で `:` の次の行に書いたイベントがこれに当たります。
+値の行がディレクティブで始まるときは、ディレクティブの前の空白も値の一部です。
+そのため、値がディレクティブの最後の行に続くときも、
+ディレクティブが始まる行は桁を保ちます。
+
+[fixture: gantt/multi-line-statements/title-on-the-next-line-kept]
+[fixture: gantt/multi-line-statements/title-on-the-next-line-at-column-one-kept]
+[fixture: gantt/multi-line-statements/section-name-on-the-next-line-kept]
+[fixture: gantt/multi-line-statements/date-format-on-the-next-line-kept]
+[fixture: gantt/multi-line-statements/axis-format-on-the-next-line-kept]
+[fixture: gantt/multi-line-statements/tick-interval-on-the-next-line-kept]
+[fixture: gantt/multi-line-statements/today-marker-on-the-next-line-kept]
+[fixture: journey/multi-line-statements/title-on-the-next-line-kept]
+[fixture: sequence/multi-line-statements/title-on-the-next-line-kept]
+[fixture: sequence/multi-line-statements/title-after-colon-on-the-next-line-kept]
+[fixture: c4/line-rule-and-semicolons/title-on-the-next-line-kept]
+[fixture: timeline/multi-line-statements/event-on-the-next-line-kept]
+[fixture: timeline/multi-line-statements/title-on-the-next-line-kept]
+[fixture: timeline/multi-line-statements/line-rule-first-hash-after-colon-kept]
+[fixture: gantt/multi-line-statements/directive-touching-the-line-start-before-a-value-at-its-column]
+[fixture: gantt/multi-line-statements/directive-over-lines-before-a-value-on-its-last-line-at-its-column]
+[fixture: journey/multi-line-statements/directive-over-lines-before-a-value-on-its-last-line-at-its-column]
+
+キーワードかイベントの `:` と、このような値の間にある、
+コメントとディレクティブだけの行は、値の行の桁に置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白) が、
+コメント行を次の行の段に置くからです。
+mermaid.js は、そのような行を前の空白ごと取り除きます。
+
+[fixture: journey/multi-line-statements/comment-lines-before-a-value-with-semicolons-at-its-column]
+[fixture: journey/multi-line-statements/directive-and-comment-before-a-value-with-semicolons-at-its-column]
+[fixture: journey/multi-line-statements/comment-line-before-a-directive-with-a-semicolon-at-its-column]
+[fixture: journey/multi-line-statements/directive-over-lines-before-a-value-at-its-column]
+
+`useTabs` のときに、行をまたぐデータブロックのために書かれたまま印字する文は、
+どの行も桁を保ちます（[データブロック](./flowchart.ja.md#データブロック)
+を参照）。
+最初の行が書かれた桁に立つので、そこから段を数えられないからです。
+
+[fixture: flowchart/semicolons/ignored-semicolon-statement-with-a-data-block-under-tabs-kept]
+
+トークン、文字列、コメント、ディレクティブの中の行は、桁がテキストの一部なので、
+桁を保ちます。
+Venn 図の `title;` の次の行も保ちます。
+入力を受け付ける、数えるすべての版が、その行を動かすと別の図を描くからです。
+`accDescr` のブロックとノートの行にはそれぞれの規則があり、
+treemap は行の桁を読みます。
+
+[fixture: venn/title/ignored-semicolon-before-text-on-next-line-kept]
+[fixture: flowchart/semicolons/ignored-semicolon-before-end-text-on-next-line-kept]
+[fixture: radar/multi-line-statements/semicolon-terminal-line-after-directive-over-lines]
+[fixture: railroad/semicolons/ir-comment-lines-kept-in-protected-rule]
+[corpus fixture: railroad/lex-string-line-separator-comment-line-line-rule-after]
+
 ## 閉じていないディレクティブがつなぐ行
 
 閉じていないディレクティブの引数の後の空白は、行送りも含めて、
@@ -27516,7 +27622,7 @@ radar 図の最小値は最大値を超えてもかまいません。
 安全な実際のフロントマターだけ保護つき YAML 整形を使います。
 セミコロンは、[`;` を含む行](#-を含む行)が消すか除くと述べるものを除いて、
 すべて共有の文字区間の保護下に残します。
-保護区間内に字下げを足さず、継続列を保ちます。
+2 行目以降の字下げは [`;` が終わらせる行](#-が終わらせる行)に従います。
 複数行の文の終端行のセミコロンも同じです。
 style に似たラベルと結合すると、別の文の値が変わりうるためです。
 
@@ -28163,7 +28269,7 @@ LS と PS は図固有の行コメントの内容として保ちます。
 通常の IR 規則は、値の中のセミコロンによって配置を固定しません。
 その他のセミコロンは共有の区間保護に従い、交差する値も保ちます。
 保護した区間の最初の行は他の平坦な図種と同じく本文の1段に揃え、
-2行目以降は書かれた列を保ちます。
+2行目以降は [`;` が終わらせる行](#-が終わらせる行)に従います。
 railroad の `;` を含む行は [`;` を含む行](#-を含む行)に従います。
 `accDescr { style:#x; } r = 2;*4"tail"` と `;` だけの行について、
 規則が与える形は、説明をコロンの形にし、
@@ -28180,8 +28286,6 @@ railroad の `;` を含む行は [`;` を含む行](#-を含む行)に従いま�
 [fixture: railroad/semicolons/ebnf-word-unclosed-directive-lines]
 [fixture: railroad/semicolons/abnf-word-unclosed-directive-lines]
 [fixture: railroad/semicolons/peg-word-unclosed-directive-lines]
-
-最初の行の字下げは本文の1段に揃え、中身と2行目以降の列は書かれたままです。
 
 [test: railroad/semicolons/ir-style-comment-before-ls]
 [test: railroad/semicolons/ir-style-comment-after-ls]
