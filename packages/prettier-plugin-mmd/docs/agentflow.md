@@ -2759,6 +2759,7 @@ space between two `;`, as in `connector style:x; ;%%#x;`.
 semicolons/line-rule-comment-after-end-name-of-several-parts-split] [fixture:
 semicolons/line-rule-comment-after-spaced-semicolon-split] [fixture:
 semicolons/line-rule-comment-after-spaced-name-kept] [fixture:
+semicolons/line-rule-comment-after-directive-touching-end-name-kept] [fixture:
 semicolons/line-rule-comment-after-two-spaced-semicolons-kept]
 
 On a line whose statements stay together, a U+2028 or U+2029 follows the

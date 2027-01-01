@@ -1268,14 +1268,18 @@ function findBlanksTakenBeforeComment(
 
 /**
  * Whether a name that ends with the keyword `end` or `global` takes the spaces
- * and tabs in `[start, end)` after it.
+ * and tabs in `[start, end)` after it. After a directive that touches the
+ * keyword the printer keeps them.
  */
 function followsNameTakingSpace(source: Source, [start, end]: Range): boolean {
-  return nodesAt(source, end - 1).some(
-    (node) =>
-      node.type === "AgentflowName" &&
-      node.range[1] === end &&
-      endsNameWithSpaceTakingKeyword(source, node, node.range[0], start),
+  return (
+    findDirectiveEndingAt(source, start) === undefined &&
+    nodesAt(source, end - 1).some(
+      (node) =>
+        node.type === "AgentflowName" &&
+        node.range[1] === end &&
+        endsNameWithSpaceTakingKeyword(source, node, node.range[0], start),
+    )
   )
 }
 

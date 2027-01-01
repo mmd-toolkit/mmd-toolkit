@@ -2971,6 +2971,7 @@ mermaid.js はそれを読みません。
 [fixture: semicolons/line-rule-comment-after-end-name-of-several-parts-split]
 [fixture: semicolons/line-rule-comment-after-spaced-semicolon-split]
 [fixture: semicolons/line-rule-comment-after-spaced-name-kept]
+[fixture: semicolons/line-rule-comment-after-directive-touching-end-name-kept]
 [fixture: semicolons/line-rule-comment-after-two-spaced-semicolons-kept]
 
 文が同じ行に残るとき、

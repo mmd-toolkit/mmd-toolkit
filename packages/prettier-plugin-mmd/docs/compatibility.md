@@ -6504,9 +6504,8 @@ eventmodeling/blank-lines/note-hidden-then-space]
 
 A blank line after a statement on the header line stays as it does between
 statements elsewhere, even after `title` and `accTitle:` in an eventmodeling
-diagram. It is left out after the header itself and after a statement that the
-formatter lets the next one follow on its line, such as the `axis` of a radar
-chart.
+diagram. It is left out after the header itself and after a statement that stays
+on the header line of a railroad diagram.
 
 [fixture: pie/blank-lines/header-statement-hidden-then-semicolon] [fixture:
 architecture/blank-lines/header-service-hidden-then-semicolon] [fixture:
