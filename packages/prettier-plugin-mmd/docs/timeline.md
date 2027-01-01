@@ -1335,10 +1335,10 @@ Where a comment line after U+2028 or U+2029 follows a statement that starts on
 the header line, as a block there, the character stays, and every block among
 the statements on that line stays as written instead (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
-Where the text of a period or of an event holds the character, the blocks are
-formatted, with that text as written, and a block whose own text holds it stays
-as written. A comment line that joins lines after these statements leaves the
-blocks formatted.
+Where a text holds the character, as that of a period, an event, a title, a
+section, or an `accTitle`, the blocks are formatted, with that text as written,
+and a block whose own text holds it stays as written. A comment line that joins
+lines after these statements leaves the blocks formatted.
 
 [test: accessibility blocks: a timeline block on the header line that a comment
 line joins before the brace] [test: a comment beside a separator: a block on the
@@ -1369,6 +1369,12 @@ header-and-direction/description-block-empty-over-lines-blank-line-on-the-header
 [test: U+00A0 after the closing brace of a description block over lines on the
 header line] [test: U+2028 after the closing brace of a description block over
 lines on the header line]
+
+[test: a comment beside a separator: a timeline title that holds one leaves the
+block of the header line formatted] [test: a comment beside a separator: a
+timeline section that holds one leaves the block of the header line formatted]
+[test: a comment beside a separator: a timeline accessibility title that holds
+one leaves the block of the header line formatted]
 
 A block after a header without a direction goes to a line of its own, as any
 text there does.
@@ -1823,9 +1829,9 @@ space, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one
 space before a comment after something on its line. A U+2028 or a U+2029 does
 not end a line of the text, so one between parts of the text stays as written,
 with the spaces and tabs between it and the text before it on its line. A line
-of text that a comment line after U+2028 or U+2029 joins to the line before it
-keeps the spaces, tabs, and form feeds at its end, except where only whitespace
-follows up to a `}` on a line of its own (see
+of text that a comment line after a kept U+2028 or U+2029 joins to the line
+before it keeps the spaces, tabs, and form feeds at its end, except where only
+whitespace follows up to a `}` on a line of its own (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 Where such a comment line joins lines of the statements on the header line of a
 timeline that has a direction, or on a line where a description block among them
@@ -2190,6 +2196,14 @@ directives/after-header-touching-spaced] [fixture:
 directives/whitespace-on-both-sides-collapsed] [fixture:
 directives/statement-after-directive-line]
 
+The spaces and tabs between a directive and a `title` or a description block
+that stays on the line of the header are printed as one space, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the space
+before the directive.
+
+[fixture: directives/before-header-line-description-block-spaced] [fixture:
+directives/before-header-line-title-spaced]
+
 A directive after the last unit of a printed line is printed with one space
 before it, also where it touches that unit, except at the places that
 [Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
@@ -2435,11 +2449,12 @@ spaces at the end of a timeline title] [test: U+2028 at the end of the last
 event of a line after one space of a run] [test: U+2029 at the end of the last
 event of a line after one space of a run]
 
-A comment line after U+2028 or U+2029 joins the next line to its line. Where the
-text of a period or of an event holds the character, the statements are printed
-as any, with that text as written; where the character stays otherwise, as after
-the `}` of a description block that starts on the line of the header, before a
-period, the line stays as written to its end (see
+A comment line after U+2028 or U+2029 joins the next line to its line. Where a
+text holds the character, as that of a period, an event, a title, a section, or
+an `accTitle`, the statements are printed as any, with that text as written;
+where the character stays otherwise, as after the `}` of a description block
+that starts on the line of the header, before a period, the line stays as
+written to its end (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 After such a block, a line break or a space in place of the character puts the
 statement that follows the comment line on a line of its own, and some of the

@@ -2278,8 +2278,8 @@ gantt
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
 同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
-U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、行末の空白、
-タブ、フォームフィードを残します。
+印字に残る U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
+行末の空白、タブ、フォームフィードを残します。
 ただし、独立した行の `}` まで空白しか続かないところは除きます。
 詳しくは
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
@@ -2687,6 +2687,15 @@ Prettier は、行の中でほかのものの後に続くブロックコメン�
 [fixture: directives/after-statement-at-end-of-line]
 [fixture: directives/statement-after-directive-line]
 [fixture: lists/blank-next-line-after-directive-line]
+
+ヘッダーの行に残る `title` や説明ブロックと、
+その前のディレクティブの間の空白とタブは、空白 1 つで印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+ディレクティブの前の空白と同じく後の空白も保つためです。
+
+[fixture: directives/before-header-line-description-block-spaced]
+[fixture: directives/before-header-line-title-spaced]
+[fixture: directives/before-header-line-description-block-tab-spaced]
 
 元は同じ行で、ヘッダーか文と次の文の間にある閉じたディレクティブは、
 ヘッダーや `}` に接していても、独立した行に置きます。
