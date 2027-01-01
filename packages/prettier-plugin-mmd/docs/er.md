@@ -2514,9 +2514,17 @@ erDiagram
 ### Direction
 
 A direction line is `direction` and its value, with the text that mermaid.js
-does not read before and after them. The text is kept as written. One space
-stands between it and `direction`, where they were written apart, and between
-`direction` and the value, as
+does not read before and after them. Each run of spaces and tabs inside that
+text is printed as one space (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
+except a run inside a text that a version that counts reads in quotes, which
+stays as written; beside `direction` and beside the value, it stays only in a
+name. Such a version reads the line as entities, so `"x   y" direction TB` names
+the entity `x   y` there, which with one space can be the name of another entity
+(see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+Outside a name, one space stands between the text and `direction`, where they
+were written apart, and between `direction` and the value, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs between a keyword and its text (Prettier prints `return  x` as
 `return x;`); the value keeps the case in which it is written (`lr` stays `lr`),
@@ -2525,13 +2533,80 @@ and `direction TB` differently (see
 [Keywords in one case](./compatibility.md#keywords-in-one-case) and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
-[fixture: direction/spacing] [fixture: direction/text-kept] [fixture:
-direction/text-inner-whitespace-kept] [fixture:
-direction/text-both-sides-inner-whitespace-kept] [fixture: direction/case-kept]
-[fixture: direction/case-bt-rl-kept]
+10.9.8 pairs the `"` of an ER diagram in order from its start, except those that
+it reads into something longer: the value of `accTitle:` or `accDescr:`, which
+runs to the end of the line, an `accDescr {` block, which runs to its `}`, and
+in an attribute block a word of two `~` or more, which runs through the last `~`
+of its line, so that in `A { x~y~" }` the `"` after the word starts a comment. A
+`"` in a directive or a comment is not read, and one in a tag that mermaid.js
+reads as `'` pairs with none. A run between the two `"` of a pair on one line
+stays: 10.9.8 reads a name, an alias, a role, or a comment there. The whitespace
+beside `direction` and beside the value stays only in a name, a pair outside an
+attribute block whose first `"` follows neither a `:` nor a `[`. So
+`"x   direction TB   y"` is printed as written,
+`A ||--|| B : "x   y   direction   TB   z"` is printed
+`A ||--|| B : "x   y direction TB z"`, and
+`"a   b"   direction   TB   "c" ||--|| E : r` is printed
+`"a   b" direction TB "c" ||--|| E : r`. Where a `"` pairs with none, 10.9.8
+rejects the text, and no run stays for a pair. A pair over a line break, as a
+role in quotes can be in some of the versions that count, is no name, since no
+name holds a line break, but it takes its two `"`: in `B : "x direction`, a
+comment line, and `TB" "a   b"`, `a   b` is a name and its run stays.
 
-A U+2028 or U+2029 between `direction` and the value is printed as that one
-space too, as
+[fixture: direction/quoted-gaps-kept] [fixture:
+direction/quoted-gaps-beside-a-directive-kept] [fixture:
+direction/quoted-line-break-joined] [fixture:
+direction/quoted-name-after-a-quote-that-starts-none-kept] [fixture:
+direction/quoted-gaps-after-quoted-lines-collapsed] [fixture:
+direction/quoted-gaps-after-a-relationship-collapsed] [fixture:
+direction/quoted-gaps-beside-a-tag-mark-collapsed] [fixture:
+direction/quoted-gaps-beside-a-tag-in-a-comment-kept] [fixture:
+direction/quoted-gaps-after-a-dropped-semicolon-collapsed] [fixture:
+direction/quoted-gaps-after-an-unclosed-direction-line-collapsed] [fixture:
+direction/quoted-gaps-after-a-direction-line-with-other-text-kept] [fixture:
+direction/quoted-gaps-beside-a-relationship-on-the-line-collapsed] [fixture:
+direction/quoted-gaps-inside-a-pair-over-a-line-break-collapsed] [fixture:
+direction/quoted-gaps-after-an-attribute-with-a-tilde-and-a-quote-kept]
+[fixture: direction/quote-in-a-directive-or-a-comment-not-counted] [fixture:
+direction/quoted-gaps-beside-a-hyphenated-name-collapsed] [fixture:
+direction/quoted-name-beside-a-letter-outside-ascii-kept] [fixture:
+direction/quoted-gaps-after-a-quote-in-an-accessibility-title-kept] [fixture:
+direction/quoted-gaps-after-a-quote-in-an-accessibility-description-kept]
+[fixture: direction/quoted-gaps-after-a-quote-in-a-description-block-kept]
+[fixture: direction/quoted-gaps-after-a-comment-with-one-tilde-kept] [fixture:
+direction/quoted-gaps-after-many-cardinalities-kept] [fixture:
+direction/quoted-gaps-after-a-zero-or-more-mark-kept] [fixture:
+direction/quoted-gaps-after-a-zero-or-more-keyword-kept] [fixture:
+direction/quoted-gaps-after-a-one-keyword-kept] [fixture:
+direction/quoted-gaps-after-a-block-of-a-hyphenated-name-kept] [fixture:
+direction/quoted-comment-on-a-direction-line-kept] [fixture:
+direction/quoted-gaps-beside-direction-in-a-role-collapsed] [fixture:
+direction/quoted-gaps-beside-direction-in-an-alias-collapsed] [fixture:
+direction/quoted-gaps-beside-direction-in-an-attribute-comment-collapsed]
+[fixture: direction/gaps-outside-quotes-collapsed] [test: U+2028 between quotes
+before the `direction` of an ER direction line] [test: U+2028 between direction
+and its value inside quotes in an ER diagram] [test: U+2028 after the value
+inside quotes on an ER direction line before a later direction line] [test:
+U+2028 before the value inside quotes on an ER direction line before a later
+direction line] [fixture: direction/unclosed-quote-collapsed] [fixture:
+direction/quoted-pair-over-a-joined-line-break] [fixture:
+direction/quoted-pair-over-a-joined-line-break-in-a-subgraph] [fixture:
+direction/quoted-name-after-a-role-over-a-comment-line] [fixture:
+direction/quoted-name-after-a-role-over-a-directive] [fixture:
+direction/quoted-name-after-a-role-over-a-line-break-kept-for-a-tilde-word]
+[fixture: direction/quoted-pair-over-a-line-break-kept-by-a-comment-line]
+[fixture: direction/quoted-pair-over-a-line-break-kept-by-a-directive] [fixture:
+direction/quoted-pair-over-a-line-break-kept-for-a-later-direction] [fixture:
+direction/quoted-pair-over-a-line-break-kept-for-a-tilde-word] [test: U+2028
+before a joined line break inside quotes on an ER direction line]
+
+[fixture: direction/spacing] [fixture: direction/text-quoted-run-kept] [fixture:
+direction/text-collapsed] [fixture: direction/text-inner-whitespace-collapsed]
+[fixture: direction/text-both-sides-inner-whitespace-collapsed] [fixture:
+direction/case-kept] [fixture: direction/case-bt-rl-kept]
+
+In a run that does not stay, a U+2028 or U+2029 between `direction` and the
+value is printed as that one space too, as
 [section 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives a
 whitespace character between two units, except where
 [Line separators](./sequence.md#line-separators) keeps it.
@@ -2548,23 +2623,24 @@ space in place of the character, `direction LR`, U+2028, and `[direction TB]`
 would give the direction `TB`.
 
 [test: U+2028 in a direction line before a value that is tried first, in an ER
-diagram] [test: U+2029 in a direction line before a value that is tried first,
-in an ER diagram] [test: U+2028 in a direction line before `BT`, in an ER
-diagram] [test: U+2028 in a direction line before `RL`, in an ER diagram] [test:
-U+2028 in a direction line before a value in lower case, in an ER diagram]
-[test: U+2028 in a direction line before a `direction` whose value stands after
-another U+2028, in an ER diagram] [test: U+2028 in a direction line before a
-`direction` that holds a directive, in an ER diagram] [test: U+2028 in a
-direction line before a value that is tried later, in an ER diagram] [test:
-U+2028 in a direction line before the same value, in an ER diagram] [test:
-U+2028 in a direction line before a value past the next U+2028, in an ER
-diagram] [test: U+2028 in a direction line before a `direction` whose value
-stands after a U+2029, in an ER diagram] [test: U+2028 in a direction line
-before a value past the next U+2029, in an ER diagram] [test: U+2028 in a
-direction line before a value past the next line break, in an ER diagram] [test:
-U+2028 in a direction line of a subgraph before a value that is tried first, in
-an ER diagram] [test: U+2028 in a direction line before a `direction` whose
-value stands after a line break, in an ER diagram]
+diagram] [test: U+2028 before the value of an ER direction line with a later
+direction, before a later direction comment] [test: U+2029 in a direction line
+before a value that is tried first, in an ER diagram] [test: U+2028 in a
+direction line before `BT`, in an ER diagram] [test: U+2028 in a direction line
+before `RL`, in an ER diagram] [test: U+2028 in a direction line before a value
+in lower case, in an ER diagram] [test: U+2028 in a direction line before a
+`direction` whose value stands after another U+2028, in an ER diagram] [test:
+U+2028 in a direction line before a `direction` that holds a directive, in an ER
+diagram] [test: U+2028 in a direction line before a value that is tried later,
+in an ER diagram] [test: U+2028 in a direction line before the same value, in an
+ER diagram] [test: U+2028 in a direction line before a value past the next
+U+2028, in an ER diagram] [test: U+2028 in a direction line before a `direction`
+whose value stands after a U+2029, in an ER diagram] [test: U+2028 in a
+direction line before a value past the next U+2029, in an ER diagram] [test:
+U+2028 in a direction line before a value past the next line break, in an ER
+diagram] [test: U+2028 in a direction line of a subgraph before a value that is
+tried first, in an ER diagram] [test: U+2028 in a direction line before a
+`direction` whose value stands after a line break, in an ER diagram]
 
 The value of a direction line is taken where no other direction line follows it
 among the statements of the diagram, or of the subgraph that holds it, not
@@ -2770,7 +2846,7 @@ after U+2028 after direction, and the rest of the statement on the next line]
 rest of the statement on the next line]
 
 Input
-([direction/text-kept-input.mmd](../tests/fixtures/er/direction/text-kept-input.mmd)):
+([direction/text-collapsed-input.mmd](../tests/fixtures/er/direction/text-collapsed-input.mmd)):
 
 ```mmd
 erDiagram
@@ -2782,11 +2858,11 @@ direction LRX
 ```
 
 Output
-([direction/text-kept-output.mmd](../tests/fixtures/er/direction/text-kept-output.mmd)):
+([direction/text-collapsed-output.mmd](../tests/fixtures/er/direction/text-collapsed-output.mmd)):
 
 ```mmd
 erDiagram
-  x direction RL y  z
+  x direction RL y z
   A ||--o{ B : x direction LR
   direction LR %% c
   direction LR;
@@ -2842,14 +2918,21 @@ another formatting. A comment or a directive before the first style does not
 keep the styles from being printed so. Style interiors containing line
 separators outside a directive or a comment from the first style on, a directive
 between the `,` that starts a style and its `:`, with only spaces and tabs
-around it, and statements with a kept semicolon on their physical line retain
-the existing style layout. Any other directive inside the statement does not
-keep its styles as written: the directive stays where it stands, and since
-mermaid.js reads the styles without it, their gaps are printed, except that a
-`:` keeps the whitespace around it where a directive ends the name before it,
-stands beside it, or starts the value. A directive beside a `,` between two
-styles stays there, and the gap on each side of it is printed as it is without
-the directive: `style A fill:#f00 %%{x}%% ,%%{y}%%stroke:#333` is printed
+around it, and statements on whose lines a `;` that the
+[line rule of mermaid.js](../../spec/docs/common.md#style-and-classdef-lines)
+ignores stays retain the existing style layout: with a space added after a `:`,
+the rule could ignore it no longer. Any other `;` that stays is read the same
+whatever spaces the styles get, so it keeps no style as written:
+`STYLE A fill:#f00;`, where the rule does not read the keyword and the `;` ends
+the entity `#f00;`, is printed `STYLE A fill: #f00;`
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)). Any other
+directive inside the statement does not keep its styles as written: the
+directive stays where it stands, and since mermaid.js reads the styles without
+it, their gaps are printed, except that a `:` keeps the whitespace around it
+where a directive ends the name before it, stands beside it, or starts the
+value. A directive beside a `,` between two styles stays there, and the gap on
+each side of it is printed as it is without the directive:
+`style A fill:#f00 %%{x}%% ,%%{y}%%stroke:#333` is printed
 `style A fill: #f00%%{x}%%, %%{y}%% stroke: #333`. A `,` inside a directive
 separates no two styles:
 `style A fill:r%%{init: {"a":1,"b":2}}%%ed,stroke :blue` is printed
@@ -2866,7 +2949,9 @@ styles-and-classes/styles-as-written] [fixture:
 styles-and-classes/style-inner-whitespace-collapsed] [fixture:
 styles-and-classes/style-words-run-spaced] [fixture:
 styles-and-classes/style-words-touching-kept] [fixture:
-styles-and-classes/style-words-directive]
+styles-and-classes/style-words-directive] [fixture:
+styles-and-classes/style-beside-a-semicolon-that-stays] [fixture:
+directives/style-touching-kept]
 
 A style that starts with the `:` is printed as any other: one space after the
 `:`, and the runs between its words as one space, as rule 1 gives for spaces and
@@ -2891,13 +2976,17 @@ as above). `style A fill:red,:b` and `style A fill:red ,  :  b` are printed
 of the empty name and `:b` is its value, so it is printed
 `style A fill: red, : :b`; where nothing follows the `:`, as in
 `style A fill:red,:`, no space is added after it. A directive between the `,`
-and the `:`, with only spaces and tabs around it, leaves the styles of the
-statement as written.
+and the `:`, with only spaces, tabs, and line breaks that the formatter joins,
+with the indentation after them, around it, leaves the styles of the statement
+as written.
 
 [fixture: styles-and-classes/style-colon-after-comma-touching] [fixture:
 styles-and-classes/style-colon-after-comma-spaced] [fixture:
 styles-and-classes/style-colon-after-comma-empty-value-and-double-colon]
-[fixture: styles-and-classes/style-colon-after-comma-directive-kept]
+[fixture: styles-and-classes/style-colon-after-comma-directive-kept] [fixture:
+styles-and-classes/style-colon-after-comma-directive-joined] [test: a directive
+between a comma and a colon of an ER style, before a joined line that U+00A0
+indents]
 
 A `classDef` or `style` statement written over lines, with whitespace after a
 keyword or a name that takes the line break, is printed on one line, as
@@ -3348,10 +3437,11 @@ accessibility-statements/direction-text-with-comment-after-directive-before-end]
 [fixture:
 accessibility-statements/direction-text-with-semicolon-after-directive-and-end]
 
-The spaces and tabs between a directive and an accessibility line that stays on
-the line of the header, of another statement, or of a closing are printed as one
-space, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the
-space before the directive.
+The spaces and tabs between a directive and an accessibility line or a
+description block that stays on the line of the header, of another statement, or
+of a closing are printed as one space, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the space
+before the directive.
 
 [fixture: accessibility-statements/directive-on-the-line-of-the-closing-spaced]
 [fixture: accessibility-statements/directive-on-the-line-of-the-header-spaced]
@@ -3359,6 +3449,16 @@ space before the directive.
 [fixture: accessibility-statements/directive-before-spaced-upper-case-colon]
 [fixture: accessibility-statements/directive-before-text-that-is-no-statement]
 [fixture: accessibility-statements/direction-text-after-directive-after-end]
+[fixture:
+accessibility-statements/directive-before-a-block-on-the-line-of-the-header-spaced]
+[fixture:
+accessibility-statements/directive-on-the-line-of-the-closing-before-a-block-spaced]
+[fixture:
+accessibility-statements/two-directives-before-a-block-on-the-line-of-the-header-spaced]
+[fixture:
+accessibility-statements/directive-after-an-ignored-semicolon-before-a-block-spaced]
+[fixture:
+accessibility-statements/directive-after-another-statement-before-a-block-spaced]
 
 Input
 ([accessibility-statements/text-on-next-line-joined-input.mmd](../tests/fixtures/er/accessibility-statements/text-on-next-line-joined-input.mmd)):
@@ -4313,9 +4413,8 @@ semicolons-at-the-end-of-a-style-statement/directive-then-line-break-before-unit
 [test: ER: drops U+2028 after a directive with the `;` on a later line]
 
 Where whitespace stands before one of those directives, the gap and the `;` stay
-as written, and the statement keeps its styles as written. Without the `;`,
-mermaid.js reads that whitespace as part of the style and draws another figure
-in some of the versions that count (see
+as written. Without the `;`, mermaid.js reads that whitespace as part of the
+style and draws another figure in some of the versions that count (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
 [fixture:
@@ -4520,9 +4619,8 @@ So wherever the `;` is dropped, the U+2028 or U+2029 before it is dropped with
 it, also where other whitespace stands between them, and the statement is
 printed as one that has neither: `style A fill:red`, U+2028, `;` is printed
 `style A fill: red` whatever follows, a statement, a comment line, or the end of
-the text. This holds also where the statement keeps its styles as written, as on
-a line that a quoted `;` keeps together. On such a line, a style that no `;`
-ends keeps the character, also before a comment line.
+the text. This holds also where a `;` keeps the line together, as one in a
+quoted name does.
 
 [test: ER: drops U+2028 with the `;` of a style on a line that a quoted `;`
 keeps together] [test: ER: drops U+2029 with the `;` of a classDef whose style
@@ -4533,11 +4631,11 @@ kept line without a comment line] [test: ER: drops U+2029 with the `;` on a kept
 line before a comment line at the end of the text] [test: ER: prints a space for
 U+2028 after classDef on a kept line whose `;` it drops] [test: ER: prints a
 space for U+2028 after classDef on a kept line whose `;` it drops with U+2029]
-[test: ER: keeps U+2029 at the end of a style without `;` on a line that a
-quoted `;` keeps together] [test: ER: prints U+2029 at the end of a style once
-before a comment line] [test: ER: prints U+2028 at the end of a classDef once
-before a comment line] [test: ER: prints U+2029 at the end of a style once
-before an empty line and a comment line] [fixture:
+[test: ER: drops U+2029 at the end of a style without `;` on a line that a
+quoted `;` keeps together] [test: ER: drops U+2029 at the end of a style before
+a comment line on a kept line] [test: ER: drops U+2028 at the end of a classDef
+before a comment line on a kept line] [test: ER: drops U+2029 at the end of a
+style before an empty line and a comment line on a kept line] [fixture:
 semicolons-at-the-end-of-a-style-statement/comment-and-directive-controls]
 [test: ER direct comments] [test: ER two comment lines] [test: ER empty lines
 before comments] [test: ER directives on comment lines] [test: ER directives
@@ -4905,7 +5003,25 @@ U+2028 before the colon of an accTitle whose value on the next line holds `~`]
 [test: U+2029 inside an empty attribute block before a `~` on its closing line]
 [test: U+2029 in an ER attribute before a direction line that takes `~`] [test:
 U+2028 in an ER attribute before an accDescr block with braces on lines of their
-own that holds `~`]
+own that holds `~`] [fixture:
+multi-line-statements/tilde-accdescr-block-after-an-attribute-block] [test: a
+tilde accDescr block after an ER attribute block, a `~` after U+2028 on a line
+kept for a `;`] [test: a tilde accDescr block after an ER attribute block,
+U+2028 after the directive after its keyword] [test: a tilde accDescr block
+after an ER attribute block, U+2029 after the directive after its keyword]
+[test: a tilde accDescr block after an ER attribute block, U+2028 before its
+spaced brace] [test: a tilde accDescr block after an ER attribute block, a
+directive before its text] [test: a tilde accDescr block after an ER attribute
+block, a statement after it] [test: a tilde accDescr block after an ER attribute
+block, a directive and a statement after it] [test: a tilde accDescr block after
+an ER attribute block, a directive before it] [test: a tilde accDescr block
+after an ER attribute block, two directives before it, one touching] [test: a
+tilde accDescr block after an ER attribute block, a directive with a line break
+before it] [test: a tilde accDescr block after an ER attribute block, a second
+such block after a directive] [test: a tilde accDescr block after an ER
+attribute block, a number name on its line] [test: a tilde accDescr block after
+an ER attribute block, an unclosed directive before it] [test: a tilde accDescr
+block after an ER attribute block, an unclosed and a closed directive before it]
 
 A statement with a comment, or a directive that starts a line, keeps its line
 breaks, and a line break after a directive that ends a line is joined, except on
@@ -5012,152 +5128,159 @@ multi-line-statements/color-before-spaced-semicolons-kept] [fixture:
 multi-line-statements/style-comment-continuation] [fixture:
 multi-line-statements/classdef-tail-before-comment-line-kept] [fixture:
 multi-line-statements/comment-line-inside-kept] [fixture:
-multi-line-statements/directive-inside-kept] [test: a color before the semicolon
-that the line rule ignores in a class definition that whitespace and a comment
-line break] [test: a run of spaces after a comma in a class definition that
-whitespace and a comment line break is printed as one space] [test: a tab after
-a comma in a class definition that whitespace and a comment line break is
-printed as one space] [test: a run of spaces after a comma on the first line of
-a class definition that whitespace and a comment line break is printed as one
-space] [test: a run of spaces before a comma in a class definition that
+multi-line-statements/directive-inside-kept] [fixture:
+multi-line-statements/style-trailing-space-before-directive-line-comma]
+[fixture:
+multi-line-statements/classdef-trailing-space-before-directive-line-comma]
+[fixture:
+multi-line-statements/style-trailing-space-before-directive-comma-same-line]
+[fixture:
+multi-line-statements/style-directive-at-line-end-before-directive-line-comma]
+[test: a color before the semicolon that the line rule ignores in a class
+definition that whitespace and a comment line break] [test: a run of spaces
+after a comma in a class definition that whitespace and a comment line break is
+printed as one space] [test: a tab after a comma in a class definition that
 whitespace and a comment line break is printed as one space] [test: a run of
-spaces around the colon of a style in a class definition that whitespace and a
-comment line break stays as written] [test: a run of spaces inside the text of a
-style in a class definition that whitespace and a comment line break stays as
-written] [test: the last color of a style that a comment line cuts from its
-keyword, where the text ends after it] [test: a color that characters follow
-after whitespace in a class definition that whitespace and a comment line break]
-[test: a run of spaces after a comma at the end of a line of a class definition
-that whitespace and a comment line break stays as written] [test: a run of
-spaces at the end of a line before a comma on the next line of a class
-definition that whitespace and a comment line break stays as written] [test: a
-tab between a color and the semicolon that the line rule ignores in a class
-definition that whitespace and a comment line break] [test: a vertical tab
-between a color and the semicolon that the line rule ignores in a class
-definition that whitespace and a comment line break] [test: a form feed between
-a color and the semicolon that the line rule ignores in a class definition that
-whitespace and a comment line break] [test: a no-break space between a color and
-the semicolon that the line rule ignores in a class definition that whitespace
-and a comment line break] [test: U+1680 between a color and the semicolon that
-the line rule ignores in a class definition that whitespace and a comment line
-break] [test: U+2000 between a color and the semicolon that the line rule
-ignores in a class definition that whitespace and a comment line break] [test:
-U+2001 between a color and the semicolon that the line rule ignores in a class
-definition that whitespace and a comment line break] [test: U+2002 between a
-color and the semicolon that the line rule ignores in a class definition that
-whitespace and a comment line break] [test: U+2003 between a color and the
-semicolon that the line rule ignores in a class definition that whitespace and a
-comment line break] [test: U+2004 between a color and the semicolon that the
-line rule ignores in a class definition that whitespace and a comment line
-break] [test: U+2005 between a color and the semicolon that the line rule
-ignores in a class definition that whitespace and a comment line break] [test:
-U+2006 between a color and the semicolon that the line rule ignores in a class
-definition that whitespace and a comment line break] [test: U+2007 between a
-color and the semicolon that the line rule ignores in a class definition that
-whitespace and a comment line break] [test: U+2008 between a color and the
-semicolon that the line rule ignores in a class definition that whitespace and a
-comment line break] [test: U+2009 between a color and the semicolon that the
-line rule ignores in a class definition that whitespace and a comment line
-break] [test: U+200A between a color and the semicolon that the line rule
-ignores in a class definition that whitespace and a comment line break] [test:
-U+202F between a color and the semicolon that the line rule ignores in a class
-definition that whitespace and a comment line break] [test: U+205F between a
-color and the semicolon that the line rule ignores in a class definition that
-whitespace and a comment line break] [test: U+3000 between a color and the
-semicolon that the line rule ignores in a class definition that whitespace and a
-comment line break] [test: U+FEFF between a color and the semicolon that the
-line rule ignores in a class definition that whitespace and a comment line
-break] [test: U+2028 between a color and the semicolon that the line rule
-ignores in a class definition that whitespace and a line break join] [test:
-U+2029 between a color and the semicolon that the line rule ignores in a class
-definition that whitespace and a line break join] [test: a no-break space
-between a color and the semicolon that the line rule ignores in a style
-statement that a comment line after U+2028 cuts] [test: a tab between a color
-and the semicolon that the line rule ignores in a style statement that a comment
-line after U+2028 cuts] [test: a tab before a comma in a class definition that
-whitespace and a comment line break is printed as one space] [test: U+2028
-before a comma in a class definition that whitespace and a line break join stays
-as written, and the color is in lower case] [test: a color before a semicolon
-after whitespace in a style statement that a comment line after U+2028 cuts]
-[test: a color before a semicolon followed by a second semicolon in a style
-statement that a comment line after U+2028 cuts] [test: a color before a
-semicolon followed by a space and a second semicolon in a style statement that a
-comment line after U+2028 cuts] [test: a color before a semicolon that touches
-it in a style statement that a comment line after U+2028 cuts] [test: a color
-before a semicolon after whitespace in a class definition that whitespace and a
-comment line break] [test: a color before a semicolon followed by a second
-semicolon in a class definition that whitespace and a comment line break] [test:
-a color before a semicolon followed by a space and a second semicolon in a class
-definition that whitespace and a comment line break] [test: a color before a
-semicolon that touches it in a class definition that whitespace and a comment
-line break] [test: two no-break spaces after a comma in a class definition that
-whitespace and a comment line break is printed as one space] [test: U+3000 after
-a comma in a class definition that whitespace and a comment line break is
-printed as one space] [test: two tabs after a comma in a class definition that
-whitespace and a comment line break is printed as one space] [test: a no-break
-space before a comma in a class definition that whitespace and a comment line
-break stays as written, and the color is in lower case] [test: U+3000 before a
-comma in a class definition that whitespace and a comment line break stays as
-written, and the color is in lower case] [test: a color that a line break
-separates from a semicolon on a line of its own is printed in lower case in a
-style] [test: a vertical tab before a comma in a class definition that
-whitespace and a comment line break is printed as one space] [test: a form feed
-before a comma in a class definition that whitespace and a comment line break is
-printed as one space] [test: U+1680 before a comma in a class definition that
-whitespace and a comment line break stays as written, and the color is in lower
-case] [test: U+2000 before a comma in a class definition that whitespace and a
-comment line break stays as written, and the color is in lower case] [test:
-U+2001 before a comma in a class definition that whitespace and a comment line
-break stays as written, and the color is in lower case] [test: U+2002 before a
-comma in a class definition that whitespace and a comment line break stays as
-written, and the color is in lower case] [test: U+2003 before a comma in a class
-definition that whitespace and a comment line break stays as written, and the
-color is in lower case] [test: U+2004 before a comma in a class definition that
-whitespace and a comment line break stays as written, and the color is in lower
-case] [test: U+2005 before a comma in a class definition that whitespace and a
-comment line break stays as written, and the color is in lower case] [test:
-U+2006 before a comma in a class definition that whitespace and a comment line
-break stays as written, and the color is in lower case] [test: U+2007 before a
-comma in a class definition that whitespace and a comment line break stays as
-written, and the color is in lower case] [test: U+2008 before a comma in a class
-definition that whitespace and a comment line break stays as written, and the
-color is in lower case] [test: U+2009 before a comma in a class definition that
-whitespace and a comment line break stays as written, and the color is in lower
-case] [test: U+200A before a comma in a class definition that whitespace and a
-comment line break stays as written, and the color is in lower case] [test:
-U+202F before a comma in a class definition that whitespace and a comment line
-break stays as written, and the color is in lower case] [test: U+205F before a
-comma in a class definition that whitespace and a comment line break stays as
-written, and the color is in lower case] [test: U+FEFF before a comma in a class
-definition that whitespace and a comment line break stays as written, and the
-color is in lower case] [test: a vertical tab after a comma in a class
-definition that whitespace and a comment line break is printed as one space]
-[test: a form feed after a comma in a class definition that whitespace and a
-comment line break is printed as one space] [test: a no-break space after a
+spaces after a comma on the first line of a class definition that whitespace and
+a comment line break is printed as one space] [test: a run of spaces before a
 comma in a class definition that whitespace and a comment line break is printed
-as one space] [test: U+1680 after a comma in a class definition that whitespace
-and a comment line break is printed as one space] [test: U+2000 after a comma in
+as one space] [test: a run of spaces around the colon of a style in a class
+definition that whitespace and a comment line break stays as written] [test: a
+run of spaces inside the text of a style in a class definition that whitespace
+and a comment line break stays as written] [test: the last color of a style that
+a comment line cuts from its keyword, where the text ends after it] [test: a
+color that characters follow after whitespace in a class definition that
+whitespace and a comment line break] [test: a run of spaces after a comma at the
+end of a line of a class definition that whitespace and a comment line break
+stays as written] [test: a run of spaces at the end of a line before a comma on
+the next line of a class definition that whitespace and a comment line break
+stays as written] [test: a tab between a color and the semicolon that the line
+rule ignores in a class definition that whitespace and a comment line break]
+[test: a vertical tab between a color and the semicolon that the line rule
+ignores in a class definition that whitespace and a comment line break] [test: a
+form feed between a color and the semicolon that the line rule ignores in a
+class definition that whitespace and a comment line break] [test: a no-break
+space between a color and the semicolon that the line rule ignores in a class
+definition that whitespace and a comment line break] [test: U+1680 between a
+color and the semicolon that the line rule ignores in a class definition that
+whitespace and a comment line break] [test: U+2000 between a color and the
+semicolon that the line rule ignores in a class definition that whitespace and a
+comment line break] [test: U+2001 between a color and the semicolon that the
+line rule ignores in a class definition that whitespace and a comment line
+break] [test: U+2002 between a color and the semicolon that the line rule
+ignores in a class definition that whitespace and a comment line break] [test:
+U+2003 between a color and the semicolon that the line rule ignores in a class
+definition that whitespace and a comment line break] [test: U+2004 between a
+color and the semicolon that the line rule ignores in a class definition that
+whitespace and a comment line break] [test: U+2005 between a color and the
+semicolon that the line rule ignores in a class definition that whitespace and a
+comment line break] [test: U+2006 between a color and the semicolon that the
+line rule ignores in a class definition that whitespace and a comment line
+break] [test: U+2007 between a color and the semicolon that the line rule
+ignores in a class definition that whitespace and a comment line break] [test:
+U+2008 between a color and the semicolon that the line rule ignores in a class
+definition that whitespace and a comment line break] [test: U+2009 between a
+color and the semicolon that the line rule ignores in a class definition that
+whitespace and a comment line break] [test: U+200A between a color and the
+semicolon that the line rule ignores in a class definition that whitespace and a
+comment line break] [test: U+202F between a color and the semicolon that the
+line rule ignores in a class definition that whitespace and a comment line
+break] [test: U+205F between a color and the semicolon that the line rule
+ignores in a class definition that whitespace and a comment line break] [test:
+U+3000 between a color and the semicolon that the line rule ignores in a class
+definition that whitespace and a comment line break] [test: U+FEFF between a
+color and the semicolon that the line rule ignores in a class definition that
+whitespace and a comment line break] [test: U+2028 between a color and the
+semicolon that the line rule ignores in a class definition that whitespace and a
+line break join] [test: U+2029 between a color and the semicolon that the line
+rule ignores in a class definition that whitespace and a line break join] [test:
+a no-break space between a color and the semicolon that the line rule ignores in
+a style statement that a comment line after U+2028 cuts] [test: a tab between a
+color and the semicolon that the line rule ignores in a style statement that a
+comment line after U+2028 cuts] [test: a tab before a comma in a class
+definition that whitespace and a comment line break is printed as one space]
+[test: U+2028 before a comma in a class definition that whitespace and a line
+break join stays as written, and the color is in lower case] [test: a color
+before a semicolon after whitespace in a style statement that a comment line
+after U+2028 cuts] [test: a color before a semicolon followed by a second
+semicolon in a style statement that a comment line after U+2028 cuts] [test: a
+color before a semicolon followed by a space and a second semicolon in a style
+statement that a comment line after U+2028 cuts] [test: a color before a
+semicolon that touches it in a style statement that a comment line after U+2028
+cuts] [test: a color before a semicolon after whitespace in a class definition
+that whitespace and a comment line break] [test: a color before a semicolon
+followed by a second semicolon in a class definition that whitespace and a
+comment line break] [test: a color before a semicolon followed by a space and a
+second semicolon in a class definition that whitespace and a comment line break]
+[test: a color before a semicolon that touches it in a class definition that
+whitespace and a comment line break] [test: two no-break spaces after a comma in
 a class definition that whitespace and a comment line break is printed as one
-space] [test: U+2001 after a comma in a class definition that whitespace and a
-comment line break is printed as one space] [test: U+2002 after a comma in a
+space] [test: U+3000 after a comma in a class definition that whitespace and a
+comment line break is printed as one space] [test: two tabs after a comma in a
 class definition that whitespace and a comment line break is printed as one
-space] [test: U+2003 after a comma in a class definition that whitespace and a
-comment line break is printed as one space] [test: U+2004 after a comma in a
+space] [test: a no-break space before a comma in a class definition that
+whitespace and a comment line break stays as written, and the color is in lower
+case] [test: U+3000 before a comma in a class definition that whitespace and a
+comment line break stays as written, and the color is in lower case] [test: a
+color that a line break separates from a semicolon on a line of its own is
+printed in lower case in a style] [test: a vertical tab before a comma in a
 class definition that whitespace and a comment line break is printed as one
-space] [test: U+2005 after a comma in a class definition that whitespace and a
-comment line break is printed as one space] [test: U+2006 after a comma in a
-class definition that whitespace and a comment line break is printed as one
-space] [test: U+2007 after a comma in a class definition that whitespace and a
-comment line break is printed as one space] [test: U+2008 after a comma in a
-class definition that whitespace and a comment line break is printed as one
-space] [test: U+2009 after a comma in a class definition that whitespace and a
-comment line break is printed as one space] [test: U+200A after a comma in a
-class definition that whitespace and a comment line break is printed as one
-space] [test: U+202F after a comma in a class definition that whitespace and a
-comment line break is printed as one space] [test: U+205F after a comma in a
-class definition that whitespace and a comment line break is printed as one
-space] [test: U+FEFF after a comma in a class definition that whitespace and a
-comment line break is printed as one space]
+space] [test: a form feed before a comma in a class definition that whitespace
+and a comment line break is printed as one space] [test: U+1680 before a comma
+in a class definition that whitespace and a comment line break stays as written,
+and the color is in lower case] [test: U+2000 before a comma in a class
+definition that whitespace and a comment line break stays as written, and the
+color is in lower case] [test: U+2001 before a comma in a class definition that
+whitespace and a comment line break stays as written, and the color is in lower
+case] [test: U+2002 before a comma in a class definition that whitespace and a
+comment line break stays as written, and the color is in lower case] [test:
+U+2003 before a comma in a class definition that whitespace and a comment line
+break stays as written, and the color is in lower case] [test: U+2004 before a
+comma in a class definition that whitespace and a comment line break stays as
+written, and the color is in lower case] [test: U+2005 before a comma in a class
+definition that whitespace and a comment line break stays as written, and the
+color is in lower case] [test: U+2006 before a comma in a class definition that
+whitespace and a comment line break stays as written, and the color is in lower
+case] [test: U+2007 before a comma in a class definition that whitespace and a
+comment line break stays as written, and the color is in lower case] [test:
+U+2008 before a comma in a class definition that whitespace and a comment line
+break stays as written, and the color is in lower case] [test: U+2009 before a
+comma in a class definition that whitespace and a comment line break stays as
+written, and the color is in lower case] [test: U+200A before a comma in a class
+definition that whitespace and a comment line break stays as written, and the
+color is in lower case] [test: U+202F before a comma in a class definition that
+whitespace and a comment line break stays as written, and the color is in lower
+case] [test: U+205F before a comma in a class definition that whitespace and a
+comment line break stays as written, and the color is in lower case] [test:
+U+FEFF before a comma in a class definition that whitespace and a comment line
+break stays as written, and the color is in lower case] [test: a vertical tab
+after a comma in a class definition that whitespace and a comment line break is
+printed as one space] [test: a form feed after a comma in a class definition
+that whitespace and a comment line break is printed as one space] [test: a
+no-break space after a comma in a class definition that whitespace and a comment
+line break is printed as one space] [test: U+1680 after a comma in a class
+definition that whitespace and a comment line break is printed as one space]
+[test: U+2000 after a comma in a class definition that whitespace and a comment
+line break is printed as one space] [test: U+2001 after a comma in a class
+definition that whitespace and a comment line break is printed as one space]
+[test: U+2002 after a comma in a class definition that whitespace and a comment
+line break is printed as one space] [test: U+2003 after a comma in a class
+definition that whitespace and a comment line break is printed as one space]
+[test: U+2004 after a comma in a class definition that whitespace and a comment
+line break is printed as one space] [test: U+2005 after a comma in a class
+definition that whitespace and a comment line break is printed as one space]
+[test: U+2006 after a comma in a class definition that whitespace and a comment
+line break is printed as one space] [test: U+2007 after a comma in a class
+definition that whitespace and a comment line break is printed as one space]
+[test: U+2008 after a comma in a class definition that whitespace and a comment
+line break is printed as one space] [test: U+2009 after a comma in a class
+definition that whitespace and a comment line break is printed as one space]
+[test: U+200A after a comma in a class definition that whitespace and a comment
+line break is printed as one space] [test: U+202F after a comma in a class
+definition that whitespace and a comment line break is printed as one space]
+[test: U+205F after a comma in a class definition that whitespace and a comment
+line break is printed as one space] [test: U+FEFF after a comma in a class
+definition that whitespace and a comment line break is printed as one space]
 
 A name that goes on across a joining region is part of such a statement: `A`,
 U+2028, `%% c`, and a line `Bar` are the one name `A`, U+2028, `Bar`. It makes

@@ -278,6 +278,11 @@ export function layoutBlockOpening(
     outdented: new Set(),
     lineBreaks: "kept",
     joinedBefore: findSeparatorsBesideNameDots(source, statement),
+    spacedSeparatorGaps: findSpacedSeparatorGaps(
+      source,
+      statement,
+      opening.range[0],
+    ),
   }
 }
 
@@ -477,6 +482,7 @@ export function layoutClassStatement(
         ? "kept"
         : "joined",
     joinedBefore: findSeparatorsBesideNameDots(source, statement),
+    spacedSeparatorGaps: findSpacedSeparatorGaps(source, statement, end),
   }
 }
 
@@ -640,7 +646,8 @@ function findMemberStretches(source: Source, statement: Node): Atom[] {
 
 /**
  * The visibility mark and the gap after it, as one stretch. A gap that starts
- * with a space is part of the name, and the general rule prints it. Any other
+ * with a space is part of the name, and the general rule prints it, but for one
+ * that is the whole name of a method, which is printed as one space. Any other
  * gap depends on the member (docs/class.md, Member lines; docs/compatibility.md,
  * Forms kept for versions of mermaid.js that count):
  *
@@ -665,6 +672,16 @@ function findGapAfterVisibility(
     return undefined
   const end = skipBlanksAndRemoved(source, start + 1, memberEnd, isWhitespace)
   const gap = textRead(source, start + 1, end)
+  // Spaces and tabs that are the whole name of a method are read as one space,
+  // so one is printed, unless a directive stands among them.
+  if (
+    member.type === "ClassMethod" &&
+    gap.startsWith(" ") &&
+    [...gap].every(isSpaceOrTab) &&
+    source.text.slice(start + 1, end) === member.name?.value
+  ) {
+    return { start, end, doc: `${mark} ` }
+  }
   if (gap === "" || gap.startsWith(" ")) return undefined
   let printedGap = "\t"
   if (member.type === "ClassMethod") {
@@ -754,6 +771,24 @@ function findGenericStretches(source: Source, node: Node, end: number): Atom[] {
     stretches.push({ start: opening.range[0], end: closing.range[1] })
   })
   return stretches
+}
+
+/**
+ * The start of the generic type of each class name of a node before `end`, its
+ * first `~`, also where nothing stands between its two `~`. That `~` is a
+ * delimiter: a name in backquotes can hold a `~` of its own, which a directive
+ * can leave as a token by itself.
+ */
+function findGenericStarts(source: Source, node: Node, end: number): number[] {
+  const starts: number[] = []
+  walk(node, (child) => {
+    if (child.type !== "ClassName" || child.range[1] > end) return
+    const opening = findTokensBetween(source, ...child.range).find(
+      (token) => token.type === "Punctuator" && token.value === "~",
+    )
+    if (opening !== undefined) starts.push(opening.range[0])
+  })
+  return starts
 }
 
 /** Whether a stretch contains the range of a node. */
@@ -859,9 +894,8 @@ function addGenericRules(
   end: number,
   rules: Map<number, GapRule>,
 ): void {
-  for (const stretch of findGenericStretches(source, node, end)) {
-    rules.set(stretch.start, "none")
-  }
+  for (const start of findGenericStarts(source, node, end))
+    rules.set(start, "none")
 }
 
 /**
@@ -877,6 +911,40 @@ function addNameDotRules(
   rules: Map<number, GapRule>,
 ): void {
   for (const [, to] of findNameDotGaps(source, node)) rules.set(to, "none")
+}
+
+/**
+ * The starts of the atoms before which a U+2028 or a U+2029 is printed as
+ * spaces are, although the mark after it is none after which mermaid.js reads
+ * the character so everywhere (see `startsMark`): the first `~` of each generic
+ * type before `end`, the annotation of a class, and the `{` of a class or a
+ * namespace. A class diagram is drawn the same before these marks with and
+ * without the character (docs/class.md, Whitespace between tokens).
+ */
+function findSpacedSeparatorGaps(
+  source: Source,
+  node: ClassSimpleStatement | ClassDeclaration | ClassNamespaceStatement,
+  end: number,
+): ReadonlySet<number> {
+  const starts = findGenericStarts(source, node, end)
+  if (node.type === "ClassDeclaration") {
+    if (node.annotation !== null) starts.push(node.annotation.range[0])
+    if (node.members !== null)
+      starts.push(findMemberBraces(source, node).opening.range[0])
+  }
+  if (node.type === "ClassNamespaceStatement")
+    starts.push(findNamespaceOpening(source, node).range[0])
+  return new Set(
+    starts.filter((start) => {
+      const before = expectToken(
+        findTokenEndingBefore(source, start),
+        "the token before a mark",
+      )
+      // The gap is read as one before a word, for which the rules of the whole
+      // line are the most careful.
+      return printsSeparatorGapAsSpaces(source, before.range[1], start, "a")
+    }),
+  )
 }
 
 /**
