@@ -614,6 +614,18 @@ state 図には文を区切るものがなく、
 mermaid.js は、テキストを読む前にそれらを取り除くので、
 `%%%{init: {}}%% a` は `% a` と読まれます。
 
+波括弧には例外があります。
+最上位の `%` の文の行に、複合状態か本体を持つ別名定義の `{` がある場合、
+それらの版は `{` をコメントの一部として読み、
+本体の行を最上位の行として読みます。
+そのため、本体の行も、`%` の語で始まる文の後に `%` の語で始まらない文があれば、
+書かれたまま残します。
+その行に `{` がある入れ子の本体も、同じです。
+
+[fixture: statements-one-per-line/percent-word-before-brace-kept]
+[fixture: statements-one-per-line/percent-word-before-nested-brace-kept]
+[fixture: statements-one-per-line/percent-word-before-alias-brace-kept]
+
 [fixture: statements-one-per-line/percent-then-text-kept]
 [fixture: statements-one-per-line/percent-word-then-text-kept]
 [fixture: statements-one-per-line/percent-word-then-percent-word-split]
@@ -1750,7 +1762,7 @@ frontmatter かディレクティブが `white-space` か `white-space-collapse`
 [fixture: descriptions-and-labels/several-descriptions-commented-composite-over-lines-runs-kept]
 [fixture: descriptions-and-labels/several-descriptions-commented-alias-body-over-lines-runs-kept]
 [fixture: descriptions-and-labels/several-descriptions-commented-composite-percent-word-inside-runs-kept]
-[fixture: descriptions-and-labels/several-descriptions-percent-word-line-split-in-unopened-body-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-percent-word-line-in-unopened-body-runs-kept]
 [fixture: descriptions-and-labels/several-descriptions-start-alias-runs-kept]
 [fixture: descriptions-and-labels/several-descriptions-brace-with-comment-body-runs-kept]
 [fixture: descriptions-and-labels/several-descriptions-start-alias-second-description-runs-kept]

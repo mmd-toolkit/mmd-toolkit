@@ -22265,14 +22265,23 @@ counts reads both with a lexer built with jison, whose rule takes `accTitle`,
   the versions that count (the colon of a row is printed `"A": 1` otherwise)
   (see
   [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
-  What the statement holds on later lines is no part of the value. A statement
-  written over several lines is kept with the rest of the diagram, as said
-  below. 10.9.8 removes the directives and the comment lines twice, and reads
-  the value from what the second removal leaves: a directive that the first
-  removal makes, as `%%{y}%%` of `%%{%%{x}%%y}%%`, is gone, and so are a line
-  break in it and the `style:#` in it that makes a `;` of the line ignored, so
-  that the `;` is read. Lines are those of what the second removal leaves, and a
-  statement whose keyword that removal takes, as the `accDescr:` of
+  What the statement holds on later lines is no part of the value. A comment
+  after the statement on that line is part of the value, so it stays touching
+  the statement, or after the spaces, tabs, and directives written before it.
+
+  [fixture: gitgraph/comments/comment-on-value-line-kept] [fixture:
+  gitgraph/comments/comment-spaced-on-value-line-kept] [fixture:
+  pie/accessibility-lines/comment-on-value-line-kept] [fixture:
+  gitgraph/comments/brace-comment-on-value-line-kept] [fixture:
+  pie/accessibility-lines/brace-comment-on-value-line-kept]
+
+  A statement written over several lines is kept with the rest of the diagram,
+  as said below. 10.9.8 removes the directives and the comment lines twice, and
+  reads the value from what the second removal leaves: a directive that the
+  first removal makes, as `%%{y}%%` of `%%{%%{x}%%y}%%`, is gone, and so are a
+  line break in it and the `style:#` in it that makes a `;` of the line ignored,
+  so that the `;` is read. Lines are those of what the second removal leaves,
+  and a statement whose keyword that removal takes, as the `accDescr:` of
   `%%{%%{x}%%y z %% c}%% accDescr:`, is not read, and an empty `accTitle:` above
   it takes its value from a line past what the removal takes, so a `%%` line
   with spaces there keeps them. A `%%` left on the line after mermaid.js removes
@@ -24140,6 +24149,16 @@ Every version that counts reads both forms the same for a `%` inside a word
 (`%a`, `%a --> b`, `%a : x y`); the versions with that rule reject a `%` word
 that is the target of a transition (`a --> %b c`) in both forms (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
+The braces of a composite state, or of an alias definition with a body, are no
+such place where the `{` stands on the line of a `%` statement of the top level:
+those versions read the `{` as a part of the comment, and the lines of the body,
+and of each body nested in it whose `{` stands on that line, as lines of the top
+level.
+
+[fixture: state/statements-one-per-line/percent-word-before-brace-kept]
+[fixture: state/statements-one-per-line/percent-word-before-nested-brace-kept]
+[fixture: state/statements-one-per-line/percent-word-before-alias-brace-kept]
+
 A `click` statement that holds a `:` stays on its line with a statement after
 it: moving the statement after the colon-containing `click` to a line of its own
 changes the accessible text in some of the versions that count (see

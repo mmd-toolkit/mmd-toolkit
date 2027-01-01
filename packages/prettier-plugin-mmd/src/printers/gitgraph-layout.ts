@@ -9,6 +9,7 @@ import type {
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import {
   findPercentLineReadByOlderVersions,
+  findSpacedValueComment,
   isKeptToItsEnd,
   isReadAsAccValueByOlderVersions,
   keepValueLine,
@@ -128,7 +129,10 @@ export function layoutGitgraphStatement(
   const isValue = isReadAsAccValueByOlderVersions(source, statement)
   const values = collectValueNodes(statement, gitgraphValueNodeTypes)
   if (isValue && isKeptToItsEnd(source, statement)) {
-    return keptAsWritten(start, end)
+    return keptAsWritten(
+      start,
+      findSpacedValueComment(source, statement) ?? end,
+    )
   }
   const percentLineEnd = findPercentLineReadByOlderVersions(source, statement)
   if (percentLineEnd !== undefined) return keptAsWritten(start, percentLineEnd)
@@ -201,7 +205,7 @@ export function layoutGitgraphStatement(
       ]),
     ),
   )
-  return isValue ? keepValueLine(source, statement.range, printed) : printed
+  return isValue ? keepValueLine(source, statement, printed) : printed
 }
 
 /**

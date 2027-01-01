@@ -43,6 +43,7 @@ import {
   findFirstIndex,
   findSeparatorGapAround,
   findStructuralToken,
+  findTokensBetween,
   findTriviaAt,
   isSeparatorGapBeforeMark,
   isSeparatorGapReadAsSpaces,
@@ -625,10 +626,17 @@ function findLinesReadAsCommentsByOlderVersions(
   source: Source,
   statements: readonly StateStatement[],
   topLevel = true,
+  swallowingLine?: number,
 ): number[] {
   const lines: number[] = []
+  /**
+   * The last line of the top level with a statement that starts with `%`, at
+   * first the one that holds the `{` of the body that these statements are.
+   */
+  let percentLine = swallowingLine
   for (const [index, statement] of statements.entries()) {
     const line = lineStartOf(source, statement.range[0])
+    if (topLevel && startsWithPercentWord(source, statement)) percentLine = line
     const later: StateStatement[] = []
     for (
       let next = index + 1;
@@ -657,13 +665,36 @@ function findLinesReadAsCommentsByOlderVersions(
         statement.type === "StateAliasDefinitionStatement") &&
       statement.body !== null
     ) {
+      const swallowed = opensOnLine(source, statement, percentLine)
       appendItems(
         lines,
-        findLinesReadAsCommentsByOlderVersions(source, statement.body, false),
+        findLinesReadAsCommentsByOlderVersions(
+          source,
+          statement.body,
+          swallowed,
+          swallowed ? percentLine : undefined,
+        ),
       )
     }
   }
   return lines
+}
+
+/**
+ * Whether the `{` of a composite state stands on `line`. Where that is the
+ * line of a `%` word of the top level, the oldest versions that count read the
+ * `{` as a part of the comment, and the body as statements of the top level.
+ */
+function opensOnLine(
+  source: Source,
+  statement: StateStatement,
+  line: number | undefined,
+): boolean {
+  if (line === undefined) return false
+  const brace = findTokensBetween(source, ...statement.range).find(
+    (token) => token.value === "{",
+  )
+  return brace !== undefined && lineStartOf(source, brace.range[0]) === line
 }
 
 /** Whether the text of a range, without its directives, holds a `:`. */

@@ -1246,6 +1246,13 @@ Prettier は `//    spaced   text` を書かれたまま印字します。
 
 [fixture: comments/comment-after-accessibility-line-kept]
 
+10.9.8 は、値のない `accTitle:` と `accDescr:` の次の行を値として読むので、
+その行のコメントも、手前に書かれた間隔を保ちます。
+
+[fixture: comments/comment-on-value-line-kept]
+[fixture: comments/comment-spaced-on-value-line-kept]
+[fixture: comments/brace-comment-on-value-line-kept]
+
 入力（エスケープ表記）:
 `"  %% before\ngitGraph %% header\ncommit%% glued\ncommit  %% apart\n    %% last\n"`
 

@@ -9,8 +9,11 @@ import { writtenWithRespellings } from "./spelling.ts"
 import { removeQuoteMarks } from "./tag-attributes.ts"
 import {
   createSource,
+  findDirectiveRangeStartingAt,
   findTokensBetween,
+  findTriviaAt,
   isLineSeparator,
+  isSpaceOrTab,
   isWhitespace,
   isWordCharacter,
   readDiagramText,
@@ -88,6 +91,51 @@ export function isReadAsAccValueByOlderVersions(
     return false
   }
   return joinedOf(source)[onlyReadLines ? "values" : "kept"].has(statement)
+}
+
+/**
+ * Whether `offset` stands on the line that 10.9.8 reads as an accessibility
+ * value, after `statement`. That version reads a comment there as a part of
+ * the value, so the space before it stays as written (docs/compatibility.md,
+ * Accessibility lines that the oldest version reads to the end).
+ */
+export function isOnAccValueLine(
+  source: Source,
+  statement: BodyItem,
+  offset: number,
+): boolean {
+  return (
+    isReadAsAccValueByOlderVersions(source, statement, {
+      onlyReadLines: true,
+    }) &&
+    !readByOldestVersion(source, statement.range[0], offset).includes("\n")
+  )
+}
+
+/**
+ * Where a comment starts that follows `statement` after spaces, tabs, and
+ * directives on the line of an accessibility value (see `isOnAccValueLine`), or
+ * undefined where there is none or it touches the statement. The statement
+ * stays as written up to there.
+ */
+export function findSpacedValueComment(
+  source: Source,
+  statement: BodyItem,
+): number | undefined {
+  let [, end] = statement.range
+  while (isSpaceOrTab(source.text.charAt(end - 1))) end--
+  let offset = end
+  for (;;) {
+    const directive = findDirectiveRangeStartingAt(source, offset)
+    if (directive !== undefined) offset = directive[1]
+    else if (isSpaceOrTab(source.text.charAt(offset))) offset++
+    else break
+  }
+  return offset > end &&
+    findTriviaAt(source, offset)?.type === "Comment" &&
+    isOnAccValueLine(source, statement, offset)
+    ? offset
+    : undefined
 }
 
 /**
@@ -1098,13 +1146,17 @@ function readOnceMore(source: Source): SecondReading {
  */
 export function keepValueLine(
   source: Source,
-  [start, end]: readonly [number, number],
+  statement: BodyItem,
   layout: AtomLayout,
 ): AtomLayout {
+  const [start, end] = statement.range
   const next = layout.atoms.findIndex((atom) =>
     readByOldestVersion(source, start, atom.start).includes("\n"),
   )
-  if (next < 0) return keptAsWritten(start, end)
+  if (next < 0) {
+    const comment = findSpacedValueComment(source, statement)
+    return keptAsWritten(start, comment ?? end)
+  }
   const kept = { start, end: layout.atoms[next - 1].end }
   return { ...layout, atoms: [kept, ...layout.atoms.slice(next)] }
 }
