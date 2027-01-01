@@ -763,6 +763,7 @@ export function findKeptSemicolon(
   const { body } = source.root
   if (
     (body.type !== "FlowchartDiagram" && body.type !== "AgentflowDiagram") ||
+    !source.text.includes(";") ||
     drawsSemicolonMembers(source)
   )
     return undefined
