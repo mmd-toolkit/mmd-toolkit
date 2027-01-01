@@ -1626,11 +1626,13 @@ export function prepareDescriptionBlocksAndCynefinLines(
       for (const edit of edits) breaks.set(edit.range[1], edit)
       if (edits.length > 0) parted.add(last)
     }
+    const broken = new Set<TextEdit[]>()
     for (const [at, edit] of breaks) {
       const { rewrites } = changesOn(lineStartOf(source, at))
       rewrites.push(edit)
-      rewrites.sort(compareEdits)
+      broken.add(rewrites)
     }
+    for (const rewrites of broken) rewrites.sort(compareEdits)
   }
   for (const [line, changes] of lines) {
     const splitLine = lineStartOf(source, changes.start)

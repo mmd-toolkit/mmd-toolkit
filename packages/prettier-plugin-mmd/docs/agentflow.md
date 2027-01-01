@@ -2617,6 +2617,13 @@ semicolons/flow-block-new-member-semicolon-kept] [fixture:
 semicolons/flow-block-before-later-member-semicolon-kept] [fixture:
 semicolons/flow-block-new-member-semicolon-on-semicolon-line-kept]
 
+On a line that stays for another `;`, a break around the block can leave the `;`
+after it at the end of the line of the block. It is dropped there where no
+`flow` and no node has the id `;`, so it keeps no block: in a `flow` of such a
+diagram, `E accDescr {};C[style:#x;];D[y;]` is printed on three lines.
+
+[fixture: semicolons/flow-block-semicolon-on-semicolon-line-split]
+
 A block of a `flow` or of a `global` also stays where the `;` would be printed
 on a line that is split into statements, also where the members would not
 change: the next formatting would put that `;` on a line of its own. A `;` is

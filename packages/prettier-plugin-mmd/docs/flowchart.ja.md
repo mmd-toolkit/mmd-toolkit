@@ -887,7 +887,23 @@ subgraph の中の `A accDescr {` と、次の行の `};B-->click;` は、
 [fixture: statements-one-per-line/empty-description-before-nested-header-description-kept]
 [fixture:
 statements-one-per-line/empty-description-before-new-member-semicolon-on-semicolon-line-kept]
+[fixture:
+statements-one-per-line/empty-description-and-directive-before-new-member-semicolon-on-semicolon-line-kept]
+[fixture:
+statements-one-per-line/empty-descriptions-around-a-member-semicolon-on-semicolon-lines]
+[fixture:
+statements-one-per-line/empty-description-before-has-own-property-on-semicolon-line-split]
 [test: U+2028 between an empty description block and a `;` that would be a new member, in a flowchart]
+
+ほかの `;` で残る行では、ブロックの前後で改行すると、
+ブロックの後の `;` がブロックの行の末尾に残ることがあります。
+どの subgraph にもノードにも `;` という id がなければ、
+その `;` はそこで落ちるので、ブロックを行に残しません。
+そのような図の subgraph の中の `E accDescr {};C[style:#x;];D[y;]` は、
+3 行に印字します。
+
+[fixture:
+statements-one-per-line/empty-description-before-semicolon-on-semicolon-line-split]
 
 行で後ろに文も `end` もない閉じたディレクティブの前では、
 `;` を印字しないので（[セミコロン](#セミコロン)を参照）、

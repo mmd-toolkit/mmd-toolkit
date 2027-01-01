@@ -20615,9 +20615,12 @@ three also keep it on the line of what precedes it wherever the rules of
 [Statements one per line](./flowchart.md#statements-one-per-line),
 [Subgraph header](./flowchart.md#subgraph-header), and agentflow
 [Semicolons](./agentflow.md#semicolons) keep it there for the `;` after it, also
-on a line that stays for another `;`: in a subgraph,
-`E accDescr {};C[style:#x;];D[y;]` stays on one line, since with the block on a
-line of its own the `;` would be a new member. A diagram type that keeps the
+on a line that stays for another `;`: in a subgraph of a flowchart with the id
+`;`, `E accDescr {};C[style:#x;];D[y;]` stays on one line, since with the block
+on a line of its own the `;` would be a new member. Without that id the `;` is
+dropped there, as
+[Semicolons inside a subgraph or a flow](#semicolons-inside-a-subgraph-or-a-flow)
+says, and the block goes to a line of its own. A diagram type that keeps the
 block on the line of a statement where the line has no `;` keeps it there here
 too, as in `accDescr {} class A["style:#x;;"]` of a class diagram.
 
@@ -20646,9 +20649,18 @@ flowchart/statements-one-per-line/empty-description-block-after-an-ignored-semic
 [fixture:
 flowchart/statements-one-per-line/empty-description-before-new-member-semicolon-on-semicolon-line-kept]
 [fixture:
+flowchart/statements-one-per-line/empty-description-before-semicolon-on-semicolon-line-split]
+[fixture:
+flowchart/statements-one-per-line/empty-description-and-directive-before-new-member-semicolon-on-semicolon-line-kept]
+[fixture:
+flowchart/statements-one-per-line/empty-descriptions-around-a-member-semicolon-on-semicolon-lines]
+[fixture:
+flowchart/statements-one-per-line/empty-description-before-has-own-property-on-semicolon-line-split]
+[fixture:
 flowchart/subgraph-header/block-before-later-member-semicolon-beside-its-id-on-one-line-kept]
 [fixture:
 agentflow/semicolons/flow-block-new-member-semicolon-on-semicolon-line-kept]
+[fixture: agentflow/semicolons/flow-block-semicolon-on-semicolon-line-split]
 [fixture: requirement/statements-one-per-line/semicolon-line-kept] [fixture:
 sequence/statements-one-per-line/empty-description-block-over-lines-before-a-statement-leaves-a-semicolon-line]
 [fixture:

@@ -2824,6 +2824,15 @@ flow のメンバーを変える要素になるときは、
 [fixture: semicolons/flow-block-before-later-member-semicolon-kept]
 [fixture: semicolons/flow-block-new-member-semicolon-on-semicolon-line-kept]
 
+ほかの `;` で残る行では、ブロックの前後で改行すると、
+ブロックの後の `;` がブロックの行の末尾に残ることがあります。
+どの `flow` にもノードにも `;` という id がなければ、
+その `;` はそこで落ちるので、ブロックを行に残しません。
+そのような図の `flow` の中の `E accDescr {};C[style:#x;];D[y;]` は、
+3 行に印字します。
+
+[fixture: semicolons/flow-block-semicolon-on-semicolon-line-split]
+
 `;` が、文ごとに分ける行に印字されるときは、メンバーが変わらなくても、
 `flow` と `global` のブロックは行に残します。
 次の整形が、その `;` を独立した行に置くためです。

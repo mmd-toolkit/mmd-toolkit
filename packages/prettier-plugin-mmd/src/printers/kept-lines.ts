@@ -517,9 +517,9 @@ function followsIgnoredSemicolon(
   tokens: readonly Token[],
   offset: number,
 ): boolean {
-  const before = tokens.findLast(
-    ({ type, range }) => type !== "Directive" && range[1] <= offset,
-  )
+  let at = findFirstIndex(tokens, ({ range }) => range[1] > offset) - 1
+  while (tokens[at]?.type === "Directive") at--
+  const before = tokens[at]
   return before !== undefined && source.ignoredSemicolons.has(before.range[0])
 }
 

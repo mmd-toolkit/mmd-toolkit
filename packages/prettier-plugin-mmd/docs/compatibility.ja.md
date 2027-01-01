@@ -20791,8 +20791,12 @@ flowchart、swimlane、agentflow の図で、
 [subgraph のヘッダー](./flowchart.ja.md#subgraph-のヘッダー)、
 agentflow の [Semicolons](./agentflow.ja.md#semicolons) にあります。
 ほかの `;` で残る行でも同じです。
-subgraph の中の `E accDescr {};C[style:#x;];D[y;]` は、1 行のままです。
+`;` という id のある flowchart の subgraph の中の
+`E accDescr {};C[style:#x;];D[y;]` は、1 行のままです。
 ブロックを自分の行に置くと、`;` が新しいメンバーになるからです。
+その id がなければ、
+[Semicolons inside a subgraph or a flow](#semicolons-inside-a-subgraph-or-a-flow)
+のとおり、その `;` は落ち、ブロックは自分の行に移ります。
 `;` のない行でブロックを文と同じ行に残す図種では、ここでも行に残ります。
 class 図の `accDescr {} class A["style:#x;;"]` がそうです。
 
@@ -20812,9 +20816,19 @@ class 図の `accDescr {} class A["style:#x;;"]` がそうです。
 [fixture:
 flowchart/statements-one-per-line/empty-description-before-new-member-semicolon-on-semicolon-line-kept]
 [fixture:
+flowchart/statements-one-per-line/empty-description-before-semicolon-on-semicolon-line-split]
+[fixture:
+flowchart/statements-one-per-line/empty-description-and-directive-before-new-member-semicolon-on-semicolon-line-kept]
+[fixture:
+flowchart/statements-one-per-line/empty-descriptions-around-a-member-semicolon-on-semicolon-lines]
+[fixture:
+flowchart/statements-one-per-line/empty-description-before-has-own-property-on-semicolon-line-split]
+[fixture:
 flowchart/subgraph-header/block-before-later-member-semicolon-beside-its-id-on-one-line-kept]
 [fixture:
 agentflow/semicolons/flow-block-new-member-semicolon-on-semicolon-line-kept]
+[fixture:
+agentflow/semicolons/flow-block-semicolon-on-semicolon-line-split]
 [fixture: requirement/statements-one-per-line/semicolon-line-kept]
 [fixture: sequence/statements-one-per-line/empty-description-block-over-lines-before-a-statement-leaves-a-semicolon-line]
 [fixture: sequence/statements-one-per-line/empty-description-block-after-an-unclosed-directive-kept]
