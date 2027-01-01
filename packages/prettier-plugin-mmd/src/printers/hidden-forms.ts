@@ -20,6 +20,7 @@ import {
 import type { Source } from "./source.ts"
 import {
   findFirstIndex,
+  findDirectiveStartingAt,
   findTriviaBetween,
   isHiddenForm,
   isSeparatorGapCharacter,
@@ -301,22 +302,33 @@ export function hiddenBlockRules<Statement extends Node>(
 
   /**
    * Whether only spaces and tabs stand between `start` and the next statement or
-   * the `}` at `end`, or before a comment there, on a line without a `;` that
-   * the line rule ignores before `start`. They are whitespace between two
-   * things, which rule 1 prints as one space (docs/compatibility.md, Spaces and
-   * tabs after a hidden form).
+   * the `}` at `end`, or before a comment there, or they and directives before a
+   * block comment there, on a line without a `;` that the line rule ignores
+   * before `start`. They are whitespace between two things, which rule 1 prints
+   * as one space (docs/compatibility.md, Spaces and tabs after a hidden form).
    */
   function isPlainGap(start: number, end: number): boolean {
     if (holdsIgnoredSemicolon(source, lineStartOf(source, start), start))
       return false
     let offset = start
-    while (offset < end && isSpaceOrTab(source.text[offset])) offset++
-    return (
-      offset === end ||
-      (source.text.startsWith("%%", offset) &&
-        source.text[offset + 2] !== "{") ||
+    let followsDirective = false
+    for (;;) {
+      while (offset < end && isSpaceOrTab(source.text[offset])) offset++
+      const directive = findDirectiveStartingAt(source, offset)
+      if (directive === undefined) break
+      offset = directive.range[1]
+      followsDirective = true
+    }
+    if (
       source.text.startsWith("/*", offset) ||
       source.text.startsWith("(*", offset)
+    )
+      return true
+    return (
+      !followsDirective &&
+      (offset === end ||
+        (source.text.startsWith("%%", offset) &&
+          source.text[offset + 2] !== "{"))
     )
   }
 

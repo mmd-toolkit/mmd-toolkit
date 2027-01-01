@@ -1800,7 +1800,8 @@ spaced in the same way: `%%{!x}%%   /*a*/r = terminal("x");` is printed
 `%%{!x}%% /*a*/ r = terminal("x");`.
 
 [fixture: railroad/comments/before-statement-after-form-spaced] [fixture:
-railroad/comments/ebnf-before-statement-after-form-spaced]
+railroad/comments/ebnf-before-statement-after-form-spaced] [fixture:
+railroad/comments/before-statement-after-form-and-directive-spaced]
 
 Where nothing stands between `%%{!x}%%` and the text after it, the whole line is
 a `%%` comment and is printed as written: `%%{!x}%%/*a*/r = terminal("x");`

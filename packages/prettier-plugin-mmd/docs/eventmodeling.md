@@ -1666,6 +1666,7 @@ title, and the Db holds none (see
 [fixture: eventmodeling/comments/slash-comment-before-frame-kept] [fixture:
 eventmodeling/comments/comment-before-directive] [fixture:
 eventmodeling/comments/comment-after-form-spaced] [fixture:
+eventmodeling/comments/comment-after-form-and-directive-spaced] [fixture:
 eventmodeling/comments/title-touching-comment-spaced] [fixture:
 eventmodeling/comments/frame-title-touching-comment-spaced] [fixture:
 eventmodeling/comments/acctitle-touching-comment-kept] [fixture:

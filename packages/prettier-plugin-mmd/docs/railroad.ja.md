@@ -1906,6 +1906,7 @@ Prettier が `x = /*a*/1;` を `x = /*a*/ 1;` と印字するのと同じです�
 
 [fixture: railroad/comments/before-statement-after-form-spaced]
 [fixture: railroad/comments/ebnf-before-statement-after-form-spaced]
+[fixture: railroad/comments/before-statement-after-form-and-directive-spaced]
 
 `%%{!x}%%` と後ろのテキストの間に何もない行は、行全体が `%%` コメントで、
 書かれたまま印字します。
