@@ -2452,14 +2452,16 @@ erDiagram
 空白 1 つで印字します（詳しくは
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を参照）。
-ただし、引用符で書いた名前の一部になりうる連なりは、書かれたまま残します。
-対象にする版の一部は、その行をエンティティとして読みます。
+ただし、対象にする版の一部が引用符で読むテキストの中の連なりは、
+書かれたまま残します。
+`direction` の横と値の横の連なりは、名前の中にある場合だけ残します。
+そうした版は、その行をエンティティとして読みます。
 `"x   y" direction TB` は、そこではエンティティ `x   y` の名前になり、
 空白 1 つにすると、別のエンティティの名前と同じになることがあります。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
-それ以外では、テキストと `direction` の間（離して書かれていれば）と、
+名前の外では、テキストと `direction` の間（離して書かれていれば）と、
 `direction` と値の間には空白 1 つを置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 `direction` とその値の間の空白とタブを、空白 1 つにします。
@@ -2483,14 +2485,18 @@ Prettier が `return  x` を `return x;` と印字するのと同じです。
 ディレクティブとコメントの中の `"` は読みません。
 mermaid.js が `'` として読むタグの中の `"` は、何とも組になりません。
 1 行の中の組の 2 つの `"` の間の連なりは残します。
-`direction` の横と値の横の空白も同じです。
-10.9.8 はそこを名前、役、コメントとして読み、名前は改行を含まないためです。
+10.9.8 はそこを名前、別名、役、コメントとして読みます。
+`direction` の横と値の横の空白は、名前の中にある場合だけ残します。
+名前は、属性の塊の外にあり、開きの `"` の前が `:` でも `[` でもない組です。
 このため、`"x   direction TB   y"` は書かれたまま印字し、
+`A ||--|| B : "x   y   direction   TB   z"` は
+`A ||--|| B : "x   y direction TB z"` と、
 `"a   b"   direction   TB   "c" ||--|| E : r` は
 `"a   b" direction TB "c" ||--|| E : r` と印字します。
 どれとも組にならない `"` があるテキストは 10.9.8 が拒否するので、
-名前のために残す連なりはありません。
-改行をまたぐ組は、名前ではありませんが、その 2 つの `"` を使います。
+組のために残す連なりはありません。
+改行をまたぐ組は、名前は改行を含まないので名前ではありませんが、
+その 2 つの `"` を使います。
 対象にする版の一部では、引用符で囲んだ役がそうした組になります。
 `B : "x direction`、コメント行、`TB" "a   b"` では `a   b` が名前なので、
 その中の空白の並びは残ります。
@@ -2522,6 +2528,9 @@ mermaid.js が `'` として読むタグの中の `"` は、何とも組にな�
 [fixture: direction/quoted-gaps-after-a-one-keyword-kept]
 [fixture: direction/quoted-gaps-after-a-block-of-a-hyphenated-name-kept]
 [fixture: direction/quoted-comment-on-a-direction-line-kept]
+[fixture: direction/quoted-gaps-beside-direction-in-a-role-collapsed]
+[fixture: direction/quoted-gaps-beside-direction-in-an-alias-collapsed]
+[fixture: direction/quoted-gaps-beside-direction-in-an-attribute-comment-collapsed]
 [fixture: direction/gaps-outside-quotes-collapsed]
 [test: U+2028 between quotes before the `direction` of an ER direction line]
 [test: U+2028 between direction and its value inside quotes in an ER diagram]

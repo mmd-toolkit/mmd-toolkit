@@ -2517,13 +2517,14 @@ A direction line is `direction` and its value, with the text that mermaid.js
 does not read before and after them. Each run of spaces and tabs inside that
 text is printed as one space (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
-except a run that can be part of a quoted name, which stays as written: a
-version that counts reads the line as entities, so `"x   y" direction TB` names
+except a run inside a text that a version that counts reads in quotes, which
+stays as written; beside `direction` and beside the value, it stays only in a
+name. Such a version reads the line as entities, so `"x   y" direction TB` names
 the entity `x   y` there, which with one space can be the name of another entity
 (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Elsewhere, one space stands between it and `direction`, where they were written
-apart, and between `direction` and the value, as
+Outside a name, one space stands between the text and `direction`, where they
+were written apart, and between `direction` and the value, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
 spaces and tabs between a keyword and its text (Prettier prints `return  x` as
 `return x;`); the value keeps the case in which it is written (`lr` stays `lr`),
@@ -2539,15 +2540,18 @@ in an attribute block a word of two `~` or more, which runs through the last `~`
 of its line, so that in `A { x~y~" }` the `"` after the word starts a comment. A
 `"` in a directive or a comment is not read, and one in a tag that mermaid.js
 reads as `'` pairs with none. A run between the two `"` of a pair on one line
-stays, also the whitespace beside `direction` and beside the value: 10.9.8 reads
-a name, a role, or a comment there, and no name holds a line break. So
-`"x   direction TB   y"` is printed as written, and
+stays: 10.9.8 reads a name, an alias, a role, or a comment there. The whitespace
+beside `direction` and beside the value stays only in a name, a pair outside an
+attribute block whose first `"` follows neither a `:` nor a `[`. So
+`"x   direction TB   y"` is printed as written,
+`A ||--|| B : "x   y   direction   TB   z"` is printed
+`A ||--|| B : "x   y direction TB z"`, and
 `"a   b"   direction   TB   "c" ||--|| E : r` is printed
 `"a   b" direction TB "c" ||--|| E : r`. Where a `"` pairs with none, 10.9.8
-rejects the text, and no run stays for a name. A pair over a line break, as a
-role in quotes can be in some of the versions that count, is no name, but it
-takes its two `"`: in `B : "x direction`, a comment line, and `TB" "a   b"`,
-`a   b` is a name and its run stays.
+rejects the text, and no run stays for a pair. A pair over a line break, as a
+role in quotes can be in some of the versions that count, is no name, since no
+name holds a line break, but it takes its two `"`: in `B : "x direction`, a
+comment line, and `TB" "a   b"`, `a   b` is a name and its run stays.
 
 [fixture: direction/quoted-gaps-kept] [fixture:
 direction/quoted-gaps-beside-a-directive-kept] [fixture:
@@ -2576,12 +2580,15 @@ direction/quoted-gaps-after-a-zero-or-more-keyword-kept] [fixture:
 direction/quoted-gaps-after-a-one-keyword-kept] [fixture:
 direction/quoted-gaps-after-a-block-of-a-hyphenated-name-kept] [fixture:
 direction/quoted-comment-on-a-direction-line-kept] [fixture:
-direction/gaps-outside-quotes-collapsed] [test: U+2028 between quotes before the
-`direction` of an ER direction line] [test: U+2028 between direction and its
-value inside quotes in an ER diagram] [test: U+2028 after the value inside
-quotes on an ER direction line before a later direction line] [test: U+2028
-before the value inside quotes on an ER direction line before a later direction
-line] [fixture: direction/unclosed-quote-collapsed] [fixture:
+direction/quoted-gaps-beside-direction-in-a-role-collapsed] [fixture:
+direction/quoted-gaps-beside-direction-in-an-alias-collapsed] [fixture:
+direction/quoted-gaps-beside-direction-in-an-attribute-comment-collapsed]
+[fixture: direction/gaps-outside-quotes-collapsed] [test: U+2028 between quotes
+before the `direction` of an ER direction line] [test: U+2028 between direction
+and its value inside quotes in an ER diagram] [test: U+2028 after the value
+inside quotes on an ER direction line before a later direction line] [test:
+U+2028 before the value inside quotes on an ER direction line before a later
+direction line] [fixture: direction/unclosed-quote-collapsed] [fixture:
 direction/quoted-pair-over-a-joined-line-break] [fixture:
 direction/quoted-pair-over-a-joined-line-break-in-a-subgraph] [fixture:
 direction/quoted-name-after-a-role-over-a-comment-line] [fixture:

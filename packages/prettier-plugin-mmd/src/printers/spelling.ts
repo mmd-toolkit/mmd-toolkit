@@ -14,7 +14,7 @@ import { findClassTagAnnotationRespellings } from "./class-layout.ts"
 import { appendItems, findNodes } from "./collections.ts"
 import { findColorRespellings } from "./color-form.ts"
 import { findErNumberLineRespellings } from "./er-kept-lines.ts"
-import { isInQuotedDirectionName } from "./er-layout.ts"
+import { isInQuotedDirectionText } from "./er-layout.ts"
 import {
   isDirectionRespelledAsTB,
   hasSubgraphWithoutOuterLink,
@@ -1178,7 +1178,7 @@ function findDirectionStatementRespellings(
  * line that mermaid.js does not read, outside its directives and comments
  * (docs/compatibility.md, Runs of whitespace in a text that are drawn the
  * same). The oldest version that counts reads the line of an ER diagram as
- * entities, so a run between two `"` is part of a name there and stays
+ * entities, so a run between two `"` is read in quotes there and stays
  * (docs/er.md, Direction).
  */
 function findDirectionTextRespellings(
@@ -1206,7 +1206,7 @@ function findDirectionTextRespellings(
         if (
           run !== "" &&
           run !== " " &&
-          !isInQuotedDirectionName(source, statement, from, to)
+          !isInQuotedDirectionText(source, statement, from, to)
         )
           found.set(from, { end: to, text: " " })
         from = Math.max(to, from + 1)

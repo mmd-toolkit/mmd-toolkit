@@ -705,7 +705,9 @@ export function layoutErStatement(
 
 /**
  * The pairs of `"` on one line of an ER diagram as the oldest version that
- * counts reads it: a name, a role, or a comment of an attribute. It pairs the
+ * counts reads it: `all` of them, which hold a name, an alias, a role, or a
+ * comment of an attribute, and the `names` among them, outside an attribute
+ * block and after neither `:` nor `[`. It pairs the
  * `"` in order from the start of the diagram, except those that it reads into
  * something longer: the value of `accTitle:` and of `accDescr:`, which runs to
  * the end of the line, an `accDescr {` block, which runs to its `}`, and in an
@@ -713,7 +715,10 @@ export function layoutErStatement(
  * its line. A `"` that is read as `'` pairs with none (docs/er.md, Direction).
  */
 const findOneLinePairsOfOldest = readOnceEach(
-  (source: Source, diagram: Node): readonly Range[] => {
+  (
+    source: Source,
+    diagram: Node,
+  ): { readonly all: readonly Range[]; readonly names: readonly Range[] } => {
     const single = findQuotesReadAsSingle(source)
     const offsets: number[] = []
     for (let at = diagram.range[0]; at < source.text.length; at++)
@@ -721,7 +726,10 @@ const findOneLinePairsOfOldest = readOnceEach(
     const text = offsets
       .map((at) => (single.has(at) ? "'" : source.text.charAt(at)))
       .join("")
-    const pairs: Range[] = []
+    const all: Range[] = []
+    const names: Range[] = []
+    // The last unit outside an attribute block that is not whitespace.
+    let previous = ""
     let inBlock = false
     // Where the part of a line of an attribute block that is left to read
     // starts: its start, or what follows a `{` or a comment on it.
@@ -740,10 +748,14 @@ const findOneLinePairsOfOldest = readOnceEach(
         const close = text.indexOf('"', at + 1)
         // The oldest version rejects a `"` that pairs with none, and so
         // draws no name.
-        if (close < 0) return []
-        if (!text.slice(at, close).includes("\n"))
-          pairs.push([offsets[at], offsets[close] + 1])
+        if (close < 0) return { all: [], names: [] }
+        if (!text.slice(at, close).includes("\n")) {
+          const pair: Range = [offsets[at], offsets[close] + 1]
+          all.push(pair)
+          if (!inBlock && previous !== ":" && previous !== "[") names.push(pair)
+        }
         if (inBlock) blockLine = close + 1
+        else previous = character
         at = close + 1
       } else if (inBlock) {
         if (character === "}") inBlock = false
@@ -751,14 +763,16 @@ const findOneLinePairsOfOldest = readOnceEach(
         if (endsOldestLine(character)) blockLine = at
       } else {
         const end = endOfOldestUnit(text, at)
-        if (text.slice(at, end) === "{") {
+        const unit = text.slice(at, end)
+        if (unit === "{") {
           inBlock = true
           blockLine = end
         }
+        if (!isWhitespace(character)) previous = unit
         at = end
       }
     }
-    return pairs
+    return { all, names }
   },
 )
 
@@ -847,10 +861,25 @@ function endOfOldestUnit(text: string, at: number): number {
 }
 
 /**
- * Whether the stretch from `from` to `to` of `statement` can be part of a name,
- * so that it stays as written: false on any line but a direction line of an ER
- * diagram, which the oldest version that counts reads as entities (see
+ * Whether the stretch from `from` to `to` of a direction line of an ER diagram,
+ * which the oldest version that counts reads as entities, lies between two `"`
+ * there, so that a run of its text stays as written (see
  * `findOneLinePairsOfOldest`).
+ */
+export function isInQuotedDirectionText(
+  source: Source,
+  statement: Node,
+  from: number,
+  to: number,
+): boolean {
+  if (statement.type !== "ErDirectionStatement") return false
+  const { all } = findOneLinePairsOfOldest(source, source.root.body)
+  return findCoveringRange(all, from, to) !== undefined
+}
+
+/**
+ * Whether the stretch is part of a name there. Beside `direction` and beside
+ * its value, whitespace stays only in a name.
  */
 export function isInQuotedDirectionName(
   source: Source,
@@ -858,14 +887,9 @@ export function isInQuotedDirectionName(
   from: number,
   to: number,
 ): boolean {
-  return (
-    statement.type === "ErDirectionStatement" &&
-    findCoveringRange(
-      findOneLinePairsOfOldest(source, source.root.body),
-      from,
-      to,
-    ) !== undefined
-  )
+  if (statement.type !== "ErDirectionStatement") return false
+  const { names } = findOneLinePairsOfOldest(source, source.root.body)
+  return findCoveringRange(names, from, to) !== undefined
 }
 
 /** The gaps of a direction line that can be part of a name. */
