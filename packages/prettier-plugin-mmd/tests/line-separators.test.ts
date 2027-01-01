@@ -60990,6 +60990,16 @@ describe("a U+2028 outside a string on the line that a join would make", () => {
       'xychart-beta\n  x-axis "style" \n    %% c\n    [":#x", "b;"]\n  line [1]\n',
     ],
     [
+      "er: words before U+2028 that only a space parts are joined",
+      'erDiagram\nA {\nsty\nle \u2028":#q;"\n}\n',
+      'erDiagram\n  A {\n    sty le ":#q;"\n  }\n',
+    ],
+    [
+      "xychart: words around U+2028 and a line break are joined",
+      'xychart-beta\nx-axis sty\u2028\nle [":#x;"]\nline [1]\n',
+      'xychart-beta\n  x-axis sty le [":#x;"]\n  line [1]\n',
+    ],
+    [
       "er: U+2028 before a line break inside an attribute keeps the lines",
       'erDiagram\nA {\nstyle \u2028\nx ":#q;"\n}\n',
       'erDiagram\n  A {\n    style \u2028\n      x ":#q;"\n  }\n',

@@ -321,6 +321,7 @@ function findLayoutKeptBreaks(
         layout.printsColonsSpaced,
         layout.statementEndingGapsBefore,
         layout.printedSpaces,
+        layout.atoms,
       )
     : new Set()
 }
