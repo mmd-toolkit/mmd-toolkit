@@ -1666,10 +1666,14 @@ stateDiagram-v2
   B --> C : approved
 ```
 
-On a line that holds a `;`, whether whitespace follows the `:` is kept as
-written, as in a class diagram (see [Labels](./class.md#labels)): the line rule
-of mermaid.js reads a `:` followed directly by text up to a `#`. This holds in
-the body of a composite state too: `A :%% c;` there is printed `A:%% c;`.
+On a line that holds a `;` that stays, whether whitespace follows the `:` is
+kept as written, as in a class diagram (see [Labels](./class.md#labels)): the
+line rule of mermaid.js reads a `:` followed directly by text up to a `#`. This
+holds in the body of a composite state too: `A :%% c;` there is printed
+`A:%% c;`. A `;` that the rule ignores at the end of a line is left out, and the
+`:` is then spaced as any other: `mystyle --> B :#z;` is printed
+`mystyle --> B : #z` (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)).
 
 [fixture: descriptions-and-labels/semicolon-line-kept] [fixture:
 descriptions-and-labels/semicolon-line-space-after-colon-kept] [fixture:
@@ -1680,7 +1684,7 @@ Input
 
 ```mmd
 stateDiagram-v2
-styleA :#f00;
+styleA :#f00;%%{x}%%
 ```
 
 Output
@@ -1688,7 +1692,7 @@ Output
 
 ```mmd
 stateDiagram-v2
-  styleA:#f00;
+  styleA:#f00;%%{x}%%
 ```
 
 ### Notes
@@ -3970,10 +3974,12 @@ diagram or the input would be rejected:
 
 - an arrow and a `:` touching an id that a space would make a keyword;
 
-- a line that holds U+2028 or U+2029, but for the gaps that are printed as
-  spaces and tabs are, the inside of an empty description block that is printed
-  `{}`, and, in a closed `accDescr` block that holds a text, the gap before the
-  `{` and the inside of the braces (see [Line separators](#line-separators));
+- a line that holds U+2028 or U+2029, but for the runs of spaces and tabs in the
+  text of a direction line that mermaid.js does not read, the gaps that are
+  printed as spaces and tabs are, the inside of an empty description block that
+  is printed `{}`, and, in a closed `accDescr` block that holds a text, the gap
+  before the `{` and the inside of the braces (see
+  [Line separators](#line-separators));
 
 - a statement protected by a semicolon line or a joining comment region, apart
   from the part of a block's opening line that
@@ -3983,12 +3989,7 @@ diagram or the input would be rejected:
   [fixture:
   statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]
 
-- the whitespace before the first line break of a gap containing trivia;
-
-- the text of a direction line before `direction` and after its value;
-
-  [corpus fixture: state/lex-direction-line-same-line-transition] [fixture:
-  whitespace-between-tokens/direction-line-text-kept]
+- the whitespace before the first line break of a gap containing trivia.
 
 Keywords omitted from the table under
 [Spellings that are drawn the same](./compatibility.md#spellings-that-are-drawn-the-same)

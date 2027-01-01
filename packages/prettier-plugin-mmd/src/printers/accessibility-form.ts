@@ -38,6 +38,7 @@ import {
 import {
   findErPercentDirectionLines,
   gapEndsTildeWord,
+  runsIntoTildeWord,
 } from "./er-kept-lines.ts"
 import { findRequirementPercentDirectionLines } from "./requirement-kept-lines.ts"
 import type { Positioned } from "./blocks.ts"
@@ -57,14 +58,16 @@ import {
   drawsSemicolonMembers,
 } from "./flowchart-clusters.ts"
 import { addsCynefinSpaceBefore } from "./cynefin-layout.ts"
-import type { Source } from "./source.ts"
+import type { Source, Trivia } from "./source.ts"
 import {
   diagramBodiesWithSeparatingSemicolons,
   findDirectiveRangesBetween,
+  findDirectiveEndingAt,
   findFirstIndex,
   findTokensBetween,
   isHeldByComment,
   findTriviaBetween,
+  isClosedDirective,
   isInlineWhitespace,
   isLineSeparator,
   isSpaceOrTab,
@@ -1105,6 +1108,43 @@ export function findSemicolonBeforeMovedClosing(
   return [semicolon, semicolon + 1]
 }
 
+/** A line break in the place of the blanks before `offset`. */
+function breakBefore(source: Source, offset: number): TextEdit {
+  let gapStart = offset
+  while (isSpaceOrTab(source.text[gapStart - 1])) gapStart--
+  return { range: [gapStart, offset], replacement: "\n" }
+}
+
+/**
+ * Puts before `edits` the line breaks that give the block at `from` a line of
+ * its own, and the directives in front of it one before that, as where the
+ * layout splits a line after an attribute block.
+ */
+function breakLinesBeforeBlock(
+  source: Source,
+  from: number,
+  edits: TextEdit[],
+): void {
+  // The directive on the line nearest the block, and where the directives
+  // there start.
+  let nearest: Trivia | undefined
+  let start = from
+  let position = from
+  for (;;) {
+    const directive = findDirectiveEndingAt(source, position)
+    if (directive !== undefined) {
+      nearest ??= directive
+      position = start = directive.range[0]
+    } else if (isSpaceOrTab(source.text[position - 1])) position--
+    else break
+  }
+  // A break after a directive that is not closed would be part of it.
+  if (nearest === undefined || isClosedDirective(nearest)) {
+    edits.unshift(breakBefore(source, from))
+  }
+  if (nearest !== undefined) edits.unshift(breakBefore(source, start))
+}
+
 /**
  * Choose the colon form together with the line break it entails. A directive
  * before the text or a closing that moves needs the colon before layout. An
@@ -1192,10 +1232,9 @@ export function descriptionFormOf(
     if (following === undefined) return undefined
     const edits = colonEdits(source, block)
     if (joiningChanges && !keepsBreak) {
-      // The added line break takes the place of the blanks before the block.
-      let gapStart = from
-      while (isSpaceOrTab(source.text[gapStart - 1])) gapStart--
-      edits.unshift({ range: [gapStart, from], replacement: "\n" })
+      edits.unshift(breakBefore(source, from))
+    } else if (runsIntoTildeWord(source, start, from, block.value)) {
+      breakLinesBeforeBlock(source, from, edits)
     }
     if (
       dropsSeparatorThatTheLineRuleReads(source, statement.range, start, edits)

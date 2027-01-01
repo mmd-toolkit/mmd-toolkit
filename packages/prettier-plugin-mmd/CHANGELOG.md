@@ -1001,6 +1001,11 @@
   `radar-beta %%{wrap}%%`. Since 0.6.0 the colon had been left out right after the
   header word only, so the same diagram came out in two forms.
 
+  > **NOTE:**\
+  > Overturned in the next release: a form such as `%%{!x}%%` written apart from
+  > the directive keeps one space from it where the colon is left out, as in
+  > `radar-beta %%{x}%% %%{!x}%%`.
+
 - [#633](https://github.com/mmd-toolkit/mmd-toolkit/pull/633) [`68fe153`](https://github.com/mmd-toolkit/mmd-toolkit/commit/68fe153471858936908dd3648472db9ba4ad4d95) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Drop a `;` that mermaid.js ignores after the `}` or the `end` of a block, and in
   a `style` or `classDef` line before a directive or a U+2028 (in an ER diagram,
   after a directive that touches the style, which is then spaced as usual):
