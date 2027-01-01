@@ -1885,7 +1885,8 @@ export function isAfterUnclosedDirective(
  * closed, one in a comment or in a value included: the directive ends before
  * it, with only other whitespace between them (common.md, Where a directive
  * is). mermaid.js removes directives before it reads anything else, and without
- * the character the directive runs on into what follows, so it must stay.
+ * the character a directive can run on into what follows, so it stays after
+ * every one.
  */
 export function endsUnclosedDirective(source: Source, offset: number): boolean {
   const { directives } = source.root
