@@ -394,6 +394,10 @@
   its parentheses, but each change could stop such a selector from matching.
   Colors are still printed that way where no selector compares an attribute that
   holds them.
+  
+  > **NOTE:**\
+  > Overturned in the next release: where CSS compares only `stroke` by value, a
+  > `fill` color that cannot reach that attribute is printed in lower case.
 
 - [#769](https://github.com/mmd-toolkit/mmd-toolkit/pull/769) [`5558ecd`](https://github.com/mmd-toolkit/mmd-toolkit/commit/5558ecd3c86593e2c3c67543960a815ce862e383) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Keep a `cynefin` or `radar` header readable when removing its colon would join
   it to the statement, or a `cynefin` header to a `;`, after directives are
