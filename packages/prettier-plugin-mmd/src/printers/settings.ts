@@ -471,11 +471,13 @@ function writesList(config: unknown, key: string): boolean {
 /**
  * Whether mermaid.js can read settings that are not read here: the frontmatter
  * cannot be loaded here, where some versions of mermaid.js load a key such as
- * `[flowchart]`, or a line holds `%%}%%`, which mermaid.js removes with the
- * rest of the line before it reads the arguments of the directives.
+ * `[flowchart]`, or the text holds `%%}%%`, which mermaid.js removes with the
+ * rest of its line, where text follows that line, before it reads the arguments
+ * of the directives. Whether text follows is not looked at: the printer can
+ * drop it, such as a `;`, and a second formatting would then answer otherwise.
  */
 function mayMisreadSettings(source: Source): boolean {
-  if (findRemovedRanges(source.text).length > 0) return true
+  if (source.text.includes("%%}%%")) return true
   try {
     loadFrontmatter(source)
     return false
@@ -506,6 +508,37 @@ export function settingsKeepHeaderName(
   if (!isMapping(settings)) return false
   const { defaultRenderer } = settings
   return defaultRenderer !== undefined && defaultRenderer !== "dagre-wrapper"
+}
+
+/** The layouts that place a link without reading its length. */
+const lengthlessLayouts: ReadonlySet<unknown> = new Set([
+  "swimlane",
+  "elk",
+  "elk.stress",
+  "elk.force",
+  "elk.mrtree",
+  "elk.box",
+  "elk.rectpacking",
+])
+
+/**
+ * Whether the settings select a layout that reads the length of a link: the
+ * `layout` under `key` where it has one, and the `layout` at the top level
+ * otherwise, is dagre, `elk.sporeOverlap`, or a name that mermaid.js does not
+ * register and draws with dagre, or where settings may be missed (see
+ * `mayMisreadSettings`) (docs/compatibility.md, The length of an arrow).
+ */
+export function settingsSelectArrowLengths(
+  source: Source,
+  key: "agentflow" | "usecase",
+): boolean {
+  if (mayMisreadSettings(source)) return true
+  const configuration = findConfiguration(source)
+  const settings = configuration[key]
+  const layout = isMapping(settings)
+    ? (settings.layout ?? configuration.layout)
+    : configuration.layout
+  return layout !== undefined && !lengthlessLayouts.has(layout)
 }
 
 const swimlaneBySource = new WeakMap<Source, boolean>()
