@@ -5031,7 +5031,12 @@ name, since mermaid.js removes it: `connector "x" %%{x}%%` followed by spaces or
 tabs at the end of a line or of the text is printed `connector x %%{x}%%`, and
 `flow "x" %%{x}%% ["T"]` is printed `flow x %%{x}%% ["T"]`. Where another
 character of the name follows the directive, as a no-break space, the name stays
-as written.
+as written. Whitespace right before a title or a data block is no such
+character, since it is left out of the name: `connector "x" %%{x}%%` followed by
+a no-break space and `[T]` is printed `connector x %%{x}%% ["T"]`. Nor is
+whitespace before directives that touch the title or the block:
+`connector "x" %%{x}%%` followed by a no-break space and `%%{y}%%["T"]` is
+printed `connector x %%{x}%% %%{y}%%["T"]`.
 
 [test: agentflow: a quoted name, a directive, a semicolon and a comment] [test:
 agentflow: a quoted name, a directive and a semicolon at line end] [test:
@@ -5042,6 +5047,18 @@ name and a directive before a title] [test: agentflow: a quoted name and a
 directive before a data block] [test: agentflow: a quoted name and a directive
 before a semicolon that stays] [test: agentflow: a quoted name, a directive and
 a no-break space] [test: agentflow: a quoted name, a directive and U+2028]
+[test: agentflow: a quoted name, a directive and a no-break space before a
+title] [test: agentflow: a quoted name, a directive and a no-break space before
+a data block] [test: agentflow: a quoted name, a directive and U+2028 before a
+title] [test: agentflow: a quoted name, a directive and U+2028 before a data
+block] [test: agentflow: a quoted name, a no-break space and a directive before
+a title] [test: agentflow: a quoted name, a directive, a no-break space and a
+directive before a title] [test: agentflow: a quoted name, a directive, a
+no-break space and a directive before a data block] [test: agentflow: a quoted
+name, a directive, U+2028 and a directive before a title] [test: agentflow: a
+quoted name, a no-break space and a directive touching a title] [test:
+agentflow: a quoted name, a directive, a no-break space and a directive apart
+from a title]
 
 The title of a connector in brackets is printed in quotes, as the examples write
 the 2 titles: `connector C [Merge results]` is printed

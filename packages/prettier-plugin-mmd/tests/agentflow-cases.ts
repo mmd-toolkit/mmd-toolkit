@@ -658,6 +658,59 @@ export const agentflowCases: readonly AgentflowCase[] = [
     output: 'agentflow-beta TB\n  connector "x" %%{x}%%\u2028\n  B\n',
   },
   {
+    name: "agentflow: a quoted name, a directive and a no-break space before a title",
+    input: 'agentflow-beta TB\nconnector "x" %%{x}%%\u00a0["T"]\n',
+    output: 'agentflow-beta TB\n  connector x %%{x}%% ["T"]\n',
+  },
+  {
+    name: "agentflow: a quoted name, a directive and a no-break space before a data block",
+    input:
+      'agentflow-beta TB\nflow "x" %%{x}%%\u00a0@{ icon: "a" }\n  A\nend\n',
+    output:
+      'agentflow-beta TB\n  flow x %%{x}%% @{ icon: "a" }\n    A\n  end\n',
+  },
+  {
+    name: "agentflow: a quoted name, a directive and U+2028 before a title",
+    input: 'agentflow-beta TB\nconnector "x" %%{x}%%\u2028["T"]\n',
+    output: 'agentflow-beta TB\n  connector x %%{x}%% ["T"]\n',
+  },
+  {
+    name: "agentflow: a quoted name, a directive and U+2028 before a data block",
+    input: 'agentflow-beta TB\nconnector "x" %%{x}%%\u2028@{ icon: "a" }\n',
+    output: 'agentflow-beta TB\n  connector x %%{x}%%\u2028@{ icon: "a" }\n',
+  },
+  {
+    name: "agentflow: a quoted name, a no-break space and a directive before a title",
+    input: 'agentflow-beta TB\nconnector "x"\u00a0%%{x}%% ["T"]\n',
+    output: 'agentflow-beta TB\n  connector "x"\u00a0%%{x}%% ["T"]\n',
+  },
+  {
+    name: "agentflow: a quoted name, a directive, a no-break space and a directive before a title",
+    input: 'agentflow-beta TB\nconnector "x" %%{x}%%\u00a0%%{y}%%["T"]\n',
+    output: 'agentflow-beta TB\n  connector x %%{x}%% %%{y}%%["T"]\n',
+  },
+  {
+    name: "agentflow: a quoted name, a directive, a no-break space and a directive before a data block",
+    input:
+      'agentflow-beta TB\nconnector "x" %%{x}%%\u00a0%%{y}%%@{ icon: "a" }\n',
+    output: 'agentflow-beta TB\n  connector x %%{x}%% %%{y}%%@{ icon: "a" }\n',
+  },
+  {
+    name: "agentflow: a quoted name, a directive, U+2028 and a directive before a title",
+    input: 'agentflow-beta TB\nconnector "x" %%{x}%%\u2028%%{y}%%["T"]\n',
+    output: 'agentflow-beta TB\n  connector x %%{x}%%\u2028%%{y}%%["T"]\n',
+  },
+  {
+    name: "agentflow: a quoted name, a no-break space and a directive touching a title",
+    input: 'agentflow-beta TB\nconnector "x"\u00a0%%{x}%%["T"]\n',
+    output: 'agentflow-beta TB\n  connector x %%{x}%%["T"]\n',
+  },
+  {
+    name: "agentflow: a quoted name, a directive, a no-break space and a directive apart from a title",
+    input: 'agentflow-beta TB\nconnector "x" %%{x}%%\u00a0%%{y}%% ["T"]\n',
+    output: 'agentflow-beta TB\n  connector "x" %%{x}%%\u00a0%%{y}%% ["T"]\n',
+  },
+  {
     name: "agentflow: a directive before end and a spaced comment",
     input: "agentflow-beta TB\nconnector %%{x}%%end %% c\nB\n",
     output: "agentflow-beta TB\n  connector %%{x}%%end%% c\n  B\n",

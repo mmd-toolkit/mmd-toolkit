@@ -21,7 +21,12 @@ import {
   findNamespaceOpening,
   keepsDirectionValue,
 } from "./class-layout.ts"
-import { findNameEndAtLineEnd, isReadOnSplitLine } from "./agentflow-layout.ts"
+import {
+  findNameEndAtLineEnd,
+  findNameEndBeforeSuffix,
+  isBeforeNameSuffix,
+  isReadOnSplitLine,
+} from "./agentflow-layout.ts"
 import { findClassKeptLines } from "./class-kept-lines.ts"
 import { findErKeptLines, followsSplitKeyword } from "./er-kept-lines.ts"
 import {
@@ -2958,6 +2963,17 @@ function respell(
             findTriviaBetween(source, start, end).length === 0 &&
             findNameEndAtLineEnd(source, start, end) < end &&
             tail.trim() === "") ||
+          // Whitespace before a title or a data block is left out of a name, so
+          // it keeps no quotes (docs/agentflow.md, Quotes).
+          (node.type === "AgentflowName" &&
+            isBeforeNameSuffix(source, end) &&
+            [
+              ...withoutClosedDirectives(
+                source,
+                start + closing + 1,
+                findNameEndBeforeSuffix(source, start + closing + 1, end),
+              ),
+            ].every(isSpaceOrTab)) ||
           // The characters that the printer leaves out at the end of a text
           // (docs/quadrant.md, Line separators).
           (node.type.startsWith("Quadrant") &&
