@@ -123,9 +123,9 @@ const cases = [
     output: "pie\n  accDescr {style\u2028:#x ; c}\n",
   },
   {
-    name: "accessibility blocks: pie line-separator-between-a-directive-and-the-text-kept",
+    name: "accessibility blocks: pie line-separator-between-a-directive-and-the-text-spaced",
     input: 'pie\naccDescr {%%{x}%%\u2028a}\n"A": 1\n',
-    output: 'pie\n  accDescr: %%{x}%%\u2028a\n  "A": 1\n',
+    output: 'pie\n  accDescr: %%{x}%% a\n  "A": 1\n',
   },
   {
     name: "accessibility blocks: c4 line-separator-kept-in-a-block-over-lines-with-a-semicolon",

@@ -38,6 +38,7 @@ import {
   findPercentDirectionLines,
   becomesCommentLineOnItsOwnLine,
   findCommentAfter,
+  findHoldingStatement,
   isDroppedSemicolon,
   isFirstOnItsLine,
   lineEndOf,
@@ -488,19 +489,63 @@ export function separatorEndsTildeWord(
   to: number,
   kept?: KeptLines,
 ): boolean {
+  const run = findTildeRun(source, from, to)
+  return (
+    run !== undefined &&
+    isOnLineOfWord(source, run.words, run.word, run.tilde, kept)
+  )
+}
+
+/**
+ * The `~` that a `~` word of an attribute block would run on to where the
+ * U+2028 or U+2029 between `from` and `to` did not end it, on the line as
+ * written, wherever that `~` is printed. Undefined where there is none.
+ */
+export function findTildeRun(
+  source: Source,
+  from: number,
+  to: number,
+): { words: TildeWords; word: TildeStart; tilde: number } | undefined {
+  if (
+    source.root.body.type !== "ErDiagram" ||
+    source.readsNoTildeWords === true
+  ) {
+    return undefined
+  }
+  const words = findTildeWords(source)
+  const word = findTildeWordBefore(source, words, from)
+  if (word === undefined) return undefined
+  const tilde = findOffsetFrom(source, words.tildes, to)
+  return tilde < findOffsetFrom(source, words.ends, to)
+    ? { words, word, tilde }
+    : undefined
+}
+
+/**
+ * Whether the gap from `from` to `to` stands in an `accDescr` block of an ER
+ * diagram that holds a `~` after the gap, in a diagram with a `~` word of an
+ * attribute block before the gap. A space in place of a U+2028 or U+2029 there
+ * can let that word run on to the `~` on the line as written, and the printer
+ * may then print the block on another line. So the answer does not ask where the
+ * lines are, and is the same in the next formatting (docs/er.md, Line
+ * separators).
+ */
+export function tildeWordCanReachBlock(
+  source: Source,
+  from: number,
+  to: number,
+): boolean {
   if (
     source.root.body.type !== "ErDiagram" ||
     source.readsNoTildeWords === true
   ) {
     return false
   }
-  const words = findTildeWords(source)
-  const word = findTildeWordBefore(source, words, from)
-  if (word === undefined) return false
-  const tilde = findOffsetFrom(source, words.tildes, to)
+  const block = findHoldingStatement(source, from)
   return (
-    tilde < findOffsetFrom(source, words.ends, to) &&
-    isOnLineOfWord(source, words, word, tilde, kept)
+    block?.type === "ErAccDescrBlockStatement" &&
+    source.text.slice(to, block.range[1]).includes("~") &&
+    findTildeWords(source).starts.some(({ start }) => start < from)
   )
 }
 

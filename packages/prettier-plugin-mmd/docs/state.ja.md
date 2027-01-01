@@ -752,7 +752,8 @@ mermaid.js は `%%{` で始まるコメント行を取り除きません。
 [fixture: statements-one-per-line/percent-direction-with-a-directive-at-a-line-break-after-a-description-block-kept]
 [fixture: statements-one-per-line/percent-brace-direction-split]
 [test: state: keeps a direction line that starts with %% on the line of an empty block with U+2028]
-[test: state: prints the line break after a directive and U+2028 in a %% direction statement as a space, with the directive]
+[test: state: the line break after a directive and U+2028 in a %% direction
+statement]
 [test: state: keeps a %% direction statement over lines on a line with U+2028 after a description block]
 [fixture: statements-one-per-line/percent-direction-before-a-direction-after-an-empty-block-kept]
 [fixture: statements-one-per-line/percent-direction-before-a-direction-after-block-text-kept]

@@ -23,6 +23,7 @@ import {
   replaceInAtoms,
 } from "./layout.ts"
 import { holdsNameLikeDataBlock } from "./sequence-name-blocks.ts"
+import { findNameGaps, isAsWithoutAlias } from "./sequence-kept-lines.ts"
 import type { SequenceSimpleStatement } from "./sequence-statements.ts"
 import {
   findKeptBreaks,
@@ -262,10 +263,8 @@ export function layoutSequenceStatement(
   // space (docs/sequence.md, Line separators).
   const lastAtom = printedAtoms.at(-1)
   const endsWithAlias =
-    statement.type === "SequenceParticipantStatement" &&
-    statement.alias === null &&
     lastAtom !== undefined &&
-    source.text.slice(lastAtom.start, lastAtom.end).toLowerCase() === "as"
+    isAsWithoutAlias(source, statement, lastAtom.start, lastAtom.end)
   // The whitespace character that stays after a `:` with no text is printed as
   // one space (docs/sequence.md, Colons).
   if (findColonWhitespaceEnd(source, statement) === end)
@@ -279,41 +278,6 @@ export function layoutSequenceStatement(
     lineBreaks: "joined",
     ...(endsWithAlias ? { keptSeparatorGaps: new Set([lastAtom.start]) } : {}),
   }
-}
-
-/**
- * The stretches of a message whose whitespace stays as written, directives
- * and all: some versions that count read a `()` beside an id, and the `<<` of
- * a `<<->>` or `<<-->>`, as part of the name, so the whitespace between the id
- * and the `()` or the `<<` is part of the name, and so is the one between a
- * `()` and the target (docs/sequence.md, Arrow spacing).
- */
-function findNameGaps(
-  source: Source,
-  statement: SequenceMessageStatement,
-): Atom[] {
-  const stretches: Atom[] = []
-  const { arrow, from, to } = statement
-  const arrowText = source.text.slice(arrow.range[0], arrow.range[1])
-  if (arrowText === "<<->>" || arrowText === "<<-->>") {
-    // The name reaches the `<<`, so the stretch holds the `()` and the gaps
-    // around it.
-    stretches.push({ start: from.range[1], end: arrow.range[0] })
-  } else if (statement.fromCentralConnection) {
-    const parentheses = expectToken(
-      findStructuralToken(source, from.range[1]),
-      "the `()` after the source of a message",
-    )
-    stretches.push({ start: from.range[1], end: parentheses.range[1] })
-  }
-  if (statement.toCentralConnection) {
-    const parentheses = expectToken(
-      findStructuralToken(source, arrow.range[1]),
-      "the `()` before the target of a message",
-    )
-    stretches.push({ start: parentheses.range[0], end: to.range[0] })
-  }
-  return stretches
 }
 
 /**

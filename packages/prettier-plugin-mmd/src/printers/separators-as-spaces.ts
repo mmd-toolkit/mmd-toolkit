@@ -1,10 +1,13 @@
 import type { Node, Token } from "@mmd-toolkit/ast"
 import { forEachNode } from "./accessibility-form.ts"
 import { appendItems } from "./collections.ts"
+import { findTildeRun } from "./er-kept-lines.ts"
+import { asksSeparatorOfGap, keepsSeparatorOfLine } from "./gap.ts"
 import { isStyleStatement } from "./graph-kept-lines.ts"
 import {
   findLineFeedAfterDirective,
   isBlankBesideJoin,
+  joinsWrittenDescriptionIntoDirectionLine,
   lineStartOf,
 } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
@@ -19,27 +22,24 @@ import { findStateKeptLines } from "./state-kept-lines.ts"
 import { findRewrittenBodyOpenings } from "./state-layout.ts"
 
 /**
- * The text with each U+2028 and U+2029 written as a space where it stands in a
- * gap whose line feed is joined after a directive (docs/compatibility.md, Line
- * breaks after a directive). In the statements named by
- * `readsSeparatorAsSpace` the printer prints such a separator as a space, and
- * outside a state diagram it prints none that indents the line after the line
- * feed (see `findUnprintedSeparators`), so the line feed has to be joined
- * already in the first formatting. Also each one before a `{` whose line the
- * printer writes anew from its start (see `findRewrittenBodyOpenings`).
- * Undefined where there is no such character.
+ * The text with each U+2028 and U+2029 written as a space where the printer
+ * does not print it as it is: beside a directive where it need not stay (see
+ * `findSeparatorsBesideDirectives`), in the statements named by
+ * `readsSeparatorAsSpace` where the line feed of its gap is joined after a
+ * directive, and before a `{` whose line the printer writes anew from its
+ * start (see `findRewrittenBodyOpenings`). The text is read again so written,
+ * so that whether a line is joined, a description block is compacted, or a `;`
+ * is dropped is decided in the first formatting (docs/compatibility.md, Line
+ * breaks after a directive). Undefined where there is no such character.
  */
-export function spaceSeparatorsBeforeJoins(source: Source): string | undefined {
+export function writeSeparatorsAsSpaces(source: Source): string | undefined {
   const offsets: number[] = []
   const diagram = source.root.body
   const openings =
     diagram.type === "StateDiagram"
       ? findRewrittenBodyOpenings(source, diagram.body)
       : new Set<number>()
-  // A state diagram keeps lines as written, which `readsSeparatorAsSpace`
-  // leaves alone.
-  if (diagram.type !== "StateDiagram")
-    appendItems(offsets, findUnprintedSeparators(source))
+  appendItems(offsets, findSeparatorsBesideDirectives(source))
   forEachNode(diagram, (node) => {
     const readsAt = readsSeparatorAsSpace(source, node, openings)
     if (readsAt === undefined) return
@@ -93,16 +93,34 @@ function findSeparatorsOnLineBefore(
 }
 
 /**
- * The offsets of the separators beside a line feed that is joined after a
- * directive and that the printer does not print: it would join the line only in
- * the next formatting. Those are the ones that indent the line after the line
- * feed, and in a flowchart and an agentflow diagram those before it too
- * (docs/compatibility.md, Line breaks after a directive).
+ * Whether a space in place of the U+2028 or U+2029 of the gap from `from` to
+ * `to` changes how the line as written is read: a direction line after the gap
+ * would take the `accDescr` block before it too, and a `~` word of an ER diagram
+ * would run on to a later `~`.
  */
-function findUnprintedSeparators(source: Source): readonly number[] {
+function changesWrittenLine(source: Source, from: number, to: number): boolean {
+  return (
+    joinsWrittenDescriptionIntoDirectionLine(source, from, to) ||
+    findTildeRun(source, from, to) !== undefined
+  )
+}
+
+/**
+ * The offsets of the separators beside directives that the printer does not
+ * print as they are. Each one of a gap where the character need not stay (see
+ * `keepsSeparatorOfLine`), of those that it is asked about outside a flowchart,
+ * whose printer asks that itself (see `asksSeparatorOfGap`), unless the line as
+ * written would be read otherwise (see `changesWrittenLine`), which leaves it
+ * to the printer. Also those beside a line feed that is joined after a
+ * directive, which would join the line only in the next formatting: those that
+ * indent the line after the line feed, and in a flowchart and an agentflow
+ * diagram those before it too, outside the gaps that keep them
+ * (docs/compatibility.md, Line breaks after a directive). A line of a state
+ * diagram that is printed as written keeps all of its own.
+ */
+function findSeparatorsBesideDirectives(source: Source): readonly number[] {
   const { type, range } = source.root.body
-  const printsNoneBeforeLineFeed =
-    type === "FlowchartDiagram" || type === "AgentflowDiagram"
+  const isGraph = type === "FlowchartDiagram" || type === "AgentflowDiagram"
   const tokens = findTokensBetween(source, ...range).filter(
     (token) => token.type !== "Directive",
   )
@@ -111,15 +129,25 @@ function findUnprintedSeparators(source: Source): readonly number[] {
   const offsets: number[] = []
   for (let index = 1; index < tokens.length; index++) {
     const from = tokens[index - 1].range[1]
-    const joined = findJoinedSeparators(
-      source,
-      from,
-      tokens[index].range[0],
-      new Set(),
-    )
+    const to = tokens[index].range[0]
+    const trivia = findTriviaBetween(source, from, to)
+    if (trivia.length === 0) continue
+    if (type === "StateDiagram" && holdsKeptLine(source, from, tokens[index]))
+      continue
+    if (
+      type !== "FlowchartDiagram" &&
+      asksSeparatorOfGap(source, from, to) &&
+      findSeparatorsOutside(source, from, to).length > 0 &&
+      !keepsSeparatorOfLine(source, from, to) &&
+      !changesWrittenLine(source, from, to)
+    ) {
+      appendItems(offsets, findSeparatorsOutside(source, from, to))
+      continue
+    }
+    const joined = findJoinedSeparators(source, from, to, new Set())
     if (joined === undefined) continue
     const { lineFeed, separators } = joined
-    if (printsNoneBeforeLineFeed) keptGaps ??= findGapsThatKeepThem(source)
+    if (isGraph) keptGaps ??= findGapsThatKeepThem(source)
     appendItems(
       offsets,
       keptGaps?.has(from) === false
@@ -133,8 +161,8 @@ function findUnprintedSeparators(source: Source): readonly number[] {
 /**
  * The starts of the gaps of a flowchart or an agentflow diagram where a
  * separator before the line feed is left as written: those that start at the end
- * of a statement, where no line is joined, and those inside a `style`, `classDef`, or
- * `linkStyle` statement, which keeps its line breaks.
+ * of a statement, where no line is joined, and those inside a `style`,
+ * `classDef`, or `linkStyle` statement, which keeps its line breaks.
  */
 function findGapsThatKeepThem(source: Source): ReadonlySet<number> {
   const gaps = new Set<number>()
@@ -235,13 +263,7 @@ function findJoinedSeparators(
   to: number,
   dropsEmptyLinesBefore: ReadonlySet<number>,
 ): { lineFeed: number; separators: readonly number[] } | undefined {
-  const separators: number[] = []
-  let start = from
-  for (const { range } of findTriviaBetween(source, from, to)) {
-    appendItems(separators, findSeparatorsBetween(source, start, range[0]))
-    start = range[1]
-  }
-  appendItems(separators, findSeparatorsBetween(source, start, to))
+  const separators = findSeparatorsOutside(source, from, to)
   if (separators.length === 0) return undefined
   const lineFeed = findLineFeedAfterDirective(
     source,
@@ -253,6 +275,25 @@ function findJoinedSeparators(
     dropsEmptyLinesBefore,
   )
   return lineFeed === undefined ? undefined : { lineFeed, separators }
+}
+
+/**
+ * The offsets of the U+2028 and U+2029 of the gap from `from` to `to` that are
+ * outside its comments and directives.
+ */
+function findSeparatorsOutside(
+  source: Source,
+  from: number,
+  to: number,
+): readonly number[] {
+  const separators: number[] = []
+  let start = from
+  for (const { range } of findTriviaBetween(source, from, to)) {
+    appendItems(separators, findSeparatorsBetween(source, start, range[0]))
+    start = range[1]
+  }
+  appendItems(separators, findSeparatorsBetween(source, start, to))
+  return separators
 }
 
 /** The offsets of the U+2028 and U+2029 from `start` to `end`. */

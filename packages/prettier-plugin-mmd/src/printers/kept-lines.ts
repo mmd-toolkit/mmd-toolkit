@@ -6420,7 +6420,7 @@ export function linesHoldKeptSemicolon(
  * (docs/compatibility.md, Line breaks after a directive). Undefined for every
  * other gap: a directive on a line of its own, a `%%` comment, a `;`, or a
  * U+2028 or a U+2029, which is printed as written (but see
- * `spaceSeparatorsBeforeJoins`, and `findLineFeedAfterDirectionSemicolon` for a
+ * `writeSeparatorsAsSpaces`, and `findLineFeedAfterDirectionSemicolon` for a
  * `;` of a direction statement). Undefined too where mermaid.js would not read
  * the joined line the same (see `joinsIntoDirectionLine` and
  * `joinsTimelineComment`). `isBlank` says whether the character at `offset`,
@@ -8834,6 +8834,27 @@ export function printsBlockAtFirstColumn(
 }
 
 /**
+ * `joinsDescriptionIntoDirectionLine` for the line as written, which is asked
+ * before the text is read again: of the blocks written at the first column, only
+ * those of an ER and a requirement diagram are read before any direction line.
+ */
+export function joinsWrittenDescriptionIntoDirectionLine(
+  source: Source,
+  from: number,
+  to: number,
+): boolean {
+  const block = findHoldingStatement(source, from)
+  if (!block?.type.endsWith("AccDescrBlockStatement")) return false
+  const start = block.range[0]
+  if (
+    diagramTypesKeepingFirstColumn.has(source.root.body.type) &&
+    textRead(source, lineStartOf(source, start), start) === ""
+  )
+    return false
+  return startsDirectionSegment(source, to)
+}
+
+/**
  * The stretches of the line of `offset` (see `directionStretchesBySource`), none
  * where the diagram type has no direction line.
  */
@@ -9554,11 +9575,46 @@ function printsSeparatorGapOnLine(
     isSeparatorGapReadAsSpaces(source, from, to, printedFirst) &&
     !isInsideStyleRuleStretch(source, from, to) &&
     !decidesLineRule(source, to) &&
-    !separatorEndsTildeWord(source, from, to, kept) &&
-    !joinsDescriptionIntoDirectionLine(source, from, to) &&
-    (!(startsMark(printedFirst)
+    !separatorDecidesWordOrLine(source, from, to, printedFirst, kept)
+  )
+}
+
+/**
+ * Whether a space in place of the U+2028 or U+2029 of the gap from `from` to
+ * `to`, which `printedFirst` follows in print, changes what a `~` word of an ER
+ * diagram or a direction line reads (see `printsSeparatorGapAsSpaces`). The
+ * direction that is taken is not asked here (`changesDirectionValue`).
+ */
+function separatorDecidesWordOrLine(
+  source: Source,
+  from: number,
+  to: number,
+  printedFirst: string,
+  kept?: KeptLines,
+): boolean {
+  return (
+    separatorEndsTildeWord(source, from, to, kept) ||
+    joinsDescriptionIntoDirectionLine(source, from, to) ||
+    ((startsMark(printedFirst)
       ? holdsDirectionLine(source, to)
-      : holdsDirectionLineBeforeWord(source, from, to)) ||
-      keepsDirectionReading(source, from, to))
+      : holdsDirectionLineBeforeWord(source, from, to)) &&
+      !keepsDirectionReading(source, from, to))
+  )
+}
+
+/**
+ * Whether a space in place of a U+2028 or U+2029 between `from` and `to`, a
+ * gap that holds directives, changes what a `~` word or a direction line reads,
+ * or the direction that is taken: the directives are removed before either is
+ * read, so the gap is asked about as a whole.
+ */
+export function separatorBesideDirectivesDecides(
+  source: Source,
+  from: number,
+  to: number,
+): boolean {
+  return (
+    separatorDecidesWordOrLine(source, from, to, source.text.charAt(to)) ||
+    changesDirectionValue(source, from, to)
   )
 }

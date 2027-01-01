@@ -1,7 +1,6 @@
 import { holdsReadableClassText } from "./attribute-selectors.ts"
 import type {
   AgentflowStatement,
-  FlowchartDiagram,
   Node,
   Range,
   StateTransitionStatement,
@@ -22,6 +21,7 @@ import {
   spaceChangesIgnoredSemicolons,
   isInsideStyleRuleStretch,
   printsSeparatorGapAsSpaces,
+  separatorBesideDirectivesDecides,
   followsWordReadWithLineBreaks,
   holdsNoStatement,
   keepsRuleStretchWhitespace,
@@ -31,7 +31,9 @@ import {
   findValueLineEnd,
   findSeparatorBeforeLastComment,
 } from "./kept-lines.ts"
-import { printAccessibilityLine } from "./accessibility-form.ts"
+import { tildeWordCanReachBlock } from "./er-kept-lines.ts"
+import { findNameGaps, isAsWithoutAlias } from "./sequence-kept-lines.ts"
+import { forEachNode, printAccessibilityLine } from "./accessibility-form.ts"
 import {
   hasNoValue,
   isReadAsAccValueByOlderVersions,
@@ -93,7 +95,9 @@ import {
   isSeparatorGapCharacter,
   findTokenStartingAt,
   findTokenEndingBefore,
+  findTokensBetween,
   findTriviaBetween,
+  isClosedDirective,
   isInlineWhitespace,
   isSpaceOrTab,
   endBeforeTakenWhitespace,
@@ -3457,35 +3461,140 @@ function isBeforeTimelineColon(source: Source, offset: number): boolean {
   )
 }
 
+/** The diagram types where every gap beside a directive is asked about. */
+const asksEveryGap: ReadonlySet<string> = new Set([
+  "SequenceDiagram",
+  "BlockDiagram",
+  "QuadrantDiagram",
+  "XychartDiagram",
+  "RequirementDiagram",
+])
+
+/** The gaps that `findGapsOfLines` found, once for a source. */
+const gapsOfLinesBySource = new WeakMap<Source, ReadonlySet<number>>()
+
 /**
- * Whether the U+2028 or U+2029 of the gap at `offset` stays. In a flowchart, it
- * stays where mermaid.js may read otherwise without it: where the statement
+ * Whether `keepsSeparatorOfLine` is asked about the gap from `from` to `to`,
+ * which otherwise keeps a U+2028 or U+2029 beside a directive: the gap holds
+ * closed directives only, and stands in a diagram type of `asksEveryGap`, or
+ * in or right after a line of `findGapsOfLines`.
+ */
+export function asksSeparatorOfGap(
+  source: Source,
+  from: number,
+  to: number,
+): boolean {
+  if (!findTriviaBetween(source, from, to).every(isClosedDirective)) {
+    return false
+  }
+  if (asksEveryGap.has(source.root.body.type)) return true
+  let gaps = gapsOfLinesBySource.get(source)
+  if (gaps === undefined) {
+    gaps = findGapsOfLines(source)
+    gapsOfLinesBySource.set(source, gaps)
+  }
+  return gaps.has(from)
+}
+
+/**
+ * The starts of the gaps inside and right after the accessibility lines, and
+ * the `direction` statements of a class, an ER, and a state diagram.
+ */
+function findGapsOfLines(source: Source): ReadonlySet<number> {
+  const gaps = new Set<number>()
+  forEachNode(source.root.body, (node) => {
+    const { type } = node
+    if (
+      !type.endsWith("AccTitleStatement") &&
+      !type.endsWith("AccDescrStatement") &&
+      !type.endsWith("AccDescrBlockStatement") &&
+      type !== "ClassDirectionStatement" &&
+      type !== "ErDirectionStatement" &&
+      type !== "StateDirectionStatement"
+    )
+      return
+    gaps.add(node.range[1])
+    for (const token of findTokensBetween(source, ...node.range))
+      gaps.add(token.range[1])
+  })
+  return gaps
+}
+
+/**
+ * Whether the gap from `offset` to `end`, which holds directives, stands at a
+ * place of `statement` where a U+2028 or U+2029 stays also without them: after
+ * the keyword of a sequence title, whose text holds it, in a stretch of a
+ * message that is part of a name (see `findNameGaps`), and before a last word
+ * `as` that gives no alias (see `isAsWithoutAlias`). mermaid.js removes the
+ * directives before it reads the text (docs/sequence.md, Line separators).
+ */
+function keepsSeparatorOfStatement(
+  source: Source,
+  statement: ReturnType<typeof findStatementBefore>,
+  offset: number,
+  end: number,
+): boolean {
+  switch (statement?.type) {
+    case "SequenceTitleStatement":
+      return !source.text.slice(offset, end).includes("\n")
+    case "SequenceMessageStatement":
+      return findNameGaps(source, statement).some(
+        (gap) => gap.start <= offset && end <= gap.end,
+      )
+    case "SequenceParticipantStatement":
+      return isAsWithoutAlias(source, statement, end, statement.range[1])
+    default:
+      return false
+  }
+}
+
+/**
+ * Whether the U+2028 or U+2029 of the gap from `offset` to `end`, which holds
+ * directives, stays. It stays where mermaid.js may read otherwise without it:
+ * where a `~` word or a direction line reads it (see
+ * `separatorBesideDirectivesDecides`), where the statement
  * holds what the line rule reads (see `holdsLineRuleText`) or, before the
  * character, a `%%}%%` (see `holdsPercentBrace`), or, where a line of the
  * statement is kept together for a `;` (see `findSemicolonLines`), where either
  * stands anywhere in the diagram, since what is printed on such a line depends
  * on other statements. A statement is read whole, also where the source writes it on
- * several lines, and one with a body up to the end of its header. Another
- * diagram type keeps the character on every line.
- * (docs/flowchart.md, Directives)
+ * several lines, and one with a body up to the end of its header.
+ * (docs/compatibility.md, Line breaks after a directive)
  */
-function keepsSeparatorOfLine(source: Source, offset: number): boolean {
+export function keepsSeparatorOfLine(
+  source: Source,
+  offset: number,
+  end: number,
+): boolean {
   const { body } = source.root
-  if (body.type !== "FlowchartDiagram") return true
   const statement = findStatementBefore(body, offset)
   const from = statement?.range[0] ?? lineStartOf(source, offset)
-  const end = findOwnEnd(source, statement, body)
+  let ownEnd = findOwnEnd(source, statement, body)
+  // A flowchart prints the characters of the gaps that it does not ask about
+  // here by the rules of a gap without directives (see `keepsSeparatorGap`).
+  if (body.type !== "FlowchartDiagram") {
+    if (
+      keepsSeparatorOfStatement(source, statement, offset, end) ||
+      separatorBesideDirectivesDecides(source, offset, end) ||
+      tildeWordCanReachBlock(source, offset, end)
+    ) {
+      return true
+    }
+    // A gap between two statements is read with the one after it too.
+    const next = findStatementBefore(body, end + 1)
+    ownEnd = Math.max(ownEnd, findOwnEnd(source, next, body))
+  }
   const kept = findSemicolonLines(source)
   for (
     let line = lineStartOf(source, from);
-    line < end;
+    line < ownEnd;
     line = lineEndOf(source, line) + 1
   ) {
     if (kept.has(line)) return diagramReadsBySegment(source)
   }
   return (
     holdsPercentBrace(source, from, offset) ||
-    holdsLineRuleText(source, from, end)
+    holdsLineRuleText(source, from, ownEnd)
   )
 }
 
@@ -3497,7 +3606,7 @@ function keepsSeparatorOfLine(source: Source, offset: number): boolean {
 function findOwnEnd(
   source: Source,
   statement: ReturnType<typeof findStatementBefore>,
-  diagram: FlowchartDiagram,
+  diagram: Source["root"]["body"],
 ): number {
   const owner = statement ?? diagram
   if (!("body" in owner) || !Array.isArray(owner.body)) return owner.range[1]
@@ -3669,7 +3778,14 @@ export function printAbsentItems(
   } else if (
     holdsLineSeparator &&
     place.dropsSeparators !== true &&
-    keepsSeparatorOfLine(source, start)
+    // A flowchart asks about every such gap. Another diagram type has most of
+    // the characters that need not stay written as spaces before the text is
+    // read (see `writeSeparatorsAsSpaces`); what is left in the gaps that it
+    // asks about is read otherwise on the line as written only, not on the
+    // lines that are printed.
+    ((source.root.body.type !== "FlowchartDiagram" &&
+      !asksSeparatorOfGap(source, start, end)) ||
+      keepsSeparatorOfLine(source, start, end))
   ) {
     return {
       doc: replaceEndOfLine(

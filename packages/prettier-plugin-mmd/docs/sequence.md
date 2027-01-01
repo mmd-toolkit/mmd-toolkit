@@ -477,8 +477,10 @@ whitespace-between-tokens/alias-nowrap-prefix-mixed-run-spaced] [fixture:
 whitespace-between-tokens/details-wrap-prefix-one-space]
 
 A directive in the gap is placed as under [Directives](#directives). A U+2028 or
-U+2029 in a gap with no directive is printed as one space, except where
-[Line separators](#line-separators) keeps it.
+U+2029 in the gap is printed as one space, except where
+[Line separators](#line-separators), or
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)
+for a gap with a directive, keeps it.
 
 [fixture: whitespace-between-tokens/block-text-beside-directive] [test: U+2028
 between a block keyword and its text] [test: U+2029 between a wrap prefix and
@@ -1202,7 +1204,14 @@ A U+2028 or U+2029 in a gap on one line before a word is printed as the gap of
 spaces and tabs is (see [Line separators](#line-separators)): the `+` touches
 its target, so `+`, U+2028, and `B` is printed `+B`, and `Note over A ,`,
 U+2028, and ` B` is printed `Note over A, B`. One beside a `()` and one before
-the `,` of a note stay where they are, with the whitespace beside them.
+the `,` of a note stay where they are, with the whitespace beside them. Beside a
+directive, one before the `,` of a note, and one beside a `()` that is no part
+of a name (see [Arrow spacing](#arrow-spacing)), is printed as a space (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)):
+`A->>%%{x}%%`, U+2028, and `()B: x` are printed `A ->> %%{x}%% ()B: x`.
+
+[test: U+2028 and a directive before the `,` of a note] [test: U+2028 and a
+directive before a `()` that is no part of a name]
 
 [test: U+2028 between a `+` and an id] [test: U+2029 between a `-` and an id]
 [test: U+2028 between an id and `()`] [test: U+2029 between `()` and an id]
@@ -2504,35 +2513,40 @@ characters as escapes too (see
   every rule of mermaid.js (`class A`, U+2028, and ` direction LR` is one name,
   while `class A`, a line break, and ` direction LR` is a statement and a
   direction). The gap before the `{` of a requirement or element body is printed
-  as any other (see [Bodies](./requirement.md#bodies)). Before another `{`, it
-  stays (`accDescr`, U+2028, and `{ direction RL }` is drawn differently with a
-  space in every version that counts in a class diagram, and in some of them in
-  a requirement diagram) and before any other character that is no mark and no
-  word, where a directive stands in the gap, and where the line rule that
-  ignores a `;` reads the gap between a `:` and a `#` (`mystyle :`, U+2028, and
-  `x:#y;#z` in a timeline is drawn differently with a space in every version
-  that counts that accepts it; see [Semicolons](./flowchart.md#semicolons)). A
-  gap before a mark stays as written too where, in a C4, class, or state
-  diagram, or in a `style` or a `classDef` statement of an ER diagram,
-  `direction`, whitespace, and a direction value of the diagram type follow the
-  gap with no other U+2028 or U+2029 between, also inside words and where a
-  directive splits `direction`. The direction line takes the whole line from the
-  last U+2028 or U+2029 before `direction`, so a space in place of the character
-  gives it the text before the gap too: a C4 `accTitle`, U+2028, and
-  `: direction LR` is then rejected, and `class A`, U+2028, and
-  `["x direction LR"]`, and `state`, U+2028, and `"direction LR" as A`, are
-  drawn differently. An ER diagram reads the marks of a `style` and a `classDef`
-  statement after the direction line, so with a space `style A x:y,`, U+2028,
-  and `:direction LR` is read as a direction line. The gap stays as written also
-  in a class or a C4 diagram where an earlier direction line wins. No line of
-  the body of a class namespace is a direction line, so the gaps there are
-  printed as any other. In the header of a class or of a namespace, before its
-  `{`, only a direction line that stays on the line of the `{` counts, for a
-  mark as for a word (see [Direction lines](./class.md#direction-lines)). In a
-  state diagram, a direction line takes the whole line once no U+2028 or U+2029
-  divides it, and `TB`, `BT`, `RL`, and `LR` are tried in this order, so the gap
-  after a direction line stays where a value that is tried before its value
-  follows: `A : direction LR`, U+2028, and `: direction TB` stays, while
+  as any other (see [Bodies](./requirement.md#bodies)). Where a directive stands
+  in the gap, [Directives](./flowchart.md#directives) in a flowchart and a
+  swimlane diagram, and
+  [Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)
+  in the others, say where the character is printed as a space. Without a
+  directive, before another `{`, it stays (`accDescr`, U+2028, and
+  `{ direction RL }` is drawn differently with a space in every version that
+  counts in a class diagram, and in some of them in a requirement diagram) and
+  before any other character that is no mark and no word, and where the line
+  rule that ignores a `;` reads the gap between a `:` and a `#` (`mystyle :`,
+  U+2028, and `x:#y;#z` in a timeline is drawn differently with a space in every
+  version that counts that accepts it; see
+  [Semicolons](./flowchart.md#semicolons)). A gap before a mark stays as written
+  too where, in a C4, class, or state diagram, or in a `style` or a `classDef`
+  statement of an ER diagram, `direction`, whitespace, and a direction value of
+  the diagram type follow the gap with no other U+2028 or U+2029 between, also
+  inside words and where a directive splits `direction`. The direction line
+  takes the whole line from the last U+2028 or U+2029 before `direction`, so a
+  space in place of the character gives it the text before the gap too: a C4
+  `accTitle`, U+2028, and `: direction LR` is then rejected, and `class A`,
+  U+2028, and `["x direction LR"]`, and `state`, U+2028, and
+  `"direction LR" as A`, are drawn differently. An ER diagram reads the marks of
+  a `style` and a `classDef` statement after the direction line, so with a space
+  `style A x:y,`, U+2028, and `:direction LR` is read as a direction line. The
+  gap stays as written also in a class or a C4 diagram where an earlier
+  direction line wins. No line of the body of a class namespace is a direction
+  line, so the gaps there are printed as any other. In the header of a class or
+  of a namespace, before its `{`, only a direction line that stays on the line
+  of the `{` counts, for a mark as for a word (see
+  [Direction lines](./class.md#direction-lines)). In a state diagram, a
+  direction line takes the whole line once no U+2028 or U+2029 divides it, and
+  `TB`, `BT`, `RL`, and `LR` are tried in this order, so the gap after a
+  direction line stays where a value that is tried before its value follows:
+  `A : direction LR`, U+2028, and `: direction TB` stays, while
   `A : direction TB`, U+2028, and `: direction LR` is printed
   `A : direction TB : direction LR`. In the body of a composite state, the lexer
   reads `state` before a direction line, so the gap before the quoted name of a

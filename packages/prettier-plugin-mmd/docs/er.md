@@ -1753,10 +1753,9 @@ statements-one-per-line/percent-direction-over-lines-that-gives-the-direction-af
 statements-one-per-line/percent-direction-with-a-directive-at-a-line-break-after-a-description-block-kept]
 [fixture:
 statements-one-per-line/percent-direction-directive-between-its-words-after-a-description-block-split]
-[test: ER: prints the line break after a directive and U+2028 in a %% direction
-statement as a space, with the directive] [test: ER: moves a %% direction
-statement with a directive and U+2028 before its line break off the line of an
-empty attribute block] [fixture:
+[test: ER: the line break after a directive and U+2028 in a %% direction
+statement] [test: ER: a %% direction statement with a directive and U+2028
+before its line break on the line of an empty attribute block] [fixture:
 statements-one-per-line/percent-direction-after-a-description-block-and-a-quoted-name-split]
 [fixture:
 statements-one-per-line/percent-direction-over-lines-in-a-diagram-with-a-tilde-word]
@@ -3657,13 +3656,15 @@ stays, the spaces after the directive are left out, and the directive touches
 the unit that follows it. Between two entities on a line, after the colons of a
 CSS class, between `title` and its text, and between the colon of a relationship
 and its label, the character ends the line, and the directive and the text after
-it stand on the next two lines. The fourth form is after `direction`, after the
-colon of `accTitle`, and after the keyword of a `style` or a `classDef`
-statement, where the gap stays as written: rule 2 gives that form, since
-[flowchart](./flowchart.md#directives) keeps a gap that holds U+2028 or U+2029
-at these places as written. The other places are not stated here. Between the
-name of a subgraph and its title, the character stays, since some of the
-versions that count draw the line without it, `S%%{x}%%["t"]`, differently (see
+it stand on the next two lines. The fourth form is after the keyword of a
+`style` or a `classDef` statement, where the gap stays as written: rule 2 gives
+that form, since [flowchart](./flowchart.md#directives) keeps a gap that holds
+U+2028 or U+2029 at these places as written. After `direction` and after the
+colon of `accTitle`, the character is printed as a space (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)).
+The other places are not stated here. Between the name of a subgraph and its
+title, the character stays, since some of the versions that count draw the line
+without it, `S%%{x}%%["t"]`, differently (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Where the rest of these forms keep the U+2028 or U+2029, or the line as written,
 they do so because, in the pinned mermaid.js, a space or a line break in place
@@ -3765,93 +3766,91 @@ before the U+2029] [test: a flowchart keeps U+2028 and a directive in the gap
 between a node and an arrow as written] [test: a class diagram keeps U+2028 and
 a directive in the gap between a class and an arrow as written] [test: a state
 diagram keeps U+2028 and a directive in the gap between a state and an arrow as
-written] [test: a sequence diagram keeps U+2028 and a directive in the gap
-between a participant and an arrow as written] [test: U+2028 and a directive in
-the label of an ER relationship, after the text] [test: U+2029 and a directive
-in the label of an ER relationship, after the text] [test: U+2028 and a
-directive in the label of an ER relationship, before the text] [test: U+2028 and
-a directive in the label of an ER relationship, with nothing after the
-directive: the line stays as written] [corpus fixture: er/lex-vertical-tab]
-[corpus fixture: er/lex-form-feed] [test: U+2028 and a directive in the gap
-between an entity and the opening brace of its attributes of an ER diagram: the
-directive has a space on each side] [test: U+2029 and a directive in the gap
-between an entity and the opening brace of its attributes of an ER diagram: the
-directive has a space on each side] [test: U+2028 and a directive in the gap
-between the name of a style statement and its styles of an ER diagram: the
-directive has a space on each side] [test: U+2029 and a directive in the gap
-between the name of a style statement and its styles of an ER diagram: the
-directive has a space on each side] [test: U+2028 and a directive in the gap
-between the name of a class definition and its styles of an ER diagram: the
-directive has a space on each side] [test: U+2029 and a directive in the gap
-between the name of a class definition and its styles of an ER diagram: the
-directive has a space on each side] [test: U+2028 and a directive in the gap
-between the name of a class statement and its class of an ER diagram: the
-directive has a space on each side] [test: U+2029 and a directive in the gap
-between the name of a class statement and its class of an ER diagram: the
-directive has a space on each side] [test: U+2028 and a directive in the gap
-between the name of a relationship and its colon of an ER diagram: the directive
-has a space on each side] [test: U+2029 and a directive in the gap between the
-name of a relationship and its colon of an ER diagram: the directive has a space
-on each side] [test: U+2028 and a directive in the gap between the name and the
-key of an attribute of an ER diagram: the directive has a space on each side]
-[test: U+2029 and a directive in the gap between the name and the key of an
-attribute of an ER diagram: the directive has a space on each side] [test:
-U+2028 and a directive in the gap between the name and the comment of an
-attribute of an ER diagram: the directive has a space on each side] [test:
-U+2029 and a directive in the gap between the name and the comment of an
-attribute of an ER diagram: the directive has a space on each side] [test:
-U+2028 and a directive in the gap between an entity and its alias of an ER
-diagram: the spaces after the directive are left out, and the directive touches
-the unit that follows it] [test: U+2029 and a directive in the gap between an
-entity and its alias of an ER diagram: the spaces after the directive are left
-out, and the directive touches the unit that follows it] [test: U+2028 and a
-directive in the gap between an entity and its CSS class of an ER diagram: the
+written] [test: U+2028 and a directive in the gap between a participant and an
+arrow of a sequence diagram] [test: U+2028 and a directive in the label of an ER
+relationship, after the text] [test: U+2029 and a directive in the label of an
+ER relationship, after the text] [test: U+2028 and a directive in the label of
+an ER relationship, before the text] [test: U+2028 and a directive in the label
+of an ER relationship, with nothing after the directive: the line stays as
+written] [corpus fixture: er/lex-vertical-tab] [corpus fixture:
+er/lex-form-feed] [test: U+2028 and a directive in the gap between an entity and
+the opening brace of its attributes of an ER diagram: the directive has a space
+on each side] [test: U+2029 and a directive in the gap between an entity and the
+opening brace of its attributes of an ER diagram: the directive has a space on
+each side] [test: U+2028 and a directive in the gap between the name of a style
+statement and its styles of an ER diagram: the directive has a space on each
+side] [test: U+2029 and a directive in the gap between the name of a style
+statement and its styles of an ER diagram: the directive has a space on each
+side] [test: U+2028 and a directive in the gap between the name of a class
+definition and its styles of an ER diagram: the directive has a space on each
+side] [test: U+2029 and a directive in the gap between the name of a class
+definition and its styles of an ER diagram: the directive has a space on each
+side] [test: U+2028 and a directive in the gap between the name of a class
+statement and its class of an ER diagram: the directive has a space on each
+side] [test: U+2029 and a directive in the gap between the name of a class
+statement and its class of an ER diagram: the directive has a space on each
+side] [test: U+2028 and a directive in the gap between the name of a
+relationship and its colon of an ER diagram: the directive has a space on each
+side] [test: U+2029 and a directive in the gap between the name of a
+relationship and its colon of an ER diagram: the directive has a space on each
+side] [test: U+2028 and a directive in the gap between the name and the key of
+an attribute of an ER diagram: the directive has a space on each side] [test:
+U+2029 and a directive in the gap between the name and the key of an attribute
+of an ER diagram: the directive has a space on each side] [test: U+2028 and a
+directive in the gap between the name and the comment of an attribute of an ER
+diagram: the directive has a space on each side] [test: U+2029 and a directive
+in the gap between the name and the comment of an attribute of an ER diagram:
+the directive has a space on each side] [test: U+2028 and a directive in the gap
+between an entity and its alias of an ER diagram: the spaces after the directive
+are left out, and the directive touches the unit that follows it] [test: U+2029
+and a directive in the gap between an entity and its alias of an ER diagram: the
 spaces after the directive are left out, and the directive touches the unit that
-follows it] [test: U+2029 and a directive in the gap between an entity and its
+follows it] [test: U+2028 and a directive in the gap between an entity and its
 CSS class of an ER diagram: the spaces after the directive are left out, and the
-directive touches the unit that follows it] [test: U+2028 and a directive in the
+directive touches the unit that follows it] [test: U+2029 and a directive in the
+gap between an entity and its CSS class of an ER diagram: the spaces after the
+directive are left out, and the directive touches the unit that follows it]
+[test: U+2028 and a directive in the gap between the name of a subgraph and its
+title of an ER diagram: the spaces after the directive are left out, and the
+directive touches the unit that follows it] [test: U+2029 and a directive in the
 gap between the name of a subgraph and its title of an ER diagram: the spaces
 after the directive are left out, and the directive touches the unit that
-follows it] [test: U+2029 and a directive in the gap between the name of a
-subgraph and its title of an ER diagram: the spaces after the directive are left
-out, and the directive touches the unit that follows it] [test: U+2028 and a
-directive in the gap between an entity and another entity on its line of an ER
-diagram: the character ends the line, and the directive and the text that
+follows it] [test: U+2028 and a directive in the gap between an entity and
+another entity on its line of an ER diagram: the character ends the line, and
+the directive and the text that follows stand on the next two lines] [test:
+U+2029 and a directive in the gap between an entity and another entity on its
+line of an ER diagram: the character ends the line, and the directive and the
+text that follows stand on the next two lines] [test: U+2028 and a directive in
+the gap between the colons of a CSS class and its name of an ER diagram: the
+character ends the line, and the directive and the text that follows stand on
+the next two lines] [test: U+2029 and a directive in the gap between the colons
+of a CSS class and its name of an ER diagram: the character ends the line, and
+the directive and the text that follows stand on the next two lines] [test:
+U+2028 and a directive in the gap between the keyword of a title and its text of
+an ER diagram: the character ends the line, and the directive and the text that
 follows stand on the next two lines] [test: U+2029 and a directive in the gap
-between an entity and another entity on its line of an ER diagram: the character
-ends the line, and the directive and the text that follows stand on the next two
-lines] [test: U+2028 and a directive in the gap between the colons of a CSS
-class and its name of an ER diagram: the character ends the line, and the
-directive and the text that follows stand on the next two lines] [test: U+2029
-and a directive in the gap between the colons of a CSS class and its name of an
-ER diagram: the character ends the line, and the directive and the text that
-follows stand on the next two lines] [test: U+2028 and a directive in the gap
 between the keyword of a title and its text of an ER diagram: the character ends
 the line, and the directive and the text that follows stand on the next two
-lines] [test: U+2029 and a directive in the gap between the keyword of a title
-and its text of an ER diagram: the character ends the line, and the directive
-and the text that follows stand on the next two lines] [test: U+2028 and a
-directive in the gap between the colon of a relationship and its label of an ER
-diagram: the character ends the line, and the directive and the text that
-follows stand on the next two lines] [test: U+2029 and a directive in the gap
-between the colon of a relationship and its label of an ER diagram: the
-character ends the line, and the directive and the text that follows stand on
-the next two lines] [test: U+2028 and a directive in the gap between the keyword
-of a direction and its value of an ER diagram: the gap stays as written] [test:
-U+2029 and a directive in the gap between the keyword of a direction and its
-value of an ER diagram: the gap stays as written] [test: U+2028 and a directive
-in the gap between the colon of an accTitle and its text of an ER diagram: the
-gap stays as written] [test: U+2029 and a directive in the gap between the colon
-of an accTitle and its text of an ER diagram: the gap stays as written] [test:
-U+2028 and a directive in the gap between the keyword of a style statement and
-its name of an ER diagram: the gap stays as written] [test: U+2029 and a
-directive in the gap between the keyword of a style statement and its name of an
-ER diagram: the gap stays as written] [test: U+2028 and a directive in the gap
-between the keyword of a class definition and its name of an ER diagram: the gap
-stays as written] [test: U+2029 and a directive in the gap between the keyword
-of a class definition and its name of an ER diagram: the gap stays as written]
-[test: U+2029 and a directive with a space after it in the gap between the type
-and the name of an ER attribute]
+lines] [test: U+2028 and a directive in the gap between the colon of a
+relationship and its label of an ER diagram: the character ends the line, and
+the directive and the text that follows stand on the next two lines] [test:
+U+2029 and a directive in the gap between the colon of a relationship and its
+label of an ER diagram: the character ends the line, and the directive and the
+text that follows stand on the next two lines] [test: U+2028 and a directive in
+the gap between the keyword of a direction and its value of an ER diagram]
+[test: U+2029 and a directive in the gap between the keyword of a direction and
+its value of an ER diagram] [test: U+2028 and a directive in the gap between the
+colon of an accTitle and its text of an ER diagram] [test: U+2029 and a
+directive in the gap between the colon of an accTitle and its text of an ER
+diagram] [test: U+2028 and a directive in the gap between the keyword of a style
+statement and its name of an ER diagram: the gap stays as written] [test: U+2029
+and a directive in the gap between the keyword of a style statement and its name
+of an ER diagram: the gap stays as written] [test: U+2028 and a directive in the
+gap between the keyword of a class definition and its name of an ER diagram: the
+gap stays as written] [test: U+2029 and a directive in the gap between the
+keyword of a class definition and its name of an ER diagram: the gap stays as
+written] [test: U+2029 and a directive with a space after it in the gap between
+the type and the name of an ER attribute]
 
 A directive that is not closed is kept as written, and so is the text that goes
 on its line where that line opens no block. Only the whitespace that it takes
@@ -5502,6 +5501,13 @@ block, it is kept in the same case. A line break that the printer can take out
 does not end the printed line here: which of them stay for such a word is
 decided after the U+2028 and U+2029 (see
 [Multi-line statements](#multi-line-statements)).
+
+In an `accDescr` block that keeps its braces, a U+2028 or a U+2029 beside a
+directive is kept wherever a `~` follows it in the block and such a word starts
+before it, also where the printer puts the block on another line than the word:
+with a space there, the word runs on to that `~` on the line as written.
+
+[test: a `~` of an ER accDescr block that a `~` word can run on to]
 
 [test: U+2028 before an ER attribute comment that is one `~` after a type with
 `~`] [test: U+2028 after the `{` of an ER block that a `~` word of an earlier

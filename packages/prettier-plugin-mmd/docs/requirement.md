@@ -128,16 +128,18 @@ A U+2028 or U+2029 before the `{` of a body is no part of the name or the class
 before it, and mermaid.js reads it as a space there, so it is printed as that
 space, as
 [section 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives a
-whitespace character between two units. It stays where a directive or a comment
-stands in the gap (see [Line separators](./sequence.md#line-separators)).
+whitespace character between two units. It stays where a comment stands in the
+gap (see [Line separators](./sequence.md#line-separators)); beside a directive
+it is printed as that space too (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)).
 
 [test: U+2028 before the brace of a requirement body] [test: U+2029 between
 spaces before the brace of an element body] [test: U+2028 before the brace of a
 requirement body after a class list] [test: U+2028 after a directive before the
-brace of a requirement body stays] [test: U+2028 before a comment line before
-the brace of a requirement body stays] [test: U+2028 before a directive before
-the brace of a requirement body stays] [test: U+2028 before the brace of a
-requirement body after a quoted name, with no line break at the end]
+brace of a requirement body] [test: U+2028 before a comment line before the
+brace of a requirement body stays] [test: U+2028 before a directive before the
+brace of a requirement body] [test: U+2028 before the brace of a requirement
+body after a quoted name, with no line break at the end]
 
 The `{` of a requirement or an element stands on the line of its keyword, name,
 and classes, after one space; the fields follow on lines of their own, and the
@@ -444,8 +446,7 @@ shorthand: a name that ends the first line keeps its quotes] [test: cut class
 statement: a name that ends a later line keeps its quotes] [test: cut class
 statement: first-line name loses its quotes]
 
-[fixture: names/names-before-kept-line-breaks-in-quotes] [test: requirement: a
-name before a directive line that holds U+2028 keeps its quotes]
+[fixture: names/names-before-kept-line-breaks-in-quotes]
 
 An unquoted name may hold whitespace between its words, which is part of the
 name and stays as written; the whitespace at its ends is not, and is dropped.
@@ -1788,8 +1789,8 @@ statements-one-per-line/percent-direction-over-lines-after-a-description-block]
 statements-one-per-line/percent-direction-with-a-directive-at-a-line-break-after-a-description-block-kept]
 [fixture:
 statements-one-per-line/percent-direction-after-a-description-block-on-the-line-where-a-class-statement-ends]
-[test: requirement: prints the line break after a directive and U+2028 in a %%
-direction statement as a space, with the directive] [fixture:
+[test: requirement: the line break after a directive and U+2028 in a %%
+direction statement] [fixture:
 statements-one-per-line/percent-direction-after-a-description-block-and-a-quoted-name-split]
 [fixture: direction/value-on-a-line-with-a-semicolon-before-a-percent-line-kept]
 [fixture:
@@ -3280,19 +3281,22 @@ as a line break, putting the statements on lines of their own (see
 line stay on it instead, as on a
 [line that holds a `;`](./compatibility.md#lines-that-hold-a-), the gap between
 two of them is printed as one space. It stays as written where a space would
-change which `;` the line rule ignores, where it holds a directive, and where
-`direction` follows it on its line, before any other U+2028 or U+2029, and a
-direction value follows that `direction` after whitespace, on the same line or a
-later one, also inside a string: with a space there, mermaid.js can read a
-direction line that takes the statement before the gap too. That last condition
-does not apply between an `accDescr { }` block and a `direction` statement in
-two cases. No direction line takes a block that is printed at the first column
-or that runs over lines as printed, where a line break inside a directive does
-not count. And where only blocks without a text stand before the statement on
-its line, the direction line takes nothing that is read. A line that is printed
-as written keeps its gaps too: `a - satisfies -> "style:#x;"` followed by U+2028
-and `c - satisfies -> "d"` stays as it is. A comment line after U+2028 or U+2029
-can join its line to the next, and those lines are kept as written (see
+change which `;` the line rule ignores, and where `direction` follows it on its
+line, before any other U+2028 or U+2029, and a direction value follows that
+`direction` after whitespace, on the same line or a later one, also inside a
+string: with a space there, mermaid.js can read a direction line that takes the
+statement before the gap too. That last condition does not apply between an
+`accDescr { }` block and a `direction` statement in two cases. No direction line
+takes a block that is printed at the first column or that runs over lines as
+printed, where a line break inside a directive does not count. And where only
+blocks without a text stand before the statement on its line, the direction line
+takes nothing that is read. Beside a directive in a gap, between two statements
+or inside one, it is printed as a space there is (see
+[Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)).
+A line that is printed as written keeps its gaps too:
+`a - satisfies -> "style:#x;"` followed by U+2028 and `c - satisfies -> "d"`
+stays as it is. A comment line after U+2028 or U+2029 can join its line to the
+next, and those lines are kept as written (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 
 [test: requirement: U+2028 between relationships on lines of their own] [test:

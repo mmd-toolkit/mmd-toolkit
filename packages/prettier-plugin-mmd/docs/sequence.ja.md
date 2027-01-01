@@ -481,8 +481,12 @@ Prettier が `return  x` を `return x;` と印字するためです。
 [fixture: whitespace-between-tokens/details-wrap-prefix-one-space]
 
 隙間のディレクティブは、[ディレクティブ](#ディレクティブ)のとおりに置きます。
-ディレクティブのない隙間の U+2028 と U+2029 は、空白 1 つに印字します。
+隙間の U+2028 と U+2029 は、空白 1 つに印字します。
 ただし、[行区切り](#行区切り)が残す所は除きます。
+ディレクティブのある隙間では、次の節が残す所も除きます。
+詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
 
 [fixture: whitespace-between-tokens/block-text-beside-directive]
 [test: U+2028 between a block keyword and its text]
@@ -1242,6 +1246,15 @@ mermaid.js は、`A ->> + %% c` と次の行の `B: a` を拒否するからで�
 ` B` は `Note over A, B` に印字します。
 `()` の隣にあるものと、注の `,` の前にあるものは、
 隣の空白とともにそのまま残します。
+ディレクティブの横にあるもののうち、注の `,` の前にあるものと、
+名前の一部でない `()`
+の隣にあるもの（[矢印の前後の空白](#矢印の前後の空白)を参照）は、
+空白で印字します（詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)）。
+`A->>%%{x}%%`、U+2028、`()B: x` は `A ->> %%{x}%% ()B: x` と印字します。
+
+[test: U+2028 and a directive before the `,` of a note]
+[test: U+2028 and a directive before a `()` that is no part of a name]
 
 [test: U+2028 between a `+` and an id] [test: U+2029 between a `-` and an id]
 [test: U+2028 between an id and `()`] [test: U+2029 between `()` and an id]
@@ -2561,10 +2574,15 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   ` direction LR` は文と方向になります）。
   requirement の本体と element の本体の `{` の前の隙間は、
   ほかの隙間と同じに印字します（[本体](./requirement.ja.md#本体)を参照）。
-  ほかの `{` の前（class の `accDescr`、U+2028、`{ direction RL }` は、
-  空白に替えると、対象の版すべてで描きが変わり、
+  隙間にディレクティブがある所で、この文字を空白で印字する場合は、
+  flowchart と swimlane の図では
+  [ディレクティブ](./flowchart.ja.md#ディレクティブ)が述べます。
+  ほかの図で述べるのは、
+  [ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+  です。
+  ディレクティブがなければ、ほかの `{` の前（class の `accDescr`、U+2028、
+  `{ direction RL }` は、空白に替えると、対象の版すべてで描きが変わり、
   requirement では一部の版で変わります）、記号でも語でもないほかの文字の前、
-  隙間にディレクティブがある所、
   行の規則が `;` を無視するかを決める `:` と `#` の間（timeline の `mystyle :`、
   U+2028、`x:#y;#z` は、空白に替えると、
   受け付ける対象の版すべてで描きが変わります。

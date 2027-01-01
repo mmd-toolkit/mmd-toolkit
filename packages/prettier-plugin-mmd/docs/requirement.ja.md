@@ -127,15 +127,19 @@ Prettier がブロックの中の行をそう印字するためです。
 mermaid.js がそこで空白として読むので、その空白として印字します。
 [4 節](./printed-form.ja.md#4-どの決まりも形を決めない所)が、
 単位の間の空白文字にこの形を与えます。
-隙間にディレクティブかコメントがある所では残します。
+隙間にコメントがある所では残します。
 詳しくは[行区切り](./sequence.ja.md#行区切り)を参照してください。
+ディレクティブの横でも、その空白として印字します。
+詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
 
 [test: U+2028 before the brace of a requirement body]
 [test: U+2029 between spaces before the brace of an element body]
 [test: U+2028 before the brace of a requirement body after a class list]
-[test: U+2028 after a directive before the brace of a requirement body stays]
+[test: U+2028 after a directive before the brace of a requirement body]
 [test: U+2028 before a comment line before the brace of a requirement body stays]
-[test: U+2028 before a directive before the brace of a requirement body stays]
+[test: U+2028 before a directive before the brace of a requirement body]
 [test: U+2028 before the brace of a requirement body after a quoted name,
 with no line break at the end]
 
@@ -473,8 +477,6 @@ mermaid.js は `"r"` と `r` を同じ名前として読み、
 [test: cut class statement: first-line name loses its quotes]
 
 [fixture: names/names-before-kept-line-breaks-in-quotes]
-[test: requirement: a name before a directive line that holds U+2028
-keeps its quotes]
 
 引用符のない名前は、語の間に空白を持てます。
 それは名前の一部なので書かれたまま残し、
@@ -1837,7 +1839,8 @@ mermaid.js は `%%{` で始まるコメント行を取り除きません。
 [fixture: statements-one-per-line/percent-direction-with-a-directive-at-a-line-break-after-a-description-block-kept]
 [fixture:
 statements-one-per-line/percent-direction-after-a-description-block-on-the-line-where-a-class-statement-ends]
-[test: requirement: prints the line break after a directive and U+2028 in a %% direction statement as a space, with the directive]
+[test: requirement: the line break after a directive and U+2028 in a %%
+direction statement]
 [fixture: statements-one-per-line/percent-direction-after-a-description-block-and-a-quoted-name-split]
 [fixture: direction/value-on-a-line-with-a-semicolon-before-a-percent-line-kept]
 [fixture: direction/value-on-a-line-with-a-semicolon-before-a-percent-line-with-its-value-kept]
@@ -3387,8 +3390,8 @@ U+2028 と U+2029 は、requirement の図の単位の間の空白であり、�
 [`;` を含む行](./compatibility.ja.md#-を含む行)のように文が 1 行に残る所では、
 2 つの文の間の隙間を空白 1 つとして印字します。
 次の所では書かれたまま残します。
-空白にすると行の規則が無視する `;` が変わる所、ディレクティブを含む所、そして、
-同じ行の後ろの、ほかの U+2028 や U+2029 より前に `direction` があり、
+空白にすると行の規則が無視する `;` が変わる所と、同じ行の後ろの、
+ほかの U+2028 や U+2029 より前に `direction` があり、
 その `direction` の後に空白をはさんで方向の値が続く所です。
 方向の値は同じ行でも後の行でもよく、文字列の中の `direction` も含みます。
 そこを空白にすると、
@@ -3399,6 +3402,11 @@ mermaid.js が隙間の前の文も含めて方向の行として読むことが
 方向の行に取り込まれません（ディレクティブの中の改行は数えません）。
 また、同じ行の `direction` の文より前に、本文のないブロックしかなければ、
 取り込まれても、読まれるものは失われません。
+2 つの文の間でも文の中でも、隙間のディレクティブの横では、
+そこの空白と同じに印字します。
+詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
 書かれたまま印字する行では、隙間もそのまま残します。
 `a - satisfies -> "style:#x;"` の後に U+2028 と `c - satisfies -> "d"`
 が続く行は、書かれたまま残ります。

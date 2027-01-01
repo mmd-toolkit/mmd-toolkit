@@ -1643,8 +1643,10 @@ statements-one-per-line/percent-direction-over-lines-after-an-attribute-block-wi
 [fixture: statements-one-per-line/percent-direction-over-lines-that-gives-the-direction-after-a-description-block-kept]
 [fixture: statements-one-per-line/percent-direction-with-a-directive-at-a-line-break-after-a-description-block-kept]
 [fixture: statements-one-per-line/percent-direction-directive-between-its-words-after-a-description-block-split]
-[test: ER: prints the line break after a directive and U+2028 in a %% direction statement as a space, with the directive]
-[test: ER: moves a %% direction statement with a directive and U+2028 before its line break off the line of an empty attribute block]
+[test: ER: the line break after a directive and U+2028 in a %% direction
+statement]
+[test: ER: a %% direction statement with a directive and U+2028 before its line
+break on the line of an empty attribute block]
 [fixture: statements-one-per-line/percent-direction-after-a-description-block-and-a-quoted-name-split]
 [fixture: statements-one-per-line/percent-direction-over-lines-in-a-diagram-with-a-tilde-word]
 [fixture: statements-one-per-line/percent-direction-over-lines-after-a-tilde-word-on-a-line-with-a-semicolon-kept]
@@ -3625,11 +3627,15 @@ U+2028 や U+2029 の後ろにディレクティブとコメントしか続か�
 1 行にある 2 つのエンティティの間、CSS クラスのコロンの後ろ、
 `title` とそのテキストの間、関係のコロンとラベルの間では、その文字が行を終え、
 ディレクティブとその後ろのテキストは、次の 2 行に置きます。
-4 つ目の形は、`direction` の後ろ、`accTitle` のコロンの後ろ、
-`style` や `classDef` の文のキーワードの後ろで、隙間を書かれたままにします。
+4 つ目の形は、`style` や `classDef` の文のキーワードの後ろで、
+隙間を書かれたままにします。
 この形は規則 2 が与えます。
 flowchart は、U+2028 や U+2029 を含む隙間を、これらの場所で、
 書かれたまま残します（[flowchart](./flowchart.ja.md#ディレクティブ)）。
+`direction` の後ろと `accTitle` のコロンの後ろでは、この文字を空白で印字します。
+詳しくは
+[ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
+を参照してください。
 ほかの場所は、ここでは述べません。
 サブグラフの名前とその題の間でその文字が残るのは、対象にする版のいくつかが、
 文字を除いた行 `S%%{x}%%["t"]` を違う図に描くためです。
@@ -3708,7 +3714,8 @@ flowchart は、U+2028 や U+2029 を含む隙間を、これらの場所で、
 [test: a flowchart keeps U+2028 and a directive in the gap between a node and an arrow as written]
 [test: a class diagram keeps U+2028 and a directive in the gap between a class and an arrow as written]
 [test: a state diagram keeps U+2028 and a directive in the gap between a state and an arrow as written]
-[test: a sequence diagram keeps U+2028 and a directive in the gap between a participant and an arrow as written]
+[test: U+2028 and a directive in the gap between a participant and an arrow of a
+sequence diagram]
 [test: U+2028 and a directive in the label of an ER relationship, after the text]
 [test: U+2029 and a directive in the label of an ER relationship, after the text]
 [test: U+2028 and a directive in the label of an ER relationship, before the text]
@@ -3742,10 +3749,14 @@ flowchart は、U+2028 や U+2029 を含む隙間を、これらの場所で、
 [test: U+2029 and a directive in the gap between the keyword of a title and its text of an ER diagram: the character ends the line, and the directive and the text that follows stand on the next two lines]
 [test: U+2028 and a directive in the gap between the colon of a relationship and its label of an ER diagram: the character ends the line, and the directive and the text that follows stand on the next two lines]
 [test: U+2029 and a directive in the gap between the colon of a relationship and its label of an ER diagram: the character ends the line, and the directive and the text that follows stand on the next two lines]
-[test: U+2028 and a directive in the gap between the keyword of a direction and its value of an ER diagram: the gap stays as written]
-[test: U+2029 and a directive in the gap between the keyword of a direction and its value of an ER diagram: the gap stays as written]
-[test: U+2028 and a directive in the gap between the colon of an accTitle and its text of an ER diagram: the gap stays as written]
-[test: U+2029 and a directive in the gap between the colon of an accTitle and its text of an ER diagram: the gap stays as written]
+[test: U+2028 and a directive in the gap between the keyword of a direction and
+its value of an ER diagram]
+[test: U+2029 and a directive in the gap between the keyword of a direction and
+its value of an ER diagram]
+[test: U+2028 and a directive in the gap between the colon of an accTitle and
+its text of an ER diagram]
+[test: U+2029 and a directive in the gap between the colon of an accTitle and
+its text of an ER diagram]
 [test: U+2028 and a directive in the gap between the keyword of a style statement and its name of an ER diagram: the gap stays as written]
 [test: U+2029 and a directive in the gap between the keyword of a style statement and its name of an ER diagram: the gap stays as written]
 [test: U+2028 and a directive in the gap between the keyword of a class definition and its name of an ER diagram: the gap stays as written]
@@ -5246,6 +5257,14 @@ mermaid.js は、この語を、改行、U+2028、U+2029 の手前にある最�
 整形が取り除ける改行は、ここでは印字する行を終えません。
 そのうちどれをこの語のために残すかは、
 U+2028 と U+2029 の後に決めます（[複数行の文](#複数行の文)を参照）。
+
+波括弧を残す `accDescr` のブロックの中の、
+ディレクティブの横の U+2028 と U+2029 は、ブロックの中でその後ろに `~` があり、
+そのような語がその前で始まるときは残します。
+整形ツールがブロックを語とは別の行に置くときも同じです。
+そこに空白を置くと、書かれた行では、語がその `~` まで伸びるからです。
+
+[test: a `~` of an ER accDescr block that a `~` word can run on to]
 
 [test: U+2028 before an ER attribute comment that is one `~` after a type with `~`]
 [test: U+2028 after the `{` of an ER block that a `~` word of an earlier block reaches]
