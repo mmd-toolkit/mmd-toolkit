@@ -1125,7 +1125,7 @@ Prettier も、`{ a: 1, a: 2 }` の 2 つのプロパティ、CSS の 1 つの�
 
 [fixture: radar/source-order/duplicate-zero-resolution]
 [fixture: usecase/multiline-values-and-order/repeated-order]
-[fixture: state/whitespace-between-tokens/direction-line-text-kept]
+[fixture: state/whitespace-between-tokens/direction-line-text-collapsed]
 [fixture: wardley/component-spacing/keyword-evolve]
 [fixture: journey/empty-description-blocks/touching-kept]
 [fixture: xychart/quotes/empty-strings-where-the-grammar-takes-them]
@@ -1354,7 +1354,16 @@ mermaid.js が HTML の属性の一部として読むときは足さない。
     `}` の後の `;` は、
     自分の行に移る文より前にあるものだけを数える（詳しくは
     [`;` を含む行](./compatibility.ja.md#-を含む行)を参照）。
+    キーワードの前の文がその行から離れられるときは、その文は数えない。
+    `;` がその行をまとめて保たず、
+    文を除いてキーワードから読んでも規則が同じ `;` を無視する場合である。
 
+    [fixture: flowchart/statements-one-per-line/description-block-after-a-node]
+    [fixture: flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-of-its-own-before-keyword]
+    [fixture: sequence/multi-line-values/accdescr-block-braces-kept-semicolon-ignored-only-after-a-statement]
+    [fixture: agentflow/multiline-statements-and-values/accdescr-block-split-after-a-statement]
+    [fixture: sequence/multi-line-values/accdescr-block-braces-kept-semicolon-inside-the-description]
+    [fixture: quadrant/multi-line-values/accdescr-block-braces-kept-blank-after-semicolon-in-the-description]
     [fixture:
     flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-before-keyword]
     [fixture:
