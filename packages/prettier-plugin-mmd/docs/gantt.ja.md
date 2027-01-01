@@ -2074,6 +2074,7 @@ click、weekday/weekend、includes/excludes、アクセシビリティの行の�
 
 [fixture: multi-line-statements/structural-trivia-continuations]
 [fixture: click-statements/trivia-continuation-under-section]
+[fixture: click-statements/blank-before-a-comment-line-in-spaced-arguments-kept]
 
 title、section、設定、タスクでは、複数行の注釈類を含む配置を元のまま保ちます。
 ただし、本文が後の行にある title は、

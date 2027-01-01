@@ -1985,7 +1985,8 @@ the first start with `*` is the exception: the spaces at the start of those
 lines change, as [Directives](./flowchart.md#directives) says.
 
 [fixture: multi-line-statements/structural-trivia-continuations] [fixture:
-click-statements/trivia-continuation-under-section]
+click-statements/trivia-continuation-under-section] [fixture:
+click-statements/blank-before-a-comment-line-in-spaced-arguments-kept]
 
 Titles, sections, settings and tasks keep their original multiline trivia
 layout, but the columns of a title whose text stands on a later line can change
