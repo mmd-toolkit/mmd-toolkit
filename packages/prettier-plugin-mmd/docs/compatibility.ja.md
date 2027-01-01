@@ -21905,6 +21905,23 @@ eventmodeling 図は、
 [fixture: timeline/multi-line-statements/title-on-the-next-line-kept]
 [fixture: timeline/multi-line-statements/line-rule-first-hash-after-colon-kept]
 
+キーワードとこのような値の間に立つコメント行は、値の行の桁に置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白) が、
+コメント行を次の行の段に置くからです。
+ディレクティブで始まり、その後にコメントのほかは何もない行は、桁を保ちます。
+mermaid.js は、ディレクティブの前の空白を残して、
+ディレクティブだけを取り除くからです。
+
+[fixture: journey/multi-line-statements/comment-lines-before-a-value-with-semicolons-at-its-column]
+[fixture: journey/multi-line-statements/directive-and-comment-before-a-value-with-semicolons-kept]
+
+`useTabs` のときに、行をまたぐデータブロックのために書かれたまま印字する文は、
+どの行も桁を保ちます（[データブロック](./flowchart.ja.md#データブロック)
+を参照）。
+最初の行が書かれた桁に立つので、そこから段を数えられないからです。
+
+[fixture: flowchart/semicolons/ignored-semicolon-statement-with-a-data-block-under-tabs-kept]
+
 トークン、文字列、コメント、ディレクティブの中の行は、桁がテキストの一部なので、
 桁を保ちます。
 Venn 図の `title;` の次の行も保ちます。

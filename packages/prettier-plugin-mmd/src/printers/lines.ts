@@ -4,7 +4,7 @@ import type { Node, Range, StringLiteral } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
 import type { ItemRun } from "./gap.ts"
 import { readGapElement } from "./gap.ts"
-import { holdsKeptSemicolon } from "./kept-lines.ts"
+import { holdsKeptSemicolon, lineEndOf } from "./kept-lines.ts"
 import { minOf } from "./collections.ts"
 import { childrenOf, walk } from "./layout.ts"
 import type { Source } from "./source.ts"
@@ -17,6 +17,8 @@ import {
   findTriviaAt,
   isSpaceOrTab,
   isWhitespace,
+  skipBlanks,
+  skipBlanksAndRemoved,
 } from "./source.ts"
 import { writtenWithRespellings } from "./spelling.ts"
 
@@ -248,6 +250,19 @@ export function printAsWritten(
 }
 
 /**
+ * Prints the source between two offsets as `printAsWritten` does, with every
+ * line at its source column: for a statement whose first line stays at its
+ * column, so that no later line can take a level of it.
+ */
+export function printAtWrittenColumns(
+  source: Source,
+  start: number,
+  end: number,
+): Doc {
+  return replaceEndOfLine(writtenWithRespellings(source, start, end))
+}
+
+/**
  * The lines of `written`, the text printed for `[start, end)`, which stays as
  * written. The later lines of one statement that a `;` keeps take the
  * indentation of a statement over lines (docs/compatibility.md, "A line that a
@@ -269,6 +284,7 @@ export function printWrittenLines(
   // Where each line so far starts, and how many levels it takes.
   const lineStarts = [start]
   const levels = [0]
+  const columnsBeforeValues = findColumnsBeforeValues(source, start, end)
   for (const [index, writtenLine] of later.entries()) {
     const lineStart = lineBreak + 1
     const nextBreak = source.text.indexOf("\n", lineStart)
@@ -287,7 +303,10 @@ export function printWrittenLines(
     // A line after the statement is none of its lines.
     const isAfterStatement =
       lineStart + from >= statementEnd && !isOnlySemicolons(rest)
-    if (
+    const columnBeforeValue = columnsBeforeValues.get(lineStart)
+    if (columnBeforeValue !== undefined) {
+      parts.push(literalline, replaceEndOfLine(columnBeforeValue + rest))
+    } else if (
       rest === "" ||
       isAfterStatement ||
       covering !== undefined ||
@@ -318,6 +337,41 @@ export function printWrittenLines(
     lineBreak = nextBreak
   }
   return parts
+}
+
+/**
+ * The blanks printed before the lines of `[start, end)`, by where they start,
+ * that stand before a value whose column is part of it (see `isColumnOfValue`)
+ * and hold only comments and directives: those of the line of the value for a
+ * comment line, and its own for a line that starts with a directive, which
+ * mermaid.js removes without the blanks before it.
+ */
+function findColumnsBeforeValues(
+  source: Source,
+  start: number,
+  end: number,
+): ReadonlyMap<number, string> {
+  const columns = new Map<number, string>()
+  let waiting: { at: number; own: string | undefined }[] = []
+  for (
+    let lineStart = source.text.indexOf("\n", start) + 1;
+    lineStart > 0 && lineStart < end;
+    lineStart = source.text.indexOf("\n", lineStart) + 1
+  ) {
+    const first = skipBlanks(source, lineStart, end)
+    if (source.text[first] === "\n" || source.text[first] === "\r") continue
+    const blanks = source.text.slice(lineStart, first)
+    const lineEnd = lineEndOf(source, lineStart)
+    if (skipBlanksAndRemoved(source, first, lineEnd) === lineEnd) {
+      const isComment = findTriviaAt(source, first)?.type === "Comment"
+      waiting.push({ at: lineStart, own: isComment ? undefined : blanks })
+      continue
+    }
+    if (isColumnOfValue(source, lineStart, first - lineStart))
+      for (const { at, own } of waiting) columns.set(at, own ?? blanks)
+    waiting = []
+  }
+  return columns
 }
 
 /**

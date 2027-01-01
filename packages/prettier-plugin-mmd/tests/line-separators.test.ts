@@ -56642,7 +56642,7 @@ describe("the gaps after the colon of a timeline event whose next text holds a s
     [
       "timeline: a comment line between the colon of an event and its text that holds a semicolon",
       "timeline\nmystyle :\n%% c\nx:#y;#z\n",
-      "timeline\n  mystyle :\n    %% c\nx:#y;#z\n",
+      "timeline\n  mystyle :\n%% c\nx:#y;#z\n",
     ],
   ])("keeps %s", async (_name, input, output) => {
     await expectKept(input, output)

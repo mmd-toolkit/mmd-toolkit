@@ -21873,6 +21873,25 @@ timeline/multi-line-statements/event-on-the-next-line-kept] [fixture:
 timeline/multi-line-statements/title-on-the-next-line-kept] [fixture:
 timeline/multi-line-statements/line-rule-first-hash-after-colon-kept]
 
+A comment line that stands between the keyword and such a value takes the column
+of the line of the value, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts a comment line
+at the level of the line after it. A line that starts with a directive and holds
+no more than a comment after it keeps its column, since mermaid.js removes a
+directive without the blanks before it.
+
+[fixture:
+journey/multi-line-statements/comment-lines-before-a-value-with-semicolons-at-its-column]
+[fixture:
+journey/multi-line-statements/directive-and-comment-before-a-value-with-semicolons-kept]
+
+A statement that a data block over lines keeps as written under `useTabs` (see
+[Data blocks](./flowchart.md#data-blocks)) keeps the columns of all its lines:
+its first line stays at its column, so no level counts from it.
+
+[fixture:
+flowchart/semicolons/ignored-semicolon-statement-with-a-data-block-under-tabs-kept]
+
 A later line keeps its column inside a token, a string, a comment, or a
 directive, where the column is part of the text. The line after `title;` in a
 Venn diagram keeps it too, since every version that counts that accepts the
