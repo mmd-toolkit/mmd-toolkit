@@ -20203,6 +20203,38 @@ class 図で、テキストに `direction TB` があるブロックがその例�
 [fixture: gantt/empty-description-blocks/block-after-a-directive-at-line-end]
 [fixture: class/direction-lines/block-after-a-directive-at-line-end-kept]
 
+block、C4、class、ER、Gantt、journey、quadrant、requirement、sequence、state、
+timeline、XY chart の図では、ディレクティブの後の、行の規則が無視する `;` も、
+空白と同じに越えて改行をつなぎます。
+requirement 図の `class r "style:#x" %%{x}%%;`、改行、`,c` は、
+`class r "style:#x"%%{x}%%;, c` と印字します。
+flowchart、swimlane、agentflow、eventmodeling の図では、
+そのような `;` の後の改行を残します。
+`;` が行を終えるディレクティブより手前にある所も、改行を残します。
+
+[fixture:
+xychart/multi-line-statements/category-comma-after-a-directive-and-a-semicolon-joined]
+[fixture:
+requirement/multi-line-statements/class-comma-after-a-directive-and-a-semicolon-joined]
+[fixture:
+er/multi-line-statements/attribute-after-a-directive-and-a-semicolon-joined]
+[fixture:
+block/multi-line-statements/width-after-a-directive-and-a-semicolon-joined]
+[fixture:
+state/multi-line-statements/acctitle-colon-after-a-directive-and-a-semicolon-joined]
+[fixture:
+sequence/multi-line-statements/autonumber-after-a-directive-and-a-semicolon-joined]
+[fixture:
+flowchart/multi-line-statements/link-after-a-directive-and-a-semicolon-kept]
+[fixture:
+flowchart/multi-line-statements/swimlane-link-after-a-directive-and-a-semicolon-kept]
+[fixture:
+agentflow/multiline-statements-and-values/link-after-a-directive-and-a-semicolon-kept]
+[fixture:
+eventmodeling/global-directives/line-end-frame-type-before-a-semicolon-kept]
+[fixture:
+er/multi-line-statements/style-break-after-a-semicolon-and-a-directive-kept]
+
 ほかのものが改行を残すときは、改行が残ります。
 行の終わりまで続く `%%` コメントの後、
 それだけで 1 行に立つディレクティブの周り、
@@ -20212,9 +20244,6 @@ class 図で、テキストに `direction TB` があるブロックがその例�
 複合状態の `{` の前は除きます（[複合状態](./state.ja.md#複合状態)を参照）。
 agentflow、class、ER、flowchart、requirement、state、
 swimlane の `direction` の行も残します。
-ER の `classDef` と `style` の文で、行の規則が無視する `;` が、
-行を終えるディレクティブより手前にある所も残します。
-詳しくは [複数行の文](./er.ja.md#複数行の文)を参照してください。
 空白でもタブでもない空白文字がディレクティブの横に残る所も残します。
 次の行に `D` がある `accDescr:`、U+00A0、`%%{x}%%` の U+00A0 がその例です。
 つないだ行で、mermaid.js が今は読む `;` を無視するようになる所も残します。

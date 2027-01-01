@@ -20045,26 +20045,54 @@ er/accessibility-statements/empty-block-after-a-directive-at-line-end] [fixture:
 gantt/empty-description-blocks/block-after-a-directive-at-line-end] [fixture:
 class/direction-lines/block-after-a-directive-at-line-end-kept]
 
+In a block, C4, class, ER, Gantt, journey, quadrant, requirement, sequence,
+state, timeline, or XY chart diagram, a `;` that the line rule ignores after the
+directives is joined over too, as a space is: `class r "style:#x" %%{x}%%;`, a
+line break, and `,c` of a requirement diagram is printed
+`class r "style:#x"%%{x}%%;, c`. In a flowchart, a swimlane, an agentflow, and
+an eventmodeling diagram the line break after such a `;` stays. The line break
+also stays where the `;` stands before a directive that ends the line.
+
+[fixture:
+xychart/multi-line-statements/category-comma-after-a-directive-and-a-semicolon-joined]
+[fixture:
+requirement/multi-line-statements/class-comma-after-a-directive-and-a-semicolon-joined]
+[fixture:
+er/multi-line-statements/attribute-after-a-directive-and-a-semicolon-joined]
+[fixture:
+block/multi-line-statements/width-after-a-directive-and-a-semicolon-joined]
+[fixture:
+state/multi-line-statements/acctitle-colon-after-a-directive-and-a-semicolon-joined]
+[fixture:
+sequence/multi-line-statements/autonumber-after-a-directive-and-a-semicolon-joined]
+[fixture:
+flowchart/multi-line-statements/link-after-a-directive-and-a-semicolon-kept]
+[fixture:
+flowchart/multi-line-statements/swimlane-link-after-a-directive-and-a-semicolon-kept]
+[fixture:
+agentflow/multiline-statements-and-values/link-after-a-directive-and-a-semicolon-kept]
+[fixture:
+eventmodeling/global-directives/line-end-frame-type-before-a-semicolon-kept]
+[fixture:
+er/multi-line-statements/style-break-after-a-semicolon-and-a-directive-kept]
+
 The line break stays where something else keeps it: after a `%%` comment, which
 runs to the end of its line; around a directive on a line of its own; where an
 empty line or a line of spaces and tabs follows the directive, except before the
 `}` of braces that hold nothing but directives and before the `{` of a composite
 state (see [Composite states](./state.md#composite-states)); on a `direction`
 line of an agentflow, class, ER, flowchart, requirement, state, or swimlane
-diagram; in a `classDef` or `style` statement of an ER diagram where a `;` that
-the line rule ignores stands before a directive that ends a line (see
-[Multi-line statements](./er.md#multi-line-statements)); where a whitespace
-character other than a space and a tab stays beside the directive, as U+00A0
-does between `accDescr:` and `%%{x}%%` with `D` on the next line; where the line
-also stays without the directive; where the joined line would make mermaid.js
-ignore a `;` that it reads now, as `["a:# b;"]` moved onto the line of
-`x-axis "style" %%{x}%%` (see [Lines that hold a `;`](#lines-that-hold-a-));
-where a joined line could hold `direction` and a value, which mermaid.js reads
-as a direction line that takes the whole line, as `accTitle: %%{x}%%` with
-` direction LR` on the next line (see
-[Lines that hold a direction text](#lines-that-hold-a-direction-text)); and in
-the places of this table, where a version that counts rejects the joined line or
-draws it differently.
+diagram; where a whitespace character other than a space and a tab stays beside
+the directive, as U+00A0 does between `accDescr:` and `%%{x}%%` with `D` on the
+next line; where the line also stays without the directive; where the joined
+line would make mermaid.js ignore a `;` that it reads now, as `["a:# b;"]` moved
+onto the line of `x-axis "style" %%{x}%%` (see
+[Lines that hold a `;`](#lines-that-hold-a-)); where a joined line could hold
+`direction` and a value, which mermaid.js reads as a direction line that takes
+the whole line, as `accTitle: %%{x}%%` with ` direction LR` on the next line
+(see [Lines that hold a direction text](#lines-that-hold-a-direction-text)); and
+in the places of this table, where a version that counts rejects the joined line
+or draws it differently.
 
 [fixture: class/direction-lines/title-after-a-directive-at-line-end-kept]
 [fixture: state/multi-line-statements/directive-before-direction-line-kept]

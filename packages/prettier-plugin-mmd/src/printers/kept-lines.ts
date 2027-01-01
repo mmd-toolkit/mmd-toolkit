@@ -6475,40 +6475,40 @@ export function findLineFeedAfterDirective(
     : lineFeed
 }
 
+/** The diagrams whose layouts call `keepFirstGapLineTails`. */
+const holdsLineTails = new Set<string>([
+  "BlockDiagram",
+  "C4Diagram",
+  "ClassDiagram",
+  "ErDiagram",
+  "GanttDiagram",
+  "JourneyDiagram",
+  "QuadrantDiagram",
+  "RequirementDiagram",
+  "SequenceDiagram",
+  "StateDiagram",
+  "TimelineDiagram",
+  "XychartDiagram",
+])
+
 /**
- * The first line feed of a gap between `direction` and the value of a direction
- * statement of a class, an ER, a requirement, or a state diagram, or of a gap of
- * a `classDef` or `style` statement of an ER diagram, where closed directives on
- * a line of the statement are followed by a `;` that the line rule ignores. The
- * layouts of these statements hold the rest of that line with the unit before it
- * where its line break stays (`keepFirstGapLineTails`), and the break alone
- * would then be joined, so the gap is joined whole, as on one line
- * (docs/class.md and docs/er.md, Multi-line statements).
+ * The first line feed of a gap of a statement where closed directives on a line
+ * are followed by a `;` that the line rule ignores. The layouts of the diagrams
+ * in `holdsLineTails` hold the rest of such a line with the unit before it where
+ * its line break stays, and the break alone would then be joined, so the gap is
+ * joined whole, as on one line (docs/compatibility.md, Line breaks after a
+ * directive). Undefined in the other diagrams: their gap is judged once, and its
+ * break stays.
  */
 export function findLineFeedAfterIgnoredSemicolon(
   source: Source,
   from: number,
   to: number,
 ): number | undefined {
+  if (!holdsLineTails.has(source.root.body.type)) return undefined
   const trivia = findTriviaBetween(source, from, to)
   const last = trivia.at(-1)
   if (last === undefined || !trivia.every(isClosedDirective)) return undefined
-  const statement = nodesAt(source, from).find(
-    (node) =>
-      node.type === "ClassDirectionStatement" ||
-      node.type === "ErDirectionStatement" ||
-      node.type === "RequirementDirectionStatement" ||
-      node.type === "StateDirectionStatement" ||
-      node.type === "ErClassDefStatement" ||
-      node.type === "ErStyleStatement",
-  )
-  if (statement === undefined) return undefined
-  const [gapStart, gapEnd] =
-    statement.type === "ErClassDefStatement" ||
-    statement.type === "ErStyleStatement"
-      ? statement.range
-      : directionValueGap(source, statement)
-  if (from < gapStart || to > gapEnd) return undefined
   let lineFeed: number | undefined
   let ignored = false
   let position = from
