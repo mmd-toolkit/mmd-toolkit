@@ -8000,7 +8000,7 @@ flowchart LR
     accDescr {}
     subgraph S["first
 line"]accDescr {
-};B;%%x
+    };B;%%x
     end
   end
 ```
