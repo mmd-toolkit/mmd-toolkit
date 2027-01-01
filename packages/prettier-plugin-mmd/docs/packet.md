@@ -17,9 +17,11 @@ a [flowchart](./flowchart.md#statements-one-per-line) and an
 [ER diagram](./er.md#statements-one-per-line) print a statement written on the
 line of the header on a line of its own. A header at column one is easier to
 find than an indented one. Only `packet` requires a following boundary; removing
-it is rejected, so never create a glued spelling. Hidden boundaries and the
-lines that [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) keeps
-take precedence. Keep the authored synonym: some versions that count read
+it is rejected, so never create a glued spelling. A hidden form between the
+header and the statement stands as under
+[Where a hidden form stands](./compatibility.md#where-a-hidden-form-stands), and
+the lines that [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)
+keeps take precedence. Keep the authored synonym: some versions that count read
 `packet-beta` only (see
 [The names of a header](./compatibility.md#the-names-of-a-header) and
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
@@ -992,10 +994,12 @@ packet
 
 ### Semicolons
 
-Keep every semicolon. A segment that holds a kept `;` is formatted as anywhere
-else, except where formatting could change which `;` the line rule ignores. The
-rule applies where a `:` after `style` or `classDef`, the first one or a later
-one, reaches a `#` without crossing whitespace and a `;` follows the `#` (see
+Keep every semicolon except those that
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) drops. A segment
+that holds a kept `;` is formatted as anywhere else, except where formatting
+could change which `;` the line rule ignores. The rule applies where a `:` after
+`style` or `classDef`, the first one or a later one, reaches a `#` without
+crossing whitespace and a `;` follows the `#` (see
 [Semicolons](./flowchart.md#semicolons)). So from the first `:` after either
 word to the last `#` before the segment's last kept `;`, the gaps and the
 padding keep whether they hold whitespace, a run becoming one space, and the
@@ -1006,7 +1010,8 @@ rule ignores keeps the text of each segment, up to its last kept `;`, as
 written; any other statement over several lines is formatted like one on a
 single line.
 
-[fixture: semicolons/stretch-kept-rest-formatted] [fixture:
+[fixture: semicolons/line-end-ignored-semicolon-dropped] [fixture:
+semicolons/stretch-kept-rest-formatted] [fixture:
 semicolons/no-stretch-formatted]
 
 The header and the first statement stay on one line where a line break between
@@ -1068,9 +1073,8 @@ whitespace-only lines. The spare LF meets the grammar. A directive whose lines
 after the first start with `*` is the exception: the spaces at the start of
 those lines change, as [Directives](./flowchart.md#directives) says.
 
-A hidden boundary or semicolon protection can keep a statement on the header's
-line; the gap after that statement's hidden suffix still lies between
-statements.
+Semicolon protection can keep a statement on the header's line; the gap after
+that statement's hidden suffix still lies between statements.
 
 [fixture: packet/blank-lines/hidden-following-blanks]
 
