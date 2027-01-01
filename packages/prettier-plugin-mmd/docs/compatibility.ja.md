@@ -455,6 +455,8 @@ railroad、swimlane、agentflow、use case。
 | [flowchart](./flowchart.ja.md#トークンの間の空白)                                                                        | `classDef k content: 'a ,  b'`                                                                                                                                                                                                                                                                                                   | `classDef k content: 'a, b'`                                                       | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 が別の形を違って描く                                                                                               | [fixture: flowchart/whitespace-between-tokens/class-def-string-comma-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | [flowchart](./flowchart.ja.md#トークンの間の空白)                                                                        | `linkStyle 0 content: 'a ,  b'`                                                                                                                                                                                                                                                                                                  | `linkStyle 0 content: 'a, b'`                                                      | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 が別の形を違って描く                                                                                               | [fixture: flowchart/whitespace-between-tokens/link-style-string-comma-kept] [fixture: flowchart/whitespace-between-tokens/link-style-default-string-comma-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
 | [flowchart](./compatibility.ja.md#テキストの引用符)                                                                      | `subgraph "end"`                                                                                                                                                                                                                                                                                                                 | `subgraph end`                                                                     | [3](./printed-form.ja.md#3-綴り)                                             | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否する                                                                                           | [fixture: flowchart/quotes/subgraph-names-that-need-quotes]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| [flowchart](./compatibility.ja.md#テキストの引用符)                                                                      | `subgraph "1end"`                                                                                                                                                                                                                                                                                                                | `subgraph 1end`                                                                    | [3](./printed-form.ja.md#3-綴り)                                             | 対象にするどの版 (10.9.8、11.7.0、11.17.2、12.0.0、12.3.0) でも、変更後の形は別の図になる                                                                              | [fixture: flowchart/quotes/subgraph-names-with-a-keyword-unit-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| [flowchart](./compatibility.ja.md#テキストの引用符)                                                                      | `subgraph "1call"`                                                                                                                                                                                                                                                                                                               | `subgraph 1call`                                                                   | [3](./printed-form.ja.md#3-綴り)                                             | 対象にするどの版 (10.9.8、11.7.0、11.17.2、12.0.0、12.3.0) でも、変更後の形を拒否する                                                                                  | [fixture: flowchart/quotes/subgraph-names-with-a-keyword-unit-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | [flowchart](./compatibility.ja.md#テキストの引用符)                                                                      | `TB --> C` の前の `subgraph "xdirection"`                                                                                                                                                                                                                                                                                        | 引用符のない名前                                                                   | [3](./printed-form.ja.md#3-綴り)                                             | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否する                                                                                           | [fixture: flowchart/quotes/subgraph-names-next-to-a-direction-line]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | [flowchart](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)                                                       | `subgraph S;`、U+2028 か U+2029、コメント行                                                                                                                                                                                                                                                                                      | `;` のない `subgraph S`                                                            | [4](./printed-form.ja.md#規則-4-で決めた形)                                  | 対象の全版: 10.9.8 がもう一方の形を拒否する。11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を違って描く                                                                | [test: U+2028 after the semicolon of a subgraph line without a title, then a comment, in a flowchart] [test: U+2029 after the semicolon of a subgraph line without a title, then a comment, in a flowchart]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | [flowchart](./compatibility.ja.md#方向のテキストを含む行)                                                                | `tabWidth: 0` での ` accTitle: t;direction TB`                                                                                                                                                                                                                                                                                   | 1 桁目に置いた同じ行                                                               | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形で違う読み上げの文字を作る                                                                           | [fixture: flowchart/indentation/zero-direction-title]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
@@ -18856,33 +18858,27 @@ tags、リンクと、`Enterprise_Boundary`、`System_Boundary`、
 [fixture: c4/quotes/names-and-texts-on-a-kept-line-as-written]
 
 flowchart、swimlane 図、agentflow 図では、引用符で囲んだ subgraph、flow、
-connector の名前が、ASCII の英字、数字、`_` の語を空白 1 つで区切ったもので、
-各部分を 1 つの `-` で結ぶこともでき（`my-team`）、どの語も `_blank`、
-`_parent`、`_self`、`_top`、`call`、`click`、`default`、`direction`、`end`、
-`href`、`interpolate` でなければ、引用符なしで印字します。
-キーワードを終える最初の `-` の前の部分で比較します。
-flowchart の `subgraph "end"` の引用符を外すと、
-対象にするどの版でも変更後の形が拒否されるため、`"end"`、`"click"`、`"end-x"`、
-`"x _self"` は引用符を残します。
-agentflow 図の字句解析器は `end` を名前として読みますが、
-印字はこれも引用符を残します（詳しくは
-[対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
-を参照）。
-`-` が先頭か末尾にある名前や、2 つ続く名前は、引用符を残します。
-この一覧の語が、より長い語の一部であるか、`-`、`_`、数字の後にある場合は、
+connector の名前が、
+[Quotes](./flowchart.ja.md#quotes) に挙げた文字だけでできていて、
+引用符を外しても mermaid.js が同じ名前として読めば、引用符なしで印字します。
+flowchart の `subgraph "end"` や `subgraph "1end"` の引用符を外すと、
+対象にするどの版でも図が変わるか拒否されるため、そこでは `"end"`、`"click"`、
+`"x _self"`、`"_self-x"`、`"1end"` は引用符を残します。
+agentflow 図は `end` と `1end` を名前として読むので、
+`flow "end"` は `flow end` と印字します。
+`-` が先頭にある名前と、先頭か末尾に空白がある名前は、引用符を残します。
+`end` などの語が `-` か `_` の後にある場合は、
 名前の引用符を残す理由になりません。
-対象にする版は、`x-end`、`x_end`、`x1click`、`x_self`、`a b_top` を、
-引用符の有無によらず同じに描きます。
+対象にする版は、`x-end` と `x_end` を、引用符の有無によらず同じに描きます。
+`x1click`、`x_self`、`a b_top` も同じに描きます。
 詳しくは [対象にする mermaid.js の版](#対象にする-mermaidjs-の版) と
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照してください。
 印字する行で、
 語が接したままになる名前（`subgraph "S"accDescr {} accDescr {}`）、
-引用符の名前の後ろの同じ行に、
-ディレクティブを始めない `%%` が続く名前（`subgraph "C" %% note`。
-flowchart と swimlane の図では `%% note` が名前の一部で、
-agentflow の図ではコメントです）、空白 2 文字からなる id の名前は、
-引用符を残します。
-`direction` で終わる名前も、後に何が続いても引用符を残します。
+flowchart と swimlane の図で、
+ディレクティブを始めない `%%` が接する引用符の名前（`subgraph "C"%% note`。
+`%% note` は名前の一部です）は、引用符を残します。
+`direction` で終わる名前も、後に方向の名前が続くときは引用符を残します。
 次の行が `TB --> C` の `subgraph "xdirection"` から引用符を外すと、
 対象にするどの版でも変更後の形が拒否されるためです（詳しくは
 [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
@@ -18902,12 +18898,19 @@ agentflow の図ではコメントです）、空白 2 文字からなる id の
 [fixture: agentflow/quotes/names-that-need-quotes]
 [fixture: agentflow/quotes/names-next-to-a-direction-line]
 [fixture: agentflow/quotes/names-and-titles-before-a-comment]
+[fixture: flowchart/quotes/subgraph-ids-with-runs-without-quotes]
+[fixture: flowchart/quotes/subgraph-names-with-letters-outside-ascii]
+[fixture: flowchart/quotes/subgraph-names-with-a-keyword-unit-kept]
+[fixture: flowchart/quotes/subgraph-names-with-a-keyword-in-a-name]
+[fixture: flowchart/quotes/swimlane-names-and-labels-without-quotes]
+[fixture: agentflow/quotes/names-with-letters-and-keyword-units]
+[fixture: agentflow/quotes/names-with-runs-without-quotes]
 
 flowchart と swimlane 図の形のラベル、リンクのラベル、subgraph のタイトルは、
 引用符なしで印字します。
 agentflow 図の形のラベル、flow のタイトル、connector のタイトルは、
 引用符で囲んで印字し、リンクのラベルは引用符なしで印字します。
-いずれも、テキストが英字または数字で始まり、末尾に空白がなく、ASCII の英字、
+いずれも、テキストが英字、数字、`_` で始まり、末尾に空白がなく、ASCII の英字、
 数字、空白、`_`、`-`、`.`、`,`、`:`、`!`、`?` からなる場合です。
 リンクのラベルでは、この条件は `%%` を除いたテキストに当てます。
 `%%` はそこではコメントを始めません。
@@ -18938,8 +18941,8 @@ agentflow 図の `|` の間のリンクのラベルは、先頭より後に `/` 
 引用符なしで印字します（詳しくは [Edge labels](./agentflow.ja.md#edge-labels)
 を参照）。
 ほかのテキストは、書かれたまま残します。
-markdown 文字列、`_`、`/`、`\`、`-`、空白で始まるテキスト、括弧、`|`、`&`、`"`、
-`;`、`#`、`<`、リンクのラベルの `%%` 以外の `%` を含むテキスト、
+markdown 文字列、`/`、`\`、`-`、空白で始まるテキスト、括弧、`|`、`&`、`"`、`;`、
+`#`、`<`、リンクのラベルの `%%` 以外の `%` を含むテキスト、
 末尾に空白があるテキスト、agentflow 図の `|` の間に残る `%%` を含むテキスト、
 行全体を残す行のラベルです。
 agentflow 図では、コメント行の後、単独の行にあるディレクティブの後、
@@ -18958,6 +18961,9 @@ mermaid.js がその位置の文字列を拒否するためです。
 [fixture: flowchart/quotes/labels-with-two-dashes-between-arrows]
 [fixture: flowchart/quotes/swimlane-labels-with-two-dashes-between-arrows]
 [fixture: flowchart/quotes/swimlane-labels-without-quotes]
+[fixture: flowchart/quotes/labels-starting-with-underscore]
+[fixture: flowchart/quotes/swimlane-names-and-labels-without-quotes]
+[fixture: agentflow/quotes/link-labels-starting-with-underscore]
 [fixture: flowchart/link-label-form/swimlane-arrows-to-pipes]
 [fixture: agentflow/quotes/edge-labels-with-two-dashes]
 [fixture: agentflow/quotes/labels-after-a-directive-line]
@@ -18994,12 +19000,21 @@ ASCII の英字、数字、`_` からなる 1 語で、`_blank`、`_parent`、`_
 バッククォートを外した名前は、前の行か後の行と結ばれます。
 2 語の名前は、バッククォートを外すと空白なしで結ばれた 2 語になり、
 ほかの文字を含む名前は同じに読まれません。
-コメントやディレクティブのある行の名前は、バッククォートを残します。
+`;` がある行の名前は、バッククォートを残します。
+名前の横のコメントやディレクティブは、バッククォートを残す理由になりません。
+mermaid.js がそこでも名前を同じに読むためです。
+ただし、名前が接する閉じていないディレクティブは別です。
 
 [fixture: class/quotes/names-without-quotes]
 [fixture: class/quotes/names-that-need-quotes]
 [fixture: class/quotes/names-next-to-a-direction-line]
-[fixture: class/quotes/names-on-a-kept-line-as-written]
+[fixture: class/quotes/names-beside-comments-and-directives-unquoted]
+[fixture: class/quotes/name-before-a-comment-on-its-line-unquoted]
+[fixture: class/quotes/names-beside-comments-unquoted]
+[fixture: class/quotes/names-beside-directives-unquoted]
+[fixture: class/quotes/names-touching-unclosed-directives-kept]
+[fixture: class/quotes/names-beside-unclosed-directives-unquoted]
+[fixture: class/quotes/name-after-a-namespace-brace-with-a-semicolon-kept]
 
 sequence 図に文字列はなく、参加者の説明（`participant A as "Alice"`）、
 メッセージ、ノートの引用符はテキストの文字です。
