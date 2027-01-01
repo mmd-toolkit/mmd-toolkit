@@ -23355,6 +23355,25 @@ C4 では、`;` を持つブロックの一部が、
 [fixture: info/description-blocks/block-gap-presence]
 [fixture: flowchart/accessibility-lines/empty-block-touching-keyword]
 
+スペース、タブ、改行だけを持つブロックは、書かれたまま印字する部分では、
+複数行のままになることがあります。
+mermaid.js が頂点と読む `%%` が横にある所がその例です。
+そこでは `}` を、`{` がある行と同じ段に置き、括弧の間に空行は残しません。
+その行が文字列、ディレクティブ、コメントの中から続く行のときは、
+それを始めた行の段に置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの段を与えます。
+Prettier は、閉じる行をブロックを開く行の段に置くからです。
+mermaid.js は、括弧の間の空白を何も読みません。
+
+[fixture: flowchart/multi-line-values/empty-block-closer-on-a-written-line]
+[fixture: sequence/comments/empty-block-closer-on-a-written-line]
+[fixture: block/empty-description-blocks/empty-block-closer-on-a-written-line]
+[fixture: flowchart/multi-line-values/empty-block-closer-on-the-header-line]
+[fixture: flowchart/multi-line-values/empty-block-closer-below-a-written-line]
+[fixture: flowchart/multi-line-values/empty-block-closers-beside-a-percent-vertex]
+[fixture: flowchart/multi-line-values/empty-block-closer-after-a-string-over-lines]
+[fixture: flowchart/multi-line-values/empty-block-closer-after-a-directive-over-lines]
+
 通常の閉じた複数行の `accDescr` 本文は `{` のある行より 1 段内側に置き、
 独立した `}` はその行と同じ段に置きます。
 ブロックのコメント行とディレクティブの行はテキストと同じ段に置き、

@@ -23384,6 +23384,26 @@ Some C4 blocks that hold a `;` stay as written instead (see
 [fixture: info/description-blocks/block-gap-presence] [fixture:
 flowchart/accessibility-lines/empty-block-touching-keyword]
 
+A block that holds only spaces, tabs, and line feeds can stand over lines in
+what is printed as written, as beside a `%%` that mermaid.js reads as a vertex.
+There its `}` stands at the level of the line that holds its `{`, and no empty
+line stays between the braces. Where that line goes on from inside a string, a
+directive, or a comment, the level is that of the line that started it.
+[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives this level, as
+Prettier prints the closing line at the level of the line that opens a block:
+mermaid.js reads nothing of the whitespace between the braces.
+
+[fixture: flowchart/multi-line-values/empty-block-closer-on-a-written-line]
+[fixture: sequence/comments/empty-block-closer-on-a-written-line] [fixture:
+block/empty-description-blocks/empty-block-closer-on-a-written-line] [fixture:
+flowchart/multi-line-values/empty-block-closer-on-the-header-line] [fixture:
+flowchart/multi-line-values/empty-block-closer-below-a-written-line] [fixture:
+flowchart/multi-line-values/empty-block-closers-beside-a-percent-vertex]
+[fixture:
+flowchart/multi-line-values/empty-block-closer-after-a-string-over-lines]
+[fixture:
+flowchart/multi-line-values/empty-block-closer-after-a-directive-over-lines]
+
 Ordinary closed multiline `accDescr` bodies stand one level inside the line that
 holds the `{`, with a separate `}` at the level of that line. The comment lines
 and the directive lines of the block stand at the level of the text, and so they
