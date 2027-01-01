@@ -172,10 +172,18 @@ export function layoutSequenceStatement(
   end: number,
 ): AtomLayout {
   const start = statement.range[0]
+  const rules =
+    statement.type === "SequenceAccDescrBlockStatement"
+      ? new Map<number, GapRule>()
+      : statementRules(source, statement)
+  // The join judgment reads the lines with the spaces that the rules add.
+  const printedSpaces = new Set(
+    [...rules].flatMap(([offset, rule]) => (rule === "space" ? [offset] : [])),
+  )
   const keptBreaks =
     statement.type === "SequenceAccDescrBlockStatement"
       ? new Set<number>()
-      : findKeptBreaks(source, start, end)
+      : findKeptBreaks(source, start, end, false, undefined, printedSpaces)
   const keepsLineBreaks =
     statement.type !== "SequenceAccDescrBlockStatement" &&
     spansKeptBreaks(source, keptBreaks, start, end)
@@ -274,7 +282,8 @@ export function layoutSequenceStatement(
     ])
   return {
     atoms: printedAtoms,
-    rules: statementRules(source, statement),
+    rules,
+    printedSpaces,
     outdented: new Set(),
     lineBreaks: "joined",
     ...(endsWithAlias ? { keptSeparatorGaps: new Set([lastAtom.start]) } : {}),

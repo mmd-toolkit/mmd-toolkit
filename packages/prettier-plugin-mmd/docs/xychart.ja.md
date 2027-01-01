@@ -1123,6 +1123,7 @@ mermaid.js が複数行にわたって読む文は、
 [fixture: multi-line-statements/plot-keyword-and-values-joined]
 [fixture: multi-line-statements/text-over-several-line-breaks-joined]
 [fixture: multi-line-statements/next-statement-after-trailing-whitespace]
+[fixture: multi-line-statements/break-inside-a-string]
 
 title、ヘッダー、軸、プロット、アクセシビリティの行の文では、
 構造部分の隙間にコメントか、行の始めの指令がある場合、その改行を保ちます。

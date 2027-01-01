@@ -6135,6 +6135,7 @@ function readStatementLines(
   source: Source,
   start: number,
   end: number,
+  spaced: ReadonlySet<number> = new Set(),
 ): StatementLine[] {
   const keptTogether = findSemicolonLines(source)
   const omitted = omittedEbnfColonsOf(source)
@@ -6153,7 +6154,9 @@ function readStatementLines(
         : lineEnd
     lines.push({
       breakBefore: lineStart === firstLine ? null : lineStart - 1,
-      segments: readSegments(source, from, to, { omitted }),
+      segments: readSegments(source, from, to, { omitted }).map((segment) =>
+        addSpaces(segment, spaced),
+      ),
     })
     lineStart = lineEnd + 1
   }
@@ -6396,7 +6399,10 @@ export function findBreaksBesideTrivia(
  *
  * The joined lines are read as they are printed: a U+2028 or U+2029 that the
  * printer leaves out (`printedSeparatorReader`), as one beside a joined line
- * break, ends no segment of them.
+ * break, ends no segment of them, and they hold the spaces that the printer
+ * adds before the offsets of `spaced`. Lines on two sides of a line break that
+ * stays for another reason, as one inside a string or beside a comment, are
+ * never read as one line.
  *
  * These are the line breaks of `findKeptBreaks` without those that a `~` word
  * of an ER diagram keeps, which are decided after these.
@@ -6407,10 +6413,23 @@ function findKeptBreaksWithoutTildeWords(
   end: number,
   printsColonsSpaced = false,
   dropsEmptyLinesBefore?: ReadonlySet<number>,
+  spaced?: ReadonlySet<number>,
 ): Set<number> {
   if (!spansLines(source, start, end)) return new Set()
+  // The breaks that stay whatever the `;` say are found first: lines on two
+  // sides of one are never read as one line.
   const kept = findBreaksBesideTrivia(source, start, end, dropsEmptyLinesBefore)
-  const lines = readStatementLines(source, start, end)
+  const lines = readStatementLines(source, start, end, spaced)
+  const last = lines.at(-1)!.breakBefore
+  if (
+    last !== null &&
+    (findLinesEndedBySemicolon(source).has(lineStartOf(source, end - 1)) ||
+      isBraceReadWithComment(source, end - 1))
+  )
+    kept.add(last)
+  const separating = new Set(kept)
+  for (const { breakBefore } of lines.slice(1))
+    if (isInString(source, breakBefore!)) separating.add(breakBefore!)
   // The line rule reads the printed line: with a space after every `:`, it
   // ignores no `;` of the joined line, so lines that hold none it ignores now
   // can be joined. So can lines that do not hold what the rule needs, in that
@@ -6435,6 +6454,11 @@ function findKeptBreaksWithoutTildeWords(
   let merged = joints.map(() => copySegments(lines[0].segments))
   let mergedAlone = ignoredSemicolonsIn(lines[0].segments)
   for (const line of ignoresNoneWhenJoined ? [] : lines.slice(1)) {
+    if (separating.has(line.breakBefore!)) {
+      merged = joints.map(() => copySegments(line.segments))
+      mergedAlone = ignoredSemicolonsIn(line.segments)
+      continue
+    }
     for (const [index, joint] of joints.entries())
       appendLine(merged[index], line.segments, joint)
     // A line without a `;` cannot change which `;` are ignored: the last `;`
@@ -6460,13 +6484,6 @@ function findKeptBreaksWithoutTildeWords(
       mergedAlone = alone
     }
   }
-  if (
-    findLinesEndedBySemicolon(source).has(lineStartOf(source, end - 1)) ||
-    isBraceReadWithComment(source, end - 1)
-  ) {
-    const last = lines.at(-1)!.breakBefore
-    if (last !== null) kept.add(last)
-  }
   return kept
 }
 
@@ -6484,6 +6501,7 @@ export function findKeptBreaks(
   end: number,
   printsColonsSpaced = false,
   dropsEmptyLinesBefore?: ReadonlySet<number>,
+  spaced?: ReadonlySet<number>,
 ): ReadonlySet<number> {
   const kept = findKeptBreaksWithoutTildeWords(
     source,
@@ -6491,6 +6509,7 @@ export function findKeptBreaks(
     end,
     printsColonsSpaced,
     dropsEmptyLinesBefore,
+    spaced,
   )
   for (const at of findErTildeBreaks(source, start, end)) kept.add(at)
   for (const at of findDirectionTextBreaks(source, start, end)) kept.add(at)
@@ -7030,7 +7049,7 @@ function addSpaces(
     text += segment.text[index]
     offsets.push(offset)
   }
-  return { text, offsets }
+  return { text, offsets, separator: segment.separator }
 }
 
 /**

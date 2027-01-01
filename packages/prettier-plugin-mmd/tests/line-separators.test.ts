@@ -60940,6 +60940,36 @@ describe("a U+2028 outside a string on the line that a join would make", () => {
       'xychart-beta\n  x-axis "style"\u2028\n    [":#x;"]\n  line [1]\n',
     ],
     [
+      "sequence: a `;` after `->>+` and a U+2028 leaves the line break joined",
+      "sequenceDiagram\nstyle->>+\u2028\nB:#x;\n",
+      "sequenceDiagram\n  style ->> +B: #x;\n",
+    ],
+    [
+      "xychart: a line break inside a string before U+2028 leaves the next one joined",
+      'xychart-beta\nx-axis "style\nq"\u2028\n[":#x;"]\nline [1]\n',
+      'xychart-beta\n  x-axis "style\nq" [":#x;"]\n  line [1]\n',
+    ],
+    [
+      "block: a line break inside a string before U+2028 leaves the next one joined",
+      'block-beta\nA["style\nX"]\u2028\n-->B[":#x;"]\n',
+      'block-beta\n  A["style\nX"] --> B[":#x;"]\n',
+    ],
+    [
+      "flowchart: a line break inside a string before U+2028 leaves the next one joined",
+      'flowchart TD\nA["style\nX"]-->\u2028\nB[":#x;"]\n',
+      'flowchart TD\n  A["style\nX"] --> B[":#x;"]\n',
+    ],
+    [
+      "agentflow: a line break inside a string before U+2028 leaves the next one joined",
+      'agentflow-beta TD\nA["style\nX"]-->\u2028\nB[":#x;"]\n',
+      'agentflow-beta TB\n  A["style\nX"] --> B[":#x;"]\n',
+    ],
+    [
+      "xychart: the line breaks beside a comment leave the ones after it joined",
+      'xychart-beta\nx-axis "style" \n%% c\n[":#x",\u2028\n"b;"]\nline [1]\n',
+      'xychart-beta\n  x-axis "style" \n    %% c\n    [":#x", "b;"]\n  line [1]\n',
+    ],
+    [
       "er: U+2028 before a line break inside an attribute keeps the lines",
       'erDiagram\nA {\nstyle \u2028\nx ":#q;"\n}\n',
       'erDiagram\n  A {\n    style \u2028\n      x ":#q;"\n  }\n',
