@@ -1934,10 +1934,11 @@ treemap
 
 Join trivia-free leaf name/separator/number and selector component newlines into
 ordinary spacing. These component boundaries admit equivalent layouts. The line
-break after a closed directive that ends the line of a leaf name or separator is
-joined too (see
+break after a closed directive that ends the line of such a component is joined
+too (see
 [Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive)):
-`"a": %%{x}%%` with `1` on the next line is printed `"a": %%{x}%% 1`. Keep the
+`"a": %%{x}%%` with `1` on the next line is printed `"a": %%{x}%% 1`, and
+`"a": 1:::%%{x}%%` with `zz` on the next line `"a": 1:::%%{x}%%zz`. Keep the
 other gaps containing comments/directives and their required newlines: a comment
 runs to the end of its line, so the line after `"a": %% c` stays a line of its
 own, and so does the line after a directive that a comment line, an empty line,
@@ -1996,6 +1997,17 @@ Comments between statements follow [Comments](#comments).
 [fixture: treemap/component-newlines/directive-line]
 
 [fixture: treemap/component-newlines/touching-directive-before-empty-line]
+
+[fixture: treemap/component-newlines/value-before-selector-after-directive]
+
+[fixture:
+treemap/component-newlines/section-name-before-selector-after-directive]
+
+[fixture: treemap/component-newlines/class-name-after-directive]
+
+[fixture: treemap/directives/line-end-value-before-selector-line-touching-kept]
+
+[fixture: treemap/directives/class-selector-next-line-touching-kept]
 
 [fixture: treemap/comments/between-components] [fixture:
 treemap/comments/between-components-after-a-directive] [fixture:

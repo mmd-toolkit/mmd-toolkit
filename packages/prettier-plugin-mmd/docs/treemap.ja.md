@@ -2087,12 +2087,12 @@ treemap
 注釈のない leaf の名前、区切り、数と、selector の部品の間の改行を、
 普通の空白へ詰めます。
 これらの部品の境界には同じ読みの配置があるためです。
-leaf の名前か区切りの行の終わりに立つ、閉じたディレクティブの後の改行も、
-つなぎます。
+こうした部品の行の終わりに立つ、閉じたディレクティブの後の改行も、つなぎます。
 詳しくは
 [ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
 を参照してください。
 `"a": %%{x}%%` の次の行に `1` があれば、`"a": %%{x}%% 1` と印字します。
+`"a": 1:::%%{x}%%` の次の行に `zz` があれば、`"a": 1:::%%{x}%%zz` と印字します。
 コメントやディレクティブがあるほかの隙間と、必要な改行は保ちます。
 コメントは行の終わりまで続くので、`"a": %% c` の次の行は別の行のままです。
 ディレクティブの後にコメント行、空行、ディレクティブの行が続くときも、
@@ -2157,6 +2157,16 @@ leaf の区切りと数の継続行は文にそろえます。
 [fixture: treemap/component-newlines/directive-line]
 
 [fixture: treemap/component-newlines/touching-directive-before-empty-line]
+
+[fixture: treemap/component-newlines/value-before-selector-after-directive]
+
+[fixture: treemap/component-newlines/section-name-before-selector-after-directive]
+
+[fixture: treemap/component-newlines/class-name-after-directive]
+
+[fixture: treemap/directives/line-end-value-before-selector-line-touching-kept]
+
+[fixture: treemap/directives/class-selector-next-line-touching-kept]
 
 [fixture: treemap/comments/between-components]
 [fixture: treemap/comments/between-components-after-a-directive]

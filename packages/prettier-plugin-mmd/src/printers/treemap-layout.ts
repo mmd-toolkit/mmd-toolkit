@@ -693,18 +693,12 @@ export function layoutTreemapStatement(
           !keepsSpaceBeforeSemicolon(source, atom.start)
         )
           rules.set(atom.start, space ? "space" : "none")
-        // A gap with directives joins only the line feed after them, and none
-        // before a `:::` or its class name (docs/treemap.md, Component
-        // newlines).
-        const isSelectorPart =
-          token?.value === ":::" ||
-          (statement.type !== "TreemapClassDefStatement" &&
-            statement.classSelector?.range[0] === atom.start)
+        // A gap with directives joins only the line feed after them
+        // (docs/compatibility.md, Line breaks after a directive).
         if (
           findTriviaBetween(source, previous.end, atom.start).length === 0 ||
-          (!isSelectorPart &&
-            findLineFeedAfterDirective(source, previous.end, atom.start) !==
-              undefined)
+          findLineFeedAfterDirective(source, previous.end, atom.start) !==
+            undefined
         )
           joinedBefore.add(atom.start)
       }
