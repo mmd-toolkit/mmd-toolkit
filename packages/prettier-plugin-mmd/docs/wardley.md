@@ -4168,9 +4168,11 @@ and
 Only the header's own forms use its no-visible-EOL exception, even when the
 first statement remains on its line. Pipeline openers and children require their
 visible LF too; forms after visible EOL belong to body. Preserve multiple
-suffixes and YAML boundaries without adding indentation inside protected text.
-When a hidden form keeps the header line, keep the pipeline opening on that line
-too.
+suffixes and YAML boundaries without adding indentation inside protected text. A
+hidden form holds no line together where the line holds no `;` (see
+[Where a hidden form stands](./compatibility.md#where-a-hidden-form-stands)), so
+a statement and a pipeline opening after such a form on the header's line go to
+a line below the header.
 
 [fixture: wardley/hidden-boundaries/meeting-inline-directive-directive]
 

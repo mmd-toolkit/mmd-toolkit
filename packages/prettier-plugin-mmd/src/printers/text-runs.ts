@@ -14,7 +14,6 @@ import {
   canReadClassAttribute,
   findAttributeColor,
 } from "./attribute-selectors.ts"
-import { isGeneratedSubgraphId } from "./flowchart-clusters.ts"
 import { findTextLineSemicolons } from "./kept-lines.ts"
 import type { TextEdit } from "./layout.ts"
 import {
@@ -181,6 +180,22 @@ function findValueRanges(characters: readonly string[]): readonly Range[] {
   return []
 }
 
+/**
+ * `findValueRanges` for the characters that follow `opening`. Where that is the
+ * quote of a string, a further `"` closes the string, and a directive in it can
+ * hold one. mermaid.js draws neither, so no `"` is the quote of a value there.
+ */
+function findValueRangesAfter(
+  opening: string | undefined,
+  characters: readonly string[],
+): readonly Range[] {
+  return findValueRanges(
+    opening === '"'
+      ? characters.map((character) => (character === '"' ? "" : character))
+      : characters,
+  )
+}
+
 /** Whether `character` is a quote that can delimit an attribute value. */
 function isQuote(character: string | undefined): boolean {
   return character === '"' || character === "'"
@@ -227,9 +242,10 @@ function findValueRangesWithin(
 ): readonly Range[] {
   if (html === undefined) return []
   const [head, tail] = html
-  return findValueRanges(characters.slice(head, characters.length - tail)).map(
-    ([from, to]): Range => [from + head, to + head],
-  )
+  return findValueRangesAfter(
+    characters[head - 1],
+    characters.slice(head, characters.length - tail),
+  ).map(([from, to]): Range => [from + head, to + head])
 }
 
 /**
@@ -1148,10 +1164,9 @@ function findKeptValues(
       else offset = directive[1] - 1
     }
     const characters = offsets.map((offset) => source.text[offset])
-    return findValueRanges(characters).map(([open, close]): Range => [
-      offsets[open] ?? to,
-      offsets[close] ?? to,
-    ])
+    return findValueRangesAfter(source.text[from - 1], characters).map(
+      ([open, close]): Range => [offsets[open] ?? to, offsets[close] ?? to],
+    )
   })
 }
 
@@ -2050,8 +2065,6 @@ function collectC4Texts(
 interface FlowFacts {
   /** The ids that a data block (`S@{ … }`) is written for. */
   readonly dataIds: ReadonlySet<string>
-  /** Whether a data block is written for an id that mermaid.js generates. */
-  readonly generatedId: boolean
   /** Whether the diagram can draw the lanes of a swimlane diagram. */
   readonly swimlane: boolean
 }
@@ -2062,9 +2075,9 @@ const flowFactsOfSource = new WeakMap<Source, FlowFacts>()
  * What decides how mermaid.js draws the titles of the flows of an agentflow
  * diagram (docs/compatibility.md, Runs of whitespace in a text that are drawn
  * the same): a data block written for the id of a flow (`S@{ view: collapsed }`
- * draws it as a collapsed group, and mermaid.js names a flow whose name holds
- * whitespace `subGraph0`, `subGraph1`, and so on), and whether the diagram draws
- * lanes (see `agentflowDrawsSwimlanes`).
+ * draws it as a collapsed group), and whether the diagram draws lanes (see
+ * `agentflowDrawsSwimlanes`). mermaid.js generates an id, such as `subGraph0`,
+ * only for a flow without a name, which has no title.
  */
 function findFlowFacts(source: Source): FlowFacts {
   let facts = flowFactsOfSource.get(source)
@@ -2073,7 +2086,6 @@ function findFlowFacts(source: Source): FlowFacts {
     collectDataIds(source, source.root, dataIds)
     facts = {
       dataIds,
-      generatedId: [...dataIds].some(isGeneratedSubgraphId),
       swimlane: agentflowDrawsSwimlanes(source),
     }
     flowFactsOfSource.set(source, facts)
@@ -2107,9 +2119,7 @@ function collectDataIds(source: Source, node: Node, ids: Set<string>): void {
  * title and draws its runs there: a markdown title, a flow with a data block, a
  * collapsed group, and a lane (see `agentflowDrawsSwimlanes`), and where a
  * declared `white-space` reaches it. None of them keeps the runs at the ends of
- * a title, which every version that counts draws as one space. The title of a
- * flow is not recorded where a data block is written for an id that mermaid.js
- * generates, which stays as written.
+ * a title, which every version that counts draws as one space.
  */
 function collectSubgraphTexts(
   source: Source,
@@ -2125,14 +2135,14 @@ function collectSubgraphTexts(
         keeps: "between words",
         markdown: title.kind === "markdown",
         endsDrawnTheSame: true,
-        tags: subgraphTitleTags,
+        ...describeTags(subgraphTitleTags, title),
       })
     }
     return
   }
   const facts = findFlowFacts(source)
   const title = node.title
-  if (title === null || facts.generatedId) return
+  if (title === null) return
   const isWrapped =
     facts.swimlane ||
     title.kind === "markdown" ||
@@ -2144,7 +2154,7 @@ function collectSubgraphTexts(
     ...(isWrapped ? { keeps: "between words" } : {}),
     markdown: title.kind === "markdown",
     endsDrawnTheSame: true,
-    tags: subgraphTitleTags,
+    ...describeTags(subgraphTitleTags, title),
   })
 }
 
@@ -2196,9 +2206,15 @@ function describeTags(
   item: Node,
 ): Pick<FoundText, "tags" | "drawn"> {
   if (tags === undefined) return {}
-  if (item.type !== "StringLiteral") return { tags }
   const [start, end] = item.range
-  return { tags, drawn: [start + 1, item.closed ? end - 1 : end] }
+  if (item.type === "StringLiteral")
+    return { tags, drawn: [start + 1, item.closed ? end - 1 : end] }
+  // A title that starts with a string is drawn from after its opening quote.
+  // Text can follow the string, so its closing quote can stand anywhere.
+  const startsWithString =
+    (item.type === "FlowchartLabel" || item.type === "AgentflowLabel") &&
+    item.kind !== "text"
+  return startsWithString ? { tags, drawn: [start + 1, end] } : { tags }
 }
 
 /**

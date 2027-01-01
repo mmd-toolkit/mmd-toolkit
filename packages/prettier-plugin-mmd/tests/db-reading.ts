@@ -328,16 +328,36 @@ function ignoredSemicolonsOnBlockLines(text: string, root: Root): number[] {
 }
 
 /**
+ * The diagram types that also drop a `;` that the line rule ignores at the end
+ * of a line of any statement (docs/compatibility.md, Lines that hold a `;`).
+ */
+const loneRemovedDroppingTypes: ReadonlySet<Root["body"]["type"]> = new Set([
+  "ClassDiagram",
+  "PacketDiagram",
+  "RadarDiagram",
+  "StateDiagram",
+])
+
+/** Whether only spaces and tabs follow the `;` at `offset` on its line. */
+function isAtLineEnd(text: string, offset: number): boolean {
+  for (let at = offset + 1; at < text.length && text[at] !== "\n"; at++) {
+    if (text[at] !== " " && text[at] !== "\t" && text[at] !== "\r") return false
+  }
+  return true
+}
+
+/**
  * The offsets of the `;` of a text that formatting may drop: every `;` in a
  * diagram of `semicolonSeparatorDiagramTypes`, and in the others the `;` that
  * the line rule ignores right after a `classDef` or `style` statement, and the
  * last character of such a statement, those that the line rule ignores on a
  * line where a description block ends (docs/compatibility.md, Lines that hold
  * a `;`), in a mindmap the `;` that the line rule ignores between the text of
- * a node and its shape (docs/mindmap.md, Node text), and in an ER diagram the
- * `;` that it ignores between the braces of an empty attribute block
- * (docs/er.md, Attribute blocks). Every other `;`, including grammatical
- * punctuation and text, stays.
+ * a node and its shape (docs/mindmap.md, Node text), in an ER diagram the `;`
+ * that it ignores between the braces of an empty attribute block (docs/er.md,
+ * Attribute blocks), and in a treeView the `;` that it ignores after a
+ * directive between two nodes (docs/treeview.md, Statements one per line).
+ * Every other `;`, including grammatical punctuation and text, stays.
  */
 function droppableSemicolonsOf(text: string, root: Root): ReadonlySet<number> {
   const offsets = new Set(ignoredSemicolonsOnBlockLines(text, root))
@@ -390,9 +410,12 @@ function droppableSemicolonsOf(text: string, root: Root): ReadonlySet<number> {
     if (token.type !== "IgnoredSemicolon") continue
     const [start] = token.range
     if (
+      (loneRemovedDroppingTypes.has(root.body.type) &&
+        isAtLineEnd(text, start)) ||
       [...beforeShapes, ...insideEmptyBlocks].some(
         ([from, to]) => from <= start && start < to,
-      )
+      ) ||
+      (root.body.type === "TreeviewDiagram" && separatesNodes(start))
     ) {
       offsets.add(start)
       continue
@@ -409,6 +432,23 @@ function droppableSemicolonsOf(text: string, root: Root): ReadonlySet<number> {
       offsets.add(token.range[0])
   }
   return offsets
+
+  /**
+   * Whether the `;` at `offset` is the only one of its line, follows a
+   * directive, and stands before more text.
+   */
+  function separatesNodes(offset: number): boolean {
+    const line = text.slice(text.lastIndexOf("\n", offset) + 1, offset)
+    const [rest] = text.slice(offset + 1).split("\n", 1)
+    let end = offset
+    while (text[end - 1] === " " || text[end - 1] === "\t") end--
+    return (
+      !line.includes(";") &&
+      !rest.includes(";") &&
+      rest.trim() !== "" &&
+      directiveEndingAt(end) !== undefined
+    )
+  }
 
   /** Whether the token is written as the closing of a block. */
   function isClosing({ value }: Root["tokens"][number]): boolean {

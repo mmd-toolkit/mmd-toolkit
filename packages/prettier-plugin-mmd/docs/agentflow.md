@@ -191,6 +191,8 @@ id `F G`, and a data block written for `F` or for `G` reaches no flow, so its
 title is printed with one space.
 
 [fixture: containers/flow-title-runs-collapsed] [fixture:
+containers/flow-title-runs-outside-attribute-values-collapsed] [fixture:
+containers/flow-title-runs-generated-id-block-collapsed] [fixture:
 containers/flow-title-collapsed-runs-kept] [fixture:
 containers/flow-quoted-name-title-collapsed-runs-kept] [fixture:
 containers/flow-spaced-quoted-name-title-collapsed-runs-kept] [fixture:
@@ -360,6 +362,31 @@ names-and-headings/name-heading-click-id-split] [fixture:
 names-and-headings/name-heading-click-id-dropped-separator] [fixture:
 names-and-headings/name-heading-click-id-kept-separator] [test: agentflow:
 no-break space that a printed space stands for after a click id]
+
+Before a directive and at the end of a printed line, the spaces and tabs after
+the text of a name of several parts are left out where the name holds no
+directive, has text, and does not end with a click id, also where a `;` that the
+printer drops stands among them, since mermaid.js trims the whitespace there
+([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)):
+`connector I click F x ;%%{x}%%` is printed `connector I click F x %%{x}%%`, and
+`connector I click F x ;` is printed `connector I click F x`, each as it is
+without the `;`. At the end of a printed line, a name that ends with `end` or
+`global` keeps them, as said below, and a name that ends with a click id, or has
+no other text, keeps only what mermaid.js needs to read it: before `B` on the
+next line, `connector click F  ` keeps one of its two spaces. A name of
+whitespace alone keeps all of it.
+
+[fixture: names-and-headings/name-heading-multi-part-semicolon-before-directive]
+[fixture: names-and-headings/name-heading-multi-part-line-end-spaces] [test:
+agentflow: a dropped semicolon and a directive after a name of several parts at
+the end of the text] [test: agentflow: U+2028 between a dropped semicolon and a
+directive after a name of several parts] [test: agentflow: U+2029 between a
+dropped semicolon and a directive after a name of several parts] [test:
+agentflow: spaces after a name of several parts at the end of the text] [test:
+agentflow: a no-break space and spaces after a name of several parts at the end
+of a line] [test: agentflow: U+2028 after spaces after a name of several parts]
+[test: agentflow: U+2029 after spaces after a name of several parts] [test:
+agentflow: spaces after a click id at the end of the text]
 
 When a directive touches a click id and U+2028 or a no-break space ends the id
 before a separator that stays, the printer keeps that character as written. With
@@ -784,8 +811,10 @@ spaces before it remain inside the name. Spaces and tabs after it stand before a
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes them: in
 `A-->click;connector F`, two spaces, U+2028, two spaces, and `;B`, the two
 spaces after U+2028 go. A name that holds a directive between its words stays as
-written up to the directives at its end. Those stand as directives after a unit
-do, as
+written up to the directives at its end, save the spaces and tabs after its last
+word where that is the keyword `end` or `global`, which are left out:
+`connector I %%{x}%% end  %% c` is printed `connector I %%{x}%% end%% c`. The
+directives at its end stand as directives after a unit do, as
 [Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
 says: with one space before the first, except after the name of a `connector`,
 where they keep touching where no whitespace was written, and the whitespace
@@ -825,7 +854,8 @@ names-and-headings/heading-with-directive-ignored-semicolon-after-whitespace-dro
 names-and-headings/connector-ignored-semicolon-after-whitespace-dropped]
 [fixture:
 names-and-headings/heading-with-directive-after-hash-ignored-semicolon-after-whitespace-dropped]
-[fixture:
+[fixture: names-and-headings/directive-name-end-keyword-at-line-end] [fixture:
+names-and-headings/directive-name-end-keyword-comment-touches] [fixture:
 names-and-headings/heading-with-comment-mark-and-directive-ignored-semicolon-after-whitespace-dropped]
 [fixture:
 names-and-headings/heading-with-comment-mark-and-directive-ignored-semicolon-after-tab-dropped]
@@ -950,13 +980,15 @@ semicolon after a directive that follows a split keyword name, before a comment]
 
 Where mermaid.js reads the whitespace after a directive that follows an ignored
 `;` as part of the name, that `;` stands inside the text of the name, which is
-printed as written: `A[style:#x]; connector I %%{x}%% end  ; %%{y}%% %%{z}%%` is
-not changed, and neither is the line that ends `; %%{y}%% %% c`. Spaces and tabs
-that end the line are not counted so. Where spaces or tabs and then only
-directives that touch one another follow the `;`, the line is printed as it is
-without the whitespace at its end:
-`A[style:#x]; connector I %%{x}%% end  ; %%{y}%%` followed by two spaces is
-printed `A[style:#x]; connector I %%{x}%% end; %%{y}%%` at once, and
+printed as written: `A[style:#x]; connector x  ; %%{y}%% %%{z}%%` is not
+changed. The spaces and tabs after a keyword `end` or `global` are left out
+there too, as said below: `A[style:#x]; connector I %%{x}%% end  ; %%{y}%%` is
+printed `A[style:#x]; connector I %%{x}%% end; %%{y}%%`. Spaces and tabs that
+end the line are not counted so. Where spaces or tabs and then only directives
+that touch one another follow the `;`, the line is printed as it is without the
+whitespace at its end: `A[style:#x]; connector I %%{x}%% end  ; %%{y}%%`
+followed by two spaces is printed
+`A[style:#x]; connector I %%{x}%% end; %%{y}%%` at once, and
 `A[style:#x]; connector x  ; %%{y}%%` so followed is printed
 `A[style:#x]; connector x; %%{y}%%`. So it is where such directives touch the
 `;` and the text of the name holds no directive or comment:
@@ -977,11 +1009,12 @@ after two directives that touch, after a name that holds a directive] [test:
 agentflow: spaces at the end of the text after a directive, after a name that
 holds a directive] [fixture:
 names-and-headings/spaces-after-directive-over-line-break-after-ignored-semicolon]
-[test: agentflow: a directive that touches an ignored semicolon at the end of a
-line, after a name that holds a directive] [test: agentflow: two directives
-apart after an ignored semicolon after a name that holds a directive] [test:
-agentflow: a directive and a comment after an ignored semicolon after a name
-that holds a directive]
+[test: agentflow: two directives apart after an ignored semicolon after a
+one-word name] [test: agentflow: a directive that touches an ignored semicolon
+at the end of a line, after a name that holds a directive] [test: agentflow: two
+directives apart after an ignored semicolon after a name that holds a directive]
+[test: agentflow: a directive and a comment after an ignored semicolon after a
+name that holds a directive]
 
 The `global` that opens a block and the `end` that closes one are no names, so
 `global%% c` is printed `global %% c`. So is an `end` that closes a block after
@@ -993,31 +1026,38 @@ line of its own.
 comments/comment-touching-end-after-statements-on-line]
 
 A name that ends with the keyword `end` or `global` takes the whitespace after
-it, also before a comment: `flow Front end %% c` is printed
-`flow Front end%% c`. A comment that only a directive separates from such a name
-stays against the directive, since mermaid.js reads the whitespace after the
-directive as that of the name: `flow Front end%%{x}%%%% c` is not changed. After
-the `end` that closes a block the comment has its space there too. A `;` that
-the printer drops after such a name goes the same way with the spaces and tabs
-before it and the whitespace after it, whatever its characters, so
-`flow Front end ;  %% c` is printed `flow Front end%% c` at once, as the text
-without the `;` is, and a second formatting changes nothing. So does a run of
-`;` that the printer drops, as in `connector Front end ; ;  %% c`. A name of
-several parts keeps the spaces and tabs after the keyword:
-`connector "" I end  %% c` is not changed, `connector "" I end  ;%% c` is
-printed the same, and where whitespace follows the `;`, one space stands for it
-before the comment. In every name that ends with such a keyword, whitespace
-after it other than a space, a tab, a line break, a U+2028, or a U+2029, such as
-a U+00A0, stays, and the `;`, the spaces, and the tabs from there to the comment
-become one space: `connector I end`, a U+00A0, and `;%% c` are printed
-`connector I end`, the U+00A0, a space, and `%% c`. A `;` that the printer
-keeps, because the `;` that the line rule ignores at the end of the comment
-follows it, or because a directive does, stays against the name:
-`connector Front end ; %% style:#x;` is printed
-`connector Front end; %% style:#x;`, and `connector Front end ; %%{x}%%` is
-printed `connector Front end; %%{x}%%`, also where the directive is not closed.
-After a `;` that stays, one that is a statement of its own among them, the
-whitespace is no part of the name, so a comment has its space there:
+it, also before a comment. mermaid.js trims the name, so those spaces and tabs
+draw nothing: the printer leaves them out, and writes no space there, which the
+name would take. `flow Front end %% c` is printed `flow Front end%% c`, and so
+is a name of several parts or one that holds a directive:
+`connector "" I end  %% c` is printed `connector "" I end%% c`, and
+`connector I %%{x}%% end  %% c` is printed `connector I %%{x}%% end%% c`. A
+directive that touches the keyword changes nothing of this, as in `%%{x}%%end`,
+or in `%%{x}%%9end`, where only a number stands between them. So it is at the
+end of a line: `connector I %%{x}%% end` followed by two spaces is printed
+without them. A comment that only a directive separates from such a name stays
+against the directive, since mermaid.js reads the whitespace after the directive
+as that of the name: `flow Front end%%{x}%%%% c` is not changed. After the `end`
+that closes a block the comment has its space there too. The letters `end` or
+`global` at the end of a click id are no keyword, and this rule does not apply:
+`connector click end  %% c` is not changed. A `;` that the printer drops after
+such a name goes the same way with the spaces and tabs before it and the
+whitespace after it, whatever its characters, so `flow Front end ;  %% c` is
+printed `flow Front end%% c` at once, as the text without the `;` is, and a
+second formatting changes nothing. So does a run of `;` that the printer drops,
+as in `connector Front end ; ;  %% c`. In every name that ends with such a
+keyword, whitespace after it other than a space, a tab, a line break, a U+2028,
+or a U+2029, such as a U+00A0, stays, and the `;`, the spaces, and the tabs from
+there to the comment become one space: `connector I end`, a U+00A0, and `;%% c`
+are printed `connector I end`, the U+00A0, a space, and `%% c`. A `;` that the
+printer keeps, because the `;` that the line rule ignores at the end of the
+comment follows it, or because a directive that is not closed does, stays
+against the name: `connector Front end ; %% style:#x;` is printed
+`connector Front end; %% style:#x;`, and `connector Front end ; %%{x` is printed
+`connector Front end; %%{x`. A closed directive does not keep it:
+`connector Front end ; %%{x}%%` is printed `connector Front end %%{x}%%`. After
+a `;` that stays, one that is a statement of its own among them, the whitespace
+is no part of the name, so a comment has its space there:
 `flow Front end;%%{x}%%%% c` is printed `flow Front end;%%{x}%% %% c`. A `;`
 that the line rule ignores is different, whether or not it stays: mermaid.js
 removes it before it reads the line, so it reads the whitespace after that `;`
@@ -1066,6 +1106,13 @@ names-and-headings/heading-only-end-keyword-semicolon-comment] [fixture:
 names-and-headings/connector-end-keyword-semicolon-comment] [fixture:
 names-and-headings/heading-nested-end-keyword-semicolon-comment] [fixture:
 names-and-headings/heading-multi-part-end-keyword-semicolon-comment] [fixture:
+names-and-headings/directive-name-end-keyword-comment-touches] [fixture:
+names-and-headings/directive-touching-end-keyword-comment-touches] [fixture:
+names-and-headings/multi-part-name-end-keyword-comment-touches] [fixture:
+names-and-headings/directive-name-end-keyword-at-line-end] [fixture:
+names-and-headings/end-keyword-after-quoted-click-id-at-line-end] [fixture:
+names-and-headings/click-id-ending-in-end-keeps-blanks] [fixture:
+names-and-headings/end-keyword-after-quoted-tag-comment-touches] [fixture:
 names-and-headings/heading-end-keyword-comment-touches] [fixture:
 names-and-headings/heading-word-semicolon-comment-one-space] [fixture:
 names-and-headings/heading-id-run-end-semicolon-comment-one-space] [fixture:
@@ -1078,7 +1125,7 @@ around a semicolon after end in a name of several parts] [test: agentflow: a
 semicolon after global in a flow name of several parts] [test: agentflow: a
 no-break space before the semicolon after end] [test: agentflow: a no-break
 space before the semicolon after end in a name of several parts] [fixture:
-names-and-headings/multi-part-name-end-keyword-after-string-semicolon-comment-kept]
+names-and-headings/multi-part-name-end-keyword-after-string-semicolon-comment-touches]
 [fixture: names-and-headings/heading-end-keyword-after-number-semicolon-comment]
 [fixture:
 names-and-headings/heading-global-keyword-after-number-semicolon-comment]
@@ -1136,43 +1183,21 @@ keyword at the end of a flow name before a semicolon and a comment] [test:
 agentflow: U+2029 after the keyword at the end of a flow name before a semicolon
 and a comment]
 
-The rules above for a name that ends with `end` or `global` do not apply to one
-that holds a directive before that keyword and none after the keyword, as
-`I %%{x}%% end`. Before a comment, before a `;` that stays, and at the end of a
-line, the whitespace after such a name is printed as written:
-`connector I %%{x}%% end  %% c`, `connector I %%{x}%%end  %% c`,
-`connector I %%{x}%% end ; %%{y}%%`, `connector I %%{x}%% end ; %% style:#x;`,
-and `connector style:#%%{x}%% end; %% c`. The exception is an ignored `;` that
-the printer puts against the name so that an earlier `;` stays read (see above):
-`A[style:#x]-->click; connector I %%{x}%% end  ;` followed by two spaces is
-printed `A[style:#x] --> click; connector I %%{x}%% end;`. Where a `;` that
-separates statements as written is dropped after such a name, the spaces and
-tabs before it stay. Where the directive stands apart from the keyword and only
-`;` that the printer drops stand between those spaces and tabs and a comment,
-the comment follows them directly, as the text without the `;` is printed:
-`connector I %%{x}%% end  ;%% c` is printed `connector I %%{x}%% end  %% c`.
-Where whitespace follows the `;`, one space stands for it before the comment:
-`connector I %%{x}%% end;  %% c` is printed `connector I %%{x}%% end %% c`. At
-the end of a line, `connector I %%{x}%% end  ;` keeps its two spaces. After such
-a name of one part, an ignored `;` that the printed line reads, with spaces or
-tabs after it, goes with the spaces and tabs before it:
-`A[style:#x]; connector I %%{x}%% end  ;` followed by two spaces and, on the
-next line, `B` is printed `connector I %%{x}%% end`. A statement that is printed
-as written keeps such a `;`, as `flow I %%{x}%% end  ;  ` does where the next
-line is `end;C[style:#z];;D`. A directive also touches the keyword where only a
-number or a string stands between them, as in `%%{x}%%9end`. Where it touches
-the keyword in a name of one part, a comment after a dropped `;`, or one that
-touches the keyword, has one space before it: `connector I %%{x}%%end ;  %% c`
-and `connector I %%{x}%%end%% c` are printed `connector I %%{x}%%end %% c`. At
-the end of a line, the spaces before that `;` go with it. Where it touches the
-keyword in a name of several parts, the name keeps its spaces and tabs, and the
-dropped `;` adds one space before the comment:
-`connector I "" %%{x}%%end  ;%% c` is printed
-`connector I "" %%{x}%%end   %% c`. A comment that touches the keyword there has
-one space before it too, so `connector I "" %%{x}%%end%% c` is printed
-`connector I "" %%{x}%%end %% c`. None of this holds where removing an unclosed
-directive joins the word to the id before it, since it is no keyword then:
-`connector I%%{x: a end;%% c` is printed `connector I%%{x: a end %% c`.
+The same holds for a name that holds a directive before that keyword and none
+after it, as `I %%{x}%% end`, also before a `;`:
+`connector I %%{x}%% end ; %%{y}%%` is printed
+`connector I %%{x}%% end %%{y}%%`, `connector I %%{x}%% end ; %% style:#x;` is
+printed `connector I %%{x}%% end; %% style:#x;`, and
+`connector style:#%%{x}%% end; %% c` is printed
+`connector style:#%%{x}%% end;%% c`. A `;` that the printer drops goes with the
+spaces and tabs around it: `connector I %%{x}%% end  ;%% c` and
+`connector I %%{x}%% end;  %% c` are printed `connector I %%{x}%% end%% c`, and
+`connector I %%{x}%%end ;  %% c` is printed `connector I %%{x}%%end%% c`. A
+statement that is printed as written keeps its whitespace, as
+`flow I %%{x}%% end  ;  ` does where the next line is `end;C[style:#z];;D`. None
+of this holds where removing an unclosed directive joins the word to the id
+before it, since it is no keyword then: `connector I%%{x: a end;%% c` is printed
+`connector I%%{x: a end %% c`.
 
 [test: agentflow: an ignored semicolon after a name in a flow statement printed
 as written] [test: agentflow: a comment touching the semicolon after a directive
@@ -1946,21 +1971,21 @@ One exterior space stands on each side of an arrow, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for spaces and
 tabs beside another mark between two things (Prettier prints `x = a+b` as
 `x = a + b;`). An edge id touches its @ and arrow. A directive beside an arrow
-or an edge id is placed as under [Directives](./flowchart.md#directives). Keep
-exact dash/dot counts, including counts beyond the Db cap. In a text that sets
-`layout: dagre`, shortening or lengthening an arrow below the cap changes the
-drawing (`A---->B` printed as `A --> B`), and beyond the cap an arrow is not
-shortened either there: printed as `A --> B`, the form that the examples write,
-`A ----------------> B` draws another figure (see
-[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-A text that does not set it keeps its counts too. Agentflow has only sequence
-`-->`, failure `--x`, and reference `-.-`, with their extensions. Reference
-length counts dots. A following x may be vertex text; no unsupported arrow
-family is introduced.
+or an edge id is placed as under [Directives](./flowchart.md#directives). An
+arrow is printed with the length that the examples in the documentation of
+mermaid.js write, `-->`, `--x`, and `-.-`
+([rule 3](./printed-form.md#3-a-spelling)): the extensions draw the same figure
+where the layout does not read the length of a link. A text that selects a
+layout that reads it keeps the counts (see
+[The length of an arrow](./compatibility.md#the-length-of-an-arrow)). Agentflow
+has only sequence `-->`, failure `--x`, and reference `-.-`, with their
+extensions. Reference length counts dots. A following x may be vertex text; no
+unsupported arrow family is introduced.
 
 [fixture: arrows/arrow-cap-spelling] [fixture:
-arrows/arrow-length-change-unsafe] [fixture: arrows/arrow-lengths] [fixture:
-arrows/edge-id] [fixture: arrows/marker-letter-vertex] [fixture:
+arrows/arrow-length-change-shortened] [fixture:
+arrows/arrow-lengths-long-label-between-pipes] [fixture: arrows/arrow-lengths]
+[fixture: arrows/edge-id] [fixture: arrows/marker-letter-vertex] [fixture:
 arrows/three-kinds] [fixture: arrows/directive-beside-arrow]
 
 An edge id after a data block touches it: a vertex statement takes no whitespace
@@ -2049,6 +2074,19 @@ their spaces at other places: `A["style:"]-->|text|B["#x;"]` stays.
 [fixture: edge-labels/pipes-to-arrows-line-rule-kept] [fixture:
 edge-labels/pipes-to-arrows-line-rule-same-reading] [fixture:
 edge-labels/pipes-to-arrows-line-rule-two-links]
+
+A statement written on several lines is compared with only the lines joined that
+the printer joins. A line break inside a string stays, so `A["style:#x`, a line
+break, and `style:"]-->|text|B["#65;"]` stays. In a statement that is printed as
+written, as one with a data block of several lines where the printer indents
+with tabs, a link also stays where writing its label otherwise would change
+which `;` the line rule ignores.
+
+[fixture: edge-labels/pipes-to-arrows-value-line-break-kept] [fixture:
+edge-labels/pipes-to-arrows-markdown-value-line-break-kept] [fixture:
+edge-labels/pipes-to-arrows-statement-as-written-kept] [fixture:
+edge-labels/pipes-to-arrows-statement-as-written-same-reading] [fixture:
+edge-labels/pipes-to-arrows-after-unclosed-directive-line]
 
 Any other label keeps the pipe/split form it is written in, since split text can
 contain a pipe, a label of blanks only is rejected between the arrows in every
@@ -2713,6 +2751,20 @@ semicolons/line-rule-comment-at-the-start-of-the-text] [fixture:
 semicolons/line-rule-comment-after-open-directive-read] [fixture:
 semicolons/line-rule-comment-after-connector-end-read]
 
+The printer takes the spaces and tabs before a `;`, and those after a name of
+one part that ends with `end` or `global`. Where the line rule ignores a `;` of
+a comment on the line without them, that `;` keeps no statements together, and
+the line is printed as it is without it: `A-->B; connector style:end %%#x;` is
+printed as two statements on lines of their own, and in
+`connector style:x ;%%#x;` the `;` before the comment is dropped. A name that
+keeps its space keeps the line, as `connector style:x %%#x;` does, and so does a
+space between two `;`, as in `connector style:x; ;%%#x;`.
+
+[fixture: semicolons/line-rule-comment-after-end-name-split] [fixture:
+semicolons/line-rule-comment-after-spaced-semicolon-split] [fixture:
+semicolons/line-rule-comment-after-spaced-name-kept] [fixture:
+semicolons/line-rule-comment-after-two-spaced-semicolons-kept]
+
 On a line whose statements stay together, a U+2028 or U+2029 follows the
 [flowchart rule](./flowchart.md#semicolons). Within a statement, it stays if the
 line holds `style` or `classDef`, `:`, `#`, and `;` in that order. Between two
@@ -2754,10 +2806,14 @@ change the direction, as inside a
 [subgraph](./flowchart.md#statements-one-per-line). One of a `global` changes
 nothing, also inside a `flow`. Of the flows with one id that have a `direction`
 statement, the one whose `end` comes last gives the value: of two nested ones,
-the outer flow. Ids are compared as written, without converting an entity such
-as `#x;`. Within one flow, the later statement gives it. This does not apply to
-a statement whose value is not taken or to one outside a `flow`, nor where a
-line break outside a directive, or a U+2028 or U+2029 that stays, stands between
+the outer flow. Ids are compared as mermaid.js compares them: an entity such as
+`#x;` is the same as the text that it puts in its place. Inside an HTML tag,
+`="v"` and `='v'` are taken as the same, since mermaid.js writes the quotes of
+an HTML attribute as `'` (see
+[HTML attribute quotes](../../spec/docs/common.md#html-attribute-quotes)).
+Within one flow, the later statement gives it. This does not apply to a
+statement whose value is not taken or to one outside a `flow`, nor where a line
+break outside a directive, or a U+2028 or U+2029 that stays, stands between
 `direction` and the value. Where later flows have the same id and none of them
 has a `direction` statement, the separator of the earlier statement stays with
 any configuration: with `flowchart.inheritDir: true` a later flow gives the
@@ -2785,12 +2841,14 @@ outside a flow, in an agentflow diagram] [test: U+2028 in a direction statement
 after a line break before its value, in an agentflow diagram] [test: U+2028 in a
 direction statement after a U+2028 before its value that is printed as a space,
 in an agentflow diagram] [test: U+2028 in a direction statement of a flow whose
-id an entity alone tells from that of a later one, in an agentflow diagram]
-[test: U+2028 in a direction statement of a flow before one of the same id
-without a `direction` and one with it, in an agentflow diagram] [test: U+2028 in
-a direction statement after a kept U+2028 before its value, in an agentflow
-diagram] [test: U+2028 in a direction statement after a line break in a
-directive before its value, in an agentflow diagram]
+id a later one writes as its placeholder, in an agentflow diagram] [test: U+2028
+in a direction statement of a flow whose id a later one writes with the other
+attribute quotes, in an agentflow diagram] [test: U+2028 in a direction
+statement of a flow before one of the same id without a `direction` and one with
+it, in an agentflow diagram] [test: U+2028 in a direction statement after a kept
+U+2028 before its value, in an agentflow diagram] [test: U+2028 in a direction
+statement after a line break in a directive before its value, in an agentflow
+diagram]
 
 Within a statement, agentflow also keeps the separator as the other diagram
 types do: where reading the parts it separates as one line would change which
@@ -3531,15 +3589,18 @@ kept-lines/style-escaped-colon-before-hash]
 A `;` that only closed directives follow on its line is treated as in a
 flowchart (see [Semicolons](./flowchart.md#semicolons)). In a `flow` or
 `connector` line it also stays after a title in brackets, since mermaid.js
-rejects the line without it, after a name that has no text but whitespace and
-click ids, and after a name that holds a directive and whose last unit is `end`
-or `global`, which would be printed with two spaces before the next directive:
-`connector I %%{x}%% end ;%%{y}%%` is not changed.
+rejects the line without it, after a name that ends with a click id, and after a
+name that has no text but whitespace. After a name that ends with the keyword
+`end` or `global` it goes as after any other, with the spaces before it:
+`connector I %%{x}%% end ;%%{y}%%` is printed `connector I %%{x}%% end %%{y}%%`.
+The letters `end` at the end of a click id are no such keyword:
+`connector J click end ;%%{y}%%` is not changed.
 
 [fixture: semicolons/touching-directive-dropped] [fixture:
 semicolons/before-directive-after-heading-title-kept] [fixture:
 semicolons/before-directive-after-heading-name-dropped] [fixture:
-semicolons/before-directive-after-end-name-kept] [fixture:
+semicolons/before-directive-after-end-name-dropped] [fixture:
+semicolons/before-directive-after-click-id-kept] [fixture:
 semicolons/before-directive-after-directive-kept]
 
 When the `end` of a `flow` or `global` moves to its own line, a `;` that stands
@@ -4211,7 +4272,10 @@ Indentation can make a line become a direction statement before its
 accessibility text is read (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 Keep the written keyword, a direction value other than `TD`, and ignored text
-before and after it. A line break inside the statement is joined, as
+before and after it, with each run of spaces and tabs inside that text printed
+as one space (see
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)).
+A line break inside the statement is joined, as
 [Multi-line statements](./flowchart.md#multi-line-statements) says; where a
 directive stands in the statement, its line breaks stay. Mermaid chooses a
 direction by its ordered direction alternatives and the last matching occurrence
@@ -4728,6 +4792,13 @@ multiline-statements-and-values/direction-line-label-kept] [fixture:
 multiline-statements-and-values/direction-line-after-direction-joined] [fixture:
 multiline-statements-and-values/callback-name-line-break-kept] [fixture:
 multiline-statements-and-values/click-line-rule-after-id-kept]
+
+As in a [flowchart](./flowchart.md#multi-line-statements), whether the line rule
+could ignore another `;` is decided on the joined lines as written and also with
+no whitespace: `A["style:"]-->`, a line break, and `|text|B["#x;"]` keeps its
+break.
+
+[fixture: multiline-statements-and-values/line-rule-match-across-lines-kept]
 
 Reuse [Multi-line values](./flowchart.md#multi-line-values): later value columns
 are characters except for the description-body indentation described in
