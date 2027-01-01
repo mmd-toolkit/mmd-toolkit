@@ -691,8 +691,13 @@ export function layoutErStatement(
         "the comma between styles",
       )
       // The `,` alone, without the respelling that spaces it where the
-      // statement is printed as written.
-      if (comma.range[0] < joinedStylesSeparator)
+      // statement is printed as written. There is none where a directive
+      // follows the `,`, whose gap is printed as on any line.
+      if (
+        comma.range[0] < joinedStylesSeparator &&
+        findTriviaBetween(source, comma.range[1], styles[index + 1].range[0])
+          .length === 0
+      )
         kept.push({ start: comma.range[0], end: comma.range[1], doc: "," })
     }
     const stylesEnd = styles.at(-1)!.range[1]
