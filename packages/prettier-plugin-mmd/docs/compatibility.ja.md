@@ -19555,15 +19555,17 @@ flowchart/directives/touching-each-other-data-block-kept]
 行の後ろに文字が続く場合も空白 1 つを保ちます。
 `info %%{x}%% %%{!x}%% showInfo` は書かれたまま印字し、
 `info %%{x}%%%%{!x}%% showInfo` は接したままにします。
-architecture の図のポートのコロンの前のように、
-印字した文でディレクティブが前のものに接する所では、
-形もディレクティブに接します。
+`direction` の後ろに続く文字の中でも同じで、
+`direction LR %%{x}%% %%{!y}%%` は書かれたまま印字します。
+architecture の図のポートのコロンの前のように空白を置かない所では、
+ディレクティブは前のものに接し、形はそのディレクティブに接します。
 `a %%{x}%% %%{!y}%% :R -- L:b` は `a%%{x}%%%%{!y}%% :R -- L:b` と印字します。
 
 [fixture: info/header/hidden-form-apart-from-a-directive]
 [fixture: info/header/hidden-form-touching-a-directive-kept]
 [fixture: pie/header/flag-comment-directive-after-directive-title-kept]
 [fixture: architecture/port-colons/hidden-forms-beside-a-directive-over-lines]
+[fixture: state/directives/hidden-form-apart-from-a-directive-after-a-direction]
 
 1 つ目が前のものに接したままになる所では、
 `todayMarker off%%{x}%%%%{y}%%` のように、ディレクティブどうしも接したままです。

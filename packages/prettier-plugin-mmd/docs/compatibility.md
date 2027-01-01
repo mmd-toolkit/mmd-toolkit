@@ -19431,15 +19431,17 @@ A form that mermaid.js does not read as a directive, such as `%%{!x}%%`, that
 was written apart from a closed directive before it stays one space from it,
 also where text follows the form on its line: `info %%{x}%% %%{!x}%% showInfo`
 is printed as written, while `info %%{x}%%%%{!x}%% showInfo` keeps the two
-touching. Where the directive touches what stands before it in the printed text,
-as before a port colon of an architecture diagram, the form touches the
-directive too: `a %%{x}%% %%{!y}%% :R -- L:b` is printed
-`a%%{x}%%%%{!y}%% :R -- L:b`.
+touching. So it does in the text that follows a `direction`:
+`direction LR %%{x}%% %%{!y}%%` is printed as written. Where the gap takes no
+whitespace, as before a port colon of an architecture diagram, the directive
+touches what stands before it and the form touches the directive:
+`a %%{x}%% %%{!y}%% :R -- L:b` is printed `a%%{x}%%%%{!y}%% :R -- L:b`.
 
 [fixture: info/header/hidden-form-apart-from-a-directive] [fixture:
 info/header/hidden-form-touching-a-directive-kept] [fixture:
 pie/header/flag-comment-directive-after-directive-title-kept] [fixture:
-architecture/port-colons/hidden-forms-beside-a-directive-over-lines]
+architecture/port-colons/hidden-forms-beside-a-directive-over-lines] [fixture:
+state/directives/hidden-form-apart-from-a-directive-after-a-direction]
 
 Where the first of them stays touching what stands before it, the directives
 stay touching each other too, as in `todayMarker off%%{x}%%%%{y}%%`. The first

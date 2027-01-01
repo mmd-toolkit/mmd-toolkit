@@ -80,6 +80,7 @@ import {
   findDirectiveRangeStartingAt,
   findDirectiveRangesBetween,
   findHiddenFormEndingAt,
+  findDirectiveStartingAt,
   findHiddenFormStartingAt,
   findFirstIndex,
   findStructuralTokenEndingBefore,
@@ -3805,14 +3806,18 @@ export function printAbsentItems(
     hasDirective &&
     !items.some((item) => item.isSemicolon) &&
     findAccessibilityStatementStarts(source.root).has(end)
-  // A hidden form written apart from a closed directive before it stays apart
-  // (docs/compatibility.md, Directives that touch each other).
+  // A form that mermaid.js does not read as a directive, written apart from a
+  // closed directive before it, stays apart (docs/compatibility.md, Directives
+  // that touch each other). Such a form is a hidden form, or a `%%{` that no
+  // directive of the tree starts, as in the text after a `direction`.
   const staysApartFromForm =
     followsClosed &&
     !touchesBefore &&
     !items[items.length - 1].isSemicolon &&
     isWhitespace(source.text.charAt(end - 1)) &&
-    findHiddenFormStartingAt(source, end) !== undefined
+    (findHiddenFormStartingAt(source, end) !== undefined ||
+      (source.text.startsWith("%%{", end) &&
+        findDirectiveStartingAt(source, end) === undefined))
   if (
     !place.atLineEnd &&
     (beforeLeftOutColon && isHiddenFormNext(source, end + 1)
