@@ -17,6 +17,7 @@ import type {
   VennDiagram,
 } from "@mmd-toolkit/ast"
 import { parse } from "@mmd-toolkit/parser"
+import type { Doc } from "prettier"
 import {
   agentflowWordsReadWithLineBreaks,
   findAgentflowKeptLines,
@@ -152,7 +153,6 @@ import {
   findCoveringRange,
   type JoiningRegion,
   type Source,
-  withoutClosedDirectives,
 } from "./source.ts"
 import { styleListEdits } from "./statement-rules.ts"
 import { collapseRuns, isTextLine } from "./text-runs.ts"
@@ -1900,7 +1900,7 @@ function holdsSeparatorsOnlyAtItsEnd(
  * - a `;` that the line rule ignores, with only whitespace and directives
  *   between it and another `;`: without the last `;`, the one before it is the
  *   one that the rule ignores. Such a line keeps its statements together only
- *   where `findLinesThatMoveIgnoredSemicolon` takes it;
+ *   where `printKeepingIgnoredSemicolons` takes it;
  * - a `;` that the line rule ignores and, after it, a U+2028 or U+2029: the
  *   rule reads the text up to the character as the line, so the `;` that ends
  *   it is another one when the character is printed as a space.
@@ -1927,7 +1927,8 @@ export function findLinesEndedBySemicolon(
   const lines = new Set(
     findLinesWithEndDecidedBySemicolon(source, trimmedLines, unjoined),
   )
-  for (const line of findLinesThatMoveIgnoredSemicolon(source)) lines.add(line)
+  for (const line of source.movedSemicolonLines ?? spanningLinesOf(source))
+    lines.add(line)
   return lines
 }
 
@@ -2004,7 +2005,7 @@ function findSemicolonsInStrings(source: Source): ReadonlySet<number> {
  * one before it is the one that the rule ignores, so a printer keeps the `;`
  * whose removal changes that (see `isDroppedSemicolon`), and keeps the whole
  * line where formatting moves what decides it
- * (see `findLinesThatMoveIgnoredSemicolon`).
+ * (see `printKeepingIgnoredSemicolons`).
  */
 export function findLinesWithIgnoredSemicolonNextToSemicolon(
   source: Source,
@@ -3161,154 +3162,147 @@ function adjacentIgnoredLinesOf(source: Source): ReadonlySet<number> {
 }
 
 /**
- * The lines of `findLinesWithIgnoredSemicolonNextToSemicolon` where formatting
- * moves what decides which `;` the line rule ignores, so their statements stay
- * as written: a line with a description block or a statement that ends on a
- * later line; one where the rule would ignore other `;` once the line is broken
- * where the printer breaks it (see `findLineBreaksOfStatements`); and one with
- * a `;` outside a string between a `:` and a `#` with no whitespace, where a
- * space goes after that `;`.
+ * The diagram body that `print` makes, where the lines of
+ * `findLinesWithIgnoredSemicolonNextToSemicolon` stay as written only if
+ * formatting changes which `;` the line rule ignores on them
+ * (docs/compatibility.md, Lines that hold a `;`). The body is printed once with
+ * none of them kept, and `format` gives its text, which is read again. `print`
+ * gets a source that names the lines to keep.
  */
-function findLinesThatMoveIgnoredSemicolon(source: Source): readonly number[] {
-  const lines = [...adjacentIgnoredLinesOf(source)]
-  if (lines.length === 0) return lines
-  const moved = new Set(statementsByLineOf(source).blockEnds.keys())
+export function printKeepingIgnoredSemicolons(
+  source: Source,
+  print: (source: Source) => Doc,
+  format: (printed: Doc) => string,
+): Doc {
+  const lines = adjacentIgnoredLinesOf(source)
+  if (lines.size === 0) return print(source)
+  const printed = print(source)
+  const moved = findLinesThatMoveIgnoredSemicolon(source, format(printed))
+  return moved.size === 0
+    ? printed
+    : print({
+        ...source,
+        movedSemicolonLines: new Set([...spanningLinesOf(source), ...moved]),
+      })
+}
+
+const spanningLines = new WeakMap<Source, ReadonlySet<number>>()
+
+/** `findSpanningLines`, read once. */
+function spanningLinesOf(source: Source): ReadonlySet<number> {
+  let lines = spanningLines.get(source)
+  if (lines === undefined) {
+    lines = findSpanningLines(source)
+    spanningLines.set(source, lines)
+  }
+  return lines
+}
+
+/**
+ * The lines of `findLinesWithIgnoredSemicolonNextToSemicolon` with a
+ * description block or a statement that ends on a later line, which stay as
+ * written.
+ */
+function findSpanningLines(source: Source): ReadonlySet<number> {
+  const adjacent = adjacentIgnoredLinesOf(source)
+  if (adjacent.size === 0) return adjacent
+  const spanning = new Set(statementsByLineOf(source).blockEnds.keys())
   forEachNode(source.root.body, (node) => {
     if (!node.type.endsWith("Statement")) return
     const [start, end] = node.range
     const line = lineStartOf(source, start)
-    if (end > lineEndOf(source, line)) moved.add(line)
+    if (end > lineEndOf(source, line)) spanning.add(line)
   })
-  const breaks = findLineBreaksOfStatements(source)
-  return lines.filter(
-    (line) =>
-      moved.has(line) ||
-      changesIgnoredSemicolonsSplit(source, line, breaks.get(line) ?? []) ||
-      holdsSemicolonBetweenColonAndHash(source, line),
+  const starts = orderedStatementStarts(source.root)
+  return new Set(
+    [...adjacent].filter(
+      (line) => spanning.has(line) || joinsStatements(source, line, starts),
+    ),
   )
 }
 
 /**
- * The offsets where the printer can start a new line within a line that holds
- * statements it keeps together, in order, by the start of that line: where a
- * statement that holds other statements starts or ends, at its start, at the
- * first statement of its body and of each of its sections, at each section, at
- * the keyword or the `}` that closes it, and at the statement after it. On the
- * header line, and on a line where such a statement starts or ends, a
- * flowchart and an agentflow line is also broken before each statement that
- * follows a `;`.
+ * Whether the line that starts at `line` joins written lines, by a comment or a
+ * directive, and has statements of `starts` on the first of them and on a later
+ * one.
  */
-function findLineBreaksOfStatements(
-  source: Source,
-): ReadonlyMap<number, readonly number[]> {
-  const starts: number[] = []
-  const holders: Node[] = []
-  forEachNode(source.root.body, (node) => {
-    if (!node.type.endsWith("Statement")) return
-    starts.push(node.range[0])
-    if ("body" in node || "sections" in node) holders.push(node)
-  })
-  starts.sort((a, b) => a - b)
-  const headerLine = lineStartOf(source, source.root.body.range[0])
-  const offsets: number[] = []
-  for (const holder of holders) {
-    const [start, end] = holder.range
-    offsets.push(start)
-    const { body, sections } = holder as {
-      body?: readonly Node[] | null
-      sections?: readonly (Node & { body?: readonly Node[] })[]
-    }
-    for (const part of [{ body }, ...(sections ?? [])]) {
-      if (part.body?.[0] !== undefined) offsets.push(part.body[0].range[0])
-    }
-    for (const section of sections ?? []) offsets.push(section.range[0])
-    const closing = findTokensBetween(source, start, end).at(-1)
-    if (closing !== undefined) {
-      const text = source.text.slice(...closing.range)
-      if (text === "}" || text.toLowerCase() === "end")
-        offsets.push(closing.range[0])
-    }
-    const next = starts[findFirstIndex(starts, (offset) => offset >= end)]
-    if (next !== undefined) offsets.push(next)
-  }
-  const { type } = source.root.body
-  if (type === "FlowchartDiagram" || type === "AgentflowDiagram") {
-    const broken = new Set(
-      [headerLine, ...holders.flatMap((holder) => holder.range)].map((offset) =>
-        lineStartOf(source, offset),
-      ),
-    )
-    for (const start of starts) {
-      const line = lineStartOf(source, start)
-      const before = withoutClosedDirectives(source, line, start).trimEnd()
-      if (broken.has(line) && before.endsWith(";")) offsets.push(start)
-    }
-  }
-  const breaks = new Map<number, number[]>()
-  for (const offset of [...new Set(offsets)].sort((a, b) => a - b)) {
-    const line = lineStartOf(source, offset)
-    if (offset === line) continue
-    const found = breaks.get(line)
-    if (found === undefined) breaks.set(line, [offset])
-    else found.push(offset)
-  }
-  return breaks
-}
-
-/**
- * Whether the line rule ignores other `;` once a line starts at each of
- * `starts`, offsets in order on the line that starts at `line`.
- */
-function changesIgnoredSemicolonsSplit(
+function joinsStatements(
   source: Source,
   line: number,
   starts: readonly number[],
 ): boolean {
-  if (starts.length === 0) return false
-  const bounds = [line, ...starts, lineEndOf(source, line)]
-  return bounds.slice(1).some((end, index) => {
-    const from = bounds[index]
-    const ignored = ignoredSemicolonsIn(readSegments(source, from, end)).filter(
-      (offset) => offset >= 0,
-    )
-    const before = [...source.ignoredSemicolons].filter(
-      (offset) => from <= offset && offset < end,
-    )
-    return (
-      ignored.length !== before.length ||
-      ignored.some((offset) => !source.ignoredSemicolons.has(offset))
-    )
-  })
+  const end = lineEndOf(source, line)
+  const feed = source.text.indexOf("\n", line)
+  if (feed === -1 || feed >= end) return false
+  const first = findFirstIndex(starts, (start) => start >= line)
+  const later = findFirstIndex(starts, (start) => start > feed)
+  return first < later && later < starts.length && starts[later] < end
 }
 
 /**
- * Whether a `;` outside a string stands between a `:` and a `#` of one run
- * without blanks on the line that starts at `line`.
+ * The lines of `findLinesWithIgnoredSemicolonNextToSemicolon` where the line
+ * rule ignores other `;` once the body is printed as `formatted`. A `;` is
+ * known by the number of statements that start before it. All the lines where
+ * the text does not read.
  */
-function holdsSemicolonBetweenColonAndHash(
+function findLinesThatMoveIgnoredSemicolon(
   source: Source,
-  line: number,
-): boolean {
-  const end = lineEndOf(source, line)
-  let text = ""
-  let from = line
-  for (const token of findTokensBetween(source, line, end)) {
-    if (token.type !== "String" && token.type !== "StringFragment") continue
-    const [start, stop] = token.range
-    text +=
-      source.text.slice(from, start) +
-      source.text.slice(start, stop).replaceAll(";", ",")
-    from = stop
+  formatted: string,
+): ReadonlySet<number> {
+  const lines = adjacentIgnoredLinesOf(source)
+  const prefix = source.text.slice(0, source.root.body.range[0])
+  let root: Root
+  try {
+    root = parse(`${prefix}${formatted}\n`)
+  } catch (error) {
+    if (error instanceof Error && error.name === "ParseError") return lines
+    throw error
   }
-  text += source.text.slice(from, end)
-  return text
-    .replaceAll("\t", " ")
-    .split(" ")
-    .some((run) => {
-      const colon = run.indexOf(":")
-      const semicolon = run.indexOf(";", colon)
-      return colon >= 0 && semicolon >= 0 && run.lastIndexOf("#") > semicolon
-    })
+  const written = orderedStatementStarts(source.root)
+  const read = orderedStatementStarts(root)
+  if (written.length !== read.length) return lines
+  const left = countIgnoredSemicolons(root, read)
+  const ignored = countIgnoredSemicolons(source.root, written)
+  const moved = new Set<number>()
+  for (const offset of source.ignoredSemicolons) {
+    const key = findFirstIndex(written, (start) => start > offset)
+    const line = lineStartOf(source, offset)
+    if (lines.has(line) && ignored.get(key) !== left.get(key)) moved.add(line)
+  }
+  return moved
+}
+
+/** Where the statements of `root` start, in order. */
+function orderedStatementStarts(root: Root): number[] {
+  const starts: number[] = []
+  forEachNode(root.body, (node) => {
+    const { type } = node
+    // A printer can leave out an empty statement. A railroad diagram has rules
+    // for statements.
+    if (
+      (type.endsWith("Statement") && !type.endsWith("EmptyStatement")) ||
+      type === "RailroadRule"
+    )
+      starts.push(node.range[0])
+  })
+  return starts.sort((a, b) => a - b)
+}
+
+/**
+ * How many ignored `;` of `root` follow each number of statements, whose starts
+ * are `starts`.
+ */
+function countIgnoredSemicolons(
+  root: Root,
+  starts: readonly number[],
+): ReadonlyMap<number, number> {
+  const counts = new Map<number, number>()
+  for (const token of root.tokens) {
+    if (token.type !== "IgnoredSemicolon") continue
+    const key = findFirstIndex(starts, (start) => start > token.range[0])
+    counts.set(key, (counts.get(key) ?? 0) + 1)
+  }
+  return counts
 }
 
 /** Whether a comment ends at `offset`. */

@@ -80,6 +80,12 @@ export interface Source {
    */
   readonly ignoredSemicolons: ReadonlySet<number>
   /**
+   * The starts of the lines that stay as written because formatting them
+   * changes which `;` the line rule ignores (see
+   * `printKeepingIgnoredSemicolons`). Not set before the diagram is printed.
+   */
+  readonly movedSemicolonLines?: ReadonlySet<number>
+  /**
    * The indentation that the text is printed with, which decides whether the
    * lines of a data block move (see `formatDataBlocks`).
    */

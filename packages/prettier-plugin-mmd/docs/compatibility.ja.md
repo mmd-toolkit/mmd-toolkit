@@ -21729,16 +21729,9 @@ ishikawa 図と sankey 図、use case 図の `accTitle:` と `accDescr:` の行�
   このための行は、まるごとは残しません。
   落とすと行の規則が無視するほかの `;` が変わる `;` を残し、
   行の文はほかの行と同じく整形します。
-  行を書かれたまま残すのは、整形がその `;` を決めるものを動かす、
-  次の 3 つの場合だけです。
-  1 つ目は、ほかの文を持つ文が始まる所か終わる所で行を分けると、
-  規則がほかの `;` を無視することになる場合です。
-  分ける所は、その文の始まり、本体と節の始め、閉じる所、その文の後です。
-  flowchart、swimlane、agentflow の図では、そのような行とヘッダーの行の、
-  `;` の後の各文の前でも分けます。
-  2 つ目は、行に説明ブロックか、後の行で終わる文がある場合です。
-  3 つ目は、文字列の外の `;` が `:` と `#` の間に空白なしであり、
-  その後に空白が入る場合です。
+  行を書かれたまま残すのは、整形すると規則が無視する `;` が変わる場合と、
+  行に説明ブロックか、後の行で終わる文がある場合、
+  コメントかディレクティブがつないだ改行の両側に文がある場合だけです。
 
   [fixture:
   sequence/statements-one-per-line/ignored-semicolon-next-to-semicolon-after-directive-before-end-kept]
@@ -21756,6 +21749,17 @@ ishikawa 図と sankey 図、use case 図の `accTitle:` と `accDescr:` の行�
   [fixture: xychart/statements-one-per-line/adjacent-semicolons-on-header-line-formatted-once]
   [fixture: xychart/statements-one-per-line/adjacent-semicolons-beside-a-semicolon-in-a-string-formatted]
   [fixture: sequence/statements-one-per-line/adjacent-semicolons-before-the-end-of-a-loop-split]
+  [fixture: state/statements-one-per-line/adjacent-semicolons-after-a-composite-without-a-body-formatted]
+  [fixture: state/statements-one-per-line/adjacent-semicolons-after-an-empty-body-formatted]
+  [fixture: block/semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-after-a-composite-formatted]
+  [fixture: c4/statements-one-per-line/adjacent-semicolons-after-a-boundary-formatted]
+  [fixture: class/semicolons-at-the-end-of-a-style-statement/adjacent-semicolons-after-a-namespace-formatted]
+  [fixture: er/subgraphs/adjacent-semicolons-after-a-subgraph-formatted]
+  [fixture: agentflow/semicolons/adjacent-semicolons-after-a-global-formatted]
+  [fixture: flowchart/semicolons/adjacent-semicolons-after-a-one-line-subgraph-formatted]
+  [fixture: flowchart/semicolons/adjacent-semicolons-after-a-one-line-swimlane-subgraph-formatted]
+  [fixture: agentflow/semicolons/adjacent-semicolons-after-a-one-line-flow-formatted]
+  [fixture: flowchart/semicolons/adjacent-semicolons-beside-a-semicolon-in-a-label-formatted]
 
 - 行の規則が無視する `;` と、その後の U+2028 か U+2029。
   行の規則は、その文字の手前までを行として読むので、文字はそのまま残します。
