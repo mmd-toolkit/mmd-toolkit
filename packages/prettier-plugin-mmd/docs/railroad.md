@@ -2000,7 +2000,8 @@ A `;;` with whitespace after it, on a line whose last `;` mermaid.js ignores
 `;` without it: `accDescr{style:#x};; ` is printed `accDescr {style:#x} ;; `.
 
 [test: railroad/comments/abnf-semicolon-pair-on-a-style-line] [test:
-railroad/comments/abnf-semicolon-pair-on-a-style-line-eot]
+railroad/comments/abnf-semicolon-pair-on-a-style-line-eot] [test:
+railroad/comments/abnf-semicolon-pair-and-a-tab-on-a-style-line]
 
 [test: railroad/comments/abnf-semicolon-sp-comment-bl-ls] [test:
 railroad/comments/abnf-semicolon-tight-comment-bl-ls] [test:

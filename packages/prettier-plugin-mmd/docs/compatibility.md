@@ -5961,8 +5961,8 @@ before the first text of a block, on a line after that of the `{`, joins no line
 of text to another, since the whitespace before it is left out. A timeline with
 a direction keeps the blocks that start on its header line, or on the line where
 such a block ends, as written, spaces and tabs at the ends of their lines
-included, where the U+2028 or U+2029 before such a comment line stays and it
-joins lines of the statements on these lines (see
+included, where the U+2028 or U+2029 before such a comment line stays outside
+every text and joins lines of the statements on these lines (see
 [Header and direction](./timeline.md#header-and-direction)). A text of each
 diagram type below, `accDescr {`, a line break, `x` and two spaces, a line
 break, a line of two spaces, a line break, `y` and two spaces, a line break, and
@@ -25116,20 +25116,23 @@ text:
   journey stays as written there: the spaces and tabs at the end of a title are
   removed, and here they can make up a line of their own.
 - Where a version that counts reads a line break otherwise than the pinned
-  version reads the character: after the `:` of a sequence message or note whose
-  text is empty, which 10.9.8 rejects; after the `end` of an ER subgraph, which
-  11.7.0, without subgraphs, reads with the character as one name; on the header
-  line of a timeline with a direction, which 10.9.8 and 11.7.0 read as periods;
-  after a directive that follows the header keyword on the header line of an
-  ishikawa diagram, or of a mindmap whose root stays on that line, where a line
-  break is rejected (where the root of a mindmap moves to a line of its own, the
-  directive touches the keyword and the character is printed as a line break:
-  see [Root on header line](./mindmap.md#root-on-header-line)); and after a
-  `style`, `classDef`, or `linkStyle` statement on its line in an agentflow,
-  block, class, or flowchart diagram, or after a backtick that nothing closes in
-  a class diagram, which mermaid.js reads over the character. A block diagram
-  leaves the character out after a style where the line holds no `;` and no
-  statement follows (see [Line separators](./block.md#line-separators)).
+  version reads the character: after the `:` of a sequence message, note,
+  `link`, `links`, `properties`, or `details` statement with no text, `wrap:`,
+  or `nowrap:` after it, which 10.9.8 rejects; after the `end` of an ER
+  subgraph, which 11.7.0, without subgraphs, reads with the character as one
+  name; on the header line of a timeline with a direction, which 10.9.8 and
+  11.7.0 read as periods; after a directive that follows the header keyword on
+  the header line of an ishikawa diagram, or of a mindmap whose root stays on
+  that line, where a line break is rejected (where the root of a mindmap moves
+  to a line of its own, the directive touches the keyword and the character is
+  printed as a line break: see
+  [Root on header line](./mindmap.md#root-on-header-line)); and after a `style`,
+  `classDef`, or `linkStyle` statement on its line that no `;` ends before the
+  character, in an agentflow, block, class, or flowchart diagram, or after a
+  backtick that nothing closes in a class diagram, which mermaid.js reads over
+  the character. A block diagram leaves the character out after a style where
+  the line holds no `;` and no statement follows (see
+  [Line separators](./block.md#line-separators)).
 - Where nothing but directives stands between the one whitespace character that
   follows the keyword of a section or of a date format and the U+2028 or U+2029,
   as in `section`, one space, and U+2028: mermaid.js rejects the statement
@@ -25139,12 +25142,18 @@ text:
   U+2028, and `%% d` in a state diagram. Outside the braces of a state, a line
   of a state diagram that holds a direction starts none.
 - Where what stands before the character takes what follows it: a `direction`
-  statement of a class, ER, flowchart, or state diagram, which takes the rest of
-  its line; a statement of a state diagram that `state` starts, after which
-  mermaid.js reads names of states up to a `{` or a mark as `<<fork>>`; a list
-  of styles that has started in a `classDef` or `style` statement of a state
-  diagram; and the targets of a `class` statement of a block or state diagram,
-  which the class name follows.
+  statement of a class, ER, flowchart, requirement, or state diagram, which
+  takes the rest of its line; a statement of a state diagram that `state`
+  starts, after which mermaid.js reads names of states up to a `{` or a mark as
+  `<<fork>>`; a list of styles that has started in a `classDef` or `style`
+  statement of a state diagram; the targets of a `class` statement of a block or
+  state diagram, which the class name follows; and the `:` of a sequence
+  message, note, `link`, `links`, `properties`, or `details` statement, or the
+  `wrap:` or `nowrap:` after it, whose text starts on a later line, which
+  mermaid.js reads as that text.
+- After the `:` of a sequence `title:` statement whose text starts on a later
+  line: mermaid.js takes one whitespace character after the `:` and reads the
+  rest, the indentation of that line included, as the title.
 - Between the header keyword of a flowchart and the direction on its line, which
   on a line of its own is a node.
 - Before a `;` in a subgraph of a flowchart, which at the start of a line is a
@@ -25232,6 +25241,38 @@ would be rejected keeps them all, of a class diagram] [test: U+2028 after a
 comment inside a type tag, before its next part, of an eventmodeling diagram]
 [test: U+2029 after a comment inside a type tag, before its next part, of an
 eventmodeling diagram]
+
+[test: a comment beside a separator: the line of a direction keeps it, of a
+requirement diagram] [test: a comment beside a separator: a note with an empty
+text keeps it] [test: a comment beside a separator: a message with an empty text
+at the end of the text keeps it] [test: a comment beside a separator: a link
+statement with an empty text keeps it] [test: a comment beside a separator: a
+links statement with an empty text keeps it] [test: a comment beside a
+separator: a properties statement with an empty text keeps it] [test: a comment
+beside a separator: a details statement with an empty text keeps it] [test: a
+comment beside a separator: a message with a wrap mark and no text keeps none]
+[test: a comment beside a separator: a message whose text follows a wrap mark on
+a later line keeps it] [test: a comment beside a separator: a message whose text
+follows a nowrap mark on a later line keeps it] [test: a comment beside a
+separator: a note whose text is on a later line keeps it] [test: a comment
+beside a separator: a link statement whose text is on a later line keeps it]
+[test: a comment beside a separator: a message with a nowrap mark and no text
+keeps none] [test: a comment beside a separator: a title whose text is on a
+later line keeps it] [test: a comment beside a separator: a message whose text
+ends with `:` keeps none] [test: a comment beside a separator: an accessibility
+title with an empty text keeps none] [test: a comment beside a separator: an
+accessibility description with an empty text keeps none] [test: a comment beside
+a separator: an alias that ends with `:` keeps none] [test: a comment beside a
+separator: a loop line that ends with `:` keeps none] [test: a comment beside a
+separator: a style that a `;` ends keeps none] [test: a comment beside a
+separator: a class definition that a `;` ends keeps none] [test: a comment
+beside a separator: a link style that a `;` ends keeps none] [test: a comment
+beside a separator: a default link style that a `;` ends keeps none] [test: a
+comment beside a separator: a statement after a style that a `;` ends keeps
+none] [test: a comment beside a separator: a second style on the line of one
+that a `;` ends keeps it] [test: a comment beside a separator: a style with a
+`;` that the line rule ignores keeps it] [test: a comment beside a separator: a
+style of a block diagram reads a `;` and keeps it]
 
 A line that mermaid.js reads this way runs over several lines of the source.
 Where the U+2028 or U+2029 before the comment line stays, no name or value holds

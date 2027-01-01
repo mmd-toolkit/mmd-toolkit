@@ -2113,6 +2113,7 @@ mermaid.js がそれを `;` のコメント行の続きとして読むので、`
 
 [test: railroad/comments/abnf-semicolon-pair-on-a-style-line] [test:
 railroad/comments/abnf-semicolon-pair-on-a-style-line-eot]
+[test: railroad/comments/abnf-semicolon-pair-and-a-tab-on-a-style-line]
 
 [test: railroad/comments/abnf-semicolon-sp-comment-bl-ls]
 [test: railroad/comments/abnf-semicolon-tight-comment-bl-ls]

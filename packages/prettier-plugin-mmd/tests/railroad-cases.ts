@@ -837,4 +837,10 @@ export const railroadCases: readonly RailroadCase[] = [
     output: "railroad-abnf-beta\n  accDescr {style:#x} ;; \n",
     options: {},
   },
+  {
+    name: "railroad/comments/abnf-semicolon-pair-and-a-tab-on-a-style-line",
+    input: "railroad-abnf-beta\naccDescr{style:#x};;\t\n",
+    output: "railroad-abnf-beta\n  accDescr {style:#x} ;;\t\n",
+    options: {},
+  },
 ]

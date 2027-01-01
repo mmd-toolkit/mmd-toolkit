@@ -61360,6 +61360,156 @@ describe("a U+2028 or U+2029 beside a comment", () => {
       "timeline LR A : style:#x;\u2028%% c\nB : c\n",
       "timeline LR A : style:#x;\u2028%% c\nB : c\n",
     ],
+    [
+      "a comment beside a separator: the line of a direction keeps it, of a requirement diagram",
+      "requirementDiagram\ndirection TB\u2028%% c\ndirection LR\n",
+      "requirementDiagram\n  direction TB\u2028%% c\ndirection LR\n",
+    ],
+    [
+      "a comment beside a separator: a note with an empty text keeps it",
+      "sequenceDiagram\nNote over A:\u2028%% c\n",
+      "sequenceDiagram\n  Note over A:\u2028%% c\n",
+    ],
+    [
+      "a comment beside a separator: a message with an empty text at the end of the text keeps it",
+      "sequenceDiagram\nA->>B:\u2028%% c\n",
+      "sequenceDiagram\n  A->>B:\u2028%% c\n",
+    ],
+    [
+      "a comment beside a separator: a link statement with an empty text keeps it",
+      "sequenceDiagram\nlink A:\u2028%% c\n",
+      "sequenceDiagram\n  link A:\u2028%% c\n",
+    ],
+    [
+      "a comment beside a separator: a links statement with an empty text keeps it",
+      "sequenceDiagram\nlinks A:\u2028%% c\n",
+      "sequenceDiagram\n  links A:\u2028%% c\n",
+    ],
+    [
+      "a comment beside a separator: a properties statement with an empty text keeps it",
+      "sequenceDiagram\nproperties A:\u2028%% c\n",
+      "sequenceDiagram\n  properties A:\u2028%% c\n",
+    ],
+    [
+      "a comment beside a separator: a details statement with an empty text keeps it",
+      "sequenceDiagram\ndetails A:\u2028%% c\n",
+      "sequenceDiagram\n  details A:\u2028%% c\n",
+    ],
+    [
+      "a comment beside a separator: a message whose text follows a wrap mark on a later line keeps it",
+      "sequenceDiagram\nA->>B:wrap:\u2028%% c\nA->>B: x\n",
+      "sequenceDiagram\n  A ->> B: wrap:\u2028%% c\nA->>B: x\n",
+    ],
+    [
+      "a comment beside a separator: a message whose text follows a nowrap mark on a later line keeps it",
+      "sequenceDiagram\nA->>B:nowrap:\u2028%% c\nA->>B: x\n",
+      "sequenceDiagram\n  A ->> B: nowrap:\u2028%% c\nA->>B: x\n",
+    ],
+    [
+      "a comment beside a separator: a note whose text is on a later line keeps it",
+      "sequenceDiagram\nNote over A:\u2028%% c\nA->>B: x\n",
+      "sequenceDiagram\n  Note over A:\u2028%% c\nA->>B: x\n",
+    ],
+    [
+      "a comment beside a separator: a link statement whose text is on a later line keeps it",
+      "sequenceDiagram\nlink A:\u2028%% c\nA->>B: x\n",
+      "sequenceDiagram\n  link A:\u2028%% c\nA->>B: x\n",
+    ],
+    [
+      "a comment beside a separator: a title whose text is on a later line keeps it",
+      "sequenceDiagram\ntitle:\u2028%% c\nfoo\n",
+      "sequenceDiagram\n  title:\u2028%% c\nfoo\n",
+    ],
+    [
+      "a comment beside a separator: a message with a nowrap mark and no text keeps none",
+      "sequenceDiagram\nA->>B:nowrap:\u2028%% c\n",
+      "sequenceDiagram\n  A ->> B: nowrap:\n  %% c\n",
+    ],
+    [
+      "a comment beside a separator: a message with a wrap mark and no text keeps none",
+      "sequenceDiagram\nA->>B:wrap:\u2028%% c\n",
+      "sequenceDiagram\n  A ->> B: wrap:\n  %% c\n",
+    ],
+    [
+      "a comment beside a separator: a message whose text ends with `:` keeps none",
+      "sequenceDiagram\nA->>B: see:\u2028%% c\n",
+      "sequenceDiagram\n  A ->> B: see:\n  %% c\n",
+    ],
+    [
+      "a comment beside a separator: an accessibility title with an empty text keeps none",
+      "sequenceDiagram\naccTitle:\u2028%% c\nA->>B: x\n",
+      "sequenceDiagram\n  accTitle:\n    %% c\n    A->>B: x\n",
+    ],
+    [
+      "a comment beside a separator: an accessibility description with an empty text keeps none",
+      "sequenceDiagram\naccDescr:\u2028%% c\nA->>B: x\n",
+      "sequenceDiagram\n  accDescr:\n    %% c\n    A->>B: x\n",
+    ],
+    [
+      "a comment beside a separator: an alias that ends with `:` keeps none",
+      "sequenceDiagram\nparticipant A as x:\u2028%% c\n",
+      "sequenceDiagram\n  participant A as x:\n  %% c\n",
+    ],
+    [
+      "a comment beside a separator: a loop line that ends with `:` keeps none",
+      "sequenceDiagram\nloop a:\u2028%% c\n\nA->>B: y\nend\n",
+      "sequenceDiagram\n  loop a:\n    %% c\n\n    A ->> B: y\n  end\n",
+    ],
+    [
+      "a comment beside a separator: a style that a `;` ends keeps none",
+      "flowchart TD\nA\nstyle A fill:red;\u2028%% c\nB\n",
+      "flowchart TD\n  A\n  style A fill: red\n  %% c\n  B\n",
+    ],
+    [
+      "a comment beside a separator: a class definition that a `;` ends keeps none",
+      "flowchart TD\nA:::k\nclassDef k fill:red;\u2028%% c\nB\n",
+      "flowchart TD\n  A:::k\n  classDef k fill: red\n  %% c\n  B\n",
+    ],
+    [
+      "a comment beside a separator: a link style that a `;` ends keeps none",
+      "flowchart TD\nA-->B\nlinkStyle 0 stroke:red;\u2028%% c\nC\n",
+      "flowchart TD\n  A --> B\n  linkStyle 0 stroke: red\n  %% c\n  C\n",
+    ],
+    [
+      "a comment beside a separator: a default link style that a `;` ends keeps none",
+      "flowchart TD\nA-->B\nlinkStyle default stroke:red;\u2028%% c\nC\n",
+      "flowchart TD\n  A --> B\n  linkStyle default stroke: red\n  %% c\n  C\n",
+    ],
+    [
+      "a comment beside a separator: a statement after a style that a `;` ends keeps none",
+      "flowchart TD\nA\nstyle A fill:red; B\u2028%% c\n--> C\n",
+      "flowchart TD\n  A\n  style A fill: red\n  B\n    %% c\n    --> C\n",
+    ],
+    [
+      "a comment beside a separator: a second style on the line of one that a `;` ends keeps it",
+      "flowchart TD\nA\nB\nstyle A fill:red; style B fill:blue\u2028%% c\nC\n",
+      "flowchart TD\n  A\n  B\n  style A fill:red; style B fill:blue\u2028%% c\nC\n",
+    ],
+    [
+      "a comment beside a separator: a style with a `;` that the line rule ignores keeps it",
+      "flowchart TD\nA\nstyle A fill:#f00;\u2028%% c\nB\n",
+      "flowchart TD\n  A\n  style A fill:#f00;\u2028%% c\nB\n",
+    ],
+    [
+      "a comment beside a separator: a style of a block diagram reads a `;` and keeps it",
+      "block-beta\nA\nstyle A fill:red;\u2028%% c\nB\n",
+      "block-beta\n  A\n  style A fill:red;\u2028%% c\nB\n",
+    ],
+    [
+      "a comment beside a separator: a timeline title that holds one leaves the block of the header line formatted",
+      "timeline TD accDescr {\n a  \n   b  \n} title t\u2028%% c\n u\n",
+      "timeline TD accDescr {\n  a\n  b\n} title t\u2028%% c\n u\n",
+    ],
+    [
+      "a comment beside a separator: a timeline section that holds one leaves the block of the header line formatted",
+      "timeline TD accDescr {\n a  \n   b  \n} section s\u2028%% c\n t\n",
+      "timeline TD accDescr {\n  a\n  b\n} section s\u2028%% c\n t\n",
+    ],
+    [
+      "a comment beside a separator: a timeline accessibility title that holds one leaves the block of the header line formatted",
+      "timeline TD accDescr {\n a  \n   b  \n} accTitle: t\u2028%% c\n u\n",
+      "timeline TD accDescr {\n  a\n  b\n} accTitle: t\u2028%% c\n u\n",
+    ],
   ])("%s", async (_name, input, output) => {
     await expectKept(input, output)
   })

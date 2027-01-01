@@ -6023,8 +6023,8 @@ flowchart と swimlane はそこでブロック全体を書かれたまま残す
 その前の空白が落ちるので、本文の行をほかの行につなげません。
 方向を持つ timeline の、見出しの行か、
 そうしたブロックが終わる行で始まるブロックは、
-そうしたコメント行の前の U+2028 か U+2029 が残り、これらの行の文をつなぐときは、
-行末の空白とともに書かれたまま残ります。
+そうしたコメント行の前の U+2028 か U+2029 が、どの本文にも含まれずに残り、
+これらの行の文をつなぐときは、行末の空白とともに書かれたまま残ります。
 詳しくは [ヘッダーと方向](./timeline.ja.md#ヘッダーと方向) を参照してください。
 次の図種ごとのテキスト（`accDescr {`、改行、`x` と空白 2 つ、改行、
 空白 2 つだけの行、改行、`y` と空白 2 つ、改行、`}`）を、
@@ -25152,7 +25152,8 @@ AGENTS.md の 4 は、同じに描かれるほかの形より読みにくい形�
   題の末尾の空白とタブは取り除くもので、
   ここではそれだけで 1 つの行になることがあるためです。
 - 固定した版がこの文字を読むのとは違うように、対象にする版が改行を読む所。
-  テキストが空の sequence のメッセージや note の `:` の後では、
+  後に本文も `wrap:` も `nowrap:` もない、sequence のメッセージ、note、`link`、
+  `links`、`properties`、`details` の文の `:` の後では、
   10.9.8 が改行を拒否します。
   ER の subgraph の `end` の後では、subgraph のない 11.7.0 が、
   この文字ごと 1 つの名前と読みます。
@@ -25163,7 +25164,9 @@ AGENTS.md の 4 は、同じに描かれるほかの形より読みにくい形�
   ディレクティブがキーワードに接し、この文字は改行として印字されます。
   [ヘッダーの行の根](./mindmap.ja.md#ヘッダーの行の根)を参照)。
   agentflow、block、class、flowchart の図の `style`、`classDef`、
-  `linkStyle` の文より後の同じ行と、class 図の閉じていないバッククォートの後は、
+  `linkStyle` の文で、
+  この文字より前で `;` が終わらせていないものより後の同じ行と、
+  class 図の閉じていないバッククォートの後は、
   mermaid.js がこの文字を越えて読みます。
   block 図は、style の行に `;` がなく、後に文が続かないとき、
   この文字を除きます（[行区切り文字](./block.ja.md#行区切り文字)を参照）。
@@ -25176,12 +25179,19 @@ AGENTS.md の 4 は、同じに描かれるほかの形より読みにくい形�
   state 図の `# c`、U+2028、`%% d`、行 `x` がその例です。
   state 図の、状態の波括弧の外の行で、方向を持つものは、コメントを始めません。
 - この文字の前にあるものが、後に続くものを取り込む所。
-  class、ER、flowchart、state の図の `direction` の文は、
+  class、ER、flowchart、requirement、state の図の `direction` の文は、
   行の残りを取り込みます。
   state 図の `state` で始まる文の後は、`{` か `<<fork>>` のような記号まで、
   mermaid.js が状態の名前と読みます。
   state 図の `classDef` や `style` の文で始まったスタイルの並びと、
   block や state の図の `class` の文で、クラス名の前にある対象もこれです。
+  本文が後の行から始まる、sequence のメッセージ、note、`link`、`links`、
+  `properties`、`details` の文の `:` と、
+  その後の `wrap:` と `nowrap:` も同じで、
+  mermaid.js は後の行をその本文として読みます。
+- 本文が後の行から始まる sequence の `title:` の `:` の後。
+  mermaid.js は `:` の後の空白 1 文字を取り、残りを、
+  後の行の字下げも含めて題として読みます。
 - flowchart のヘッダーのキーワードと、その行の方向の間。
   方向は、行を分けるとノードになります。
 - flowchart の subgraph の `;` の前。
@@ -25253,6 +25263,34 @@ class 図で、関係のラベルが、関係の後のコメント行より後�
 [test: a comment beside a separator: a relation whose label would be rejected keeps them all, of a class diagram]
 [test: U+2028 after a comment inside a type tag, before its next part, of an eventmodeling diagram]
 [test: U+2029 after a comment inside a type tag, before its next part, of an eventmodeling diagram]
+
+[test: a comment beside a separator: the line of a direction keeps it, of a requirement diagram]
+[test: a comment beside a separator: a note with an empty text keeps it]
+[test: a comment beside a separator: a message with an empty text at the end of the text keeps it]
+[test: a comment beside a separator: a link statement with an empty text keeps it]
+[test: a comment beside a separator: a links statement with an empty text keeps it]
+[test: a comment beside a separator: a properties statement with an empty text keeps it]
+[test: a comment beside a separator: a details statement with an empty text keeps it]
+[test: a comment beside a separator: a message with a wrap mark and no text keeps none]
+[test: a comment beside a separator: a message whose text follows a wrap mark on a later line keeps it]
+[test: a comment beside a separator: a message whose text follows a nowrap mark on a later line keeps it]
+[test: a comment beside a separator: a note whose text is on a later line keeps it]
+[test: a comment beside a separator: a link statement whose text is on a later line keeps it]
+[test: a comment beside a separator: a message with a nowrap mark and no text keeps none]
+[test: a comment beside a separator: a title whose text is on a later line keeps it]
+[test: a comment beside a separator: a message whose text ends with `:` keeps none]
+[test: a comment beside a separator: an accessibility title with an empty text keeps none]
+[test: a comment beside a separator: an accessibility description with an empty text keeps none]
+[test: a comment beside a separator: an alias that ends with `:` keeps none]
+[test: a comment beside a separator: a loop line that ends with `:` keeps none]
+[test: a comment beside a separator: a style that a `;` ends keeps none]
+[test: a comment beside a separator: a class definition that a `;` ends keeps none]
+[test: a comment beside a separator: a link style that a `;` ends keeps none]
+[test: a comment beside a separator: a default link style that a `;` ends keeps none]
+[test: a comment beside a separator: a statement after a style that a `;` ends keeps none]
+[test: a comment beside a separator: a second style on the line of one that a `;` ends keeps it]
+[test: a comment beside a separator: a style with a `;` that the line rule ignores keeps it]
+[test: a comment beside a separator: a style of a block diagram reads a `;` and keeps it]
 
 mermaid.js がこう読む行は、ソースの何行にもまたがります。
 コメント行の前の U+2028 か U+2029 が残り、名前も値もその文字を持たず、

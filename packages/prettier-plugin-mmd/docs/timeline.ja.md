@@ -1398,7 +1398,7 @@ timeline について対象にする版は、
 詳しくは、
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
 を参照してください。
-period か event のテキストがその文字を持つときは、
+period、event、title、section、`accTitle` などのテキストがその文字を持つときは、
 そのテキストを書かれたままにして、ブロックは整形します。
 ブロック自身のテキストがその文字を持つときは、
 そのブロックは書かれたまま残ります。
@@ -1421,6 +1421,10 @@ period か event のテキストがその文字を持つときは、
 [fixture: header-and-direction/description-block-empty-over-lines-blank-line-on-the-header-line-formatted]
 [test: U+00A0 after the closing brace of a description block over lines on the header line]
 [test: U+2028 after the closing brace of a description block over lines on the header line]
+
+[test: a comment beside a separator: a timeline title that holds one leaves the block of the header line formatted]
+[test: a comment beside a separator: a timeline section that holds one leaves the block of the header line formatted]
+[test: a comment beside a separator: a timeline accessibility title that holds one leaves the block of the header line formatted]
 
 方向のないヘッダーの後ろのブロックは、そこのテキストと同じく、
 自分の行に移します。
@@ -2556,7 +2560,7 @@ U+2028 と U+2029 の後ろでも、
 [test: U+2029 at the end of the last event of a line after one space of a run]
 
 U+2028 か U+2029 の後のコメント行は、次の行をその行につなぎます。
-period か event のテキストがその文字を持つときは、
+period、event、title、section、`accTitle` などのテキストがその文字を持つときは、
 そのテキストを書かれたままにして、文はほかの文と同じく印字します。
 それ以外で文字が残るとき、
 たとえばヘッダーと同じ行で始まる description block の `}` の後で、
