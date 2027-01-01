@@ -211,6 +211,10 @@ export function spansLinesThatCannotJoin(
     readonly ignoresTrivia?: boolean
     // The offsets before which the printer prints a space that it adds.
     readonly spaced?: ReadonlySet<number>
+    // The offsets of the spaces and tabs that the joined line is read without.
+    readonly unspaced?: ReadonlySet<number>
+    // The U+2028 and U+2029 that the caller's layout leaves out.
+    readonly dropped?: ReadonlySet<number>
   } = {},
 ): boolean {
   if (!spansLines(source, start, end)) return false
@@ -222,7 +226,15 @@ export function spansLinesThatCannotJoin(
   }
   return (
     findLinesEndedBySemicolon(source).has(lineStartOf(source, end - 1)) ||
-    joiningChangesIgnoredSemicolon(source, start, end, options.spaced)
+    joiningChangesIgnoredSemicolon(
+      source,
+      start,
+      end,
+      options.spaced,
+      options.unspaced,
+      undefined,
+      options.dropped,
+    )
   )
 }
 
@@ -2086,12 +2098,16 @@ export function readsIndentationAfterTitle(
  *   (docs/eventmodeling.md, Semicolons).
  *
  * `spaced` are the offsets before which the caller prints a space that the
- * source does not hold, which the joined lines are read with.
+ * source does not hold, which the joined lines are read with. A layout that
+ * joins a line break only where the rule reads the joined line as it reads the
+ * two lines passes `keepsLineBreaks`: no statement of it keeps a segment for
+ * its lines.
  *
  * Callers can exclude required grammatical terminators, which are separate
  * atoms rather than protected text (docs/railroad.md, Semicolons). A kept range
  * includes source indentation; later lines add none before it (docs/radar.md,
- * Multi-line statements and Semicolons).
+ * Multi-line statements and Semicolons). `dropped` are the U+2028 and U+2029
+ * that the caller's layout takes out (see `findDroppedSeparators`).
  */
 export function protectSemicolonPrefixes(
   source: Source,
@@ -2102,12 +2118,20 @@ export function protectSemicolonPrefixes(
   spaced: ReadonlySet<number> = new Set(),
   {
     keepsBreaksBesideTrivia = false,
-  }: { readonly keepsBreaksBesideTrivia?: boolean } = {},
+    keepsLineBreaks = false,
+    dropped,
+  }: {
+    readonly keepsBreaksBesideTrivia?: boolean
+    readonly keepsLineBreaks?: boolean
+    readonly dropped?: ReadonlySet<number>
+  } = {},
 ): Atom[] {
   if (
+    !keepsLineBreaks &&
     keepsLinesForLineRule(source, start, end, {
       spaced,
       keepsBreaksBesideTrivia,
+      dropped,
     })
   ) {
     return protectWholePrefixes(source, start, end, atoms, structuralSemicolons)
@@ -2147,14 +2171,24 @@ export function keepsLinesForLineRule(
   {
     spaced,
     keepsBreaksBesideTrivia = false,
+    dropped,
   }: {
     readonly spaced?: ReadonlySet<number>
     readonly keepsBreaksBesideTrivia?: boolean
+    readonly dropped?: ReadonlySet<number>
   } = {},
 ): boolean {
   return (
     (!keepsBreaksBesideTrivia || hasBreakThatCanJoin(source, start, end)) &&
-    joiningChangesIgnoredSemicolon(source, start, end, spaced)
+    joiningChangesIgnoredSemicolon(
+      source,
+      start,
+      end,
+      spaced,
+      undefined,
+      undefined,
+      dropped,
+    )
   )
 }
 

@@ -37,13 +37,13 @@ import type { Source } from "./source.ts"
 import { appendItems, readOnceEach } from "./collections.ts"
 import {
   findFirstIndex,
+  isLineSeparator,
   isSeparatorGapCharacter,
   isSpaceOrTab,
   findTriviaBetween,
   textReadBeforeLineRule,
 } from "./source.ts"
-import { mergeRespelledAtoms, writtenWithRespellings } from "./spelling.ts"
-import { removeQuoteMarks } from "./tag-attributes.ts"
+import { mergeRespelledAtoms, printedFirstCharacter } from "./spelling.ts"
 import { collapseTextAtoms } from "./text-runs.ts"
 
 const { indent } = builders
@@ -319,6 +319,40 @@ function findLayoutKeptBreaks(
         layout.statementEndingGapsBefore,
       )
     : new Set()
+}
+
+/**
+ * The U+2028 and U+2029 between two atoms that the printed line does not hold.
+ * A gap with a line break that is joined is printed as the space between its
+ * atoms alone, and one without a line break is written anew unless
+ * `keepsSeparatorGap` keeps it. A gap that holds anything but whitespace, or
+ * that is printed as written, is left out.
+ */
+export function findDroppedSeparators(
+  source: Source,
+  layout: AtomLayout,
+): ReadonlySet<number> {
+  const dropped = new Set<number>()
+  // The atoms that are printed: a link that is written in another form, or
+  // kept as written, holds the gaps inside it.
+  const atoms = mergeRespelledAtoms(source, layout.atoms)
+  for (let index = 1; index < atoms.length; index++) {
+    const from = atoms[index - 1].end
+    const atom = atoms[index]
+    const written = source.text.slice(from, atom.start)
+    if (
+      layout.writtenGapsBefore?.has(atom.start) === true ||
+      !includesLineSeparator(written) ||
+      ![...written].every(
+        (character) => character === "\n" || isSeparatorGapCharacter(character),
+      ) ||
+      (!written.includes("\n") && keepsSeparatorGap(source, layout, from, atom))
+    )
+      continue
+    for (let offset = from; offset < atom.start; offset++)
+      if (isLineSeparator(source.text[offset])) dropped.add(offset)
+  }
+  return dropped
 }
 
 /**
@@ -1029,10 +1063,7 @@ export function keepsSeparatorGap(
           from,
           atom.start,
           atom.doc === undefined
-            ? removeQuoteMarks(
-                writtenWithRespellings(source, atom.start, atom.end),
-                source.quoteMarks,
-              ).charAt(0)
+            ? printedFirstCharacter(source, atom.start, atom.end)
             : source.text.charAt(atom.start),
         )))
   )

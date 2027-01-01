@@ -14286,7 +14286,27 @@ line or a directive line between two arguments is indented all the same, and so
 is the line after it: the whitespace at its start is part of no argument.
 
 - Arguments over lines where the line rule would ignore another `;` of the
-  joined line, as for `f(style:#a,`, a line break, and `b;)`.
+  printed lines than of the written ones, as for `f(style:#a,`, a line break,
+  and `b;)`. A line break inside an argument stays in the printed lines, so
+  `f(style,`, a line break, and a text in quotes whose lines are `a:#x;` and
+  `style:#y;` stay as written too. The line break of a callback name written
+  over lines stays as well, so a `style` before it is on no line with the
+  arguments.
+
+  [fixture:
+  flowchart/whitespace-between-tokens/callback-arguments-quoted-line-break-line-rule-kept]
+  [fixture:
+  flowchart/whitespace-between-tokens/swimlane-callback-arguments-quoted-line-break-line-rule-kept]
+  [fixture:
+  class/whitespace-between-tokens/callback-arguments-quoted-line-break-line-rule-kept]
+  [fixture:
+  gantt/click-statements/call-arguments-quoted-line-break-line-rule-kept]
+  [fixture:
+  agentflow/click-statements/callback-arguments-quoted-line-break-line-rule-kept]
+  [fixture:
+  flowchart/whitespace-between-tokens/callback-arguments-quoted-line-break-before-colon-joined]
+  [fixture:
+  flowchart/whitespace-between-tokens/callback-name-over-lines-arguments-joined]
 
   [fixture:
   flowchart/whitespace-between-tokens/callback-arguments-comment-lines-line-rule-kept]
@@ -20633,6 +20653,37 @@ another `;`, and change a label or an entity: `A[style:#x;];` has the label
 [corpus fixture: common/entity-style-separator-ignored] [corpus fixture:
 common/entity-style-label-semicolon-ignored] [fixture:
 sequence/comments/hash-after-colon-touching-comment-kept]
+
+Where the formatter asks whether lines can be joined, it reads the joined line
+as it prints it: a U+2028 or U+2029 that stays, as inside a string or a text,
+ends what the rule reads, and one that is left out, as in the padding of a
+stereotype or in a gap that is printed as a space, does not.
+
+[test: requirement: U+2028 inside the text of an accDescr block stays] [test:
+er: U+2028 inside the text of an accDescr block stays] [test: gantt: U+2028
+inside the text of an accDescr block stays] [test: usecase: U+2028 inside the
+text of a stereotype stays] [test: usecase: U+2028 inside a label stays] [test:
+usecase: U+2028 at the end of a label, which keeps it] [test: usecase: U+2028
+removed from a stereotype after directive lines that stay] [test: usecase:
+U+2028 at the ends of texts, which some values keep and others lose] [test:
+usecase: U+2028 that parts classDef from a line that both words ignore a
+semicolon of] [test: er: U+2028 between the braces of an empty block on the line
+after a joined one] [test: an empty ER attribute block printed on one line where
+U+2028 in a string after it parts the rule] [test: usecase: U+2028 left out of
+the padding of a stereotype after a semicolon] [test: usecase: U+2028 left out
+of a stereotype on a line where both words ignore a semicolon] [test: er: U+2028
+left out between the braces of an empty block where both words ignore a
+semicolon] [test: er: U+2028 left out of an accDescr block after a line where
+both words ignore a semicolon] [test: eventmodeling: U+2028 in a gap that
+joining would take out keeps the lines] [test: usecase: U+2028 that stays before
+the closer of a stereotype keeps the lines] [test: er: U+2028 that the line rule
+keeps between two statements keeps the lines] [test: er: U+2028 that ends a `~`
+word before a joined block keeps the lines] [test: class: U+2028 before the dot
+of a name leaves the line break of call arguments] [test: class: U+2028 before a
+backquoted name leaves the line break of call arguments] [test: class: U+2028
+before a generic type leaves the line break of call arguments] [test: class:
+U+2028 between a dot and a name that keeps its backquotes leaves the line break
+of call arguments]
 
 Formatting therefore keeps two things of a line that the rule reads: whether
 whitespace stands between the `:` and the `#`, though not how much of it, and

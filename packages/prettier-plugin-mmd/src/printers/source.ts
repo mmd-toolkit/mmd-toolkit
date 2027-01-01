@@ -121,6 +121,15 @@ export interface Source {
    */
   readonly readsNoTildeWords?: boolean
   /**
+   * On a copy of the source, on which the join judgment asks the printer which
+   * U+2028 and U+2029 stay (see `printedSeparatorReader`): the judgment reads
+   * every gap that mermaid.js reads as spaces as one that drops its character.
+   * The printer asks for the kept lines, and finding them asks the judgment, so
+   * the questions come to an end there. What the printer caches for a copy is
+   * not what it prints, which is cached for the source.
+   */
+  readonly dropsSpaceSeparators?: boolean
+  /**
    * The ranges that mermaid.js removes before the lexer of the diagram reads
    * the text, in source order and disjoint: the directives, with the
    * whitespace that a directive that is not closed takes, the comment
@@ -1895,6 +1904,21 @@ export function isStructural(source: Source, token: Token): boolean {
     token.type !== "Directive" &&
     (token.value !== ";" || token.type === "Identifier")
   )
+}
+
+/** The token of the tree that covers the character at `offset`. */
+export function findCoveringToken(
+  source: Source,
+  offset: number,
+): Token | undefined {
+  const { tokens } = source.root
+  const token = tokens[findFirstIndex(tokens, ({ range }) => range[1] > offset)]
+  return token !== undefined && token.range[0] <= offset ? token : undefined
+}
+
+/** Whether a token of the tree covers the character at `offset`. */
+export function isInsideToken(source: Source, offset: number): boolean {
+  return findCoveringToken(source, offset) !== undefined
 }
 
 /**
