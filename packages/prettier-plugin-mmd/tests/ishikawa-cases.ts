@@ -338,7 +338,7 @@ export const ishikawaCases: readonly IshikawaCase[] = [
     name: "ishikawa: ls-comment-line-after-separator-next-line",
     input: "ishikawa\nR\n A\n%%{}%%\u2028\n\n%% c\n  B\n   E\n",
     output:
-      "ishikawa\n  R\n    A\n      %%{}%%\u2028\n\n      %% c\n     B\n      E\n",
+      "ishikawa\n  R\n    A\n      %%{}%%\n\n      %% c\n      B\n      E\n",
     options: {},
     rejected: false,
   },

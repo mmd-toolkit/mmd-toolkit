@@ -61462,6 +61462,21 @@ describe("a U+2028 or U+2029 beside a comment", () => {
       "sequenceDiagram\n  link A:\u2028%% c\nA->>B: x\n",
     ],
     [
+      "a comment beside a separator: a kanban line that ends with the character keeps the depth of the node after the comment line",
+      "kanban\n a\n%%{}%%\u2028\n%% c\n  b\n   e\n",
+      "kanban\n  a\n    %%{}%%\n    %% c\n    b\n    e\n",
+    ],
+    [
+      "a comment beside a separator: a mindmap line that ends with the character keeps the depth of the node after the comment line",
+      "mindmap\n root\n  A\n%%{}%%\u2028\n%% c\n   B\n    E\n",
+      "mindmap\n  root\n   A\n     %%{}%%\n     %% c\n     B\n     E\n",
+    ],
+    [
+      "a comment beside a separator: a quadrant title whose text is on a later line keeps it",
+      "quadrantChart\ntitle \u2028%% c\nx-axis L --> R\n",
+      "quadrantChart\n  title \u2028%% c\nx-axis L --> R\n",
+    ],
+    [
       "a comment beside a separator: a title whose text is on a later line keeps it",
       "sequenceDiagram\ntitle:\u2028%% c\nfoo\n",
       "sequenceDiagram\n  title:\u2028%% c\nfoo\n",

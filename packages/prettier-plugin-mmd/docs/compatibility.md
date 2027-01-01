@@ -25049,17 +25049,22 @@ Where only spaces, tabs, and such characters follow the character on its line,
 or only spaces and tabs stand before it there, it is left out, so that no empty
 line is added, and so is one before it with only spaces, tabs, and such
 characters between. In an ishikawa diagram, a kanban board, and a mindmap, where
-the indentation of a line decides the depth of a node, the character counts as
-one character of the indentation of what follows it, past the comment lines, so
-a space stands for it there. This form corrects the form of keeping such a line
-as written, as AGENTS.md (item 4) says of a rule whose form reads worse than
-another form that draws the same.
+the indentation of a line decides the depth of a node, the character, also one
+that is left out, counts as one character of the indentation of what follows it
+past comment lines, so a space stands for it there. This form corrects the form
+of keeping such a line as written, as AGENTS.md (item 4) says of a rule whose
+form reads worse than another form that draws the same.
 
-[test: a comment beside a separator: one at the start of its line is left out]
-[test: class: a block closed on the line that the comment region joins] [test:
-class: a closing brace right after the comment region] [test: U+2028 before a
-comment line and a directive] [test: U+2028 after a comment on the header line]
-[test: ishikawa: joining-region-does-not-count-indentation] [test: ishikawa:
+[test: a comment beside a separator: a kanban line that ends with the character
+keeps the depth of the node after the comment line] [test: a comment beside a
+separator: a mindmap line that ends with the character keeps the depth of the
+node after the comment line] [test: ishikawa:
+ls-comment-line-after-separator-next-line] [test: a comment beside a separator:
+one at the start of its line is left out] [test: class: a block closed on the
+line that the comment region joins] [test: class: a closing brace right after
+the comment region] [test: U+2028 before a comment line and a directive] [test:
+U+2028 after a comment on the header line] [test: ishikawa:
+joining-region-does-not-count-indentation] [test: ishikawa:
 ls-comment-line-after-separator] [test:
 block/shapes/comment-region-in-the-directions-of-a-block-arrow] [test:
 er/accessibility-statements/comment-region-before-the-text] [test:
@@ -25177,6 +25182,10 @@ text:
 - After the `:` of a sequence `title:` statement whose text starts on a later
   line: mermaid.js takes one whitespace character after the `:` and reads the
   rest, the indentation of that line included, as the title.
+- After the `title` of a quadrant chart whose text starts on a later line, as in
+  `title`, U+2028, `%% c`, and a line `x-axis L --> R`: mermaid.js reads that
+  line as the title, and after a line break there it reads the title as empty
+  and that line as a statement of its own.
 - Between the header keyword of a flowchart and the direction on its line, which
   on a line of its own is a node.
 - Before a `;` in a subgraph of a flowchart, which at the start of a line is a
@@ -25191,28 +25200,29 @@ comment line that follows the relation in a class diagram: `A --> B`, U+2028,
 character of that text. A block comment ends at its mark and never at the
 character, so the character after it is whitespace like any other.
 
-[test: a comment beside a separator: a comment that goes on with a statement
-keeps it, of a state diagram] [test: a comment beside a separator: a comment
-that goes on with a direction keeps it, of a state diagram] [test: a comment
-beside a separator: the line of a direction keeps it, of a flowchart] [test: a
-comment beside a separator: the line of a direction keeps it, of a state
-diagram] [test: a comment beside a separator: the line of a direction keeps it,
-of a class diagram] [test: a comment beside a separator: the line of a direction
-keeps it, of an ER diagram] [test: a comment beside a separator: the names of
-states go on past a comment line] [test: a comment beside a separator: a fork
-mark ends the names of states] [test: a comment beside a separator: the targets
-of a class statement of a state diagram keep one before the class name] [test: a
-comment beside a separator: a composite head with a region after its colon,
-before a class statement that keeps one, of a block diagram] [test: a comment
-beside a separator: a `;` after the comment line in a subgraph keeps it] [test:
-a comment line after U+2028 in a flowchart header] [test: a comment beside a
-separator: a journey title that goes on over the comment line stays as written]
-[test: a comment beside a separator: a journey accessibility title that goes on
-over the comment line is formatted up to its text] [test: a comment beside a
-separator: a journey accessibility description that goes on over the comment
-line is formatted up to its text] [test: a comment beside a separator: a class
-name that goes on over the comment line keeps it] [test: a comment beside a
-separator: a mindmap header after a directive on an earlier line] [test: a
+[test: a comment beside a separator: a quadrant title whose text is on a later
+line keeps it] [test: a comment beside a separator: a comment that goes on with
+a statement keeps it, of a state diagram] [test: a comment beside a separator: a
+comment that goes on with a direction keeps it, of a state diagram] [test: a
+comment beside a separator: the line of a direction keeps it, of a flowchart]
+[test: a comment beside a separator: the line of a direction keeps it, of a
+state diagram] [test: a comment beside a separator: the line of a direction
+keeps it, of a class diagram] [test: a comment beside a separator: the line of a
+direction keeps it, of an ER diagram] [test: a comment beside a separator: the
+names of states go on past a comment line] [test: a comment beside a separator:
+a fork mark ends the names of states] [test: a comment beside a separator: the
+targets of a class statement of a state diagram keep one before the class name]
+[test: a comment beside a separator: a composite head with a region after its
+colon, before a class statement that keeps one, of a block diagram] [test: a
+comment beside a separator: a `;` after the comment line in a subgraph keeps it]
+[test: a comment line after U+2028 in a flowchart header] [test: a comment
+beside a separator: a journey title that goes on over the comment line stays as
+written] [test: a comment beside a separator: a journey accessibility title that
+goes on over the comment line is formatted up to its text] [test: a comment
+beside a separator: a journey accessibility description that goes on over the
+comment line is formatted up to its text] [test: a comment beside a separator: a
+class name that goes on over the comment line keeps it] [test: a comment beside
+a separator: a mindmap header after a directive on an earlier line] [test: a
 comment beside a separator: an ishikawa header after a directive on an earlier
 line] [test: a comment beside a separator: a mindmap header after a directive
 before its keyword] [test: a comment beside a separator: a state style whose

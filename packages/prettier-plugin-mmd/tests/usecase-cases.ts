@@ -182,7 +182,7 @@ export const usecaseCases: readonly UsecaseCase[] = [
     name: "usecase: a comment region in the stereotype of a use case, spaces around it",
     id: "usecase/comments/comment-region-01",
     input: "usecase-beta\nTask(Work)   <<  first\u2028%% c\n last  >>\n",
-    output: "usecase-beta\n  Task(Work) <<first\u2028 %% c\n last>>\n",
+    output: 'usecase-beta\n  Task("Work") <<first\u2028 %% c\n last>>\n',
     options: {},
   },
   {
@@ -961,7 +961,7 @@ export const usecaseCases: readonly UsecaseCase[] = [
     name: "usecase: U+2028 in the stereotype of a use case, before a comment line",
     id: "usecase/stereotypes/stereotype-u2028-before-comment-use-case",
     input: "usecase-beta\nTask(Work) << x\u2028%% c\n  y >>\n",
-    output: "usecase-beta\n  Task(Work) <<x\u2028 %% c\n  y>>\n",
+    output: 'usecase-beta\n  Task("Work") <<x\u2028 %% c\n  y>>\n',
     options: {},
   },
   {
@@ -982,21 +982,21 @@ export const usecaseCases: readonly UsecaseCase[] = [
     name: "usecase: U+2029 in the stereotype of a use case, before a comment line",
     id: "usecase/stereotypes/stereotype-u2029-before-comment-use-case",
     input: "usecase-beta\nTask(Work) << x\u2029%% c\n  y >>\n",
-    output: "usecase-beta\n  Task(Work) <<x\u2029 %% c\n  y>>\n",
+    output: 'usecase-beta\n  Task("Work") <<x\u2029 %% c\n  y>>\n',
     options: {},
   },
   {
     name: "usecase: U+2028 with a space on each side in the stereotype of a use case, before a comment line",
     id: "usecase/stereotypes/stereotype-u2028-spaced-before-comment-use-case",
     input: "usecase-beta\nTask(Work) << x \u2028 %% c\n  y >>\n",
-    output: "usecase-beta\n  Task(Work) <<x \u2028 %% c\n  y>>\n",
+    output: 'usecase-beta\n  Task("Work") <<x \u2028 %% c\n  y>>\n',
     options: {},
   },
   {
     name: "usecase: U+2029 with a space on each side in the stereotype of a use case, before a comment line",
     id: "usecase/stereotypes/stereotype-u2029-spaced-before-comment-use-case",
     input: "usecase-beta\nTask(Work) << x \u2029 %% c\n  y >>\n",
-    output: "usecase-beta\n  Task(Work) <<x \u2029 %% c\n  y>>\n",
+    output: 'usecase-beta\n  Task("Work") <<x \u2029 %% c\n  y>>\n',
     options: {},
   },
   {
@@ -1024,7 +1024,7 @@ export const usecaseCases: readonly UsecaseCase[] = [
     name: "usecase: U+2028 with a tab before it in the stereotype of a use case, before a comment line",
     id: "usecase/stereotypes/stereotype-u2028-tab-before-comment-use-case",
     input: "usecase-beta\nTask(Work) << x\t\u2028%% c\n  y >>\n",
-    output: "usecase-beta\n  Task(Work) <<x\t\u2028 %% c\n  y>>\n",
+    output: 'usecase-beta\n  Task("Work") <<x\t\u2028 %% c\n  y>>\n',
     options: {},
   },
   {
@@ -1066,7 +1066,7 @@ export const usecaseCases: readonly UsecaseCase[] = [
     name: "usecase: U+2028 in the stereotype of a use case, before a comment line and a line with a tab before the text",
     id: "usecase/stereotypes/stereotype-line-after-comment-tab-use-case",
     input: "usecase-beta\nTask(Work) << x\u2028%% c\n\ty >>\n",
-    output: "usecase-beta\n  Task(Work) <<x\u2028 %% c\n\ty>>\n",
+    output: 'usecase-beta\n  Task("Work") <<x\u2028 %% c\n\ty>>\n',
     options: {},
   },
   {
@@ -1080,7 +1080,7 @@ export const usecaseCases: readonly UsecaseCase[] = [
     name: "usecase: U+2029 with a tab after it in the stereotype of a use case, before a comment line",
     id: "usecase/stereotypes/stereotype-u2029-tab-after-use-case",
     input: "usecase-beta\nTask(Work) << x\u2029\t%% c\n  y >>\n",
-    output: "usecase-beta\n  Task(Work) <<x\u2029 %% c\n  y>>\n",
+    output: 'usecase-beta\n  Task("Work") <<x\u2029 %% c\n  y>>\n',
     options: {},
   },
   {
@@ -1096,7 +1096,7 @@ export const usecaseCases: readonly UsecaseCase[] = [
     input:
       "usecase-beta\nactor Owner<<person>>-->Task(Work) << a\u2028\t%% c\n b>>\n",
     output:
-      "usecase-beta\n  actor Owner <<person>> --> Task(Work) <<a\u2028 %% c\n b>>\n",
+      'usecase-beta\n  actor Owner <<person>> --> Task("Work") <<a\u2028 %% c\n b>>\n',
     options: {},
   },
   {
