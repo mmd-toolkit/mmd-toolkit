@@ -559,6 +559,18 @@ U+00A0 is printed `:::` and one space. A line that stays as written for a
 directive, as said above, stays so also where its class is nothing but
 whitespace: `%%{x}%%:::` and a U+00A0 are not changed.
 
+On a class line that no directive stands before, the spaces and tabs before a
+directive that stands before the first word of the class are one space too:
+`:::  %%{x}%%hot` is printed `::: %%{x}%%hot`, and what stands between the
+directive and the word stays as written. Every version that counts draws the
+same board, and
+[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) takes
+the one space that a [mindmap](./mindmap.md#directives) prints there.
+
+[fixture: icons-and-classes/class-directives-before-the-first-word-spaced]
+[fixture: icons-and-classes/class-directive-before-the-class-marker-kept] [test:
+kanban: class-spaces-then-no-break-space-and-a-directive]
+
 [fixture: icons-and-classes/class-padding-after-marker-dropped] [fixture:
 icons-and-classes/class-with-directive-kept] [fixture:
 icons-and-classes/class-directive-between-words-end-blanks-dropped] [fixture:
@@ -1109,7 +1121,9 @@ first directive. A directive between two units of a line
 (`A  %%{init: {}}%%  B[x]`), between data blocks, inside an id, an icon, a
 class, or a markdown label, a directive that is not closed, and its line joins
 stay exactly as written, but for the whitespace at the ends of lines after a
-word argument. A directive that ends the line has one space before it, as
+word argument and for the runs on a class line that
+[Icons and classes](#icons-and-classes) names. A directive that ends the line
+has one space before it, as
 [Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
 says, except after a node with neither a shape nor a data block. The whitespace
 around a directive on the line of a card with a bare id stays as written: in
