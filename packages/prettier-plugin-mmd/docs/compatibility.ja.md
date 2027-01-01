@@ -17214,16 +17214,17 @@ swimlane 図、agentflow と、`participant style;` の後の sequence 図でも
 [test: U+2028 before the text of a swimlane description block after a style word]
 [test: U+2028 before the text of a sequence diagram description block after a style word]
 
-複数行のブロックでは、コメントか隠れた形が、キーワードの前（同じ行）か、
-ブロックの後（ブロックの最後の行）で、`style`、`classDef`、`:`、`#`、
-`;` のどれかを持ち、ブロックとその前後に印字するものに、`style` か `classDef`、
-その後の `:`、その後の `#`、その後の `;` がそろう場合も、
+複数行のブロックでは、同じ行でキーワードの前にあるコメントか隠れた形が、
+`style`、`classDef`、`:`、`#`、`;` のどれかを持ち、その行に、ブロックと、
+その後に印字するものをつないだ行に、`style` か `classDef`、その後の `:`、
+その後の `#`、その後の `;` がそろう場合も、
 ブロックは改行も波かっこも書いたままにします。
 行の規則はコメントと、
 `%%{!style}%%` のような mermaid.js
 がディレクティブと読まない形の文字も読むので、ブロックをつないだ行では、
 書いた行に残る `;` が落ちることがあるためです。
 `%%{!style}%% accDescr`、改行、`{x :#;}` は書いたままにします。
+その行の後の `{x} %% :# %%;` も同じです。
 railroad 図の `/*style*/accDescr`、改行か U+2028、`{x :#;}` も同じです。
 
 [fixture: architecture/description-blocks/hidden-form-before-the-keyword-kept]
@@ -17231,11 +17232,6 @@ railroad 図の `/*style*/accDescr`、改行か U+2028、`{x :#;}` も同じで�
 [fixture: railroad/description-blocks/comment-before-the-keyword-ebnf-semicolon-kept]
 [fixture: railroad/description-blocks/comment-before-the-keyword-multi-line-semicolon-kept]
 [test: accessibility blocks: railroad line-separator-after-a-comment-before-the-keyword]
-
-ブロックの後にあるものも同じです。
-`%%{!style}%% accDescr`、改行、`{x} %% :# %%;` は書いたままにします。
-`accDescr`、改行に続く `{style:x} %% #;` や `{style:x} %%{!#;}%%` も同じです。
-
 [fixture: architecture/description-blocks/comment-after-block-kept]
 [fixture: cynefin/description-blocks/comment-after-block-kept]
 [fixture: info/description-blocks/comment-after-block-kept]
@@ -17245,30 +17241,29 @@ railroad 図の `/*style*/accDescr`、改行か U+2028、`{x :#;}` も同じで�
 [fixture: wardley/accessibility/comment-after-block-kept]
 [fixture: eventmodeling/description-blocks/comment-after-block-kept]
 [fixture: railroad/description-blocks/abnf-comment-semicolon-after-block-kept]
-[fixture: architecture/description-blocks/comment-after-the-block-alone-kept]
-[fixture: architecture/description-blocks/hidden-form-after-the-block-kept]
 [test: accessibility blocks: railroad line-separator-before-the-brace-and-a-comment-semicolon]
 
-1 行に書いたブロックには、つなぐ行がないので、この規則では残しません。
-architecture 図の `%%{!style}%% accDescr {x} %% :# %%;` は
-`%%{!style}%% accDescr: x %% :# %%;` と印字します。
-
-[fixture: architecture/description-blocks/hidden-form-before-a-block-on-one-line-converted]
-
+ほかのブロックは、この規則がない場合と同じ形で印字します。
+architecture 図では、`accDescr`、改行、`{style:x} %% #;` は、
+キーワードの前にコメントがないので、`accDescr: style:x %% #;` と印字します。
+1 行に書いたブロックには、つなぐ行がないので、
+`%%{!style}%% accDescr {x} %% :# %%;` は `%%{!style}%% accDescr: x %% :# %%;`
+と印字します。
 ディレクティブは行の規則の前に取り除かれるので、数えません。
-行の規則がコメントの末尾で無視する `;` も、
-コメントが持つものではないので数えません。
-この規則で残さないブロックは、この規則がない場合と同じ形で印字します。
-architecture 図では、
-`accDescr {style:#x} %% a;` は `accDescr: style:#x %% a;` になります。
-`%%{init: {"a": "style:#;"}}%%` だけがこれらを持つ場合、
-`{style:#x;}` に `%% a` が続く場合、`{x}` に `%% a:b` が続く場合も、
-コロンの形で印字します。
+複数行のコメントは、最後の行だけを数えます。
+`{` の前にディレクティブがあるブロックは、自分の行に移します。
+`%%{!style}%% accDescr %%{x}%%`、改行、`{x :#;y}` は、
+`%%{!style}%%` の行と `accDescr %%{x}%%: x :#;y` の行になります。
 
+[fixture: architecture/description-blocks/comment-after-the-block-alone-converted]
+[fixture: architecture/description-blocks/hidden-form-after-the-block-converted]
+[fixture: architecture/description-blocks/hidden-form-before-a-block-on-one-line-converted]
 [fixture: architecture/description-blocks/comment-end-semicolon-after-block-converted]
 [fixture: architecture/description-blocks/directive-with-line-rule-parts-converted]
 [fixture: architecture/description-blocks/comment-without-line-rule-parts-converted]
 [fixture: architecture/description-blocks/comment-after-block-without-style-converted]
+[fixture: railroad/description-blocks/comment-over-lines-before-the-keyword-converted]
+[fixture: architecture/description-blocks/directive-before-the-brace-converted]
 
 本文の後の、波かっこの内側か `}` の後にあるディレクティブと、
 同じ行で文の前にあるディレクティブは、原文で直前に空白がある場合は、

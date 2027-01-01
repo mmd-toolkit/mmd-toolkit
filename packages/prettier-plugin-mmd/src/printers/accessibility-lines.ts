@@ -19,6 +19,7 @@ import {
   findStructuralToken,
   findTokensBetween,
   findTriviaBetween,
+  indexOutsideDirectives,
   isHiddenForm,
   isStructural,
   isWhitespace,
@@ -311,12 +312,12 @@ function findMovedBrace(
 /**
  * Whether the description block of the statement at `range` stays as written,
  * with its line breaks and braces: it lies on several lines, a comment or a
- * hidden form on its line, before the keyword or after the `}`, holds a part
- * that the line rule looks for, and the line that is printed, from what stands
- * right before `start` to what goes to a line of its own, holds a `;` that the
- * line rule can ignore. None of these depends on how the text is spaced, so the
- * printed text, which keeps the lines, is judged the same
- * (docs/compatibility.md, A description block on one line).
+ * hidden form before the keyword on its line holds a part that the line rule
+ * looks for, and the line that is printed, from there to what goes to a line of
+ * its own after the block, holds a `;` that the line rule can ignore. None of
+ * these depends on how the text is spaced, so the printed text, which keeps the
+ * lines, is judged the same (docs/compatibility.md, A description block on one
+ * line).
  */
 export function keepsDescriptionBlockAsWritten(
   source: Source,
@@ -329,7 +330,14 @@ export function keepsDescriptionBlockAsWritten(
   // A block on one line has no lines to join.
   if (closer === undefined || lineEndOf(source, from, true) >= closer.range[1])
     return false
-  const lineStart = findStartOfMarks(source, start)
+  const marksStart = findStartOfMarks(source, start)
+  // The line rule reads the last line of a comment over lines with the keyword.
+  let lineStart = marksStart
+  for (;;) {
+    const lineFeed = indexOutsideDirectives(source, "\n", lineStart)
+    if (lineFeed >= from) break
+    lineStart = lineFeed + 1
+  }
   const lineEnd = lineEndOf(source, closer.range[1])
   // A statement that follows the block goes to a line of its own, with the
   // comments and directives right before it.
@@ -340,28 +348,17 @@ export function keepsDescriptionBlockAsWritten(
   const printedEnd =
     next === undefined ? lineEnd : findStartWithTrivia(source, next.range[0])
   return (
-    (marksHoldLineRulePart(source, lineStart, from) ||
-      marksHoldLineRulePart(source, closer.range[1], printedEnd)) &&
-    canIgnoreSemicolon(source, lineStart, printedEnd)
+    [
+      ...findTriviaBetween(source, marksStart, from),
+      ...findTokensBetween(source, marksStart, from).flatMap((token) =>
+        nodesAt(source, token.range[0]).filter(isHiddenForm),
+      ),
+    ].some(
+      ({ range }) =>
+        range[1] > lineStart &&
+        holdsLineRulePart(source, Math.max(range[0], lineStart), range[1]),
+    ) && canIgnoreSemicolon(source, lineStart, printedEnd)
   )
-}
-
-/**
- * Whether a comment or a hidden form that starts in the range holds a part that
- * the line rule looks for (see `holdsLineRulePart`, which reads nothing of a
- * directive).
- */
-function marksHoldLineRulePart(
-  source: Source,
-  start: number,
-  end: number,
-): boolean {
-  return [
-    ...findTriviaBetween(source, start, end),
-    ...findTokensBetween(source, start, end).flatMap((token) =>
-      nodesAt(source, token.range[0]).filter(isHiddenForm),
-    ),
-  ].some(({ range }) => holdsLineRulePart(source, ...range))
 }
 
 /**

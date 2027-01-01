@@ -17059,15 +17059,15 @@ the text of a swimlane description block after a style word] [test: U+2028
 before the text of a sequence diagram description block after a style word]
 
 A block over lines also stays as written, with its line breaks and braces, where
-a comment or a hidden form holds `style`, `classDef`, a `:`, a `#`, or a `;`,
-before the keyword on its line or after the block on its last line, and the
-block, with what is printed on its lines before and after it, holds `style` or
-`classDef`, later a `:`, later a `#`, and later a `;`. The line rule reads
-comments and the forms that mermaid.js does not read as directives, such as
-`%%{!style}%%`, so a line that the block is joined into could lose a `;` that
-the lines as written keep: `%%{!style}%% accDescr`, a line break, and `{x :#;}`
-stay as written. So do `/*style*/accDescr`, a line break or a U+2028, and
-`{x :#;}` in a railroad diagram.
+a comment or a hidden form before the keyword on its line holds `style`,
+`classDef`, a `:`, a `#`, or a `;`, and that line, joined with the block and
+with what is printed after it, holds `style` or `classDef`, later a `:`, later a
+`#`, and later a `;`. The line rule reads comments and the forms that mermaid.js
+does not read as directives, such as `%%{!style}%%`, so a line that the block is
+joined into could lose a `;` that the lines as written keep:
+`%%{!style}%% accDescr`, a line break, and `{x :#;}` stay as written, and so
+does `{x} %% :# %%;` after that line. So do `/*style*/accDescr`, a line break or
+a U+2028, and `{x :#;}` in a railroad diagram.
 
 [fixture: architecture/description-blocks/hidden-form-before-the-keyword-kept]
 [fixture: railroad/description-blocks/comment-before-the-keyword-semicolon-kept]
@@ -17076,13 +17076,8 @@ railroad/description-blocks/comment-before-the-keyword-ebnf-semicolon-kept]
 [fixture:
 railroad/description-blocks/comment-before-the-keyword-multi-line-semicolon-kept]
 [test: accessibility blocks: railroad
-line-separator-after-a-comment-before-the-keyword]
-
-The same holds for what stands after the block: `%%{!style}%% accDescr`, a line
-break, and `{x} %% :# %%;` stay as written, and so do `accDescr`, a line break,
-and `{style:x} %% #;` or `{style:x} %%{!#;}%%`.
-
-[fixture: architecture/description-blocks/comment-after-block-kept] [fixture:
+line-separator-after-a-comment-before-the-keyword] [fixture:
+architecture/description-blocks/comment-after-block-kept] [fixture:
 cynefin/description-blocks/comment-after-block-kept] [fixture:
 info/description-blocks/comment-after-block-kept] [fixture:
 packet/description-blocks/comment-after-block-kept] [fixture:
@@ -17090,27 +17085,26 @@ radar/description-blocks/comment-after-block-kept] [fixture:
 railroad/description-blocks/comment-after-block-kept] [fixture:
 wardley/accessibility/comment-after-block-kept] [fixture:
 eventmodeling/description-blocks/comment-after-block-kept] [fixture:
-railroad/description-blocks/abnf-comment-semicolon-after-block-kept] [fixture:
-architecture/description-blocks/comment-after-the-block-alone-kept] [fixture:
-architecture/description-blocks/hidden-form-after-the-block-kept] [test:
+railroad/description-blocks/abnf-comment-semicolon-after-block-kept] [test:
 accessibility blocks: railroad
 line-separator-before-the-brace-and-a-comment-semicolon]
 
-A block on one line has no lines to join, so this rule does not keep it: in an
-architecture diagram, `%%{!style}%% accDescr {x} %% :# %%;` is printed
-`%%{!style}%% accDescr: x %% :# %%;`.
+Any other block is printed as it is without this rule. In an architecture
+diagram, `accDescr`, a line break, and `{style:x} %% #;` are printed
+`accDescr: style:x %% #;`, since no comment stands before the keyword, and the
+same text on one line is, since it has no lines to join:
+`%%{!style}%% accDescr {x} %% :# %%;` is printed
+`%%{!style}%% accDescr: x %% :# %%;`. A directive is removed before the line
+rule runs and does not count, and of a comment over lines only the last line
+does. A block with a directive before its `{` goes to a line of its own:
+`%%{!style}%% accDescr %%{x}%%`, a line break, and `{x :#;y}` are printed as the
+line `%%{!style}%%` and the line `accDescr %%{x}%%: x :#;y`.
 
 [fixture:
+architecture/description-blocks/comment-after-the-block-alone-converted]
+[fixture: architecture/description-blocks/hidden-form-after-the-block-converted]
+[fixture:
 architecture/description-blocks/hidden-form-before-a-block-on-one-line-converted]
-
-A directive is removed before the line rule runs and does not count, and neither
-does the `;` that the line rule ignores at the end of a comment, which the
-comment does not hold. Where this rule does not keep the block, it is printed as
-it is without this rule: in an architecture diagram, `accDescr {style:#x} %% a;`
-is printed `accDescr: style:#x %% a;`, and the block is printed with the `:` too
-where only `%%{init: {"a": "style:#;"}}%%` holds these, where `%% a` follows
-`{style:#x;}`, and where `%% a:b` follows `{x}`.
-
 [fixture:
 architecture/description-blocks/comment-end-semicolon-after-block-converted]
 [fixture:
@@ -17119,6 +17113,9 @@ architecture/description-blocks/directive-with-line-rule-parts-converted]
 architecture/description-blocks/comment-without-line-rule-parts-converted]
 [fixture:
 architecture/description-blocks/comment-after-block-without-style-converted]
+[fixture:
+railroad/description-blocks/comment-over-lines-before-the-keyword-converted]
+[fixture: architecture/description-blocks/directive-before-the-brace-converted]
 
 A directive after the text, inside the braces or after the `}`, and a directive
 before the statement on its line, keep one space before them where the source
