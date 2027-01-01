@@ -20494,6 +20494,24 @@ mermaid.js は、`style`、続いて空白をはさまずに `#` が後に続く
 [corpus fixture: common/entity-style-label-semicolon-ignored]
 [fixture: sequence/comments/hash-after-colon-touching-comment-kept]
 
+整形が行をつなげるかを判定するとき、文字列の中の U+2028 と U+2029 は、
+印字した行と同じく、規則が読む範囲の終わりになります。
+それ以外のものが残るかは、それを持つ値や隙間によって違います。
+そのため、つないだ行を、残る場合と落ちる場合の両方で読み、
+どちらかで規則が無視する `;` が変わる場合は、行を残します。
+
+[test: requirement: U+2028 inside the text of an accDescr block stays]
+[test: er: U+2028 inside the text of an accDescr block stays]
+[test: gantt: U+2028 inside the text of an accDescr block stays]
+[test: usecase: U+2028 inside the text of a stereotype stays]
+[test: usecase: U+2028 inside a label stays]
+[test: usecase: U+2028 at the end of a label, which keeps it]
+[test: usecase: U+2028 removed from a stereotype after directive lines that stay]
+[test: usecase: U+2028 at the ends of texts, which some values keep and others lose]
+[test: usecase: U+2028 that parts classDef from a line that both words ignore a semicolon of]
+[test: er: U+2028 between the braces of an empty block on the line after a joined one]
+[test: an empty ER attribute block printed on one line where U+2028 in a string after it parts the rule]
+
 そこで整形は、規則が読む行について 2 つを保ちます。
 `:` と `#` の間に空白があるかないか（数は変えることがあります）と、
 規則がどの `;` を無視するかです。

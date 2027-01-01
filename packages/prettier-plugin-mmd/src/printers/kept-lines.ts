@@ -6208,25 +6208,82 @@ export function joiningChangesIgnoredSemicolon(
     ),
   )
   // A U+2028 or a U+2029 inside a string stays where it is. Both it and such a
-  // line break still end what the rule reads. One elsewhere can go, as one in
-  // the padding of a stereotype.
+  // line break still end what the rule reads.
   const parts: ReadableSegment[][] = [[]]
+  // The segments that end with another one. Whether that one stays is decided
+  // by the printer of each value and gap, so the text is read both ways.
+  const maybeEnding = new Set<ReadableSegment>()
   for (const [index, segment] of printed.entries()) {
     if (afterKeptBreaks.has(index)) parts.push([])
     parts[parts.length - 1].push(segment)
     const { separator } = segments[index]
-    if (separator !== undefined && isInString(source, separator)) {
-      parts.push([])
-    }
+    if (separator === undefined) continue
+    if (isInString(source, separator)) parts.push([])
+    else maybeEnding.add(segment)
   }
   return (["", " "] as const).some((joint) => {
-    const together = ignoredSemicolonsIn(
-      parts.map((part) => joinSegments(part, joint)),
-    )
-    return (
+    const joined = parts.map((part) => joinSegments(part, joint))
+    const together = ignoredSemicolonsIn(joined)
+    if (
       together.length !== alone.length ||
       together.some((offset, index) => offset !== alone[index])
     )
+      return true
+    const ignoredAlone = new Set(alone)
+    return parts.some((part, index) => {
+      const ends: number[] = []
+      let length = -joint.length
+      for (const segment of part) {
+        length += joint.length + segment.text.length
+        if (maybeEnding.has(segment)) ends.push(length)
+      }
+      if (ends.length === 0) return false
+      // Where both words take a `;` of the joined text, a shorter one can hold
+      // only one of the words, which then takes a later `;` and leaves one that
+      // is ignored alone.
+      return (
+        ignoredSemicolonsIn([joined[index]]).length > 1 ||
+        ignoresAnotherAtAnEnd(joined[index], ends, ignoredAlone)
+      )
+    })
+  })
+}
+
+/**
+ * Whether the line rule would ignore a `;` that is not in `ignored` where the
+ * segment ended at one of `ends`, lengths of its text in ascending order. A
+ * text that ends later only adds to what the rule finds, so the segment from
+ * its start stands for every one that ends there. The segment is read once.
+ */
+function ignoresAnotherAtAnEnd(
+  { text, offsets }: ReadableSegment,
+  ends: readonly number[],
+  ignored: ReadonlySet<number>,
+): boolean {
+  // The `#` from which each word lets the rule ignore a `;`.
+  const hashes = ["style", "classDef"].map((word) => {
+    const first = text.indexOf(word)
+    return first === -1
+      ? undefined
+      : findColonAndHash(text, first + word.length, text.length)?.[1]
+  })
+  let last = -1
+  let previous = -1
+  let at = 0
+  return ends.some((end) => {
+    for (; at < end; at++) {
+      if (text[at] !== ";") continue
+      previous = last
+      last = at
+    }
+    // As `ignoredSemicolonsIn`: each word takes the last `;` that is left.
+    let semicolon = last
+    return hashes.some((hash) => {
+      if (hash === undefined || semicolon <= hash) return false
+      const another = !ignored.has(offsets[semicolon])
+      semicolon = previous
+      return another
+    })
   })
 }
 

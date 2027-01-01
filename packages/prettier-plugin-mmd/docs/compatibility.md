@@ -20344,6 +20344,24 @@ another `;`, and change a label or an entity: `A[style:#x;];` has the label
 common/entity-style-label-semicolon-ignored] [fixture:
 sequence/comments/hash-after-colon-touching-comment-kept]
 
+Where the formatter asks whether lines can be joined, a U+2028 or U+2029 inside
+a string ends what the rule reads, as in the printed line. Whether another one
+stays depends on the value or the gap that holds it, so the joined line is read
+both with it and without it, and the lines stay where either reading would
+change which `;` the rule ignores.
+
+[test: requirement: U+2028 inside the text of an accDescr block stays] [test:
+er: U+2028 inside the text of an accDescr block stays] [test: gantt: U+2028
+inside the text of an accDescr block stays] [test: usecase: U+2028 inside the
+text of a stereotype stays] [test: usecase: U+2028 inside a label stays] [test:
+usecase: U+2028 at the end of a label, which keeps it] [test: usecase: U+2028
+removed from a stereotype after directive lines that stay] [test: usecase:
+U+2028 at the ends of texts, which some values keep and others lose] [test:
+usecase: U+2028 that parts classDef from a line that both words ignore a
+semicolon of] [test: er: U+2028 between the braces of an empty block on the line
+after a joined one] [test: an empty ER attribute block printed on one line where
+U+2028 in a string after it parts the rule]
+
 Formatting therefore keeps two things of a line that the rule reads: whether
 whitespace stands between the `:` and the `#`, though not how much of it, and
 which `;` the rule ignores, so two lines are not joined. The text of a line with

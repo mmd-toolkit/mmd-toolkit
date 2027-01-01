@@ -60786,3 +60786,61 @@ describe("a mindmap class line before a line separator and a directive", () => {
     )
   })
 })
+
+/**
+ * Whether a U+2028 outside a string stays is decided by the printer of each
+ * value and gap, so a join is judged with it and without it: the lines stay
+ * apart where either reading would ignore another `;` (docs/compatibility.md,
+ * Lines that hold a `;`).
+ */
+describe("a U+2028 outside a string on the line that a join would make", () => {
+  it.each([
+    [
+      "requirement: U+2028 inside the text of an accDescr block stays",
+      'requirementDiagram\nelement "style:#x" {\n}\nelement b {\n}\n"style:#x" - satisfies -> "b" accDescr %%{x}%%\n{z;\u2028style:#y;}\n',
+      'requirementDiagram\n  element "style:#x" {\n  }\n  element b {\n  }\n  "style:#x" - satisfies -> b\n  accDescr %%{x}%%: z;\u2028style:#y;\n',
+    ],
+    [
+      "er: U+2028 inside the text of an accDescr block stays",
+      'erDiagram\nA["style:#x"] accDescr %%{x}%%\n{z;\u2028style:#y;}\n',
+      'erDiagram\n  A["style:#x"]\n  accDescr %%{x}%%: z;\u2028style:#y;\n',
+    ],
+    [
+      "gantt: U+2028 inside the text of an accDescr block stays",
+      'gantt\nclick a href "style:#x" accDescr %%{x}%%\n{z;\u2028style:#y;}\n',
+      'gantt\n  click a href "style:#x"\n  accDescr %%{x}%%: z;\u2028style:#y;\n',
+    ],
+    [
+      "usecase: U+2028 inside the text of a stereotype stays",
+      'usecase-beta\nactor A("style:#x")@{%%{init: {}}%%\n} <<a;\u2028q>>, B("style:#y") <<b;>>\n',
+      'usecase-beta\n  actor A("style:#x")@{ %%{init: {}}%%\n  } <<a;\u2028q>>, B("style:#y") <<b;>>\n',
+    ],
+    [
+      "usecase: U+2028 inside a label stays",
+      'usecase-beta\nactor A("style:#x")@{%%{init: {}}%%\n}, C(a;\u2028q), B("style:#y") <<b;>>\n',
+      'usecase-beta\n  actor A("style:#x")@{ %%{init: {}}%%\n  }, C("a;\u2028q"), B("style:#y") <<b;>>\n',
+    ],
+    [
+      "usecase: U+2028 at the end of a label, which keeps it",
+      'usecase-beta\nactor A("style:#x")@{%%{init: {}}%%\n}, C(a;\u2028), B("style:#y") <<b;>>\n',
+      'usecase-beta\n  actor A("style:#x")@{ %%{init: {}}%%\n  }, C("a;\u2028"), B("style:#y") <<b;>>\n',
+    ],
+    [
+      "usecase: U+2028 at the ends of texts, which some values keep and others lose",
+      'usecase-beta\nactor A("style:#x")@{%%{init: {}}%%\n} <<a\u2028>>, B(b;\u2028), C(style:#y;q\u2028style:#z;)\n',
+      'usecase-beta\n  actor A("style:#x")@{ %%{init: {}}%%\n  } <<a>>, B("b;\u2028"), C("style:#y;q\u2028style:#z";)\n',
+    ],
+    [
+      "usecase: U+2028 that parts classDef from a line that both words ignore a semicolon of",
+      'usecase-beta\nactor A(classDef:#x\u2028q), B("style:#y;")@{%%{init: {}}%%\n}, C("style:#z;")\n',
+      'usecase-beta\n  actor A("classDef:#x\u2028q"), B("style:#y;")@{ %%{init: {}}%%\n  }, C("style:#z;")\n',
+    ],
+    [
+      "er: U+2028 between the braces of an empty block on the line after a joined one",
+      'erDiagram\nA["style:#x"] {\n} B["a;"] {\u2028} C["style:#y"] D["b;"]\n',
+      'erDiagram\n  A["style:#x"] {\n  } B["a;"] {\u2028} C["style:#y"] D["b;"]\n',
+    ],
+  ])("%s", async (_name, input, expected) => {
+    await expectKept(input, expected)
+  })
+})
