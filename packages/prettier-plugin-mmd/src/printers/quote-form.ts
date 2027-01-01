@@ -23,6 +23,7 @@ import {
 import {
   findNameEndAtLineEnd,
   findNameEndBeforeSuffix,
+  isBeforeNameSuffix,
   isReadOnSplitLine,
 } from "./agentflow-layout.ts"
 import { findClassKeptLines } from "./class-kept-lines.ts"
@@ -2872,7 +2873,7 @@ function respell(
           // Whitespace before a title or a data block is left out of a name, so
           // it keeps no quotes (docs/agentflow.md, Quotes).
           (node.type === "AgentflowName" &&
-            (source.text[end] === "[" || source.text.startsWith("@{", end)) &&
+            isBeforeNameSuffix(source, end) &&
             [
               ...withoutClosedDirectives(
                 source,

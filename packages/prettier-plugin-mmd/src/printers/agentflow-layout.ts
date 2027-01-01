@@ -542,6 +542,15 @@ function findDirectivesClosingLine(
 }
 
 /**
+ * Whether a title or a data block follows the name that ends at `end`, with or
+ * without directives that touch it in between.
+ */
+export function isBeforeNameSuffix(source: Source, end: number): boolean {
+  const next = skipDirectivesAt(source, end)
+  return source.text[next] === "[" || source.text.startsWith("@{", next)
+}
+
+/**
  * The end of the name from `start` to `end`, which a title or a data block
  * follows, without the whitespace before that, which is left out of the name
  * (docs/agentflow.md, Names and headings).

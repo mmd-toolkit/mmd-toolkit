@@ -2,7 +2,8 @@
 "prettier-plugin-mmd": patch
 ---
 
-Remove in one run the quotes of an `agentflow` `flow` or `connector` name that
-took two, where a directive and then a no-break space or U+2028 stand before the
-title or data block: `connector "x" %%{a}%%`, such a character, and `[T]` is
-printed `connector x %%{a}%% ["T"]`.
+Remove in one run the quotes of an `agentflow` `flow` or `connector` name where
+a directive and then whitespace other than spaces and tabs stand before the
+title or data block: `connector "x" %%{a}%%`, a no-break space, and `[T]` is
+printed `connector x %%{a}%% ["T"]`. Before, that took two runs, and with U+2028
+or U+2029 before a data block or between directives the quotes stayed.
