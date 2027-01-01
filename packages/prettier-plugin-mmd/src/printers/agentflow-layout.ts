@@ -787,17 +787,27 @@ export function needsSpaceAfterName(
 
 /**
  * Whether the spaces and tabs after the text of `name` are no part of it where
- * it ends its line: not where it needs whitespace there, holds a directive, or
- * ends with a keyword that takes them (docs/agentflow.md, Names and headings).
+ * it ends its line: not where it needs whitespace there or ends with a keyword
+ * that takes them, which is read without the directives, and not where a name
+ * that holds a directive ends, at `end`, with an ignored `;` that those spaces
+ * follow (docs/agentflow.md, Names and headings).
  */
-function takesNoSpaceAtLineEnd(source: Source, name: AgentflowName): boolean {
+function takesNoSpaceAtLineEnd(
+  source: Source,
+  name: AgentflowName,
+  end: number,
+): boolean {
   const textEnd = findNameTextEnd(source, ...name.range)
   const { needsText, endsInClick } = readNameNeeds(source, name, textEnd)
+  const last = trimSpacesAndTabsBefore(source, textEnd, end) - 1
   return (
     !needsText &&
     !endsInClick &&
-    findTriviaBetween(source, ...name.range).length === 0 &&
-    !endsWithSpaceTakingKeyword(source.text.slice(name.range[0], textEnd))
+    !endsWithSpaceTakingKeyword(textRead(source, name.range[0], textEnd)) &&
+    !(
+      source.ignoredSemicolons.has(last) &&
+      findTriviaBetween(source, ...name.range).length > 0
+    )
   )
 }
 
@@ -844,7 +854,7 @@ function findTrimmedNameEnd(
     following?.type === "Directive" ||
     findTriviaBetween(source, name.range[0], textEnd).at(-1)?.range[1] ===
       textEnd ||
-    (endsLine && takesNoSpaceAtLineEnd(source, name))
+    (endsLine && takesNoSpaceAtLineEnd(source, name, end))
   if (
     !isLeftOut ||
     (keepsSeparatorAt(source, semicolon) && endsEntityName(source, textEnd))

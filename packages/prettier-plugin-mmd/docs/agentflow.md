@@ -362,17 +362,17 @@ names-and-headings/name-heading-click-id-kept-separator] [test: agentflow:
 no-break space that a printed space stands for after a click id]
 
 Before a directive and at the end of a printed line, the spaces and tabs after
-the text of a name of several parts are left out where the name holds no
-directive, has text, and does not end with a click id, also where a `;` that the
-printer drops stands among them, since mermaid.js trims the whitespace there
+the text of a name of several parts are left out where the name has text and
+does not end with a click id, also where a `;` that the printer drops stands
+among them, since mermaid.js trims the whitespace there
 ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)):
 `connector I click F x ;%%{x}%%` is printed `connector I click F x %%{x}%%`, and
 `connector I click F x ;` is printed `connector I click F x`, each as it is
-without the `;`. At the end of a printed line, a name that ends with `end` or
-`global` keeps them, as said below, and a name that ends with a click id, or has
-no other text, keeps only what mermaid.js needs to read it: before `B` on the
-next line, `connector click F  ` keeps one of its two spaces. A name of
-whitespace alone keeps all of it.
+without the `;`. At the end of a printed line, a name whose text, read without
+its directives, ends with `end` or `global` keeps them, as said below, and a
+name that ends with a click id, or has no other text, keeps only what mermaid.js
+needs to read it: before `B` on the next line, `connector click F  ` keeps one
+of its two spaces. A name of whitespace alone keeps all of it.
 
 [fixture: names-and-headings/name-heading-multi-part-semicolon-before-directive]
 [fixture: names-and-headings/name-heading-multi-part-line-end-spaces] [test:
@@ -804,8 +804,13 @@ spaces before it remain inside the name. Spaces and tabs after it stand before a
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) removes them: in
 `A-->click;connector F`, two spaces, U+2028, two spaces, and `;B`, the two
 spaces after U+2028 go. A name that holds a directive between its words stays as
-written up to the directives at its end. Those stand as directives after a unit
-do, as
+written up to the directives at its end, but for the spaces and tabs that end
+its line. Those are left out as after an ordinary name, since mermaid.js reads
+the name without them: `connector I %%{a}%% x` followed by two spaces is printed
+`connector I %%{a}%% x`. They stay where the name, read without its directives,
+ends with `end` or `global`, and after an ignored `;` that stays with them (see
+[Kept lines](#kept-lines)). The directives at the end stand as directives after
+a unit do, as
 [Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
 says: with one space before the first, except after the name of a `connector`,
 where they keep touching where no whitespace was written, and the whitespace
@@ -822,16 +827,17 @@ followed by two spaces is printed `accDescr: style:#x` and
 `flow F%% style:#x %%{init: {}}%%`, and so is the same text with a tab, or a
 space before the `;`, after the `;`.
 
-[test: agentflow: U+2028 and spaces at the end of a flow name] [test: agentflow:
-U+2029 and spaces at the end of a connector name] [test: agentflow: U+2028
-ending a connector name at the end of the text] [test: agentflow: U+00A0 before
-a dropped `;` after a quoted connector name] [test: agentflow: U+3000 before two
-`;` after a connector name] [test: agentflow: U+FEFF before a `;` after the
-quoted name of a flow] [test: agentflow: a vertical tab before a `;` at the end
-of the text] [test: agentflow: U+00A0 before a `;` that a statement follows]
-[test: agentflow: U+00A0 before a `;` that a comment follows] [test: agentflow:
-U+00A0 before a `;` on a line with a style word] [test: agentflow: U+00A0 before
-the dropped `;` that spaces follow, after a style word] [test: agentflow: U+00A0
+[fixture: names-and-headings/name-heading-directive-name-line-end-spaces] [test:
+agentflow: U+2028 and spaces at the end of a flow name] [test: agentflow: U+2029
+and spaces at the end of a connector name] [test: agentflow: U+2028 ending a
+connector name at the end of the text] [test: agentflow: U+00A0 before a dropped
+`;` after a quoted connector name] [test: agentflow: U+3000 before two `;` after
+a connector name] [test: agentflow: U+FEFF before a `;` after the quoted name of
+a flow] [test: agentflow: a vertical tab before a `;` at the end of the text]
+[test: agentflow: U+00A0 before a `;` that a statement follows] [test:
+agentflow: U+00A0 before a `;` that a comment follows] [test: agentflow: U+00A0
+before a `;` on a line with a style word] [test: agentflow: U+00A0 before the
+dropped `;` that spaces follow, after a style word] [test: agentflow: U+00A0
 after an ignored `;` in the name of a connector alone on its line] [test:
 agentflow: U+00A0 at the end of a name on a kept line, before a `;` and a
 statement] [test: agentflow: spaces after U+2028 at the end of a name before a

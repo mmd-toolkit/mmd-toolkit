@@ -398,14 +398,15 @@ mermaid.js はディレクティブと行の規則が無視する `;` を読み�
 
 ディレクティブの前と、印字する行の終わりでは、
 複数の部分からなる名前のテキストの後のスペースとタブを除きます。
-名前がディレクティブを持たず、テキストがあり、click の id で終わらないときです。
+名前にテキストがあり、click の id で終わらないときです。
 間に、印字で落とす `;` があっても同じです。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)の形で、
 mermaid.js もそこの空白を削ります。
 `connector I click F x ;%%{x}%%` は `connector I click F x %%{x}%%` と、
 `connector I click F x ;` は `connector I click F x` と印字し、
 どちらも `;` がないときと同じです。
-印字する行の終わりでは、`end` か `global` で終わる名前は、
+印字する行の終わりでは、
+ディレクティブを除いて読んだテキストが `end` か `global` で終わる名前は、
 下に述べるとおり空白を残します。
 click の id で終わる名前と、ほかにテキストのない名前は、
 mermaid.js が読むのに要る分だけを残します。
@@ -864,6 +865,14 @@ names-and-headings/title-after-spaced-ignored-semicolon-after-directive]
 ディレクティブを含む名前は、末尾まで書かれたまま残しますが、
 単語の間にディレクティブを持つ名前は、
 末尾のディレクティブの手前まで書かれたまま残します。
+ただし行末の空白とタブは除きます。
+mermaid.js はその空白なしに名前を読むので、通常の名前の後と同じく落とし、
+`connector I %%{a}%% x` の後に空白が 2 つ続くときは、
+`connector I %%{a}%% x` に印字します。
+ディレクティブを除いて読んだ名前が `end` か `global` で終わるときは、
+空白を残します。
+空白の前にある無視される `;` が残るときも、
+空白を残します（詳しくは [行を保つ](#kept-lines) を参照）。
 末尾のディレクティブは、
 単位の後のディレクティブと同じように置きます（詳しくは
 [行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
@@ -886,6 +895,7 @@ names-and-headings/title-after-spaced-ignored-semicolon-after-directive]
 `flow F%% style:#x %%{init: {}}%%` に印字します。
 `;` の後がタブのときと、`;` の前に空白があるときも同じです。
 
+[fixture: names-and-headings/name-heading-directive-name-line-end-spaces]
 [test: agentflow: U+2028 and spaces at the end of a flow name]
 [test: agentflow: U+2029 and spaces at the end of a connector name]
 [test: agentflow: U+2028 ending a connector name at the end of the text]
