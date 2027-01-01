@@ -396,6 +396,13 @@ dropped, as [Semicolons](#semicolons) says. This is about a `;` outside closed
 directives; for one inside them, see
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-).
 
+[fixture: statements-one-per-line/split-part-directive-after-ignored-semicolon]
+[fixture:
+statements-one-per-line/split-part-two-directives-after-ignored-semicolon]
+[fixture: statements-one-per-line/split-part-style-before-directive] [fixture:
+statements-one-per-line/split-part-subgraph-title-semicolon] [fixture:
+statements-one-per-line/split-part-after-end-before-directive] [fixture:
+statements-one-per-line/swimlane-split-part-directive-after-ignored-semicolon]
 [fixture:
 statements-one-per-line/split-line-that-holds-a-semicolon-keeps-quotes]
 [fixture:

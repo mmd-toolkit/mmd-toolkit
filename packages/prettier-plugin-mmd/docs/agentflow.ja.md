@@ -3061,6 +3061,8 @@ mermaid.js が分けた行を同じに読む場合だけです。
 この末尾の無視セミコロンを落とすので、
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
 
+[fixture: kept-lines/split-part-directive-after-ignored-semicolon]
+[fixture: kept-lines/split-part-connector-title-semicolon]
 [fixture: kept-lines/split-lines-formatted-as-written-alone] [fixture:
 kept-lines/line-with-ignored-semicolon-before-a-description-block-kept]
 [fixture: kept-lines/line-rule-kept] [fixture: kept-lines/line-rule-colon-space]

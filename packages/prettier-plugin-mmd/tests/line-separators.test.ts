@@ -16196,6 +16196,13 @@ describe("a flowchart with a line separator", () => {
       "flowchart LR\n  subgraph S\n    accDescr %%{b}%% {}\n    direction TB\n  end\n",
     )
   })
+
+  it("U+2028 before a separating semicolon of a flowchart line split before a directive", async () => {
+    await expectKept(
+      "flowchart LR\n  A\u2028;C[style:#x]; %%{wrap}%%\n",
+      "flowchart LR\n  A\n  C[style:#x] %%{wrap}%%\n",
+    )
+  })
 })
 
 /**
