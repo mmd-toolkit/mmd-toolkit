@@ -470,6 +470,52 @@ describe("the whitespace at the end of a style", () => {
     expect(await formatMermaid(formatted), "twice").toBe(formatted)
   })
 
+  it.each([
+    [
+      "a form feed after a blank linkStyle stroke before a linkStyle",
+      "flowchart LR",
+      "\u000c\n",
+      "\u000c\n",
+    ],
+    [
+      "a form feed after a blank linkStyle stroke before a space",
+      "flowchart LR",
+      "\u000c \n",
+      "\u000c \n",
+    ],
+    [
+      "a form feed after a blank linkStyle stroke before a ;",
+      "flowchart LR",
+      "\u000c;\n",
+      "\u000c\n",
+    ],
+    [
+      "a form feed after a blank linkStyle stroke before a statement",
+      "flowchart LR",
+      "\u000c accDescr {}\n",
+      "\u000c \n  accDescr {}\n",
+    ],
+    [
+      "a form feed after a blank linkStyle stroke in swimlane",
+      "swimlane-beta LR",
+      "\u000c\n",
+      "\u000c\n",
+    ],
+    [
+      "a form feed after a blank linkStyle stroke in agentflow",
+      "agentflow-beta TB",
+      "\u000c\n",
+      "\u000c\n",
+    ],
+  ])("keeps %s", async (_name, header, end, printedEnd) => {
+    const written = `${header}\nA-->B\nlinkStyle default stroke:${end}linkStyle 0 stroke:#f00\n`
+    const formatted = await formatMermaid(written)
+    expect(formatted).toBe(
+      `${header}\n  A --> B\n  linkStyle default stroke:${printedEnd}  linkStyle 0 stroke: #f00\n`,
+    )
+    expect(await formatMermaid(formatted), "twice").toBe(formatted)
+  })
+
   it("leaves out the spaces and tabs after the character", async () => {
     for (const [name, character] of unusualWhitespace) {
       const written = `${character} \t `

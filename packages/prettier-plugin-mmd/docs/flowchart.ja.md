@@ -8738,6 +8738,18 @@ Prettier は CSS の `a { fill: red\u00a0%% c; }`
 [fixture: style-trailing-whitespace/link-style-blank-stroke-value-escaped-colon-at-end-kept]
 [fixture: style-trailing-whitespace/link-style-blank-stroke-value-after-colon-at-end-kept]
 
+そのような `stroke:` のすぐ後ろの改ページ文字も空白だけの値で、
+書かれたまま残します。
+落とすと値が空になり、
+mermaid.js は矢じりの色を後ろの `stroke:` から取るようになります。
+
+[test: a form feed after a blank linkStyle stroke before a linkStyle]
+[test: a form feed after a blank linkStyle stroke before a space]
+[test: a form feed after a blank linkStyle stroke before a ;]
+[test: a form feed after a blank linkStyle stroke before a statement]
+[test: a form feed after a blank linkStyle stroke in swimlane]
+[test: a form feed after a blank linkStyle stroke in agentflow]
+
 そのような `stroke:` の後のディレクティブは、その文と一緒に印字します。
 ディレクティブの前か後に空白があると、mermaid.js は値を空白だけと読むので、
 各ディレクティブの前に空白を 1 つ置き、最後の後には置きません。

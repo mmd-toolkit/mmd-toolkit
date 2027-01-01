@@ -59,6 +59,8 @@ import {
   findTriviaBetween,
   isAtLineEnd,
   isWhitespace,
+  isCssWhitespace,
+  skipBlanks,
   skipBlanksAndRemoved,
   textRead,
 } from "./source.ts"
@@ -571,6 +573,23 @@ export function findStyleStatementEnd(
     findTriviaBetween(source, last.range[1], tail).length > 0
   if (hasBlankStrokeValue(read)) {
     return directiveFollows ? tail : written
+  }
+  // A form feed is a blank value too, and stays as written where nothing else
+  // on the line would keep the value from being empty.
+  if (
+    !directiveFollows &&
+    read.endsWith("stroke:") &&
+    source.text.charAt(tail) === "\f"
+  ) {
+    const blankEnd = skipBlanks(
+      source,
+      tail,
+      source.text.length,
+      isCssWhitespace,
+    )
+    if (findTriviaBetween(source, tail, blankEnd + 1).length === 0) {
+      return written
+    }
   }
   if (
     directiveFollows &&

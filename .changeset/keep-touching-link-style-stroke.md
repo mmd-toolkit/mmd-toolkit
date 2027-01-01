@@ -2,6 +2,7 @@
 "prettier-plugin-mmd": patch
 ---
 
-Fix a `linkStyle` whose empty `stroke:` touches a directive:
-`linkStyle default stroke:%%{x}%%` is now printed as written, since the space
-added before the directive changed the color of the arrowheads.
+Fix a `linkStyle` with an empty or form-feed `stroke:` that changed the color of
+the arrowheads when formatted: `linkStyle default stroke:%%{x}%%` is now printed
+as written, and a form feed after `linkStyle default stroke:` is no longer
+removed.

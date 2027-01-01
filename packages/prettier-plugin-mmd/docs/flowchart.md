@@ -8393,6 +8393,17 @@ style-trailing-whitespace/link-style-blank-stroke-value-escaped-colon-at-end-kep
 [fixture:
 style-trailing-whitespace/link-style-blank-stroke-value-after-colon-at-end-kept]
 
+A form feed right after such a `stroke:` is a blank value too, and it stays as
+written: without it the value is empty, and mermaid.js would then take the
+colour of the arrowheads from a later `stroke:`.
+
+[test: a form feed after a blank linkStyle stroke before a linkStyle] [test: a
+form feed after a blank linkStyle stroke before a space] [test: a form feed
+after a blank linkStyle stroke before a ;] [test: a form feed after a blank
+linkStyle stroke before a statement] [test: a form feed after a blank linkStyle
+stroke in swimlane] [test: a form feed after a blank linkStyle stroke in
+agentflow]
+
 A directive after such a `stroke:` is printed with the statement. Where
 whitespace stands before or after the directive, mermaid.js reads the value as
 blank, and one space stands before each directive and none after the last:
