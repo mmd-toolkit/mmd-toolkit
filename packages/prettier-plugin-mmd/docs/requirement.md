@@ -2294,6 +2294,8 @@ of the closing are printed as one space, as
 before the directive.
 
 [fixture: accessibility-statements/directive-on-the-line-of-the-closing-spaced]
+[fixture:
+accessibility-statements/directive-on-the-line-of-the-closing-before-a-block-spaced]
 
 Input
 ([accessibility-statements/colon-touches-keyword-input.mmd](../tests/fixtures/requirement/accessibility-statements/colon-touches-keyword-input.mmd)):

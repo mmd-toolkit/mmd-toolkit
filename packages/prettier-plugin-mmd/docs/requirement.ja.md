@@ -2369,6 +2369,7 @@ Prettier もブロックの文をそう印字します。
 ディレクティブの前の空白と同じく後の空白も保つためです。
 
 [fixture: accessibility-statements/directive-on-the-line-of-the-closing-spaced]
+[fixture: accessibility-statements/directive-on-the-line-of-the-closing-before-a-block-spaced]
 
 入力
 ([accessibility-statements/colon-touches-keyword-input.mmd](../tests/fixtures/requirement/accessibility-statements/colon-touches-keyword-input.mmd)):
