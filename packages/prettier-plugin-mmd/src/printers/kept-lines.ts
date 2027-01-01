@@ -6318,12 +6318,16 @@ function findStyleWord(text: string): number {
  * The first colon after `style` or `classDef` and the last hash before
  * `semicolon`, in that order, regardless of the whitespace between them.
  */
-function styleRuleStretch(text: string, semicolon: number): Range | undefined {
+function styleRuleStretch(
+  text: string,
+  semicolon: number,
+  hashEnd: number = semicolon,
+): Range | undefined {
   if (semicolon < 0) return undefined
   const word = findStyleWord(text)
   if (word === -1) return undefined
   const colon = text.indexOf(":", word)
-  const hash = text.lastIndexOf("#", semicolon)
+  const hash = text.lastIndexOf("#", Math.min(semicolon, hashEnd))
   return colon !== -1 && colon < hash ? [colon, hash] : undefined
 }
 
@@ -6398,13 +6402,37 @@ export function findPotentialStyleRuleStretches(
     cuts,
   )) {
     const semicolon = findLastKeptSemicolon(source, first, segment, reading)
-    const stretch = styleRuleStretch(segment.text, semicolon)
+    const stretch = styleRuleStretch(
+      segment.text,
+      semicolon,
+      findSpacedComment(source, segment),
+    )
     if (stretch !== undefined) {
       const [colon, hash] = stretch
       stretches.push([segment.offsets[colon], segment.offsets[hash]])
     }
   }
   return stretches
+}
+
+/**
+ * Where a `%%` comment that follows whitespace starts in the text of a segment
+ * of an agentflow. The whitespace parts a `#` of the comment from a `:` of the
+ * statement; where the printer or mermaid.js does away with it, the `;` that the
+ * line rule can ignore for that `#` is still one of the comment
+ * (docs/agentflow.md, Semicolons).
+ */
+function findSpacedComment(
+  source: Source,
+  { offsets }: ReadableSegment,
+): number | undefined {
+  if (source.root.body.type !== "AgentflowDiagram") return undefined
+  for (const { range } of source.root.comments) {
+    if (range[0] === 0 || !isWhitespace(source.text[range[0] - 1])) continue
+    const index = offsets.indexOf(range[0])
+    if (index !== -1) return index
+  }
+  return undefined
 }
 
 /**

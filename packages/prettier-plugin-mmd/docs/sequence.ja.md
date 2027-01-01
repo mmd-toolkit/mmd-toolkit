@@ -2787,7 +2787,7 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   [test: U+2028 between direction and its value in a flowchart subgraph]
   [test: U+2028 before the string of a state statement with a direction in a composite state is a space]
   [test: U+2028 before the colon of a state after a direction line that no later value changes is a space]
-  [test: U+2028 before the string of a flowchart accTitle line with a direction stays]
+  [test: U+2028 before the string of a flowchart accTitle line with a direction is a space]
   [test: U+2028 before the colon of a C4 accTitle line with a direction stays]
   [test: U+2028 before the bracket of a class label with a direction stays]
   [test: U+2028 before the colon of a line of a state after its direction line]
@@ -3055,6 +3055,15 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: directives/touching-kept] [fixture: directives/block-lines-kept]
 [fixture: directives/color-function-gaps]
 [fixture: directives/function-as-written-directive-kept]
+
+`end` の行などで、ディレクティブと同じ行に残る `title` や説明ブロックと、
+そのディレクティブの間の空白とタブは、空白 1 つで印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+ディレクティブの前の空白と同じく後の空白も保つためです。
+
+[fixture: directives/before-header-line-description-block-spaced]
+[fixture: directives/before-header-line-title-spaced]
+[fixture: directives/before-description-block-after-end-spaced]
 
 印字した行の最後の単位の後ろのディレクティブは、その単位に接している場合も、
 前に空白 1 つを置いて印字します。

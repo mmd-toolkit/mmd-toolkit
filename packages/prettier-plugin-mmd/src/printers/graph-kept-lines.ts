@@ -729,10 +729,10 @@ function endsWithLastUnit(
 /**
  * Whether the first token from `offset`, the end of a word, that is no `;` and
  * no directive begins with a `:`. A `;` that is an empty statement of a block
- * stays printed, so it is that first token. Nor does a `:` follow where a
- * directive on the line of the word stands between two `;`: it stays on the
- * printed line with the first. A directive on a later line does not stay on the
- * line of the word, so the `;` there change nothing.
+ * and is printed (see `isEmptyStatementInBlock`) is that first token. Nor does
+ * a `:` follow where a directive on the line of the word stands between two `;`:
+ * it stays on the printed line with the first. A directive on a later line does
+ * not stay on the line of the word, so the `;` there change nothing.
  */
 function isFollowedByColon(source: Source, offset: number): boolean {
   const { tokens }: Root = source.root
@@ -2642,6 +2642,26 @@ export function findDirectionTextLines(
     }
   }
   return lines
+}
+
+/**
+ * The lines of `lines` that an `accTitle:` or `accDescr:` statement starts and
+ * ends on. Such a line keeps its indentation alone, and the gaps beside its `:`
+ * are formatted (docs/flowchart.md, Indentation).
+ */
+export function findDirectionTitleLines(
+  source: Source,
+  lines: ReadonlySet<number>,
+): ReadonlySet<number> {
+  const titles = new Set<number>()
+  for (const statement of findNodes(
+    source.root.body,
+    isAccessibilityLineStatement,
+  )) {
+    const [start, end] = statement.range
+    if (lines.has(start) && end <= lineEndOf(source, start)) titles.add(start)
+  }
+  return titles
 }
 
 /**

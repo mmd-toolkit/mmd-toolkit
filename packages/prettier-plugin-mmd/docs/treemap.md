@@ -2206,6 +2206,14 @@ treemap/directives/leading]
 
 [fixture: treemap/directives/selector]
 
+The spaces and tabs between a directive and a `title` or a description block
+that stays on the line of the header are printed as one space, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the space
+before the directive.
+
+[fixture: treemap/directives/before-header-line-description-block-spaced]
+[fixture: treemap/directives/before-header-line-title-spaced]
+
 Input (escaped): `"treemap\n\"Top\"\n %%{wrap}%% \"Tip\":2"`.
 
 Output
