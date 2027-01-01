@@ -47596,7 +47596,7 @@ describe("style semicolons", () => {
     [
       "treeview title: a form feed between a directive and a comment after a U+2028",
       "treeView-beta\ntitle \u2028 %%{x}%%\f%% c\n\u00a0\n  a\n",
-      "treeView-beta\n  title\n%%{x}%%%% c\n\n  a\n",
+      "treeView-beta\n  title\n  %%{x}%%%% c\n\n  a\n",
     ],
     [
       "pie title: two separators before a comment that ends in a semicolon",
