@@ -28262,14 +28262,14 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
     'C4Context\n  Boundary(b1, "B") {\n    Person(b, "B")  %% c\n\n  }\n',
   ],
   [
-    "c4: ls-indentation-after-comment-and-comment-line-kept",
+    "c4: ls-indentation-after-comment-and-comment-line-indented",
     'C4Context\nPerson(a,"A")  %% c\n%% d\n\u2028Person(b,"B")\n',
-    'C4Context\n  Person(a, "A")  %% c\n%% d\n  Person(b, "B")\n',
+    'C4Context\n  Person(a, "A") %% c\n  %% d\n  Person(b, "B")\n',
   ],
   [
-    "c4: comment-line-after-comment-before-closer-kept",
+    "c4: comment-line-after-comment-before-closer-indented",
     'C4Context\nBoundary(b1,"B") {\nPerson(b,"B")  %% c\n%% d\n }\n',
-    'C4Context\n  Boundary(b1, "B") {\n    Person(b, "B")  %% c\n%% d\n  }\n',
+    'C4Context\n  Boundary(b1, "B") {\n    Person(b, "B") %% c\n    %% d\n  }\n',
   ],
   [
     "c4: ls-in-description-block-kept",
@@ -28342,9 +28342,9 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
     'C4Context\n  Person(a,"A")  %% style classDef:#x;;\n  Person(b, "B")\n',
   ],
   [
-    "c4: ls-indentation-after-two-comment-lines-kept",
+    "c4: ls-indentation-after-two-comment-lines-indented",
     'C4Context\nPerson(a,"A")  %% c\n%% d\n%% e\n\u2028Person(b,"B")\n',
-    'C4Context\n  Person(a, "A")  %% c\n%% d\n%% e\n  Person(b, "B")\n',
+    'C4Context\n  Person(a, "A") %% c\n  %% d\n  %% e\n  Person(b, "B")\n',
   ],
   [
     "c4: ls-indentation-after-comment-and-whitespace-line-kept",
@@ -28449,7 +28449,7 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
   [
     "c4: ls-prefixed-boundary-with-kept-closing-line",
     'C4Context\naccDescr { style:#x };\u2028%% c\n  %%{x}%%\n  %%{y}%% Boundary(b,"B") {\nPerson(a,"A")\naccDescr {}}\n',
-    'C4Context\n  accDescr: style:#x\n  %% c\n  %%{x}%%\n  %%{y}%% Boundary(b, "B") {\n    Person(a, "A")\n    accDescr {}}\n',
+    'C4Context\n  accDescr: style:#x\n  %% c\n  %%{x}%%\n  %%{y}%% Boundary(b, "B") {\n    Person(a, "A")\n    accDescr {} }\n',
   ],
   [
     "c4: ls-directive-line-then-prefix-separated-by-ls",

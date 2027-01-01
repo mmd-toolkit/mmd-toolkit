@@ -48,12 +48,15 @@ export function c4BoundaryOpening(
   )
 }
 
-/** A closing brace stays attached on a joined line. */
+/**
+ * A closing brace that stays on a joined line has the one space before it that
+ * it has in the other diagram types (docs/c4.md, Boundary bodies).
+ */
 export function c4StatementLines(
   source: Source,
   indents: boolean,
 ): Pick<BlockRules<C4Statement>, "kept" | "keptClosingJoin"> {
-  return { kept: findC4KeptLines(source, indents), keptClosingJoin: "" }
+  return { kept: findC4KeptLines(source, indents), keptClosingJoin: " " }
 }
 
 /**
@@ -432,7 +435,34 @@ export function c4KeptGapEnd(
     const standalone = tokens.every((token) => token.type === "Directive")
     return !standalone || !isCommentLine(source.text, source.root, comment)
   })
-  return takesBreak ? keptEnd : undefined
+  return takesBreak && !holdsOnlyCommentLines(source, start, keptEnd)
+    ? keptEnd
+    : undefined
+}
+
+/**
+ * Whether the lines after the line of `start`, up to `keptEnd`, are comment
+ * lines and nothing else: at least one, no empty line or line of whitespace, no
+ * U+2028 or U+2029, and no line of `%%` alone. A separator in the indentation
+ * of the line after them is left out with that indentation, so it does not
+ * count. mermaid.js removes such a line whole with its indentation, so it is
+ * indented as any comment line (docs/c4.md, Comments).
+ */
+function holdsOnlyCommentLines(
+  source: Source,
+  start: number,
+  keptEnd: number,
+): boolean {
+  const gap = source.text.slice(start, keptEnd)
+  if ([...gap].some(isLineSeparator)) return false
+  const lines = gap.split("\n").slice(1, -1)
+  return (
+    lines.length > 0 &&
+    lines.every((line) => {
+      const text = line.trim()
+      return text.startsWith("%%") && text !== "%%" && !text.startsWith("%%{")
+    })
+  )
 }
 
 /**
