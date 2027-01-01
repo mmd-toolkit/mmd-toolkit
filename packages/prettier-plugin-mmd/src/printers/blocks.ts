@@ -3435,7 +3435,7 @@ export function findWrittenStretches<Statement extends Positioned>(
 }
 
 /** Whether the line that holds `position` keeps its statements together. */
-export function isOnKeptLine(
+function isOnKeptLine(
   source: Source,
   kept: KeptLines,
   position: number,

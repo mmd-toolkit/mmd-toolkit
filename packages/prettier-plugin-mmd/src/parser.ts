@@ -10,10 +10,7 @@ import {
 import { agentflowLayouts } from "./printers/agentflow.ts"
 import { breakC4DescriptionLines } from "./printers/c4.ts"
 import { flowchartLayouts } from "./printers/flowchart.ts"
-import {
-  findKeptSemicolon,
-  findMemberListsToCarry,
-} from "./printers/flowchart-clusters.ts"
+import { findMemberListsToCarry } from "./printers/flowchart-clusters.ts"
 import {
   trimLineEndsAfterTitleSemicolons,
   trimSemicolonsAfterEmptyStyles,
@@ -161,7 +158,7 @@ function prepareDocument(
     simplified,
     breakRailroadCallLines(simplified.source, options),
   )
-  const final = keepSemicolon(splitDescriptionLines(calls))
+  const final = splitDescriptionLines(calls)
   const { source } = final
   const prepared = withBlockIndentation(final, options)
   if (
@@ -174,14 +171,12 @@ function prepareDocument(
   return {
     ...prepared,
     keptQuotes: withBlockIndentation(
-      keepSemicolon(
-        carryMembers(
-          keepDescriptionLines(
-            parseText(source.text, true, source.keepsOpenYaml),
-            source.verbatimDescriptionLines,
-          ),
-          source.writtenMembers,
+      carryMembers(
+        keepDescriptionLines(
+          parseText(source.text, true, source.keepsOpenYaml),
+          source.verbatimDescriptionLines,
         ),
+        source.writtenMembers,
       ),
       options,
     ),
@@ -219,7 +214,13 @@ function withBlockIndentation(
 function splitDescriptionLines(document: FormattedDocument): FormattedDocument {
   let current = document
   for (;;) {
-    const graph = graphLayoutsOf(current.source)
+    const { type } = current.source.root.body
+    const graph =
+      type === "FlowchartDiagram"
+        ? flowchartLayouts
+        : type === "AgentflowDiagram"
+          ? agentflowLayouts
+          : undefined
     const { text, verbatim, keptByMembers, deferred } =
       prepareDescriptionBlocksAndCynefinLines(current.source, graph)
     const split = readAgain(current, text)
@@ -245,16 +246,6 @@ function splitDescriptionLines(document: FormattedDocument): FormattedDocument {
   }
 }
 
-/** The layouts of a flowchart or an agentflow diagram. */
-function graphLayoutsOf(source: Source) {
-  const { type } = source.root.body
-  return type === "FlowchartDiagram"
-    ? flowchartLayouts
-    : type === "AgentflowDiagram"
-      ? agentflowLayouts
-      : undefined
-}
-
 /** The document with the member lists of the text before it was rewritten. */
 function carryMembers(
   document: FormattedDocument,
@@ -262,18 +253,6 @@ function carryMembers(
 ): FormattedDocument {
   if (writtenMembers === undefined) return document
   return { ...document, source: { ...document.source, writtenMembers } }
-}
-
-/**
- * The document with the `;` of a block that is printed although no `;` member
- * draws, decided on the text that is printed (see `findKeptSemicolon`).
- */
-function keepSemicolon(document: FormattedDocument): FormattedDocument {
-  const graph = graphLayoutsOf(document.source)
-  if (graph === undefined) return document
-  const keptSemicolon = findKeptSemicolon(document.source, graph)
-  if (keptSemicolon === undefined) return document
-  return { ...document, source: { ...document.source, keptSemicolon } }
 }
 
 /** The document with the starts of the description lines printed as written. */

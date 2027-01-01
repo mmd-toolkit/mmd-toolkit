@@ -23390,15 +23390,19 @@ flow, and a `;` can be such a name only as the id of a subgraph or a flow, as in
 `connector ";"`. Where none of them has the id `;`, the formatter therefore
 drops such a `;`, as it drops one at the top level
 ([flowchart](./flowchart.md#semicolons),
-[agentflow](./agentflow.md#semicolons)), and prints one only where dropping it
-would move the member. The members then lack it. The drawing is the same, which
-is an exception of the kind that
+[agentflow](./agentflow.md#semicolons)). The members then lack it, or mermaid.js
+gives it to another subgraph or `flow` through another `;`. The drawing is the
+same, which is an exception of the kind that
 [The check, and formatting that changes the Db](./printed-form.md#the-check-and-formatting-that-changes-the-db)
-defines. Where a subgraph, a flow, or a connector has the id `;`, the member can
-draw it inside the one that holds the `;`, so every such `;` stays on a line of
-its own (see
+defines. Formatting gives no `;` member to a diagram that has none: the
+exception is only a `;` member that is lost or moved, and 10.9.8 stops with an
+error on a flowchart that gets one. Where a subgraph, a flow, or a connector has
+the id `;`, the member can draw it inside the one that holds the `;`, so every
+such `;` stays on a line of its own (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
+[fixture: flowchart/semicolons/dropped-where-spacing-moves-the-member] [fixture:
+flowchart/semicolons/spacing-kept-where-it-would-add-the-first-member-semicolon]
 [fixture: flowchart/semicolons/dropped-in-subgraph-own-line] [fixture:
 flowchart/semicolons/dropped-in-subgraph-swimlane] [fixture:
 agentflow/semicolons/dropped-in-flow] [fixture:
