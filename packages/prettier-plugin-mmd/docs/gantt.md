@@ -734,14 +734,18 @@ since the chart does not show how many there are
 ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)). Where another
 character follows on the line, the line is printed as written, since the
 whitespace is read together with it. A task that ends a line which stays
-together because of a `;` keeps that character too.
+together because of a `;` keeps that character too. A closed directive that
+touches the colon, with only spaces, tabs, and directives after it on the line,
+is printed as one after a space: `a:%%{x}%%` with a space at its end is printed
+`a : %%{x}%%`, which every version that counts draws as `a: %%{x}%%`.
 
 [fixture: task-data/whitespace-only-data] [fixture:
 task-data/whitespace-only-data-then-directive] [fixture:
 task-data/whitespace-only-data-then-unclosed-directive-kept] [fixture:
 task-data/whitespace-only-data-run-then-directive] [fixture:
 task-data/whitespace-only-data-directive-then-semicolon-kept] [fixture:
-task-data/whitespace-only-data-on-kept-line]
+task-data/whitespace-only-data-on-kept-line] [fixture:
+task-data/whitespace-only-data-after-a-directive]
 
 A directive between the parts of a task stays where it is (see
 [Directives](#directives)).
@@ -1208,7 +1212,8 @@ lists/mixed-separators-one-space] [fixture:
 lists/mixed-separators-beside-empty-items] [fixture:
 lists/mixed-separators-beside-a-directive] [fixture:
 lists/mixed-separators-touching-on-a-style-line-kept] [fixture:
-lists/mixed-separators-on-a-line-printed-as-written-kept] [fixture:
+lists/mixed-separators-on-a-line-printed-as-written-kept] [test: gantt: a list
+on a line printed as written for a no-break space after a colon] [fixture:
 lists/mixed-separators-on-a-line-with-a-semicolon-kept] [fixture:
 lists/mixed-separators-on-a-line-without-a-semicolon] [fixture:
 lists/mixed-separators-after-an-unclosed-directive-kept] [fixture:

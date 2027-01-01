@@ -81,6 +81,7 @@ import {
   findDirectiveRangeStartingAt,
   findDirectiveRangesBetween,
   findHiddenFormEndingAt,
+  findDirectiveStartingAt,
   findHiddenFormStartingAt,
   findFirstIndex,
   findStructuralTokenEndingBefore,
@@ -2682,6 +2683,13 @@ function isFollowedByComment(source: Source, offset: number): boolean {
   }
 }
 
+/** Whether a hidden form follows `offset` on its line, after whitespace only. */
+function isHiddenFormNext(source: Source, offset: number): boolean {
+  let position = offset
+  while (isSpaceOrTab(source.text[position] ?? "")) position++
+  return findHiddenFormStartingAt(source, position) !== undefined
+}
+
 /**
  * Whether a hidden form follows `offset` on its line, after whitespace and
  * directives only.
@@ -3809,23 +3817,36 @@ export function printAbsentItems(
     run.spaceAfter &&
     hasDirective &&
     findTitleAndAccessibilityStarts(source.root).has(end)
+  // A form that mermaid.js does not read as a directive, written apart from a
+  // closed directive before it, stays apart (docs/compatibility.md, Directives
+  // that touch each other). Such a form is a hidden form, or a `%%{` that no
+  // directive of the tree starts, as in the text after a `direction`.
+  const staysApartFromForm =
+    followsClosed &&
+    !touchesBefore &&
+    !items[items.length - 1].isSemicolon &&
+    isWhitespace(source.text.charAt(end - 1)) &&
+    (findHiddenFormStartingAt(source, end) !== undefined ||
+      (source.text.startsWith("%%{", end) &&
+        findDirectiveStartingAt(source, end) === undefined))
   if (
     !place.atLineEnd &&
-    (beforeLeftOutColon
-      ? run.spaceAfter &&
-        !isWhitespace(source.text.charAt(end + 1)) &&
-        // A directive after the colon stands apart from the one before it. A
-        // hidden form stands against the directive before it once the colon
-        // is gone, as the next format prints it.
-        (startsClosedDirective(source, end + 1) ||
-          (!isFollowedByHiddenForm(source, end + 1) &&
-            (isFollowedByDirectivesOnly(source, end + 1) ||
-              isFollowedByComment(source, end + 1))))
-      : spacesEach || rule === "after"
-        ? !items[items.length - 1].isUnclosed &&
-          !isWhitespace(source.text.charAt(textStart)) &&
-          !standsAgainst(source, textStart)
-        : staysSpaced || (apart && !spaced))
+    (beforeLeftOutColon && isHiddenFormNext(source, end + 1)
+      ? followsClosed &&
+        (run.spaceAfter || isWhitespace(source.text.charAt(end + 1)))
+      : beforeLeftOutColon
+        ? run.spaceAfter &&
+          !isWhitespace(source.text.charAt(end + 1)) &&
+          // A directive after the colon stands apart from the one before it.
+          (startsClosedDirective(source, end + 1) ||
+            (!isFollowedByHiddenForm(source, end + 1) &&
+              (isFollowedByDirectivesOnly(source, end + 1) ||
+                isFollowedByComment(source, end + 1))))
+        : spacesEach || rule === "after"
+          ? !items[items.length - 1].isUnclosed &&
+            !isWhitespace(source.text.charAt(textStart)) &&
+            !standsAgainst(source, textStart)
+          : staysSpaced || staysApartFromForm || (apart && !spaced))
   ) {
     doc.push(" ")
     spaced = true

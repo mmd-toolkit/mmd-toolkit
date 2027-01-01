@@ -15637,6 +15637,11 @@ const betweenStatementsExamples: readonly (readonly [
     "erDiagram\n  A {}\n  \u2028B {}\n",
   ],
   [
+    "gantt: a list on a line printed as written for a no-break space after a colon",
+    "gantt\nexcludes c,d#v:\u00a0%%{x}%%\na : 2024-01-05, 3d\n",
+    "gantt\n  excludes c,d#v:\u00a0%%{x}%%\n  a : 2024-01-05, 3d\n",
+  ],
+  [
     "gantt: U+2028 between statements of a line printed as written",
     "gantt\naccDescr {style:#x;}\u2028section s\n",
     "gantt\n  accDescr {style:#x;}\u2028section s\n",

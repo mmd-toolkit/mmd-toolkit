@@ -1892,6 +1892,18 @@ statements-one-per-line/continued-with-directive-and-whitespace-only-line-joined
 [fixture:
 statements-one-per-line/continued-with-empty-line-after-later-comment-kept]
 
+ここでも `tabWidth: 0` で `useTabs` でないときは、その改行の直後か、
+そのコメント行の直後に続くディレクティブの行の前に、空白を 1 つ印字します。
+対象にする版の一部が、空白のない形を拒否するためです（詳しくは、
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照）。
+
+[fixture: statements-one-per-line/continued-with-directive-line-zero-width]
+[fixture:
+statements-one-per-line/continued-with-directive-lines-after-comment-zero-width]
+[fixture:
+statements-one-per-line/continued-with-directive-line-zero-width-tabs]
+
 mermaid.js が引用符のない
 `title`（大文字小文字は問いません）で終わると読む行の後は、
 そのままでは次の行が題と読まれ、図が拒否される所で、空行を 1 つ印字します。
