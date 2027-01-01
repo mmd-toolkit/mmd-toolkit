@@ -100,10 +100,10 @@ export interface Source {
    */
   readonly printedBreaks?: readonly number[]
   /**
-   * The member lists of the text before its lines were split (see
-   * `findMemberListsToCarry`).
+   * Whether the text before its lines were split has a `;` member (see
+   * `changesMemberLists`).
    */
-  readonly writtenMembers?: readonly string[]
+  readonly writesSemicolonMember?: boolean
   /** Lines whose description would change if the line were formatted. */
   readonly verbatimDescriptionLines?: ReadonlySet<number>
   /**

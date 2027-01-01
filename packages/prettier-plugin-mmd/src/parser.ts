@@ -10,7 +10,7 @@ import {
 import { agentflowLayouts } from "./printers/agentflow.ts"
 import { breakC4DescriptionLines } from "./printers/c4.ts"
 import { flowchartLayouts } from "./printers/flowchart.ts"
-import { findMemberListsToCarry } from "./printers/flowchart-clusters.ts"
+import { writesSemicolonMember } from "./printers/flowchart-clusters.ts"
 import {
   trimLineEndsAfterTitleSemicolons,
   trimSemicolonsAfterEmptyStyles,
@@ -171,12 +171,12 @@ function prepareDocument(
   return {
     ...prepared,
     keptQuotes: withBlockIndentation(
-      carryMembers(
+      carrySemicolonMember(
         keepDescriptionLines(
           parseText(source.text, true, source.keepsOpenYaml),
           source.verbatimDescriptionLines,
         ),
-        source.writtenMembers,
+        source.writesSemicolonMember,
       ),
       options,
     ),
@@ -246,13 +246,14 @@ function splitDescriptionLines(document: FormattedDocument): FormattedDocument {
   }
 }
 
-/** The document with the member lists of the text before it was rewritten. */
-function carryMembers(
+/** The document told of the `;` member of the text before it was rewritten. */
+function carrySemicolonMember(
   document: FormattedDocument,
-  writtenMembers: readonly string[] | undefined,
+  written: boolean | undefined,
 ): FormattedDocument {
-  if (writtenMembers === undefined) return document
-  return { ...document, source: { ...document.source, writtenMembers } }
+  if (written === undefined) return document
+  const source = { ...document.source, writesSemicolonMember: written }
+  return { ...document, source }
 }
 
 /** The document with the starts of the description lines printed as written. */
@@ -277,9 +278,10 @@ function readAgain(
 ): FormattedDocument {
   if (rewritten === undefined) return document
   try {
-    return carryMembers(
+    return carrySemicolonMember(
       parseText(rewritten, false, document.source.keepsOpenYaml),
-      document.source.writtenMembers ?? findMemberListsToCarry(document.source),
+      document.source.writesSemicolonMember ??
+        writesSemicolonMember(document.source),
     )
   } catch {
     return document

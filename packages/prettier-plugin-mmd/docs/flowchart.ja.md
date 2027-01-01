@@ -1956,16 +1956,18 @@ subgraph の中でそれだけで文になる `;` は、自分の行に残しま
 id が `;` の subgraph がある図の話です。
 ほかの図では、整形でメンバーから失う `;` のために、行を書かれたままに残したり、
 間隔を残したりはしません。
-行は、それだけで文になる `;` がその位置にあるものとして比べます。
-そのうえで、行の整形が、
-書かれたままでは載らない `;` を subgraph のメンバーに加える場合は、
-swimlane 図でも、この文書のとおり行と間隔を残します。
+`;` のメンバーがある図では、整形で加わる `;` のためにも残しません。
+一方の subgraph の行を分けたあと、
+他方の行に間隔を入れると mermaid.js がそこに `;` を載せる場合がそうです。
+書かれた形でどの subgraph にも `;` のメンバーがないときだけ、
+整形で加わる `;` のために、swimlane 図でも行と間隔を残します。
 整形は、`;` のメンバーがない図に `;` のメンバーを加えません。
 詳しくは
 [subgraph か flow の中のセミコロン](./compatibility.ja.md#subgraph-か-flow-の中のセミコロン)
 を参照してください。
 
 [fixture: semicolons/end-moved-after-a-lost-member-semicolon]
+[fixture: semicolons/spacing-gives-another-subgraph-the-member]
 [fixture: semicolons/spacing-kept-where-it-would-add-the-first-member-semicolon]
 [fixture: statements-one-per-line/empty-description-before-semicolon-in-a-swimlane-kept]
 [fixture: subgraph-header/block-kept-in-a-swimlane]
@@ -7914,7 +7916,7 @@ id が変わります。
 
 ヘッダーの行が、名前の末尾から最初の `;` までに、
 ブロックを除いて空白を持たないときは、名前だけが読まれます。
-ブロックを移すとその `;` が subgraph のメンバーに加わる場合（後述）を除き、
+その `;` のためにブロックをヘッダーに残す場合（後述）を除き、
 [1 行に 1 文](#1-行に-1-文)が文を印字するのと同じく、
 ブロックをそれぞれ独立した行に印字します。
 `subgraph "S"accDescr {}` は、`subgraph S` と、
@@ -7947,8 +7949,8 @@ mermaid.js がその `;` を読むときは、`;` はヘッダーを終えるも
 [test: U+2028 between the `;` and a directive after an empty description block that touches a subgraph name, in a flowchart]
 [test: U+2028 after the `;` and a directive after an empty description block that touches a subgraph name, in a flowchart]
 
-ヘッダーを終える `;` が空の説明ブロックの末尾の行に残り、
-ブロックを移すとその `;` が新たなメンバーになるときは、
+ヘッダーを終える `;` が空の説明ブロックの末尾の行に残り、ブロックを移すと、
+`;` のメンバーのない図で、その `;` が subgraph のメンバーになるときは、
 ヘッダーとブロックを分けません。
 `subgraph "S"accDescr {` の次の行に `};B;%%x` があるとき、`%%x` は頂点なので、
 2 行目の文をまとめて残します。
@@ -7961,14 +7963,18 @@ mermaid.js がその `;` を読むときは、`;` はヘッダーを終えるも
 
 [fixture: subgraph-header/multiline-block-before-kept-statement]
 
-mermaid.js がその subgraph からどの `;` も外すときや、
-後に書いた同じ id の `subgraph` のものも含めて、
-残すメンバーの最初がすでに `;` のときは、
-ブロックを移してもメンバーは増えません。
-mermaid.js が外すのは、subgraph 自身の id と、
-先に閉じた subgraph が持つメンバーです。
+ブロックを移しても、どの subgraph のメンバーも変わらないときは、
+ブロックを独立した行に置きます。
+mermaid.js は、subgraph のメンバーから、自身の id と、
+先に閉じた subgraph が持つメンバーを外します。
 先に閉じた subgraph は、自身の id をメンバーに持ちません。
-メンバーが増えないときは、ブロックを独立した行に置きます。
+id が `;` の subgraph がない図では、書かれた図の、
+この subgraph かほかの subgraph に、すでに `;` のメンバーがあるときも、
+ブロックを独立した行に置きます。
+id が `;` の subgraph がある図で、メンバーが変わるときは、
+ブロックをヘッダーに残します。
+上の `S` の後に `;` を持つ `subgraph T` があると、
+mermaid.js は `;` を `T` ではなく `S` に載せるようになるためです。
 
 [fixture: subgraph-header/multiline-block-after-closed-member-semicolon]
 [fixture: subgraph-header/multiline-block-after-earlier-member-semicolon-first]
@@ -7976,6 +7982,8 @@ mermaid.js が外すのは、subgraph 自身の id と、
 [fixture: subgraph-header/multiline-block-after-own-id-of-earlier-subgraph]
 [fixture: subgraph-header/multiline-block-before-generated-nested-member]
 [fixture: subgraph-header/multiline-block-before-later-statement-semicolon]
+[fixture: subgraph-header/multiline-block-before-later-member-semicolon]
+[fixture: subgraph-header/multiline-block-before-later-member-semicolon-beside-its-id-kept]
 
 名前やタイトルが複数行にわたっても、最初のブロックが始まる行から、
 最後のブロックが終わる行までを残します。

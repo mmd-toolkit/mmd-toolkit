@@ -23360,20 +23360,23 @@ agentflow 図の `flow` と `global` の本文の中では、mermaid.js は、
 整形ツールはこうした `;`
 を落とします（[flowchart](./flowchart.ja.md#セミコロン)、
 [agentflow](./agentflow.ja.md#semicolons)）。
-メンバーからはその `;` がなくなるか、mermaid.js がほかの `;` によって、
-ほかの subgraph や `flow` のメンバーに載せます。
+`subgraph`、`flow`、`global` のどれかに `;` のメンバーがある図では、
+どの subgraph や `flow` に載るかと、メンバーの中の位置が変わります。
+載っていたものからなくなることも、mermaid.js がほかの `;` によって、
+載っていなかったものに載せることや、ほかの位置に載せることもあります。
 描画は同じで、
 [確かめ方と、Db を変える整形](./printed-form.ja.md#確かめ方とdb-を変える整形)
 が定める種類の例外です。
-整形は、`;` のメンバーがない図に `;` のメンバーを加えません。
-許される違いは `;` のメンバーが減ることと移ることだけで、10.9.8 は、
-そうしたメンバーが加わった flowchart をエラーで止めます。
+この例外は `;` のメンバーがある図のものです。
+整形は、ない図には加えません。
+加わった flowchart は、10.9.8 がエラーで止めます。
 subgraph、flow、connector のどれかの id が `;` のときは、
 `;` を持つものの中にそれが描かれることがあるので、こうした `;` は、
 どれもそれだけの行に残します（詳しくは
 [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
 
 [fixture: flowchart/semicolons/dropped-where-spacing-moves-the-member] [fixture:
+flowchart/semicolons/spacing-gives-another-subgraph-the-member] [fixture:
 flowchart/semicolons/spacing-kept-where-it-would-add-the-first-member-semicolon]
 [fixture: flowchart/semicolons/dropped-in-subgraph-own-line] [fixture:
 flowchart/semicolons/dropped-in-subgraph-swimlane] [fixture:

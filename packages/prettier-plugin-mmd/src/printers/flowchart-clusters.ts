@@ -614,16 +614,18 @@ interface GivenMembers {
   readonly members: readonly string[]
 }
 
-/** The lists of the subgraphs or the flows, as they are compared. */
+/** The members of the subgraphs or the flows, as they are compared. */
 interface MemberLists {
   /**
-   * Each list with its id as one text, in the order of the clusters, and then
-   * the statements that give a `;` member (see `drawsSemicolonByStatement`), or
-   * only `rejected`.
+   * Each list with its id as one text, without the `;` where no `;` member
+   * draws, in the order of the clusters, and then the statements that give a
+   * `;` member (see `drawsSemicolonByStatement`), or only `rejected`.
    */
-  readonly written: readonly string[]
-  /** The same without the `;`, where no `;` member draws. */
-  readonly undrawn: readonly string[]
+  readonly compared: readonly string[]
+  /** Whether a subgraph or a flow lists a `;` member. */
+  readonly listsSemicolon: boolean
+  /** Whether a subgraph, a flow, or a global is given a `;` member. */
+  readonly givesSemicolon: boolean
 }
 
 /** The members of a diagram as it is written. */
@@ -689,14 +691,14 @@ const noEffect: MemberEffect = { lost: [], gained: [] }
  * of all `effects` are lost and gained together: mermaid.js lists other members
  * in them, or, where 10.9.8 draws by it, another statement gives a `;` member
  * (docs/flowchart.md, Semicolons, and docs/agentflow.md, Kept lines). Where no
- * `;` member draws (`drawsSemicolonMembers`), a list may lose its `;`, but a
- * list that has none may not get one: formatting adds no member. A list may
- * also be as it is in the text before its lines were split
- * (`Source.writtenMembers`). One `;`
- * can hide or show another, as a `;` of a `global` takes the `;` from every
- * flow, so they are compared at once. `unavoidable` is what the printed text
- * changes whatever is decided: the lists with it alone are then what is compared
- * with, so that a second formatting, which reads it as written, decides alike.
+ * `;` member draws (`drawsSemicolonMembers`), which lists have a `;` does not
+ * matter in a diagram with a `;` member, as it is written or before its lines
+ * were split (`Source.writesSemicolonMember`), and a diagram without one gets
+ * none. One `;` can hide or show another, as a `;` of a `global` takes the `;`
+ * from every flow, so they are compared at once. `unavoidable` is what the
+ * printed text changes whatever is decided: the lists with it alone are then
+ * what is compared with, so that a second formatting, which reads it as
+ * written, decides alike.
  */
 export function changesMemberLists(
   source: Source,
@@ -714,27 +716,20 @@ export function changesMemberLists(
   }
   const changed = writeMemberLists(source, [unavoidable, ...effects])
   return (
-    changed.written.length !== expected.written.length ||
-    changed.written.some(
-      (list, index) =>
-        list !== expected.written[index] &&
-        list !== expected.undrawn[index] &&
-        list !== source.writtenMembers?.[index],
-    )
+    changed.compared.length !== expected.compared.length ||
+    changed.compared.some((list, index) => list !== expected.compared[index]) ||
+    (changed.listsSemicolon &&
+      !expected.givesSemicolon &&
+      source.writesSemicolonMember !== true)
   )
 }
 
 /**
- * The lists of the members, as `changesMemberLists` compares them, where a list
- * may lose its `;`, so that what is decided once the lines are split can still
- * be compared with the text before that; or undefined.
+ * Whether a subgraph, a flow, or a global has a `;` member, which a text read
+ * again from this one is told (`Source.writesSemicolonMember`).
  */
-export function findMemberListsToCarry(
-  source: Source,
-): readonly string[] | undefined {
-  return drawsSemicolonMembers(source)
-    ? undefined
-    : writeMemberLists(source, []).written
+export function writesSemicolonMember(source: Source): boolean {
+  return writeMemberLists(source, []).givesSemicolon
 }
 
 /**
@@ -756,7 +751,7 @@ function writeMemberLists(
 ): MemberLists {
   const { body } = source.root
   if (body.type !== "FlowchartDiagram" && body.type !== "AgentflowDiagram")
-    return { written: [], undrawn: [] }
+    return { compared: [], listsSemicolon: false, givesSemicolon: false }
   const lost = new Set(effects.flatMap((effect) => effect.lost))
   const gained = new Set(effects.flatMap((effect) => effect.gained))
   const { given, blocksByOffset } = writtenMembersOf(source)
@@ -775,6 +770,7 @@ function writeMemberLists(
     else others.push(added)
   }
   let rejected = false
+  let givesSemicolon = false
 
   /** The members that the statements of a block give it. */
   function membersOf(block: MemberBlock): string[] {
@@ -798,6 +794,7 @@ function writeMemberLists(
       )
       appendItems(members, item.members)
     }
+    givesSemicolon ||= members.includes(";")
     return members
   }
 
@@ -842,17 +839,21 @@ function writeMemberLists(
     if (earlier === undefined) lists.set(id, kept)
     else appendItems(earlier, kept)
   }
-  if (rejected) return { written: ["rejected"], undrawn: ["rejected"] }
-  const statements = JSON.stringify(semicolonStatements)
-  const written = [...lists].map((list) => JSON.stringify(list))
-  const undrawn = drawsSemicolonMembers(source)
-    ? written
-    : [...lists].map(([id, members]) =>
-        JSON.stringify([id, members.filter((member) => member !== ";")]),
-      )
+  if (rejected)
+    return { compared: ["rejected"], listsSemicolon: false, givesSemicolon }
+  const draws = drawsSemicolonMembers(source)
+  const compared = [...lists].map(([id, members]) =>
+    JSON.stringify([
+      id,
+      draws ? members : members.filter((member) => member !== ";"),
+    ]),
+  )
   return {
-    written: [...written, statements],
-    undrawn: [...undrawn, statements],
+    compared: [...compared, JSON.stringify(semicolonStatements)],
+    listsSemicolon: [...lists.values()].some((members) =>
+      members.includes(";"),
+    ),
+    givesSemicolon,
   }
 }
 
