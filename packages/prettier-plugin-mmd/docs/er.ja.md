@@ -761,8 +761,8 @@ mermaid.js は前後の行を 1 行として読みます。
 `,` の直後のように、文の部品の間にコメント行がある文は、
 ほかの所を書かれたまま印字し、横にディレクティブがある `,` は、
 まわりの空白もそのままです。
-文字までの行をつなぐと方向の行になるところでは、
-そうした `,` の横の改行は残します。
+ほかの行と同じく、文字までの行をつなぐと方向の行になる文は、
+書かれたまま残します。
 mermaid.js は、方向の行を文の代わりに読むためです。
 文字より後ろの空白は書かれたままです。
 mermaid.js はコメント行の後の行をスタイルの続きとして読むので、
@@ -780,9 +780,13 @@ mermaid.js はコメント行の後の行をスタイルの続きとして読む
 `style A fill : #F00,`、空白、U+2028、`%% c`、改行、`stroke:#ABC` では、
 `fill` のコロンの横の空白は残ります。
 `:` と文字の間に空白は足しません。
-残る `;` を持つ文、そのスタイルの中にディレクティブがある文、そこで、
+残る `;` を持つ文、そのスタイルの 2 つの間にコメントがある文、
+そのスタイルの中にディレクティブがある文、そこで、
 スタイルを始める `,` とその `:` の間に、
-周りが空白とタブだけのディレクティブがある文は、スタイルを書かれたまま残します。
+周りが空白とタブだけのディレクティブがある文は、ほかの行と同じく、
+スタイルを書かれたまま残します。
+そのとき `,` の後の改行は、その前の空白を残します。
+空白がないと、mermaid.js はテキストを拒否します。
 
 [test: the U+2028 after a style on a line that a comment line joins, with the words of the style spaced]
 [test: the U+2029 after a style of a class definition on a line that a comment line joins, with the words of the style spaced]
@@ -856,6 +860,10 @@ mermaid.js はコメント行の後の行をスタイルの続きとして読む
 [test: the last color of the last line of a class definition that a comment line after U+2028 cuts, where a statement follows it, is printed in lower case]
 [test: a color before a comma on the first line of a class definition that a comment line after U+2028 cuts is printed in lower case]
 [test: a comment beside a separator: a class definition that stays keeps the run after its comma, of an er diagram]
+[test: the styles of such a line with a comment line after a comma as written]
+[test: the styles of such a line of a class definition with a comment line after a comma as written]
+[test: the styles of such a line with a directive line after a comma spaced, with the whitespace before the line break]
+[test: a directive line before a direction value leaves the styles of such a line spaced]
 
 属性の部分の間にあるディレクティブは、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)と同じに置きます。

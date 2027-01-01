@@ -797,14 +797,14 @@ U+2028, and `%% c` are printed with `style A border: 1px solid` before the
 character, and a directive beside such a `,` is printed as on any other line.
 Where a comment line stands between two parts of the statement, as after a `,`,
 the statement is otherwise printed as written, and a `,` with a directive beside
-it keeps the whitespace around it. A line break beside such a `,` stays where
-the lines up to the character, joined, would make a direction line, which
-mermaid.js reads instead of the statement. The whitespace after the character
-stays as written. In that example the character stays, since mermaid.js reads
-the line after the comment line as more of the style: where `%% c`, a line
-break, and `A` follow the character, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw
-another figure with a line break in its place, and reject the text with a space,
-as the `%%` then starts no line (see
+it keeps the whitespace around it. As on any other line, a statement stays as
+written where the lines up to the character, joined, would make a direction
+line, which mermaid.js reads instead of the statement. The whitespace after the
+character stays as written. In that example the character stays, since
+mermaid.js reads the line after the comment line as more of the style: where
+`%% c`, a line break, and `A` follow the character, 11.7.0, 11.17.2, 12.0.0, and
+12.3.0 draw another figure with a line break in its place, and reject the text
+with a space, as the `%%` then starts no line (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 Where the text reads the same with a line break, the character is printed as one
 (see
@@ -812,9 +812,11 @@ Where the text reads the same with a line break, the character is printed as one
 and the statement is printed as one written so: in `style A fill : #F00,`, a
 space, U+2028, `%% c`, a line break, and `stroke:#ABC`, the spaces beside the
 colon of `fill` stay. No space is added between a `:` and the character. A
-statement that holds a `;` that stays, a directive inside one of those styles,
-or a directive there between the `,` that starts a style and its `:`, with only
-spaces and tabs around it, keeps its styles as written.
+statement that holds a `;` that stays, a comment between two of those styles, a
+directive inside one of them, or a directive there between the `,` that starts a
+style and its `:`, with only spaces and tabs around it, keeps its styles as
+written, as on any other line. A line break after a `,` then keeps the
+whitespace before it, without which mermaid.js rejects the text.
 
 [test: the U+2028 after a style on a line that a comment line joins, with the
 words of the style spaced] [test: the U+2029 after a style of a class definition
@@ -930,7 +932,12 @@ definition that a comment line after U+2028 cuts, where a statement follows it,
 is printed in lower case] [test: a color before a comma on the first line of a
 class definition that a comment line after U+2028 cuts is printed in lower case]
 [test: a comment beside a separator: a class definition that stays keeps the run
-after its comma, of an er diagram]
+after its comma, of an er diagram] [test: the styles of such a line with a
+comment line after a comma as written] [test: the styles of such a line of a
+class definition with a comment line after a comma as written] [test: the styles
+of such a line with a directive line after a comma spaced, with the whitespace
+before the line break] [test: a directive line before a direction value leaves
+the styles of such a line spaced]
 
 A directive between the parts of an attribute is placed as under
 [Directives](./flowchart.md#directives): mermaid.js removes a directive before

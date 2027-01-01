@@ -4960,17 +4960,37 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "a line break beside a comma stays where joining the lines would make a direction line",
     "erDiagram\nstyle A a:1  ,  \n      b:direction LR\u2028%% c\nA\n",
-    "erDiagram\n  style A a: 1  ,  \n      b: direction LR\u2028%% c\nA\n",
+    "erDiagram\n  style A a:1  ,  \n      b:direction LR\u2028%% c\nA\n",
   ],
   [
     "the same for a class definition, where joining the lines would make a direction line",
     "erDiagram\nclassDef k a:1  ,  \n      b:direction LR\u2028%% c\nA\n",
-    "erDiagram\n  classDef k a: 1  ,  \n      b: direction LR\u2028%% c\nA\n",
+    "erDiagram\n  classDef k a:1  ,  \n      b:direction LR\u2028%% c\nA\n",
   ],
   [
     "a separator printed as a line break before a comment line leaves the styles as with that line break",
     "erDiagram\nstyle A fill : #F00, \u2028%% c\n      stroke:#ABC\n",
     "erDiagram\n  style A fill : #f00, \n    %% c\n    stroke:#abc\n",
+  ],
+  [
+    "the styles of such a line with a comment line after a comma as written",
+    "erDiagram\nstyle A a:1  ,  \n      %% x\n      b:2  y\u2028%% c\nA\n",
+    "erDiagram\n  style A a:1 ,  \n    %% x\n    b:2  y\u2028%% c\nA\n",
+  ],
+  [
+    "the styles of such a line of a class definition with a comment line after a comma as written",
+    "erDiagram\nclassDef k a:1  ,  \n      %% x\n      b:2  y\u2028%% c\nA\n",
+    "erDiagram\n  classDef k a:1 ,  \n    %% x\n    b:2  y\u2028%% c\nA\n",
+  ],
+  [
+    "the styles of such a line with a directive line after a comma spaced, with the whitespace before the line break",
+    "erDiagram\nstyle A a:1  ,  \n      %%{init: {}}%%\n      b:2  y\u2028%% c\nA\n",
+    "erDiagram\n  style A a: 1,  \n    %%{init: {}}%%\n    b: 2 y\u2028%% c\nA\n",
+  ],
+  [
+    "a directive line before a direction value leaves the styles of such a line spaced",
+    "erDiagram\nstyle A a:1  ,  \n      %%{init: {}}%%\n      b:direction LR\u2028%% c\nA\n",
+    "erDiagram\n  style A a: 1,  \n    %%{init: {}}%%\n    b: direction LR\u2028%% c\nA\n",
   ],
   [
     "a style that holds a directive on such a line as written",
