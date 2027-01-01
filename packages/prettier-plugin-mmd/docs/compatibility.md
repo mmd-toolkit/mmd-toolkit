@@ -21883,6 +21883,10 @@ whitespace before it.
 journey/multi-line-statements/comment-lines-before-a-value-with-semicolons-at-its-column]
 [fixture:
 journey/multi-line-statements/directive-and-comment-before-a-value-with-semicolons-at-its-column]
+[fixture:
+journey/multi-line-statements/comment-line-before-a-directive-with-a-semicolon-at-its-column]
+[fixture:
+journey/multi-line-statements/directive-over-lines-before-a-value-at-its-column]
 
 A statement that a data block over lines keeps as written under `useTabs` (see
 [Data blocks](./flowchart.md#data-blocks)) keeps the columns of all its lines:

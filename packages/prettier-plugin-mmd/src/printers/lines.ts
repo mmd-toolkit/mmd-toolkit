@@ -4,8 +4,9 @@ import type { Node, Range, StringLiteral } from "@mmd-toolkit/ast"
 import type { MermaidAst } from "../parser.ts"
 import type { ItemRun } from "./gap.ts"
 import { readGapElement } from "./gap.ts"
-import { holdsKeptSemicolon, lineEndOf } from "./kept-lines.ts"
+import { holdsKeptSemicolon } from "./kept-lines.ts"
 import { minOf } from "./collections.ts"
+import { findCommentLines } from "./comment-columns.ts"
 import { childrenOf, walk } from "./layout.ts"
 import type { Source } from "./source.ts"
 import {
@@ -17,8 +18,6 @@ import {
   findTriviaAt,
   isSpaceOrTab,
   isWhitespace,
-  skipBlanks,
-  skipBlanksAndRemoved,
 } from "./source.ts"
 import { writtenWithRespellings } from "./spelling.ts"
 
@@ -284,7 +283,14 @@ export function printWrittenLines(
   // Where each line so far starts, and how many levels it takes.
   const lineStarts = [start]
   const levels = [0]
-  const columnsBeforeValues = findColumnsBeforeValues(source, start, end)
+  // The comment lines that stand before a value whose column is part of it.
+  const linesBeforeValues = new Map(
+    findCommentLines(source, start, end)
+      .filter(({ nextStart, column }) =>
+        isColumnOfValue(source, nextStart, column.length),
+      )
+      .map((commentLine) => [commentLine.start, commentLine]),
+  )
   for (const [index, writtenLine] of later.entries()) {
     const lineStart = lineBreak + 1
     const nextBreak = source.text.indexOf("\n", lineStart)
@@ -303,9 +309,10 @@ export function printWrittenLines(
     // A line after the statement is none of its lines.
     const isAfterStatement =
       lineStart + from >= statementEnd && !isOnlySemicolons(rest)
-    const columnBeforeValue = columnsBeforeValues.get(lineStart)
-    if (columnBeforeValue !== undefined) {
-      parts.push(literalline, replaceEndOfLine(columnBeforeValue + rest))
+    const beforeValue = linesBeforeValues.get(lineStart)
+    if (beforeValue !== undefined) {
+      const text = line.slice(beforeValue.textStart - lineStart)
+      parts.push(literalline, replaceEndOfLine(beforeValue.column + text))
     } else if (
       rest === "" ||
       isAfterStatement ||
@@ -337,40 +344,6 @@ export function printWrittenLines(
     lineBreak = nextBreak
   }
   return parts
-}
-
-/**
- * The blanks printed before the lines of `[start, end)`, by where they start,
- * that stand before a value whose column is part of it (see `isColumnOfValue`)
- * and hold only comments and directives: those of the line of the value, since
- * mermaid.js removes such a line with the whitespace before it.
- */
-function findColumnsBeforeValues(
-  source: Source,
-  start: number,
-  end: number,
-): ReadonlyMap<number, string> {
-  const columns = new Map<number, string>()
-  let waiting: number[] = []
-  for (
-    let lineStart = source.text.indexOf("\n", start) + 1;
-    lineStart > 0 && lineStart < end;
-    lineStart = source.text.indexOf("\n", lineStart) + 1
-  ) {
-    const first = skipBlanks(source, lineStart, end)
-    if (source.text[first] === "\n" || source.text[first] === "\r") continue
-    const lineEnd = lineEndOf(source, lineStart)
-    if (skipBlanksAndRemoved(source, first, lineEnd) === lineEnd) {
-      waiting.push(lineStart)
-      continue
-    }
-    if (isColumnOfValue(source, lineStart, first - lineStart)) {
-      const blanks = source.text.slice(lineStart, first)
-      for (const at of waiting) columns.set(at, blanks)
-    }
-    waiting = []
-  }
-  return columns
 }
 
 /**

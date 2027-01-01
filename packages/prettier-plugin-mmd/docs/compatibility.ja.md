@@ -21913,6 +21913,8 @@ mermaid.js は、そのような行を前の空白ごと取り除きます。
 
 [fixture: journey/multi-line-statements/comment-lines-before-a-value-with-semicolons-at-its-column]
 [fixture: journey/multi-line-statements/directive-and-comment-before-a-value-with-semicolons-at-its-column]
+[fixture: journey/multi-line-statements/comment-line-before-a-directive-with-a-semicolon-at-its-column]
+[fixture: journey/multi-line-statements/directive-over-lines-before-a-value-at-its-column]
 
 `useTabs` のときに、行をまたぐデータブロックのために書かれたまま印字する文は、
 どの行も桁を保ちます（[データブロック](./flowchart.ja.md#データブロック)
