@@ -1,5 +1,6 @@
 import { isEmptyStatementInBlock } from "./accessibility-form.ts"
 import { appendItems, readOnce } from "./collections.ts"
+import { drawsSemicolonMembers } from "./flowchart-clusters.ts"
 import type {
   AgentflowFlowStatement,
   AgentflowGlobalStatement,
@@ -976,8 +977,9 @@ function findEmptyDescriptionBlockStartingAt(
  * How the line after the text of a name is read, where only whitespace and `;`
  * that the line rule ignores stand between that text and the line break at
  * `offset` (docs/agentflow.md, Names and headings). A `;` of a later line that is
- * an empty statement of a `flow` or a `global` is printed, so it is a statement
- * there. "text": a click id is read together with that line. "comment":
+ * an empty statement of a `flow` or a `global` is printed where a `;` member
+ * draws (see `isEmptyStatementInBlock`), so it is a statement there. "text": a
+ * click id is read together with that line. "comment":
  * mermaid.js reads it apart, but a line that is laid out needs the whitespace
  * before it for the comment to be printed alike a second time. The two others
  * are read apart. "indented": the printed line is of directives or of empty
@@ -1320,7 +1322,8 @@ export function holdsErasedClick(statement: AgentflowStatement): boolean {
  * Whether the printer drops a statement of the list that the diagram holds: a
  * `;` of its own, which adds no meaning, unless a style terminator on a later
  * line still ends the style before a removed comment (docs/agentflow.md,
- * Semicolons). The statements of a `flow` or a `global` are all printed.
+ * Semicolons). Whether this holds in a `flow` or a `global` too is
+ * `BlockRules.dropsInBlocks`.
  */
 export function isDroppedAtTopLevel(source: Source, statement: Node): boolean {
   return (
@@ -1417,9 +1420,9 @@ function dropsSeparatorAt(source: Source, offset: number): boolean {
  * the printer drops it: the gap drops it before a comment unless a directive
  * follows it, its line is kept, or a `;` that the line rule ignores and that
  * stays follows the comment (see `toRun`), and one that is an empty statement
- * of a `flow` or a `global` is printed as a statement. `dropsSeparatorAt` reads
- * the gap for that answer, which this decision cannot ask of the gap that it is
- * a part of.
+ * of a `flow` or a `global` is printed as a statement where a `;` member draws.
+ * `dropsSeparatorAt` reads the gap for that answer, which this decision cannot
+ * ask of the gap that it is a part of.
  */
 export function isUnreadBeforeComment(
   source: Source,
@@ -1607,6 +1610,7 @@ export function agentflowStatements(source: Source): DiagramStatements {
   return {
     listsOf: statementListsOf,
     isDroppedAtTopLevel: (statement) => isDroppedAtTopLevel(source, statement),
+    dropsInBlocks: !drawsSemicolonMembers(source),
     dropsSeparatorsBeforeComments: agentflowDropsSeparatorsBeforeComments,
   }
 }

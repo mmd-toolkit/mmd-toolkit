@@ -721,6 +721,16 @@ const examples: readonly (readonly [string, string, string])[] = [
     'stateDiagram-v2\n  state "d" as A :  \u2028x\n  B\n',
   ],
   [
+    "a U+2028 keeps the runs of a description of a state with two",
+    "stateDiagram-v2\nA: x  \u2028  z\nA: c\n",
+    "stateDiagram-v2\n  A: x  \u2028  z\n  A: c\n",
+  ],
+  [
+    "a U+2029 keeps the runs of a description of a state with two",
+    "stateDiagram-v2\nA: x  \u2029  z\nA: c\n",
+    "stateDiagram-v2\n  A: x  \u2029  z\n  A: c\n",
+  ],
+  [
     "U+2028 before a fork mark in brackets stays",
     "stateDiagram-v2\nstate a\u2028[[fork]]\n",
     "stateDiagram-v2\n  state a\u2028[[fork]]\n",
@@ -2464,8 +2474,8 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   ],
   [
     "U+2028 after the `;` of a `global` block on a line that stays for a flow block",
-    'agentflow-beta TB\nglobal\nZ accDescr {\n};\u2028flow F["F"]accDescr {\n};A[";"]\nend\nend\n',
-    'agentflow-beta TB\n  global\n    Z accDescr {\n    }; flow F["F"]accDescr {\n      };A[";"]\n    end\n  end\n',
+    'agentflow-beta TB\nglobal\nZ accDescr {\n};\u2028flow F["F"]accDescr {\n};A[";"]\nend\nend\nflow ";"\nend\n',
+    'agentflow-beta TB\n  global\n    Z accDescr {\n    }; flow F["F"]accDescr {\n      };A[";"]\n    end\n  end\n  flow ";"\n  end\n',
   ],
   [
     "agentflow: a statement, U+2028, a comment, an empty line, and a line of a semicolon",
@@ -2629,13 +2639,13 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   ],
   [
     "the line rule at U+2029 after a semicolon between two moved flowchart ends",
-    'flowchart TD\nsubgraph O;subgraph I;B["style"];\u2028C[":#x;"];end;\u2029end\n',
-    'flowchart TD\n  subgraph O;subgraph I;B["style"];\u2028C[":#x;"];\n    end\n    ;\n  end\n',
+    'flowchart TD\nsubgraph O;subgraph I;B["style"];\u2028C[":#x;"];end;\u2029end\nsubgraph ";"\nend\n',
+    'flowchart TD\n  subgraph O;subgraph I;B["style"];\u2028C[":#x;"];\n    end\n    ;\n  end\n  subgraph ";"\n  end\n',
   ],
   [
     "the line rule at U+2028 after a semicolon between two moved swimlane ends",
-    'swimlane-beta LR\nsubgraph O;subgraph I;B["style"];\u2028C[":#x;"];end;\u2028end\n',
-    'swimlane-beta LR\n  subgraph O;subgraph I;B["style"];\u2028C[":#x;"];\n    end\n    ;\n  end\n',
+    'swimlane-beta LR\nsubgraph O;subgraph I;B["style"];\u2028C[":#x;"];end;\u2028end\nsubgraph ";"\nend\n',
+    'swimlane-beta LR\n  subgraph O;subgraph I;B["style"];\u2028C[":#x;"];\n    end\n    ;\n  end\n  subgraph ";"\n  end\n',
   ],
   [
     "a flowchart title with a direction text and a no-break space before its colon",
@@ -2734,13 +2744,13 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   ],
   [
     "U+2028 on a line where only the `;` before two `end`s would be ignored with a space, in a flowchart",
-    'flowchart TD\nsubgraph T;subgraph S;B["style"];\u2028C[":#x;"];end;end\n',
-    'flowchart TD\n  subgraph T;subgraph S;B["style"];\u2028C[":#x;"];\n    end\n    ;\n  end\n',
+    'flowchart TD\nsubgraph T;subgraph S;B["style"];\u2028C[":#x;"];end;end\nsubgraph ";"\nend\n',
+    'flowchart TD\n  subgraph T;subgraph S;B["style"];\u2028C[":#x;"];\n    end\n    ;\n  end\n  subgraph ";"\n  end\n',
   ],
   [
     "U+2028 on a line where only the `;` of a subgraph header before `end` would be ignored with a space, in a flowchart",
-    'flowchart TD\nsubgraph S;B["style"];\u2028subgraph ":#x;";end;end\n',
-    'flowchart TD\n  subgraph S;B["style"];\u2028subgraph ":#x;";\n    end\n    ;\n  end\n',
+    'flowchart TD\nsubgraph S;B["style"];\u2028subgraph ":#x;";end;end\nsubgraph ";"\nend\n',
+    'flowchart TD\n  subgraph S;B["style"];\u2028subgraph ":#x;";\n    end\n    ;\n  end\n  subgraph ";"\n  end\n',
   ],
   [
     "U+2028 on a line where a `;` that a statement follows after `end` would be ignored with a space, in a flowchart",
@@ -2844,13 +2854,13 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   ],
   [
     "U+2028 after the `;` between two `end` of nested subgraphs on a kept line, in a flowchart",
-    "flowchart TD\nsubgraph F; subgraph G; A[x;] --> B; end ;\u2028end\n",
-    "flowchart TD\n  subgraph F; subgraph G; A[x;] --> B;\n    end\n    ;\n  end\n",
+    'flowchart TD\nsubgraph F; subgraph G; A[x;] --> B; end ;\u2028end\nsubgraph ";"\nend\n',
+    'flowchart TD\n  subgraph F; subgraph G; A[x;] --> B;\n    end\n    ;\n  end\n  subgraph ";"\n  end\n',
   ],
   [
     "U+2028 after a space after the `;` between two `end` of nested subgraphs on a kept line, in a flowchart",
-    "flowchart TD\nsubgraph F; subgraph G; A[x;] --> B; end ; \u2028end\n",
-    "flowchart TD\n  subgraph F; subgraph G; A[x;] --> B;\n    end\n    ;\n  end\n",
+    'flowchart TD\nsubgraph F; subgraph G; A[x;] --> B; end ; \u2028end\nsubgraph ";"\nend\n',
+    'flowchart TD\n  subgraph F; subgraph G; A[x;] --> B;\n    end\n    ;\n  end\n  subgraph ";"\n  end\n',
   ],
   [
     "U+2028 after two `end` of nested subgraphs on a kept line, in a flowchart",
@@ -2864,13 +2874,13 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   ],
   [
     "U+2029 after the `;` between two `end` of nested subgraphs on a kept line, in a flowchart",
-    "flowchart TD\nsubgraph F; subgraph G; A[x;] --> B; end ;\u2029end\n",
-    "flowchart TD\n  subgraph F; subgraph G; A[x;] --> B;\n    end\n    ;\n  end\n",
+    'flowchart TD\nsubgraph F; subgraph G; A[x;] --> B; end ;\u2029end\nsubgraph ";"\nend\n',
+    'flowchart TD\n  subgraph F; subgraph G; A[x;] --> B;\n    end\n    ;\n  end\n  subgraph ";"\n  end\n',
   ],
   [
     "U+2029 after a space after the `;` between two `end` of nested subgraphs on a kept line, in a flowchart",
-    "flowchart TD\nsubgraph F; subgraph G; A[x;] --> B; end ; \u2029end\n",
-    "flowchart TD\n  subgraph F; subgraph G; A[x;] --> B;\n    end\n    ;\n  end\n",
+    'flowchart TD\nsubgraph F; subgraph G; A[x;] --> B; end ; \u2029end\nsubgraph ";"\nend\n',
+    'flowchart TD\n  subgraph F; subgraph G; A[x;] --> B;\n    end\n    ;\n  end\n  subgraph ";"\n  end\n',
   ],
   [
     "U+2029 after two `end` of nested subgraphs on a kept line, in a flowchart",
@@ -2944,28 +2954,28 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   ],
   [
     "U+2028 after a `;` that follows the styles of a line in a subgraph, in a flowchart",
-    "flowchart LR\nsubgraph s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\n;\u2028\nend\n",
-    "flowchart LR\n  subgraph s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n    ;\n  end\n",
+    'flowchart LR\nsubgraph s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\n;\u2028\nend\nsubgraph ";"\nend\n',
+    'flowchart LR\n  subgraph s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n    ;\n  end\n  subgraph ";"\n  end\n',
   ],
   [
     "U+2028 before a `;` that follows the styles of a line in a subgraph, in a flowchart",
-    "flowchart LR\nsubgraph s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\n\u2028;\nend\n",
-    "flowchart LR\n  subgraph s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n    ;\n  end\n",
+    'flowchart LR\nsubgraph s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\n\u2028;\nend\nsubgraph ";"\nend\n',
+    'flowchart LR\n  subgraph s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n    ;\n  end\n  subgraph ";"\n  end\n',
   ],
   [
     "U+2029 after a `;` that follows the styles of a line in a subgraph, in a flowchart",
-    "flowchart LR\nsubgraph s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\n;\u2029\nend\n",
-    "flowchart LR\n  subgraph s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n    ;\n  end\n",
+    'flowchart LR\nsubgraph s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\n;\u2029\nend\nsubgraph ";"\nend\n',
+    'flowchart LR\n  subgraph s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n    ;\n  end\n  subgraph ";"\n  end\n',
   ],
   [
     "U+2029 before a `;` that follows the styles of a line in a subgraph, in a flowchart",
-    "flowchart LR\nsubgraph s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\n\u2029;\nend\n",
-    "flowchart LR\n  subgraph s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n    ;\n  end\n",
+    'flowchart LR\nsubgraph s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\n\u2029;\nend\nsubgraph ";"\nend\n',
+    'flowchart LR\n  subgraph s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n    ;\n  end\n  subgraph ";"\n  end\n',
   ],
   [
     "U+2028 after a `;` that follows the styles of a line in a flow",
-    "agentflow-beta LR\nflow s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\n;\u2028\nend\n",
-    "agentflow-beta LR\n  flow s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n    ;\n  end\n",
+    'agentflow-beta LR\nflow s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\n;\u2028\nend\nflow ";"\nend\n',
+    'agentflow-beta LR\n  flow s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n    ;\n  end\n  flow ";"\n  end\n',
   ],
   [
     "U+2028 after a `;` before a direction line, in a flowchart",
@@ -4925,7 +4935,7 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "a color before the semicolon that the line rule ignores on the line after a comment line after U+2028 in a class definition",
     "erDiagram\nclassDef c fill:#ABC\u2028%% c\n,stroke:#DEF;\n",
-    "erDiagram\n  classDef c fill:#abc\u2028%% c\n,stroke:#DEF;\n",
+    "erDiagram\n  classDef c fill:#abc\u2028%% c\n    ,stroke:#DEF;\n",
   ],
   [
     "a color that characters follow after whitespace in a style on a line that a comment line after U+2028 joins with the next line",
@@ -5030,7 +5040,7 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "a color before a semicolon that the line rule ignores on the line after a comment line after U+2028 in a style, where a comma starts the line",
     "erDiagram\nA\nstyle A fill:#F00\u2028%% c\n,stroke:#ABC;\n",
-    "erDiagram\n  A\n  style A fill:#f00\u2028%% c\n,stroke:#ABC;\n",
+    "erDiagram\n  A\n  style A fill:#f00\u2028%% c\n    ,stroke:#ABC;\n",
   ],
   [
     "a run of spaces after a comma at the end of a line of a class definition that whitespace and a comment line break stays as written",
@@ -6025,22 +6035,22 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "a color before a semicolon after whitespace in a style statement that a comment line after U+2028 cuts",
     "erDiagram\nA\nstyle A fill:#F00\u2028%% c\n,stroke:#ABC ;\n",
-    "erDiagram\n  A\n  style A fill:#f00\u2028%% c\n,stroke:#abc ;\n",
+    "erDiagram\n  A\n  style A fill:#f00\u2028%% c\n    ,stroke:#abc ;\n",
   ],
   [
     "a color before a semicolon followed by a second semicolon in a style statement that a comment line after U+2028 cuts",
     "erDiagram\nA\nstyle A fill:#F00\u2028%% c\n,stroke:#ABC;;\n",
-    "erDiagram\n  A\n  style A fill:#f00\u2028%% c\n,stroke:#ABC;;\n",
+    "erDiagram\n  A\n  style A fill:#f00\u2028%% c\n    ,stroke:#ABC;;\n",
   ],
   [
     "a color before a semicolon followed by a space and a second semicolon in a style statement that a comment line after U+2028 cuts",
     "erDiagram\nA\nstyle A fill:#F00\u2028%% c\n,stroke:#ABC; ;\n",
-    "erDiagram\n  A\n  style A fill:#f00\u2028%% c\n,stroke:#ABC; ;\n",
+    "erDiagram\n  A\n  style A fill:#f00\u2028%% c\n    ,stroke:#ABC; ;\n",
   ],
   [
     "a color before a semicolon that touches it in a style statement that a comment line after U+2028 cuts",
     "erDiagram\nA\nstyle A fill:#F00\u2028%% c\n,stroke:#ABC;\n",
-    "erDiagram\n  A\n  style A fill:#f00\u2028%% c\n,stroke:#ABC;\n",
+    "erDiagram\n  A\n  style A fill:#f00\u2028%% c\n    ,stroke:#ABC;\n",
   ],
   [
     "a color before a semicolon after whitespace in a class definition that whitespace and a comment line break",
@@ -6435,12 +6445,12 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "a no-break space between a color and the semicolon that the line rule ignores in a style statement that a comment line after U+2028 cuts",
     "erDiagram\nA\nstyle A fill:#F00\u2028%% c\n,stroke:#ABC\u00a0;\n",
-    "erDiagram\n  A\n  style A fill:#f00\u2028%% c\n,stroke:#abc\u00a0;\n",
+    "erDiagram\n  A\n  style A fill:#f00\u2028%% c\n    ,stroke:#abc\u00a0;\n",
   ],
   [
     "a tab between a color and the semicolon that the line rule ignores in a style statement that a comment line after U+2028 cuts",
     "erDiagram\nA\nstyle A fill:#F00\u2028%% c\n,stroke:#ABC\t;\n",
-    "erDiagram\n  A\n  style A fill:#f00\u2028%% c\n,stroke:#abc\t;\n",
+    "erDiagram\n  A\n  style A fill:#f00\u2028%% c\n    ,stroke:#abc\t;\n",
   ],
   [
     "a tab before a comma in a class definition that whitespace and a comment line break is printed as one space",
@@ -9810,7 +9820,7 @@ const timelineLineSeparatorExamples: readonly (readonly [
   [
     "timeline: an event with an ignored semicolon that a comment after U+2028 joins to a directive line, with an event after it",
     "timeline\n2004 : style:#x; \u2028 %% c\n%%{y}%%\n   : Apple\n",
-    "timeline\n  2004 : style:#x; \u2028 %% c\n%%{y}%%\n   : Apple\n",
+    "timeline\n  2004 : style:#x; \u2028 %% c\n    %%{y}%%\n    : Apple\n",
   ],
   [
     "timeline: an event that a comment after U+2028 joins to a directive line at the end of the text",
@@ -10819,7 +10829,7 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "block: color-before-a-semicolon-on-the-line-after-a-ls-comment-line-in-a-classdef",
     "block-beta\nclassDef c fill:#ABC\u2028%% c\n,stroke:#DEF;\n",
-    "block-beta\n  classDef c fill:#abc\u2028%% c\n,stroke:#DEF;\n",
+    "block-beta\n  classDef c fill:#abc\u2028%% c\n    ,stroke:#DEF;\n",
   ],
   [
     "block: style-ls-before-a-comment-and-a-directive-line-is-dropped",
@@ -10899,12 +10909,12 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "block: last-color-before-a-semicolon-that-the-line-rule-ignores-on-the-line-after-a-ls-comment-line-in-a-style-stays",
     "block-beta\na\nstyle a fill:#F00\u2028%% c\n,stroke:#ABC;\n",
-    "block-beta\n  a\n  style a fill:#f00\u2028%% c\n,stroke:#ABC;\n",
+    "block-beta\n  a\n  style a fill:#f00\u2028%% c\n    ,stroke:#ABC;\n",
   ],
   [
     "block: last-color-before-a-semicolon-that-the-line-rule-ignores-on-the-line-after-a-ls-comment-line-in-a-classdef-stays",
     "block-beta\nclassDef c fill:#F00\u2028%% c\n,stroke:#ABC;\n",
-    "block-beta\n  classDef c fill:#f00\u2028%% c\n,stroke:#ABC;\n",
+    "block-beta\n  classDef c fill:#f00\u2028%% c\n    ,stroke:#ABC;\n",
   ],
   [
     "block: a-directive-between-two-styles-lowers-the-colors",
@@ -12754,7 +12764,7 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "block: color-before-an-ignored-semicolon-and-a-ls",
     "block-beta\na\nstyle a fill:#ABC;\u2028%% c\n,x:a;b,y:c;\n",
-    "block-beta\n  a\n  style a fill:#abc;\u2028%% c\n,x:a;b,y:c;\n",
+    "block-beta\n  a\n  style a fill:#abc;\u2028%% c\n    ,x:a;b,y:c;\n",
   ],
   [
     "block: color-before-a-no-break-space-and-a-semicolon-in-a-style",
@@ -12764,7 +12774,7 @@ const blockLineSeparatorExamples: readonly (readonly [
   [
     "block: color-before-a-no-break-space-that-a-semicolon-follows-stays",
     "block-beta\na\nstyle a fill:#F00\u2028%% c\n,stroke:#ABC\u00a0;\n",
-    "block-beta\n  a\n  style a fill:#f00\u2028%% c\n,stroke:#ABC\u00a0;\n",
+    "block-beta\n  a\n  style a fill:#f00\u2028%% c\n    ,stroke:#ABC\u00a0;\n",
   ],
 ]
 
@@ -59914,7 +59924,7 @@ describe("a data block of a statement kept whole for a comment after a line sepa
   it("sequence: a hash comment after a data block kept for a comment after U+2028", async () => {
     await expectKept(
       "sequenceDiagram\nparticipant\u2028%% e\n A@{\nstyle} as x:# y;\n",
-      "sequenceDiagram\n  participant\u2028%% e\n A@{\nstyle} as x:# y;\n",
+      "sequenceDiagram\n  participant\u2028%% e\n    A@{\nstyle} as x:# y;\n",
     )
   })
 })
@@ -59953,12 +59963,12 @@ describe("a line break after a directive and an ignored `;` before the value of 
     [
       "U+2028 before the line break after a directive and an ignored `;` of a direction line, in a class diagram",
       "classDiagram\nstyle:#a direction %%{x}%%;\u2028\nLR\nA --> B\n",
-      "classDiagram\n  style:#a direction %%{x}%%;\u2028\nLR\n  A --> B\n",
+      "classDiagram\n  style:#a direction %%{x}%%;\u2028\n    LR\n  A --> B\n",
     ],
     [
       "U+2029 before the line break after a directive and an ignored `;` of a direction line, in a class diagram",
       "classDiagram\nstyle:#a direction %%{x}%%;\u2029\nLR\nA --> B\n",
-      "classDiagram\n  style:#a direction %%{x}%%;\u2029\nLR\n  A --> B\n",
+      "classDiagram\n  style:#a direction %%{x}%%;\u2029\n    LR\n  A --> B\n",
     ],
     [
       "U+2028 in the indentation of the value after a directive and an ignored `;`, in a state diagram",
@@ -59983,12 +59993,12 @@ describe("a line break after a directive and an ignored `;` before the value of 
     [
       "U+2028 before the line break after a directive and an ignored `;` of a direction line, in a state diagram",
       "stateDiagram-v2\nstyle:#a direction %%{x}%%;\u2028\nLR\nA --> B\n",
-      "stateDiagram-v2\n  style:#a direction %%{x}%%;\u2028\nLR\n  A --> B\n",
+      "stateDiagram-v2\n  style:#a direction %%{x}%%;\u2028\n    LR\n  A --> B\n",
     ],
     [
       "U+2029 before the line break after a directive and an ignored `;` of a direction line, in a state diagram",
       "stateDiagram-v2\nstyle:#a direction %%{x}%%;\u2029\nLR\nA --> B\n",
-      "stateDiagram-v2\n  style:#a direction %%{x}%%;\u2029\nLR\n  A --> B\n",
+      "stateDiagram-v2\n  style:#a direction %%{x}%%;\u2029\n    LR\n  A --> B\n",
     ],
     [
       "U+2028 in the indentation of the value after a directive and an ignored `;`, in an ER diagram",
@@ -60013,12 +60023,12 @@ describe("a line break after a directive and an ignored `;` before the value of 
     [
       "U+2028 before the line break after a directive and an ignored `;` of a direction line, in an ER diagram",
       "erDiagram\nstyle:#a direction %%{x}%%;\u2028\nLR\nA ||--o{ B : x\n",
-      "erDiagram\n  style:#a direction %%{x}%%;\u2028\nLR\n  A ||--o{ B : x\n",
+      "erDiagram\n  style:#a direction %%{x}%%;\u2028\n    LR\n  A ||--o{ B : x\n",
     ],
     [
       "U+2029 before the line break after a directive and an ignored `;` of a direction line, in an ER diagram",
       "erDiagram\nstyle:#a direction %%{x}%%;\u2029\nLR\nA ||--o{ B : x\n",
-      "erDiagram\n  style:#a direction %%{x}%%;\u2029\nLR\n  A ||--o{ B : x\n",
+      "erDiagram\n  style:#a direction %%{x}%%;\u2029\n    LR\n  A ||--o{ B : x\n",
     ],
     [
       "U+2028 in the indentation of the value after a directive and an ignored `;`, in a requirement diagram",
@@ -60043,12 +60053,12 @@ describe("a line break after a directive and an ignored `;` before the value of 
     [
       "U+2028 before the line break after a directive and an ignored `;` of a direction line, in a requirement diagram",
       "requirementDiagram\nstyle:#a direction %%{x}%%;\u2028\nLR\nelement A {\n}\n",
-      "requirementDiagram\n  style:#a direction %%{x}%%;\u2028\nLR\n  element A {\n  }\n",
+      "requirementDiagram\n  style:#a direction %%{x}%%;\u2028\n    LR\n  element A {\n  }\n",
     ],
     [
       "U+2029 before the line break after a directive and an ignored `;` of a direction line, in a requirement diagram",
       "requirementDiagram\nstyle:#a direction %%{x}%%;\u2029\nLR\nelement A {\n}\n",
-      "requirementDiagram\n  style:#a direction %%{x}%%;\u2029\nLR\n  element A {\n  }\n",
+      "requirementDiagram\n  style:#a direction %%{x}%%;\u2029\n    LR\n  element A {\n  }\n",
     ],
   ])("%s", async (_name, input, output) => {
     await expectKept(input, output)
@@ -60835,6 +60845,32 @@ describe("a U+2028 in a comment on a line where a statement follows a descriptio
   ])("%s", async (_name, input, expected) => {
     await expectKept(input, expected)
   })
+})
+
+/**
+ * A statement that a `;` keeps as written is indented also where a text of it
+ * is replaced on the way (docs/compatibility.md, A line that a `;` ends).
+ */
+it("state: later lines of a statement kept for a ; after a line separator", async () => {
+  await expectKept(
+    'stateDiagram-v2\nstate "a;\u2028c" as\n s : d\n',
+    'stateDiagram-v2\n  state "a;\u2028c" as\n    s : d\n',
+  )
+})
+
+it.each([
+  [
+    "flowchart: later lines of a statement kept for a ; before U+2028",
+    'flowchart LR\nA -->\nB["style:#x;"];\u2028%%{init: {}}%%\n',
+    'flowchart LR\n  A -->\nB["style:#x;"];\u2028%%{init: {}}%%\n',
+  ],
+  [
+    "flowchart: later lines of a statement kept for a ; before U+2029",
+    'flowchart LR\nA -->\nB["style:#x;"];\u2029\n',
+    'flowchart LR\n  A -->\nB["style:#x;"];\u2029\n',
+  ],
+])("%s", async (_name, input, expected) => {
+  await expectKept(input, expected)
 })
 
 /**

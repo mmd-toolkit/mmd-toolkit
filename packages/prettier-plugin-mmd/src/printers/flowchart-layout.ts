@@ -19,6 +19,7 @@ import {
   addGraphColonRules,
 } from "./graph-layout.ts"
 import { findFlowchartKeptLines } from "./flowchart-kept-lines.ts"
+import { drawsSemicolonMembers } from "./flowchart-clusters.ts"
 import { isFlowchartStyleStatement } from "./graph-kept-lines.ts"
 import type { Atom, AtomLayout, GapRule } from "./atoms.ts"
 import {
@@ -591,9 +592,11 @@ export function flowchartStatementListsOf(
 }
 
 /**
- * Whether a statement of the diagram is dropped: a `;` of its own, where the
- * Db does not list it, unless a style terminator on a later line still ends
- * the style before a removed comment (docs/flowchart.md, Semicolons).
+ * Whether the printer drops a statement of the list that the diagram holds: a
+ * `;` of its own, which adds no meaning, unless a style terminator on a later
+ * line still ends the style before a removed comment (docs/flowchart.md,
+ * Semicolons). Whether this holds in a subgraph too is
+ * `BlockRules.dropsInBlocks`.
  */
 export function isDroppedAtTopLevel(source: Source, statement: Node): boolean {
   return (
@@ -607,5 +610,6 @@ export function flowchartStatements(source: Source): DiagramStatements {
   return {
     listsOf: flowchartStatementListsOf,
     isDroppedAtTopLevel: (statement) => isDroppedAtTopLevel(source, statement),
+    dropsInBlocks: !drawsSemicolonMembers(source),
   }
 }
