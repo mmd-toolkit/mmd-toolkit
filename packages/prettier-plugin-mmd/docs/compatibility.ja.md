@@ -25970,6 +25970,23 @@ U+2028 か U+2029 の後のコメント行ごと、書かれたまま印字し�
 ヘッダー、ブロックを開く行、コメント行の後も続く文は、
 コメント行の後に空行があるときも U+2028 か U+2029 を残します。
 `block:G`、U+2028、`%% c`、空行、`b`、`end` の複合ブロックの頭がその例です。
+flowchart と swimlane の文の矢印の直前と直後は、文が次の行に続けられる場所です。
+そこでは、コメント行は自分の行に置かれ、文はその先に続きます。
+`A`、U+2028、`%% c`、`--> B` は、`A`、`%% c`、`--> B` の 3 行に印字します。
+その文字の代わりに改行を置いたときと同じです（詳しくは、
+[printed-form の 4 節](./printed-form.ja.md#4-どの決まりも形を決めない所)
+を参照）。
+数える版のすべてが、この 2 つを同じに描きます。
+ほかの決まりで書かれたまま残る行は分けず、文字が残ります。
+たとえば、[`;` を含む行](#-を含む行) の決まりで文ごと 1 行に残す
+`;` がある行
+（`A`、U+2028、`%% c`、`--> B["#65;"]`）や、
+矢印の直前でも直後でもない所にもう 1 つコメント行がある行です。
+後者は、`A`、U+2028、`%% c`、`--> B`、U+2028、`%% d` の後に
+`e2@--> C` か `& C` が続く形と、
+`A[x`、U+2028、`%% d`、`y]`、U+2028、`%% c`、`--> B` です。
+`useTabs` のときは、データブロックを複数行で書いた文も同じように残ります
+（`A@{`、`label: A`、`}`、U+2028、`%% c`、`--> B`）。
 整形は止まりません。
 ここでの空行は、空白とタブだけの行です。
 U+00A0 などの別の文字の行は、空行ではありません。
@@ -26013,7 +26030,26 @@ mermaid.js は、次の行の文字を、空白とタブも含めて、
 [test: block: a node, U+2028, a comment line, and an empty line before a node: the U+2028 is dropped]
 [test: block: a node, U+2028, a comment line, a directive line, and an empty line before a node: the U+2028 is dropped]
 [test: flowchart: a subgraph header, U+2028, a comment line, and an empty line before its node: the U+2028 stays]
-[test: flowchart: a node, U+2028, a comment line, an empty line, and the arrow that goes on the statement: the U+2028 stays]
+[test: flowchart: a node, U+2028, a comment line, an empty line, and the arrow that goes on the statement: the U+2028 is dropped]
+[test: flowchart: a comment line after the label after an arrow]
+[test: flowchart: a comment line before the id of a link]
+[test: flowchart: a comment line before the id of a link after a chain]
+[test: flowchart: a comment line before the id of a link with a text]
+[test: swimlane: a comment line after the label after an arrow]
+[test: flowchart: a comment line before an arrow on a line that holds a `;` in a label]
+[test: flowchart: a comment line before an arrow and another before the id of a link]
+[test: flowchart: a comment line before an arrow and another before `&`]
+[test: flowchart: a comment line in a label and another before an arrow]
+[test: flowchart: a comment line before an arrow after a data block over lines, with tabs]
+[test: swimlane link before U+2028 and a comment line]
+[test: does not count a quote in a comment line after U+2028]
+[test: a directive line after a comment line after U+2028, and the rest of an edge on the next line, in a flowchart]
+[test: flowchart: a comment line between the id of a link and its arrow]
+[test: flowchart: a comment line between an arrow and the label after it]
+[test: flowchart: two comment lines before an arrow]
+[test: flowchart: a comment line between the opening arrow of a link and its text]
+[test: flowchart: a comment line between the text of a link and its closing arrow]
+[test: swimlane: a comment line after an arrow and U+2029]
 
 flowchart と swimlane の図では、コメント行のすぐ次の行より後の行にあって、
 テキストの終わりにある `;` は、行を残しません。

@@ -3998,6 +3998,11 @@ function lineBreaksOf(source: Source): LineBreaks {
   return found
 }
 
+/** Whether the region keeps the statement that holds it as written. */
+export function joinsStatement(region: JoiningRegion): boolean {
+  return region.continuesStatement !== true
+}
+
 /**
  * Whether a comment line of a region that joins lines starts in the range
  * from `start` to `end`. mermaid.js reads the text before and after the
@@ -7298,6 +7303,8 @@ export function isInGapJoinedAfterDirective(
   dropsEmptyLinesBefore?: ReadonlySet<number>,
 ): boolean {
   // Every whitespace character is walked over, so that the gap is judged whole.
+  // A gap with anything but closed directives in it is never joined, so the
+  // walk ends there: every line of a gap of many comment lines asks this.
   const { trivia } = source
   let from = offset
   while (from > start) {
@@ -7307,6 +7314,7 @@ export function isInGapJoinedAfterDirective(
       const item =
         trivia[findFirstIndex(trivia, (other) => other.range[1] >= edge)]
       if (item?.range[1] !== edge) break
+      if (!isClosedDirective(item)) return false
       from = item.range[0]
     }
   }
@@ -7318,6 +7326,7 @@ export function isInGapJoinedAfterDirective(
       const item =
         trivia[findFirstIndex(trivia, (other) => other.range[0] >= edge)]
       if (item?.range[0] !== edge) break
+      if (!isClosedDirective(item)) return false
       to = item.range[1]
     }
   }

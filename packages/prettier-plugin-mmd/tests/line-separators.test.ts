@@ -2305,12 +2305,12 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
     "a comment line after U+2028 in a flowchart statement",
     "flowchart LR\nA   -->   B\u2028%% c\n   -->   C\n",
-    "flowchart LR\n  A   -->   B\u2028%% c\n   -->   C\n",
+    "flowchart LR\n  A --> B\n    %% c\n    --> C\n",
   ],
   [
     "a comment line after U+2029 in a flowchart statement",
     "flowchart LR\nA   -->   B\u2029%% c\n   -->   C\n",
-    "flowchart LR\n  A   -->   B\u2029%% c\n   -->   C\n",
+    "flowchart LR\n  A --> B\n    %% c\n    --> C\n",
   ],
   [
     "flowchart: a comment line after U+2028, a directive with a `;`, and a line of a semicolon: the `;` is dropped",
@@ -2375,12 +2375,12 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
     "a directive line after a comment line after U+2028, and the rest of an edge on the next line, in a flowchart",
     "flowchart TD\nA   -->   B\u2028%% c\n%%{init: {}}%%\n   -->   C\n",
-    "flowchart TD\n  A   -->   B\u2028%% c\n%%{init: {}}%%\n   -->   C\n",
+    "flowchart TD\n  A --> B\n    %% c\n    %%{init: {}}%%\n    --> C\n",
   ],
   [
     "an empty line after a comment line after U+2028, and the rest of an edge on the next line, in a flowchart",
     "flowchart TD\nA   -->   B\u2028%% c\n\n   -->   C\n",
-    "flowchart TD\n  A   -->   B\u2028%% c\n\n   -->   C\n",
+    "flowchart TD\n  A --> B\n    %% c\n\n    --> C\n",
   ],
   [
     "flowchart: a statement with two semicolons, U+2028, a directive, a comment, an empty line, and a line of a semicolon",
@@ -13513,9 +13513,9 @@ describe("a comment line that an empty line follows", () => {
       "flowchart LR\n  subgraph S\u2028%% c\n\n    B\n  end\n",
     ],
     [
-      "flowchart: a node, U+2028, a comment line, an empty line, and the arrow that goes on the statement: the U+2028 stays",
+      "flowchart: a node, U+2028, a comment line, an empty line, and the arrow that goes on the statement: the U+2028 is dropped",
       "flowchart LR\nA\u2028%% c\n\n-->B\n",
-      "flowchart LR\n  A\u2028%% c\n\n-->B\n",
+      "flowchart LR\n  A\n    %% c\n\n    --> B\n",
     ],
   ])("prints %s", async (_name, input, output) => {
     await expectKept(input, output)
@@ -16361,7 +16361,7 @@ describe("a link label beside whitespace", () => {
     [
       "swimlane link before U+2028 and a comment line",
       "swimlane-beta TB\nA -- a -->\u2028%% c\nB\n",
-      "swimlane-beta TB\n  A -- a -->\u2028%% c\nB\n",
+      "swimlane-beta TB\n  A -- a -->\n    %% c\n    B\n",
     ],
     [
       "swimlane link before U+2028 in a subgraph",
@@ -58731,7 +58731,7 @@ it("keeps the space for a U+2028 before an unquoted name in a diagram with a tag
 it("does not count a quote in a comment line after U+2028", async () => {
   await expectKept(
     'swimlane-beta TB\nA -- "`<a`" --> B\nC\u2028%% flag="x">\n --> D\n',
-    'swimlane-beta TB\n  A -->|"`<a`"| B\n  C\u2028%% flag="x">\n --> D\n',
+    'swimlane-beta TB\n  A -->|"`<a`"| B\n  C\n    %% flag="x">\n    --> D\n',
   )
 })
 
@@ -61590,6 +61590,106 @@ describe("a sequence note with a comment line in its text", () => {
     ],
   ])("%s", async (_name, input, expected) => {
     await expectKept(input, expected)
+  })
+})
+
+/**
+ * A comment line after U+2028 or U+2029 right before or after an arrow stands
+ * on a line of its own (docs/compatibility.md, A comment line after U+2028 or
+ * U+2029).
+ */
+describe("a comment line beside an arrow of a flowchart statement", () => {
+  it.each([
+    [
+      "flowchart: a comment line after the label after an arrow",
+      "flowchart LR\nA -->|t|\u2028%% c\nB\n",
+      "flowchart LR\n  A -->|t|\u2028%% c\nB\n",
+    ],
+    [
+      "flowchart: a comment line before the id of a link",
+      "flowchart LR\nA\u2028%% c\ne1@-->B\n",
+      "flowchart LR\n  A\u2028%% c\ne1@-->B\n",
+    ],
+    [
+      "flowchart: a comment line before the id of a link after a chain",
+      "flowchart LR\nA --> B\u2028%% c\ne2@--> C\n",
+      "flowchart LR\n  A --> B\u2028%% c\ne2@--> C\n",
+    ],
+    [
+      "flowchart: a comment line before the id of a link with a text",
+      "flowchart LR\nA\u2028%% c\ne1@-- t --> B\n",
+      "flowchart LR\n  A\u2028%% c\ne1@-- t --> B\n",
+    ],
+    [
+      "swimlane: a comment line after the label after an arrow",
+      "swimlane-beta\nA -->|t|\u2028%% c\nB\n",
+      "swimlane-beta\n  A -->|t|\u2028%% c\nB\n",
+    ],
+    [
+      "flowchart: a comment line before an arrow on a line that holds a `;` in a label",
+      'flowchart LR\nA\u2028%% c\n--> B["#65;"]\n',
+      'flowchart LR\n  A\u2028%% c\n    --> B["#65;"]\n',
+    ],
+    [
+      "flowchart: a comment line before an arrow and another before the id of a link",
+      "flowchart LR\nA\u2028%% c\n--> B\u2028%% d\ne2@--> C\n",
+      "flowchart LR\n  A\u2028%% c\n--> B\u2028%% d\ne2@--> C\n",
+    ],
+    [
+      "flowchart: a comment line before an arrow and another before `&`",
+      "flowchart LR\nA\u2028%% c\n--> B\u2028%% d\n& C\n",
+      "flowchart LR\n  A\u2028%% c\n--> B\u2028%% d\n& C\n",
+    ],
+    [
+      "flowchart: a comment line in a label and another before an arrow",
+      "flowchart LR\nA[x\u2028%% d\ny]\u2028%% c\n--> B\n",
+      "flowchart LR\n  A[x\u2028%% d\ny]\u2028%% c\n--> B\n",
+    ],
+  ])("keeps %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+
+  it("flowchart: a comment line before an arrow after a data block over lines, with tabs", async () => {
+    await expectKept(
+      "flowchart LR\nA@{\nlabel: A\n}\u2028%% c\n--> B\n",
+      "flowchart LR\nA@{\nlabel: A\n}\u2028%% c\n--> B\n",
+      { useTabs: true },
+    )
+  })
+
+  it.each([
+    [
+      "flowchart: a comment line between the id of a link and its arrow",
+      "flowchart LR\nA e1@\u2028%% c\n-->B\n",
+      "flowchart LR\n  A e1@\n    %% c\n    --> B\n",
+    ],
+    [
+      "flowchart: a comment line between an arrow and the label after it",
+      "flowchart LR\nA -->\u2028%% c\n|t| B\n",
+      "flowchart LR\n  A -->\n    %% c\n    |t| B\n",
+    ],
+    [
+      "flowchart: two comment lines before an arrow",
+      "flowchart LR\nA\u2028%% c\n%% d\n--> B\n",
+      "flowchart LR\n  A\n    %% c\n    %% d\n    --> B\n",
+    ],
+    [
+      "flowchart: a comment line between the opening arrow of a link and its text",
+      "flowchart LR\nA --\u2028%% c\n text --> B\n",
+      "flowchart LR\n  A --\n    %% c\n    text --> B\n",
+    ],
+    [
+      "flowchart: a comment line between the text of a link and its closing arrow",
+      "flowchart LR\nA -- text\u2028%% c\n--> B\n",
+      "flowchart LR\n  A -- text\n    %% c\n    --> B\n",
+    ],
+    [
+      "swimlane: a comment line after an arrow and U+2029",
+      "swimlane-beta TB\nA -- a -->\u2029%% c\nB\n",
+      "swimlane-beta TB\n  A -- a -->\n    %% c\n    B\n",
+    ],
+  ])("prints %s", async (_name, input, output) => {
+    await expectKept(input, output)
   })
 })
 

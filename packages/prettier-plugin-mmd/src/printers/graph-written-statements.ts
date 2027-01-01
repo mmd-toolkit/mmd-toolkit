@@ -24,7 +24,11 @@ import {
   holdsCommentDirectionOnLaterLine,
   makesDirectionLine,
 } from "./graph-kept-lines.ts"
-import { holdsJoiningRegion, lineStartOf } from "./kept-lines.ts"
+import {
+  holdsJoiningRegion,
+  joinsStatement,
+  lineStartOf,
+} from "./kept-lines.ts"
 import { findTriviaBetween, type Source } from "./source.ts"
 
 /**
@@ -86,7 +90,7 @@ function decidesAsWritten(
 ): boolean {
   const start = statement.range[0]
   const end = findLayoutEnd(source, statement)
-  if (holdsJoiningRegion(source, start, end)) return true
+  if (holdsJoiningRegion(source, start, end, joinsStatement)) return true
   const isAgentflow = source.root.diagramType === "agentflow"
   const diagramStatements = isAgentflow
     ? agentflowStatements(source)
