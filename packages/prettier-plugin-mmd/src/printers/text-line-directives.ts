@@ -6,7 +6,10 @@
 
 import type { Node, Range } from "@mmd-toolkit/ast"
 import { traverseNodes } from "@mmd-toolkit/parser"
-import { isReadAsAccValueByOlderVersions } from "./acc-value-join.ts"
+import {
+  findPercentLineReadByOlderVersions,
+  isReadAsAccValueByOlderVersions,
+} from "./acc-value-join.ts"
 import type { Atom } from "./atoms.ts"
 import { rangeBeforeCommentLine } from "./common-layout.ts"
 import { keepsSeparatorOfLine } from "./gap.ts"
@@ -344,6 +347,9 @@ function readTextLine(source: Source, node: Node): TextLine | null {
   // The line that a version that counts reads as the value of an empty
   // accessibility line before it stays as written.
   if (isReadAsAccValueByOlderVersions(source, node)) return null
+  // So does one whose text goes on in the `%%` of a later line there.
+  if (findPercentLineReadByOlderVersions(source, node) !== undefined)
+    return null
   const isAccTitle = type.endsWith("AccTitleStatement")
   const keyword = findStructuralToken(source, node.range[0])
   if (keyword === undefined) return null
@@ -376,6 +382,24 @@ function readTextLine(source: Source, node: Node): TextLine | null {
       ? (node as Node & { readonly value?: Node | null }).value?.range
       : undefined
   return { range: [start, end], drawn, isAcc, isAccTitle }
+}
+
+/**
+ * Whether a U+2028 or a U+2029 in `[from, to)` starts a comment line after
+ * which mermaid.js reads more text.
+ */
+function startsCommentLineBeforeText(
+  source: Source,
+  from: number,
+  to: number,
+): boolean {
+  return source.joiningRegions.some(
+    ({ start, hasTextAfter }) =>
+      hasTextAfter &&
+      from < start &&
+      start <= to &&
+      isLineSeparator(source.text[start - 1]),
+  )
 }
 
 /**
@@ -444,6 +468,9 @@ function lineEdits(
     // U+2028 or a U+2029 at the start of the text, and one that only directives
     // and whitespace follow.
     separatorRuns.some(([start, stop]) => start !== from && stop < textStop) ||
+    // A comment line that text follows would join it to this line without the
+    // character that starts the comment line.
+    startsCommentLineBeforeText(source, textStart, to) ||
     holdsKeptIgnoredSemicolon(source, from, to) ||
     // A description inside a subgraph or a flow that can be a name there.
     holdsKeptMemberText(source, from, to) ||
