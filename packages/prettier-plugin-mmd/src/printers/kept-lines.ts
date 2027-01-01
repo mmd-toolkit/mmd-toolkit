@@ -6420,12 +6420,12 @@ export function linesHoldKeptSemicolon(
  * (docs/compatibility.md, Line breaks after a directive). Undefined for every
  * other gap: a directive on a line of its own, a `%%` comment, a `;`, or a
  * U+2028 or a U+2029, which is printed as written (but see
- * `spaceSeparatorsBeforeJoins`, and `findLineFeedAfterDirectionSemicolon` for a
- * `;` of a direction statement). Undefined too where mermaid.js would not read
- * the joined line the same (see `joinsIntoDirectionLine` and
- * `joinsTimelineComment`). `isBlank` says whether the character at `offset`,
- * beside the line feed and the directives, leaves the line joined;
- * `isAfterLineFeed` is true for those after the line feed.
+ * `spaceSeparatorsBeforeJoins`, and `findLineFeedAfterIgnoredSemicolon` for a
+ * `;` that the line rule ignores after directives). Undefined too where
+ * mermaid.js would not read the joined line the same (see
+ * `joinsIntoDirectionLine` and `joinsTimelineComment`). `isBlank` says whether
+ * the character at `offset`, beside the line feed and the directives, leaves the
+ * line joined; `isAfterLineFeed` is true for those after the line feed.
  */
 export function findLineFeedAfterDirective(
   source: Source,
@@ -6441,7 +6441,7 @@ export function findLineFeedAfterDirective(
   let lineFeed: number | undefined
   let position = from
   const trivia = findTriviaBetween(source, from, to)
-  const afterSemicolon = findLineFeedAfterDirectionSemicolon(source, from, to)
+  const afterSemicolon = findLineFeedAfterIgnoredSemicolon(source, from, to)
   if (afterSemicolon !== undefined) return afterSemicolon
   for (let index = 0; index <= trivia.length; index++) {
     const item = trivia.at(index)
@@ -6477,14 +6477,15 @@ export function findLineFeedAfterDirective(
 
 /**
  * The first line feed of a gap between `direction` and the value of a direction
- * statement of a class, an ER, a requirement, or a state diagram, where closed
- * directives on the line of `direction` are followed by a `;` that the line rule
- * ignores. The layouts of these statements hold the rest of that line with
- * `direction` where its line break stays (`keepFirstGapLineTails`), and the
- * break alone would then be joined, so the gap is joined whole, as on one line
- * (docs/class.md, Multi-line statements).
+ * statement of a class, an ER, a requirement, or a state diagram, or of a gap of
+ * a `classDef` or `style` statement of an ER diagram, where closed directives on
+ * a line of the statement are followed by a `;` that the line rule ignores. The
+ * layouts of these statements hold the rest of that line with the unit before it
+ * where its line break stays (`keepFirstGapLineTails`), and the break alone
+ * would then be joined, so the gap is joined whole, as on one line
+ * (docs/class.md and docs/er.md, Multi-line statements).
  */
-export function findLineFeedAfterDirectionSemicolon(
+export function findLineFeedAfterIgnoredSemicolon(
   source: Source,
   from: number,
   to: number,
@@ -6497,10 +6498,16 @@ export function findLineFeedAfterDirectionSemicolon(
       node.type === "ClassDirectionStatement" ||
       node.type === "ErDirectionStatement" ||
       node.type === "RequirementDirectionStatement" ||
-      node.type === "StateDirectionStatement",
+      node.type === "StateDirectionStatement" ||
+      node.type === "ErClassDefStatement" ||
+      node.type === "ErStyleStatement",
   )
   if (statement === undefined) return undefined
-  const [gapStart, gapEnd] = directionValueGap(source, statement)
+  const [gapStart, gapEnd] =
+    statement.type === "ErClassDefStatement" ||
+    statement.type === "ErStyleStatement"
+      ? statement.range
+      : directionValueGap(source, statement)
   if (from < gapStart || to > gapEnd) return undefined
   let lineFeed: number | undefined
   let ignored = false
@@ -6599,11 +6606,16 @@ export function isInGapJoinedAfterDirective(
   end: number,
   dropsEmptyLinesBefore?: ReadonlySet<number>,
 ): boolean {
-  // Every whitespace character is walked over, so that the gap is judged whole.
+  // Every whitespace character is walked over, and every `;` before it that the
+  // line rule ignores, so that the gap is judged whole.
   const { trivia } = source
   let from = offset
   while (from > start) {
-    if (isWhitespace(source.text[from - 1])) from--
+    if (
+      isWhitespace(source.text[from - 1]) ||
+      source.ignoredSemicolons.has(from - 1)
+    )
+      from--
     else {
       const edge = from
       const item =

@@ -4699,6 +4699,18 @@ mermaid.js が複数行にわたって読む文は、改行が、
 
 [fixture: direction/value-before-one-tried-first-kept]
 
+`classDef` と `style` の文でも、行の終わりにある、行の規則が無視する `;` は、
+`direction` の行と同じに後の改行を決めます（[方向](#方向)を参照）。
+`;` の手前にディレクティブがある所では、改行を空白と同じにつなぎます。
+`style A x:#y, %%{x}%%;`、改行、`:a` は、
+`style A x:#y, %%{x}%%;:a` と印字します。
+`;` が、行を終えるディレクティブより手前にある所では、改行を残します。
+`style A x:#y, %%{x}%%;%%{y}%%`、改行、`:a` は、2 行のまま印字します。
+
+[fixture: multi-line-statements/style-break-after-a-directive-and-a-semicolon-joined]
+[fixture: multi-line-statements/classdef-break-after-a-directive-and-a-semicolon-joined]
+[fixture: multi-line-statements/style-break-after-a-semicolon-and-a-directive-kept]
+
 属性ブロックの `~` の語が改行を越えて伸びる所でも、改行を残します。
 mermaid.js はこの語を、空白も含めて、改行、U+2028、
 U+2029 より前の最後の `~` まで読みます。

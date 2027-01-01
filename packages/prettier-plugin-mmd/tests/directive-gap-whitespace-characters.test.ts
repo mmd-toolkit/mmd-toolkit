@@ -9,8 +9,11 @@
  * Each example formats to the text with one space, formatting again changes
  * nothing, and the Db that the tree denotes is the same. A name in backquotes
  * before such a directive and the closing of a namespace is judged without the
- * directive, which is printed on a line of its own (docs/class.md, Quotes). The
- * characters are written as escapes, and no file holds them.
+ * directive, which is printed on a line of its own (docs/class.md, Quotes). Such
+ * a character between two directives within a statement is not printed, and the
+ * directives are spaced as on the printed line (docs/compatibility.md,
+ * Directives that touch each other). The characters are written as escapes, and
+ * no file holds them.
  */
 import { describe, expect, it } from "vitest"
 import * as prettier from "prettier"
@@ -44,6 +47,21 @@ async function expectKept(input: string, output: string): Promise<void> {
 
 /** The title of an example, the text, and the text as the formatter prints it. */
 const examples: readonly (readonly [string, string, string])[] = [
+  [
+    "sequence: a no-break space between two directives within a statement",
+    "sequenceDiagram\nautonumber 5 %%{x}%%\u00a0%%{y}%%2\n",
+    "sequenceDiagram\n  autonumber 5 %%{x}%% %%{y}%%2\n",
+  ],
+  [
+    "ER: a no-break space between two directives of a style",
+    "erDiagram\nA\nstyle A x:y, %%{x}%%\u00a0%%{y}%%:a\n",
+    "erDiagram\n  A\n  style A x:y, %%{x}%% %%{y}%%:a\n",
+  ],
+  [
+    "ER: a no-break space between the comma of a style and a directive",
+    "erDiagram\nA\nstyle A x:y,\u00a0%%{x}%%:a\n",
+    "erDiagram\n  A\n  style A x:y, %%{x}%%:a\n",
+  ],
   [
     "C4: a statement, a directive, and a no-break space",
     'C4Context\nPerson(a, "A")%%{x}%%\u00a0\n',
