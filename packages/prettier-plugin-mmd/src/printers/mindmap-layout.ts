@@ -32,7 +32,7 @@ import {
   trimBlanksEnd,
   withoutIgnoredSemicolonsEnd,
   printDecoration,
-  collectDecorationWordEdits,
+  collectClassWordEdits,
   collectIconWordEdits,
 } from "./padded-text.ts"
 import type { Source } from "./source.ts"
@@ -190,8 +190,8 @@ export function layoutMindmapLine(
       line.type === "MindmapNode" || holdsReadableClassText(source, line)
         ? []
         : line.type === "MindmapIconStatement"
-          ? collectIconWordEdits(source, line.icon.range)
-          : collectDecorationWordEdits(source, line.cssClass.range)
+          ? collectIconWordEdits(source, line.icon.range, true)
+          : collectClassWordEdits(source, line.cssClass.range)
     if (line.type === "MindmapClassStatement") {
       if (holdsReadableClassText(source, line))
         return keptAsWritten(line.range[0], end)

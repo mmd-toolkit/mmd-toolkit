@@ -37,8 +37,19 @@ export function decorationWords(text: unknown): unknown {
     .join(" ")
 }
 
+/**
+ * Whether the printed value of an icon holds the words of the written one, on
+ * the lines that it has or joined into one.
+ */
+export function holdsIconWords(written: string, printed: unknown): boolean {
+  const words = decorationWords(printed)
+  return [written, joinedIconLines(written)].some(
+    (value) => decorationWords(value) === words,
+  )
+}
+
 /** The value of an icon over lines as one line, but for one that holds `%%`. */
-export function joinedIconLines(value: string): string {
+function joinedIconLines(value: string): string {
   return value.includes("%%")
     ? value
     : value.split("\r").join(" ").split("\n").join(" ")

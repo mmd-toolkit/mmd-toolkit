@@ -539,14 +539,15 @@ A class line with a directive anywhere on it (`::: hot %%{x}%%`,
 `::: h%%{x}%%ot`, `%%{x}%%::: hot`) is printed as written (see
 [Directives](#directives)), except that a run of spaces and tabs between two
 words of the class is one space, on both sides of a directive between them too
-(`::: a  %%{x}%%  b` is printed `::: a %%{x}%% b`), and that the end of a class
-line that ends with a directive is printed as
-[Trailing whitespace](#trailing-whitespace) says: `::: hot  %%{x}%%  ` is
-printed `::: hot %%{x}%%`. The spaces and tabs that end another class line are
-dropped wherever a directive stands, as on a class line with none:
-`:::%%{x}%%hot  ` is printed `:::%%{x}%%hot`. A class line whose last character
-before the spaces and tabs that end it is another whitespace character stays as
-written where a directive stands before that character, as under
+(`::: a  %%{x}%%  b` is printed `::: a %%{x}%% b`), that the spaces and tabs
+beside a directive between the `:::` and the first word are printed as the next
+paragraph says, and that the end of a class line that ends with a directive is
+printed as [Trailing whitespace](#trailing-whitespace) says:
+`::: hot  %%{x}%%  ` is printed `::: hot %%{x}%%`. The spaces and tabs that end
+another class line are dropped wherever a directive stands, as on a class line
+with none: `:::%%{x}%%hot  ` is printed `:::%%{x}%%hot`. A class line whose last
+character before the spaces and tabs that end it is another whitespace character
+stays as written where a directive stands before that character, as under
 [Trailing whitespace](#trailing-whitespace): `:::%%{x}%%hot`, a U+00A0, and two
 spaces are not changed. The runs between words are one space on an icon line
 with a directive and on an icon or a class line with a comment too:
@@ -559,17 +560,25 @@ U+00A0 is printed `:::` and one space. A line that stays as written for a
 directive, as said above, stays so also where its class is nothing but
 whitespace: `%%{x}%%:::` and a U+00A0 are not changed.
 
-On a class line that no directive stands before, the spaces and tabs before a
-directive that stands before the first word of the class are one space too:
-`:::  %%{x}%%hot` is printed `::: %%{x}%%hot`, and what stands between the
-directive and the word stays as written. Every version that counts draws the
-same board, and
-[rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) takes
-the one space that a [mindmap](./mindmap.md#directives) prints there.
+On a class line or an icon line with no directive before its `:::` or `::icon(`,
+the spaces and tabs beside a directive that stands before the first word of the
+class or of the icon are one space too: `:::  %%{x}%%  hot` is printed
+`::: %%{x}%% hot`, and `::icon(  %%{x}%%  fa)` is printed `::icon( %%{x}%% fa)`.
+So are those before a directive after the last word of an icon, and those before
+the `)` go: `::icon(fa  %%{x}%%  )` is printed `::icon(fa %%{x}%%)`. One space
+stays after the last directive of an icon of nothing but directives, spaces, and
+tabs that has no space or tab before that directive, since `::icon()` is drawn
+otherwise than `::icon( )`. A run beside a line break stays in an icon. Every
+version that counts draws the same board for the written and the printed form,
+and [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)
+takes the one space that a [mindmap](./mindmap.md#directives) prints there.
 
 [fixture: icons-and-classes/class-directives-before-the-first-word-spaced]
-[fixture: icons-and-classes/class-directive-before-the-class-marker-kept] [test:
-kanban: class-spaces-then-no-break-space-and-a-directive]
+[fixture: icons-and-classes/class-directive-before-the-class-marker-kept]
+[fixture: icons-and-classes/icon-directives-beside-the-ends-spaced] [fixture:
+icons-and-classes/icon-directive-before-the-icon-marker-kept] [test: kanban:
+class-spaces-then-no-break-space-and-a-directive] [test: kanban:
+class-directive-before-u3000] [test: kanban: icon-directive-before-u2028]
 
 [fixture: icons-and-classes/class-padding-after-marker-dropped] [fixture:
 icons-and-classes/class-with-directive-kept] [fixture:
@@ -1121,7 +1130,7 @@ first directive. A directive between two units of a line
 (`A  %%{init: {}}%%  B[x]`), between data blocks, inside an id, an icon, a
 class, or a markdown label, a directive that is not closed, and its line joins
 stay exactly as written, but for the whitespace at the ends of lines after a
-word argument and for the runs on a class line that
+word argument and for the runs on a class line or an icon line that
 [Icons and classes](#icons-and-classes) names. A directive that ends the line
 has one space before it, as
 [Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line)
