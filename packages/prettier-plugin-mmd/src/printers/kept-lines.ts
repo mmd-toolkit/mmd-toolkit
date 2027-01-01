@@ -6369,7 +6369,10 @@ export function isBraceReadWithComment(
 /**
  * Whether only whitespace lies between the line feed at `at` and a comment or
  * a directive of the statement from `start` to `end` that ends before it or
- * starts after it.
+ * starts after it. Where joining the line feed would make a direction line, a
+ * `;` before it that the line rule ignores counts as whitespace: mermaid.js
+ * reads the line feed as the one after the directive (docs/er.md, Multi-line
+ * statements).
  */
 function isNextToTrivia(
   source: Source,
@@ -6380,6 +6383,16 @@ function isNextToTrivia(
   const { text } = source
   let before = at - 1
   while (before >= start && isInlineWhitespace(text[before])) before--
+  if (
+    source.ignoredSemicolons.has(before) &&
+    makesDirectionLine(source, at, undefined)
+  ) {
+    while (
+      before >= start &&
+      (isInlineWhitespace(text[before]) || source.ignoredSemicolons.has(before))
+    )
+      before--
+  }
   let after = at + 1
   while (after < end && isInlineWhitespace(text[after])) after++
   const earlier = before >= start ? findTriviaAt(source, before) : undefined
@@ -6441,7 +6454,12 @@ export function findLineFeedAfterDirective(
   let lineFeed: number | undefined
   let position = from
   const trivia = findTriviaBetween(source, from, to)
-  const afterSemicolon = findLineFeedAfterIgnoredSemicolon(source, from, to)
+  const afterSemicolon = findLineFeedAfterIgnoredSemicolon(
+    source,
+    from,
+    to,
+    percentLines,
+  )
   if (afterSemicolon !== undefined) return afterSemicolon
   for (let index = 0; index <= trivia.length; index++) {
     const item = trivia.at(index)
@@ -6520,12 +6538,14 @@ const holdsLineTails = new Set<string>([
  * The layouts of these diagrams hold the rest of such a line with the unit
  * before it where its line break stays, and the break alone would then be
  * joined, so the gap is joined whole, as on one line (docs/compatibility.md,
- * Line breaks after a directive).
+ * Line breaks after a directive). Undefined too where the joined line could be
+ * a direction line that it is not yet (see `makesDirectionLine`).
  */
 export function findLineFeedAfterIgnoredSemicolon(
   source: Source,
   from: number,
   to: number,
+  percentLines?: ReadonlySet<number>,
 ): number | undefined {
   if (
     !holdsLineTails.has(source.root.body.type) ||
@@ -6560,7 +6580,11 @@ export function findLineFeedAfterIgnoredSemicolon(
     if (lineFeed !== undefined) return undefined
     position = item.range[1]
   }
-  return ignored ? lineFeed : undefined
+  return !ignored ||
+    lineFeed === undefined ||
+    makesDirectionLine(source, lineFeed, percentLines)
+    ? undefined
+    : lineFeed
 }
 
 /**
@@ -7999,6 +8023,23 @@ function joinsIntoDirectionLine(
   const direction =
     directions[findFirstIndex(directions, ([first]) => first >= start)]
   return direction !== undefined && direction[1] < end
+}
+
+/**
+ * Whether joining the line feed at `lineFeed` can make a direction line of
+ * another statement. Inside a direction statement the joined line is the
+ * direction line that mermaid.js already reads.
+ */
+function makesDirectionLine(
+  source: Source,
+  lineFeed: number,
+  percentLines: ReadonlySet<number> | undefined,
+): boolean {
+  return (
+    findHoldingStatement(source, lineFeed)?.type.endsWith(
+      "DirectionStatement",
+    ) !== true && joinsIntoDirectionLine(source, lineFeed, percentLines)
+  )
 }
 
 /** What `joinsIntoDirectionLine` asks of the lines of a source. */
