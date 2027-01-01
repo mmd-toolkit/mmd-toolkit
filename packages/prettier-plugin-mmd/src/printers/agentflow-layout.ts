@@ -360,6 +360,22 @@ export function layoutContainerHeader(
       }
     }
   }
+  // The blanks that `end` and `global` take into a name are no text of it, so
+  // they go also where the name holds a directive or several parts
+  // (docs/agentflow.md, Names and headings). An ignored `;` that the name holds
+  // after them stays against the keyword.
+  if (endsHeading && endsOnItsLine && !isBlankName(source, name)) {
+    const held = source.ignoredSemicolons.has(nameEnd - 1) ? nameEnd - 1 : null
+    const limit = held ?? nameEnd
+    const trimmed = trimSpacesAndTabsBefore(source, nameStart, limit)
+    if (
+      trimmed < limit &&
+      endsNameWithSpaceTakingKeyword(source, name, nameStart, trimmed)
+    ) {
+      nameEnd = trimmed
+      if (held !== null) keptSemicolons.push({ start: held, end: held + 1 })
+    }
+  }
   for (const semicolon of keptSemicolons) rules.set(semicolon.start, "none")
   const closers = new Set<number>()
   if (node.title !== null)
@@ -843,12 +859,11 @@ function keepsSemicolonAgainstKeyword(
       "Comment" &&
     isOnKeptLine(source, offset) &&
     keepsIgnoredSemicolon(source, offset) &&
-    endsWithSpaceTakingKeyword(
-      textRead(
-        source,
-        name.range[0],
-        findNameTextEnd(source, name.range[0], name.range[1]),
-      ),
+    endsNameWithSpaceTakingKeyword(
+      source,
+      name,
+      name.range[0],
+      findNameTextEnd(source, name.range[0], name.range[1]),
     )
   )
 }
@@ -1333,8 +1348,8 @@ export function isDroppedAtTopLevel(source: Source, statement: Node): boolean {
  * of any name. Not for a `;` that separates statements after a name whose last
  * word, before the directives at its end, is the keyword `end` or `global`:
  * that keyword takes the whitespace after it with or without the `;`, so that
- * whitespace is the name's own and stays as written (docs/agentflow.md, Names
- * and headings).
+ * whitespace is the name's own, which the heading layout leaves out
+ * (docs/agentflow.md, Names and headings).
  */
 function readNameBeforeDroppedSemicolon(
   source: Source,
@@ -1356,7 +1371,7 @@ function readNameBeforeDroppedSemicolon(
   const endingDirectives = findEndingDirectives(source, nameStart, end)
   const textEnd = findTextEndBefore(source, nameStart, end, endingDirectives)
   if (!ignoredAtEnd) {
-    if (endsWithSpaceTakingKeyword(source.text.slice(name.range[0], textEnd)))
+    if (endsNameWithSpaceTakingKeyword(source, name, name.range[0], textEnd))
       return undefined
     const run = readPrintedRunAfter(
       source,
@@ -1844,15 +1859,43 @@ export function endsWithSpaceTakingKeyword(text: string): boolean {
 }
 
 /**
+ * Whether the text of a name from `from` to `to` ends with the keyword `end` or
+ * `global` (see `endsWithSpaceTakingKeyword`). A click id is no keyword: a name
+ * that ends with one has none. The text is read after the last click id and
+ * after the last ignored text, since both are units of their own, and what
+ * stands before them can hold a `"` that no string starts with
+ * (diagrams/agentflow.md, Names, strings, and click text).
+ */
+export function endsNameWithSpaceTakingKeyword(
+  source: Source,
+  name: AgentflowName,
+  from: number,
+  to: number,
+): boolean {
+  const parts = name.parts.filter((part) => part.range[0] < to)
+  if (endsWithClickFragment(source, parts)) return false
+  let unitStart = from
+  for (const [index, part] of parts.entries()) {
+    if (
+      part.range[1] < to &&
+      (part.type === "AgentflowIgnoredText" ||
+        endsWithClickFragment(source, parts.slice(0, index + 1)))
+    )
+      unitStart = Math.max(from, part.range[1])
+  }
+  return endsWithSpaceTakingKeyword(textRead(source, unitStart, to))
+}
+
+/**
  * Where a name ends that a `;` follows which is dropped before a comment, for
- * the kinds of names that need it; undefined for any other. A name of one part
- * that ends with `end` or `global` keeps the whitespace after that keyword up
- * to the comment (see `endsWithSpaceTakingKeyword`), and so does a name of
- * several parts, or one that holds a directive before the keyword, where the
- * comment touches the `;`. A name of several parts that ends with anything else
- * ends before its spaces and tabs, which the comment takes without the `;`
- * (docs/agentflow.md, Names and headings). The heading layout trims a name of
- * one part that ends with anything else.
+ * the kinds of names that need it; undefined for any other. A name that ends
+ * with `end` or `global` takes the whitespace after that keyword up to the
+ * comment (see `endsWithSpaceTakingKeyword`): it ends at the comment, which is
+ * then printed against it, and the heading layout leaves that whitespace out.
+ * A name of several parts that ends with anything else ends before its spaces
+ * and tabs, which the comment takes without the `;` (docs/agentflow.md, Names
+ * and headings). The heading layout trims a name of one part that ends with
+ * anything else.
  */
 function findNameEndBeforeComment(
   source: Source,
@@ -1861,7 +1904,7 @@ function findNameEndBeforeComment(
   const start = findHeadingNameStart(source, name)
   const end = name.range[1]
   const written = trimSpacesAndTabsBefore(source, start, end)
-  let text = source.text.slice(start, written)
+  let textEnd = written
   const hasTrivia = findTriviaBetween(source, start, end).length > 0
   let endsInDirective = false
   if (hasTrivia) {
@@ -1870,34 +1913,25 @@ function findNameEndBeforeComment(
     // The heading layout handles the directives that end a name of one part.
     if (ending.length > 0 && name.parts.length === 1) return undefined
     endsInDirective = ending.length > 0
-    if (endsInDirective) {
-      const textEnd = findTextEndBefore(source, start, written, ending)
-      text = source.text.slice(start, textEnd)
-    } else {
-      // A directive can touch or split the final keyword. Read the last
-      // part without it (diagrams/agentflow.md, Directives and ignored
-      // semicolons inside units).
-      const last = name.parts[name.parts.length - 1]
-      text = textRead(source, last.range[0], written)
-    }
+    if (endsInDirective)
+      textEnd = findTextEndBefore(source, start, written, ending)
   }
-  const takesSpace = endsWithSpaceTakingKeyword(text)
+  // A directive can touch or split the final keyword, which is read without it
+  // (diagrams/agentflow.md, Directives and ignored semicolons inside units).
+  const takesSpace = endsNameWithSpaceTakingKeyword(
+    source,
+    name,
+    start,
+    textEnd,
+  )
   const isSinglePart = name.parts.length === 1
-  const keepsBlanks =
-    takesSpace && !endsInDirective && (hasTrivia || !isSinglePart)
-  if (!keepsBlanks && takesSpace !== isSinglePart) return undefined
+  if (takesSpace ? endsInDirective && !isSinglePart : isSinglePart)
+    return undefined
   if (isOnKeptLine(source, end)) return undefined
   const run = readPrintedRunAfter(source, end, agentflowStatements(source))
   if (run === null || run.separators.length > 0) return undefined
   const first = findTriviaBetween(source, run.range[0], run.range[0] + 1).at(0)
   if (first?.type !== "Comment") return undefined
-  // The name keeps the blanks before the `;`. Whitespace after the `;` is left
-  // to the gap before the comment.
-  if (keepsBlanks) {
-    for (let position = end; position < first.range[0]; position++) {
-      if (source.text[position] !== ";") return undefined
-    }
-  }
   return takesSpace ? first.range[0] : written
 }
 

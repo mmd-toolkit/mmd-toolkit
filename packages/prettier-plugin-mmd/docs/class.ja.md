@@ -518,15 +518,31 @@ mermaid.js の文書は、両方の置き場所をこの空白で書いていま
 
 [fixture: whitespace-between-tokens/annotation-beside-directive-runs]
 
+注釈の `<<` の前、クラスや名前空間の `{` の前、
+ジェネリック型の最初の `~` の前の U+2028 と U+2029 は、
+ディレクティブのない隙間では、そこの空白やタブと同じように印字します。
+[行区切り](./sequence.ja.md#行区切り)が残す所は除きます。
+その文章を受け付ける数える版のすべてが、
+この文字があってもなくても同じ図を描くので、`class A`、U+2028、
+`~T~` は `class A~T~` と印字します。
+
+[test: U+2029 between a class name and its generic type]
+[test: U+2028 between a class name and an empty generic type]
+[test: U+2028 between a class name and its generic type in a relation]
+[test: U+2028 before the `<<` of a class annotation]
+[test: U+2029 before the `{` of an empty class body]
+[test: U+2028 before the `{` of a class body]
+[test: U+2028 before the `{` of a namespace]
+[test: U+2028 before the `<<` of a class annotation on a line that the line rule reads by its separators]
+[test: U+2028 before the `{` of a class after a label that holds direction]
+[test: U+2028 and a directive before a generic type]
+
 本体の中の注釈の行は、この種類の注釈ではありません。
 内側の余白を除くと、対象にするどの版もテキストと形状を違って描くため、
 書かれたままにします。
 [メンバーの行](#メンバーの行)と
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照してください。
-U+2028 と U+2029 は、そのまま残します。
-
-[test: U+2028 before the `<<` of a class annotation]
 
 以下は、角括弧のラベル、`note for`、`click`、`style`、
 `cssClass` の文の語の間も同じです。
@@ -1781,6 +1797,9 @@ classDiagram
 [class のラベルとメンバーの行](./compatibility.ja.md#class-のラベルとメンバーの行)
 を参照してください。
 可視性記号の後の空白 1 つは、名前の一部なので残します。
+空白で始まる空白とタブだけが、記号とメソッドの `(` の間にあるとき、
+mermaid.js はそれを空白 1 つの名前と読むので、空白 1 つを印字します。
+`+   (a)` は `+ (a)` と印字します。
 メソッドの中のディレクティブはその位置に残し、ディレクティブの横の隙間は、
 メソッドの部分の横の隙間と同じように整えます。
 可視性記号の後のタブで始まる隙間にあるディレクティブは、
@@ -1794,6 +1813,9 @@ classDiagram
 ディレクティブがある属性も同じです。
 
 [fixture: member-lines/method-padding]
+[fixture: member-lines/method-without-a-name-spaces-collapsed]
+[test: visibility marks: a space and a no-break space before a method without a name]
+[fixture: member-lines/method-parenthesis-in-name-after-blanks]
 [fixture: member-lines/method-values-and-classifiers-runs-kept]
 [fixture: member-lines/method-directive-formatted]
 [fixture: member-lines/method-directive-after-tab-formatted]
@@ -2029,8 +2051,9 @@ classDiagram
 
 ジェネリック型の最初の `~` は、そこにどんな空白が書かれていても、
 前の名前に接します。
-`class A ~T~` は `class A~T~` に、
-`A ~T~ --> B ~U~` は `A~T~ --> B~U~` と印字します。
+2 つの `~` の間に何もないときも同じです。
+`class A ~T~` は `class A~T~` に、`A ~T~ --> B ~U~` は `A~T~ --> B~U~` に、
+`class A ~~` は `class A~~` と印字します。
 名前と `~` の間の空白は Db に入りません。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)は、空白とタブについて、
 型引数を開く印の前に空白を置きません。
@@ -2038,7 +2061,10 @@ Prettier が `Array <string>` を `Array<string>` と印字するのと同じで
 
 [fixture: generic-types/touches-name] [fixture: generic-types/touches-name-tab]
 [fixture: generic-types/whitespace-before-collapsed-inside-kept]
+[fixture: generic-types/empty-touches-name]
+[fixture: generic-types/tilde-in-name-touches-name]
 [test: U+2029 between a class name and its generic type]
+[test: U+2028 between a class name and an empty generic type]
 
 入力
 ([generic-types/kept-input.mmd](../tests/fixtures/class/generic-types/kept-input.mmd)):
@@ -2516,8 +2542,7 @@ printer は間に空白を足さず、
 - `accTitle` と `accDescr` は `:` の前で、
   `call` は印字した名前に `~` が接しない所で残します。
   除く所は `style` と同じです。
-  printer は総称型の `~` の前には空白を置かず、間に何もない 2 つの `~` の前は、
-  空白の有無を書いたとおりに残します。
+  printer は、ジェネリック型の最初の `~` の前に空白を置きません。
 - namespace の本体の外で、`direction` で終わる語は、
   次のテキストが書いたとおりの `TB`、`BT`、`RL`、`LR` で始まる所。
   これらで始まる語は、前の印字したテキストが `direction` で終わる所。

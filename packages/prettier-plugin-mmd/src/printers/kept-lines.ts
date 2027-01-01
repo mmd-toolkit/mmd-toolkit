@@ -1947,6 +1947,8 @@ export function findLinesWithIgnoredSemicolonNextToSemicolon(
       isNextToSemicolon(source, offset) &&
       !endsCommonStatement(source, offset) &&
       !endsGraphLine(source, offset) &&
+      // The whole run goes before the directives that end the line.
+      !precedesOnlyHiddenText(source, offset) &&
       // No printer drops a `;` of a string.
       !inStrings.has(offset)
     )
@@ -2457,26 +2459,95 @@ function findSeparatorBeforeCommentTerminator(
 }
 
 /**
- * Whether only hidden text follows the ignored `;` at `offset`, the only `;` of
- * its line, and mermaid.js reads the same text without it (common.md, The
- * `style` and `classDef` lines): closed directives after nodes and links in a
- * graph, and closed directives or a `%%` comment after a `classDef` or `style`
- * statement. Not in an ER diagram, where the style goes on over the next line
- * without the `;` (docs/er.md).
+ * Whether a `;` stands from `from` to `to` outside the closed directives, which
+ * are removed before the line rule is applied.
+ */
+function holdsSemicolonOutsideDirectives(
+  source: Source,
+  from: number,
+  to: number,
+): boolean {
+  let at = from
+  while (at < to) {
+    const directive =
+      source.text[at] === "%"
+        ? findClosedDirectiveRangeStartingAt(source, at)
+        : undefined
+    if (directive !== undefined) at = directive[1]
+    else if (source.text[at] === ";") return true
+    else at++
+  }
+  return false
+}
+
+/**
+ * The first and the last `;` of those that only spaces and tabs part from the
+ * `;` at `offset`.
+ */
+function findRun({ text }: Source, offset: number): [number, number] {
+  let first = offset
+  for (let at = offset - 1; at >= 0; at--) {
+    if (text[at] === ";") first = at
+    else if (!isSpaceOrTab(text[at])) break
+  }
+  let last = offset
+  for (let at = offset + 1; at < text.length; at++) {
+    if (text[at] === ";") last = at
+    else if (!isSpaceOrTab(text[at])) break
+  }
+  return [first, last]
+}
+
+/** Whether the line rule ignores every `;` of `[from, to]`. */
+function ignoresEverySemicolon(
+  { text, ignoredSemicolons }: Source,
+  from: number,
+  to: number,
+): boolean {
+  for (let at = from; at <= to; at++)
+    if (text[at] === ";" && !ignoredSemicolons.has(at)) return false
+  return true
+}
+
+/**
+ * Whether only hidden text follows the ignored `;` at `offset`, and mermaid.js
+ * reads the same text without it (common.md, The `style` and `classDef`
+ * lines): closed directives after nodes and links in a graph, and closed
+ * directives or a `%%` comment after a `classDef` or `style` statement. The
+ * `;` is the only one of its line but, in a graph, for a run that only spaces
+ * and tabs part, which goes as a whole: the `;` before it, and those after it
+ * that the line rule ignores too. A run is counted outside the directives,
+ * which are removed before the line rule is applied; beside a single `;`, one
+ * inside a directive keeps it (docs/compatibility.md, Lines that hold a `;`).
+ * Not in an ER diagram, where the style goes on over the next line without the
+ * `;` (docs/er.md).
  */
 function precedesOnlyHiddenText(source: Source, offset: number): boolean {
   const start = lineStartOf(source, offset)
   const end = lineEndOf(source, offset)
-  const rest = source.text.slice(offset + 1, end).trim()
+  // A run of `;` that only spaces and tabs part ends the statement as one.
+  const [first, last] = findRun(source, offset)
+  const isRun = first < last
+  const rest = source.text.slice(last + 1, end).trim()
+
+  /** Whether a `;` that counts stands from `from` to `to`. */
+  function holdsSemicolon(from: number, to: number): boolean {
+    return isRun
+      ? holdsSemicolonOutsideDirectives(source, from, to)
+      : source.text.slice(from, to).includes(";")
+  }
+
   return (
     source.root.body.type !== "ErDiagram" &&
     rest.startsWith("%%") &&
-    source.text.slice(start, end).split(";").length === 2 &&
+    ignoresEverySemicolon(source, offset, last) &&
+    !holdsSemicolon(last + 1, end) &&
+    !holdsSemicolon(start, first) &&
     ((isGraphSource(source) &&
-      endsVertexStatement(source, offset) &&
-      !followsWordReadWithLineBreaks(source, offset) &&
+      endsVertexStatement(source, first) &&
+      !followsWordReadWithLineBreaks(source, first) &&
       holdsNoStatement(source, offset, end)) ||
-      endsStyleStatement(source, offset))
+      (!isRun && endsStyleStatement(source, offset)))
   )
 }
 
@@ -2507,15 +2578,25 @@ function endsVertexStatement(source: Source, offset: number): boolean {
 }
 
 /**
- * The statement that ends on the line of `offset` with only whitespace between
- * its end and `offset`, or undefined where no statement does. The whitespace
- * can be any that does not end the line with a line feed, such as a U+2028,
- * which the printer prints as a space before a `;`.
+ * The statement that ends on the line of `offset` with only whitespace and
+ * closed directives between its end and `offset`, or undefined where no
+ * statement does. The whitespace can be any that does not end the line with a
+ * line feed, such as a U+2028, which the printer prints as a space before a
+ * `;`. mermaid.js removes the directives before it reads the line.
  */
 function findStatementEndingOnLine(source: Source, offset: number) {
   let end = offset
-  while (source.text[end - 1] !== "\n" && isWhitespace(source.text[end - 1]))
-    end--
+  for (;;) {
+    const directive = findDirectiveEndingAt(source, end)
+    if (directive?.type === "Directive" && directive.closed)
+      end = directive.range[0]
+    else if (
+      source.text[end - 1] !== "\n" &&
+      isWhitespace(source.text[end - 1])
+    )
+      end--
+    else break
+  }
   const statement = findHoldingStatement(source, end - 1)
   return statement?.range[1] === end ? statement : undefined
 }

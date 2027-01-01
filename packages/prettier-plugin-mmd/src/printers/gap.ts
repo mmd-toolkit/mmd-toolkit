@@ -44,6 +44,7 @@ import {
   findHeadingNameStart,
   isUnreadBeforeComment,
   keepsNameTerminator,
+  endsNameWithSpaceTakingKeyword,
   endsWithSpaceTakingKeyword,
   holdsErasedClick,
   needsSpaceAfterName,
@@ -836,8 +837,7 @@ function keepsSeparatorBeforeDirectives(
  * rejected or draws something else: a `class`, `click`, or `linkStyle`
  * statement, and the line of a `subgraph`, `flow`, or `connector` that ends
  * with a title in brackets or, of a subgraph, with a name of one word, and of a
- * `flow` or `connector` with a name of no text but whitespace and click ids or
- * with a name that holds a directive and whose last unit is `end` or `global`
+ * `flow` or `connector` with a name of no text but whitespace and click ids
  * (docs/flowchart.md and docs/agentflow.md, Semicolons).
  */
 function readsSpaceBeforeDirective(source: Source, offset: number): boolean {
@@ -876,19 +876,11 @@ function readsSpaceBeforeDirective(source: Source, offset: number): boolean {
     case "AgentflowConnectorStatement": {
       const { name, title } = statement
       if (title !== null) return endsAt(title.range[1], "]")
-      // Whitespace is the text of a name that has no other. A name that holds a
-      // directive is printed as written, and there the spaces that `end` and
-      // `global` take into it would add to the one before the next directive.
+      // Whitespace is the text of a name that has no other.
       return (
         name !== null &&
         endsAt(name.range[1]) &&
-        (needsSpaceAfterName(source, statement) ||
-          (findTriviaBetween(source, ...name.range).some(
-            ({ type }) => type === "Directive",
-          ) &&
-            endsWithSpaceTakingKeyword(
-              textRead(source, ...name.range).trimEnd(),
-            )))
+        needsSpaceAfterName(source, statement)
       )
     }
     default:
@@ -3152,14 +3144,17 @@ function followsSpaceTakingName(source: Source, offset: number): boolean {
   // A directive in the gap before the name can touch its first word. Its
   // closing percent signs belong to no id run of the name.
   const statement = findStatementBefore(source.root.body, end)
-  const start =
+  if (
     (statement?.type === "AgentflowFlowStatement" ||
       statement?.type === "AgentflowConnectorStatement") &&
     statement.name !== null &&
     end <= statement.name.range[1]
-      ? findHeadingNameStart(source, statement.name)
-      : lineStartOf(source, offset)
-  const text = source.text.slice(start, end).trimStart()
+  ) {
+    const { name } = statement
+    const start = findHeadingNameStart(source, name)
+    return endsNameWithSpaceTakingKeyword(source, name, start, end)
+  }
+  const text = textRead(source, lineStartOf(source, offset), end).trimStart()
   return endsWithSpaceTakingKeyword(text)
 }
 

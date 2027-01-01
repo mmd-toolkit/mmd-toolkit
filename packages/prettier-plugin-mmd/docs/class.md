@@ -467,13 +467,26 @@ A directive in the gap is placed as under [Directives](#directives).
 
 [fixture: whitespace-between-tokens/annotation-beside-directive-runs]
 
+A U+2028 or U+2029 before the `<<` of an annotation, before the `{` of a class
+or a namespace, or before the first `~` of a generic type is printed as spaces
+and tabs are there, in a gap with no directive and except where
+[Line separators](./sequence.md#line-separators) keeps it: every version that
+counts that accepts the text draws the same figure with the character and
+without it, so `class A`, U+2028, and `~T~` is printed `class A~T~`.
+
+[test: U+2029 between a class name and its generic type] [test: U+2028 between a
+class name and an empty generic type] [test: U+2028 between a class name and its
+generic type in a relation] [test: U+2028 before the `<<` of a class annotation]
+[test: U+2029 before the `{` of an empty class body] [test: U+2028 before the
+`{` of a class body] [test: U+2028 before the `{` of a namespace] [test: U+2028
+before the `<<` of a class annotation on a line that the line rule reads by its
+separators] [test: U+2028 before the `{` of a class after a label that holds
+direction] [test: U+2028 and a directive before a generic type]
+
 The annotation line in a body is not an annotation of this kind: it stays as
 written because every version that counts draws different text and geometry
 without its inner margins (see [Member lines](#member-lines) and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-A U+2028 or U+2029 stays where it is.
-
-[test: U+2028 before the `<<` of a class annotation]
 
 The rest of this holds for a label in brackets, and the words of `note for`,
 `click`, `style`, and `cssClass` statements.
@@ -1583,18 +1596,23 @@ and put one space before a nonempty return type.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives these gaps for
 spaces and tabs (see
 [Class labels and member lines](./compatibility.md#class-labels-and-member-lines)).
-The one space after a visibility mark stays, since it is part of the name. A
-directive in a method stays where it is, and the gaps beside it are formatted as
-the gaps beside the parts of the method are. A directive in a gap that starts
-with a tab after the visibility mark is read as part of that gap:
-`+\t%%{x}%%m()` is printed `+%%{x}%%m()`, and `+\t%%{x}%%(a)`, without a name,
-stays. Where spaces stand between the mark and a directive, both are part of the
-name, and the gaps beside the directive stay as written, as in
-`+   %%{x}%%   pay()`. Methods with ignored text, physical or Unicode line
-separators, also inside a directive, or a protected semicolon line retain their
-complete source, as attributes with a directive do.
+The one space after a visibility mark stays, since it is part of the name. Where
+spaces and tabs that start with a space are all that stands between the mark and
+the `(` of a method, mermaid.js reads them as a name of one space, so one space
+is printed: `+   (a)` is printed `+ (a)`. A directive in a method stays where it
+is, and the gaps beside it are formatted as the gaps beside the parts of the
+method are. A directive in a gap that starts with a tab after the visibility
+mark is read as part of that gap: `+\t%%{x}%%m()` is printed `+%%{x}%%m()`, and
+`+\t%%{x}%%(a)`, without a name, stays. Where spaces stand between the mark and
+a directive, both are part of the name, and the gaps beside the directive stay
+as written, as in `+   %%{x}%%   pay()`. Methods with ignored text, physical or
+Unicode line separators, also inside a directive, or a protected semicolon line
+retain their complete source, as attributes with a directive do.
 
 [fixture: member-lines/method-padding] [fixture:
+member-lines/method-without-a-name-spaces-collapsed] [test: visibility marks: a
+space and a no-break space before a method without a name] [fixture:
+member-lines/method-parenthesis-in-name-after-blanks] [fixture:
 member-lines/method-values-and-classifiers-runs-kept] [fixture:
 member-lines/method-directive-formatted] [fixture:
 member-lines/method-directive-after-tab-formatted] [fixture:
@@ -1800,15 +1818,18 @@ generic-types/whitespace-before-collapsed-inside-kept] [fixture:
 generic-types/empty-kept]
 
 The first `~` of a generic type touches the name before it, whatever whitespace
-was written there: `class A ~T~` is printed `class A~T~`, and `A ~T~ --> B ~U~`
-is printed `A~T~ --> B~U~`. The whitespace between the name and the `~` is not
-in the Db. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives no
-space before the opening mark of type arguments for spaces and tabs, as Prettier
-prints `Array <string>` as `Array<string>`.
+was written there, also where nothing stands between its two `~`: `class A ~T~`
+is printed `class A~T~`, `A ~T~ --> B ~U~` is printed `A~T~ --> B~U~`, and
+`class A ~~` is printed `class A~~`. The whitespace between the name and the `~`
+is not in the Db. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives no space before the opening mark of type arguments for spaces and tabs, as
+Prettier prints `Array <string>` as `Array<string>`.
 
 [fixture: generic-types/touches-name] [fixture: generic-types/touches-name-tab]
-[fixture: generic-types/whitespace-before-collapsed-inside-kept] [test: U+2029
-between a class name and its generic type]
+[fixture: generic-types/whitespace-before-collapsed-inside-kept] [fixture:
+generic-types/empty-touches-name] [fixture:
+generic-types/tilde-in-name-touches-name] [test: U+2029 between a class name and
+its generic type] [test: U+2028 between a class name and an empty generic type]
 
 Input
 ([generic-types/kept-input.mmd](../tests/fixtures/class/generic-types/kept-input.mmd)):
@@ -2258,8 +2279,7 @@ without them:
   `namespace` and in the body of a namespace.
 - `accTitle` and `accDescr` before a `:`, and `call` where no `~` touches the
   printed name, with the same exceptions as `style`. The printer puts no space
-  before the `~` of a generic type, and keeps whether whitespace is written
-  before two `~` with nothing between them.
+  before the first `~` of a generic type.
 - Outside the body of a namespace, a word that ends with `direction` where the
   next text starts with `TB`, `BT`, `RL`, or `LR` as written, and a word that
   starts with one of these where the printed text before it ends with
