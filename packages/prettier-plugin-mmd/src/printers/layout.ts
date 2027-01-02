@@ -1342,8 +1342,8 @@ function editBlockLineEnds(
 
 /**
  * Leaves out the blanks before each `;` that ends a line of the block after the
- * `{`, or its text before the `}`, and stays: without it the line rule would
- * ignore another `;` of its line. The other `;` there are taken out before the
+ * `{`, or its text before the `}`, and stays: `isLeftOutBlockSemicolon` says
+ * which do. The other `;` there are taken out before the
  * layouts (`removeLeftOutBlockSemicolons`; docs/compatibility.md, A `;` at the
  * end of a line of a description block). What a gap holds of the blanks is
  * omitted there, and what an atom holds is edited in it. A `;` that no atom
@@ -1438,10 +1438,11 @@ function findLineEndAfterSemicolon(source: Source, offset: number): number {
 export function removeLeftOutBlockSemicolons(
   source: Source,
 ): string | undefined {
+  const marks = findDirectiveMarks(source.text)
   let text = ""
   let at = 0
   for (const offset of source.ignoredSemicolons) {
-    if (!isLeftOutBlockSemicolon(source, offset)) continue
+    if (!isLeftOutBlockSemicolon(source, marks, offset)) continue
     text += source.text.slice(at, offset)
     at = offset + 1
   }
@@ -1464,20 +1465,28 @@ function standsBeforeBody(source: Source, block: Node): boolean {
  * Whether the `;` at `offset` is left out of a description block: the line rule
  * ignores it, would ignore no other `;` of its line without it, and it stands
  * before the `{`, or ends its line or the text before the `}`. It stays where
- * a directive would go on without it (`holdsBackDirective`). One after the
- * `}` is no part of the block. A block in a C4 header, or between a boundary
+ * a directive could take the place it leaves (`holdsBackDirective`). One after
+ * the `}` is no part of the block. A block in a C4 header, or between a boundary
  * call and its body, stays as written (docs/c4.md, Description blocks), and an
  * event modeling diagram keeps every `;` (docs/eventmodeling.md, Semicolons).
  */
-function isLeftOutBlockSemicolon(source: Source, offset: number): boolean {
+function isLeftOutBlockSemicolon(
+  source: Source,
+  marks: readonly DirectiveMark[],
+  offset: number,
+): boolean {
   if (
     source.root.body.type === "EventmodelingDiagram" ||
-    !isAloneIgnoredSemicolon(source, offset) ||
-    holdsBackDirective(source, offset)
+    !isAloneIgnoredSemicolon(source, offset)
   )
     return false
   const block = findDescriptionBlockAt(source, offset)
-  if (block === undefined || standsBeforeBody(source, block)) return false
+  if (
+    block === undefined ||
+    standsBeforeBody(source, block) ||
+    holdsBackDirective(source, marks, block.range[0], offset)
+  )
+    return false
   const { open, close } = findDescriptionBlockBraces(source, block)
   if (close !== undefined && offset > close.range[0]) return false
   return (
@@ -1486,22 +1495,41 @@ function isLeftOutBlockSemicolon(source: Source, offset: number): boolean {
   )
 }
 
+/** A `%%{`, which may start a directive, or a `}%%`, which closes one. */
+interface DirectiveMark {
+  offset: number
+  opens: boolean
+}
+
+/** Each `%%{` and `}%%` of the text, in order. */
+function findDirectiveMarks(text: string): readonly DirectiveMark[] {
+  const marks: DirectiveMark[] = []
+  for (let offset = 0; offset < text.length; offset++) {
+    if (text.startsWith("%%{", offset)) marks.push({ offset, opens: true })
+    else if (text.startsWith("}%%", offset))
+      marks.push({ offset, opens: false })
+  }
+  return marks
+}
+
 /**
- * Whether a directive without `}%%` ends before the `;` at `offset` and would
- * go on without it, taking what follows: the whitespace after its argument,
- * line breaks included, and a `}%%` after that (common.md, Where a directive
- * is). The other `;` that the line rule ignores beside this one go with it.
+ * Whether a directive could take the place of the `;` at `offset`: a `%%{`
+ * between `from` and the `;` has no `}%%` before it, and whitespace, line
+ * breaks included, or a `}%%` follows the `;` and the other `;` that the line
+ * rule ignores beside it. Without the `;`, a directive could go on over them,
+ * or the `%%{` could become one where the `;` kept a name from it (common.md,
+ * Where a directive is).
  */
-function holdsBackDirective(source: Source, offset: number): boolean {
+function holdsBackDirective(
+  source: Source,
+  marks: readonly DirectiveMark[],
+  from: number,
+  offset: number,
+): boolean {
   const { ignoredSemicolons, text } = source
-  // The tree leaves the whitespace that a directive takes out of its range.
-  let end = offset
-  while (isWhitespace(text[end - 1]) || ignoredSemicolons.has(end - 1)) end--
-  const { directives } = source.root
-  const directive = directives.at(
-    findFirstIndex(directives, ({ range }) => range[1] >= end),
-  )
-  if (directive?.range[1] !== end || directive.closed) return false
+  // The nearest mark decides: a `}%%` closes each `%%{` before it.
+  const last = marks[findFirstIndex(marks, (mark) => mark.offset >= offset) - 1]
+  if (last === undefined || !last.opens || last.offset < from) return false
   let next = offset + 1
   while (ignoredSemicolons.has(next)) next++
   return (
@@ -1513,13 +1541,19 @@ function holdsBackDirective(source: Source, offset: number): boolean {
 /**
  * Whether the `;` at `offset` ends its line, or the text before the `}`, with
  * only blanks and closed directives after it. The whitespace before the `}`, a
- * U+2028 or a U+2029 included, is no part of the text.
+ * U+2028 or a U+2029 included, is no part of the text, and so neither is a
+ * closed directive among it.
  */
 function endsBlockLine(source: Source, offset: number): boolean {
   let after = findLineEndAfterSemicolon(source, offset)
   if (source.text[after] === "\n") return true
-  while (after < source.text.length && source.text[after].trim() === "") after++
-  return source.text[after] === "}"
+  for (;;) {
+    while (after < source.text.length && source.text[after].trim() === "")
+      after++
+    const directive = findClosedDirectiveRangeStartingAt(source, after)
+    if (directive === undefined) return source.text[after] === "}"
+    after = directive[1]
+  }
 }
 
 /**

@@ -6474,40 +6474,45 @@ the end of a line]
   flowchart/multi-line-values/accdescr-block-semicolon-after-label-semicolon-kept]
   [fixture: pie/description-blocks/block-two-semicolons-blanks-between]
 
-- 後ろに U+2028 か U+2029 があり、その文字の後ろに、本文の行、ディレクティブ、
-  コメントのような、空白と `}` 以外のものが続く所。
-  ただし、その文字を空白で印字する所は除きます。
-  flowchart で、ディレクティブが行を終えるときの、
-  その手前の文字がそうです（詳しくは
-  [ディレクティブの後の改行](#ディレクティブの後の改行) を参照）。
+- 後ろに U+2028 か U+2029 があり、その文字の後ろに、本文の行やコメントのような、
+  空白、閉じたディレクティブ、`}` 以外のものが続く所。
 
   [test: block semicolon: U+2028 before a line of text keeps the `;`]
-  [test: block semicolon: U+2028 before a directive keeps the `;`]
+  [test: block semicolon: U+2028 before a directive and text keeps the `;`]
   [test: block semicolon: U+2029 before a line of text keeps the `;`]
-  [test: block semicolon: U+2029 before a directive keeps the `;`]
+  [test: block semicolon: U+2029 before a directive and text keeps the `;`]
   [test: block semicolon: U+2028 before a comment keeps the `;`]
   [test: block semicolon: U+2029 before a comment keeps the `;`]
+  [test: block semicolon: U+2028 before an unclosed directive keeps the `;`]
   [test: block semicolon: left out after a U+2028 on a line where an earlier one stays]
-  [test: block semicolon: U+2028 before a directive that ends the line is left out]
-  [test: block semicolon: U+2029 before a directive that ends the line is left out]
 
-- その前に `}%%` のないディレクティブがあり、`;` を取ると、
-  ディレクティブが後ろの空白（改行を含む）まで伸びるか、
-  そこの `}%%` を取り込む所（詳しくは
+- ブロックの中でその `;` より前の `%%{` に、`;` より前の `}%%` がなく、
+  `;` の後ろが空白（改行を含む）か `}%%` である所。
+  `;` を取ると、ディレクティブがそこまで伸びるか、
+  `%%{` がディレクティブになることがあります（詳しくは
   [ディレクティブの位置](../../spec/docs/common.ja.md#ディレクティブの位置)
   を参照）。
-  `style:#x %%{x y;` の次の行に `next` がある形は書かれたまま残り、
-  直後に `}` がある `%%{x y;}` の `;` は落とします。
+  `style:#x %%{x y;` の次の行に `next` がある形は書かれたまま残ります。
+  `style:#x %%{;` の次の行に `x y` がある形も残ります。
+  こちらの `%%{` は、`;` がないときにだけディレクティブを始めます。
 
   [fixture: pie/description-blocks/block-semicolon-after-unclosed-directive-kept]
-  [fixture:
-  pie/description-blocks/block-semicolon-after-unclosed-directive-and-space-kept]
-  [fixture:
-  pie/description-blocks/block-semicolon-after-unclosed-directive-before-brace-dropped]
-  [fixture:
-  flowchart/multi-line-values/accdescr-block-semicolon-after-unclosed-directive-kept]
-  [fixture:
-  flowchart/multi-line-values/accdescr-block-two-semicolons-after-unclosed-directive-kept]
+  [fixture: pie/description-blocks/block-semicolon-after-unclosed-directive-and-space-kept]
+  [fixture: flowchart/multi-line-values/accdescr-block-semicolon-after-unclosed-directive-kept]
+  [fixture: flowchart/multi-line-values/accdescr-block-two-semicolons-after-unclosed-directive-kept]
+  [fixture: pie/description-blocks/block-semicolon-before-a-directive-name-kept]
+  [fixture: flowchart/multi-line-values/accdescr-block-semicolon-before-a-directive-name-kept]
+  [fixture: sequence/multi-line-values/accdescr-block-semicolon-before-a-directive-name-kept]
+  [fixture: agentflow/multiline-statements-and-values/accdescr-block-semicolon-before-a-directive-name-kept]
+  [fixture: pie/description-blocks/block-semicolon-after-a-percent-brace-and-text-kept]
+  [fixture: pie/description-blocks/block-semicolon-before-brace-and-percents-kept]
+
+  直後に `}` がある `%%{x y;}` の `;` は落とします。
+  `}%%` が閉じた `%%{` や、ブロックより前の `%%{` の後の `;` も落とします。
+
+  [fixture: pie/description-blocks/block-semicolon-after-unclosed-directive-before-brace-dropped]
+  [fixture: pie/description-blocks/block-semicolon-after-closed-directive-dropped]
+  [fixture: flowchart/multi-line-values/accdescr-block-semicolon-after-a-percent-brace-before-the-block-dropped]
 
 - C4 の、見出しか境界の呼び出しと本体の間のブロック。
   書かれたまま残ります（詳しくは [説明ブロック](./c4.ja.md#説明ブロック)
@@ -17372,23 +17377,42 @@ U+FEFF のことで、改行（LF、CR）、U+2028、U+2029 は含みません�
 `accDescr {classDef:#x;style:#y;}` は `accDescr {classDef:#x;style:#y}`
 と印字します。
 
-本文の末尾の `;` の後ろに U+2028 か U+2029 があり、
-その文字の後ろにディレクティブか本文が続くときは、その `;` を残し、
+本文の行末の `;` の後ろに U+2028 か U+2029 があり、
+その文字の後ろに本文かコメントが続くときは、その `;` を残し、
 ブロックを本文の連なりと `;` の前の空白も含めて書かれたままにします。
-`accDescr { a   b style:#x  ;`、U+2028、` %%{x}%% }` がその例です。
+`accDescr { a   b style:#x  ;`、U+2028、` z }` がその例です。
 行の規則はその文字までを行として読み、行がその `;` で終わるので、
 文字をスペースにして印字すると、
 ほかの場所で行が終わってしまいます（詳しくは
 [`;` が終わらせる行](#-が終わらせる行)を参照）。
-その文字と `}` の間に空白しかないときは、文字は `;` とともに落とします。
+その文字と `}` の間に空白と閉じたディレクティブしかないときは、
+どの図の種類でも `;` を落とします。
+行の規則は今の文章のままでその `;` を取り除き、
+間にあるものはどれも本文ではないからです。
 `accDescr {   a   b style:#x  ;`、U+2028、
 `  }` は `accDescr: a b style:#x` と印字します。
-flowchart、swimlane、agentflow 図では、
-行を終えるディレクティブの手前のその文字を空白で印字するので（詳しくは
-[ディレクティブの後の改行](#ディレクティブの後の改行) を参照）、
-`;` は行末になって落とします。
-`accDescr {style:#x;`、U+2028、`%%{x}%%`、改行、
-`}` は `accDescr: style:#x %%{x}%%` と印字します。
+`accDescr {style:#x;`、U+2028、`%%{x}%%`、改行、`%%{y}%%`、改行、
+`}` は `accDescr: style:#x %%{x}%% %%{y}%%` と印字します。
+
+[test: block semicolon: U+2028 before a directive and the `}` is left out]
+[test: block semicolon: U+2028 before a directive and the `}` is left out, swimlane]
+[test: block semicolon: U+2028 before a directive and the `}` is left out, agentflow]
+[test: block semicolon: U+2029 before a directive and the `}` is left out]
+[test: block semicolon: U+2029 before a directive and the `}` is left out, swimlane]
+[test: block semicolon: U+2029 before a directive and the `}` is left out, agentflow]
+[test: block semicolon: U+2028 before two directive lines and the `}` is left out, flowchart]
+[test: block semicolon: U+2028 before two directive lines and the `}` is left out, agentflow]
+[test: block semicolon: U+2028 before two directive lines and the `}` is left out, pie]
+[test: block semicolon: U+2028 before two directive lines and the `}` is left out, sequence]
+[test: block semicolon: U+2029 before two directive lines and the `}` is left out, flowchart]
+[test: block semicolon: U+2029 before two directive lines and the `}` is left out, agentflow]
+[test: block semicolon: U+2029 before two directive lines and the `}` is left out, pie]
+[test: block semicolon: U+2029 before two directive lines and the `}` is left out, sequence]
+[test: block semicolon: U+2028 before a directive and the `}` on one line is left out, flowchart]
+[test: block semicolon: U+2028 before a directive and the `}` on one line is left out, agentflow]
+[test: block semicolon: U+2028 before a directive and the `}` on one line is left out, pie]
+[test: block semicolon: U+2028 before a directive and the `}` on one line is left out, sequence]
+[test: block semicolon: U+2028, a line break, a directive, and the `}` leave the `;` out]
 
 [fixture: pie/description-blocks/block-directive-before-text-ignored-semicolon-then-directive]
 [fixture: gitgraph/title-and-common-values/block-directive-before-text-ignored-semicolon-then-directive]
