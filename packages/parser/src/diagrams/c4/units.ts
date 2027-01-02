@@ -5,6 +5,7 @@ import type {
   C4RelationshipKeyword,
   C4UpdateKeyword,
 } from "@mmd-toolkit/ast"
+import { appendItems } from "../../append-items.ts"
 import { isWhitespace } from "../../character-classes.ts"
 import {
   COLON,
@@ -184,6 +185,9 @@ function isLineValue(character: DiagramCharacter): boolean {
 export class C4UnitLexer extends UnitLexer<Context, UnitName, Unit> {
   private readonly comments: DiagramComment[] = []
 
+  /** The `newline` units that are the line feeds after a comment. */
+  private readonly takenByComments = new Set<Unit>()
+
   /** Direction rejection uses the shared direction lookahead with exact case. */
   private readonly direction: DirectionLineRule
 
@@ -200,7 +204,68 @@ export class C4UnitLexer extends UnitLexer<Context, UnitName, Unit> {
   public lex(): C4Lexing {
     this.readToEnd()
     this.checkEndOfText()
-    return { units: this.units, comments: this.comments }
+    return { units: this.oneSeparatorPerGap(), comments: this.comments }
+  }
+
+  /**
+   * Comments: the line feeds after a comment are a `newline` only between two
+   * units with no other `newline` between them, and then only those of the
+   * first comment there. mermaid.js takes them in every case (the known
+   * divergence `comment-takes-line-break`). The units of an empty description
+   * block, which mermaid.js reads as nothing, do not part two gaps.
+   */
+  private oneSeparatorPerGap(): Unit[] {
+    const units: Unit[] = []
+    let gap: Unit[] = []
+    let at = 0
+    while (at < this.units.length) {
+      const unit = this.units[at]
+      const length = this.emptyBlockLength(at)
+      if (length > 0) appendItems(gap, this.units.slice(at, at + length))
+      else if (unit.name === "newline") gap.push(unit)
+      else {
+        this.appendGap(units, gap)
+        gap = []
+        units.push(unit)
+      }
+      at += Math.max(length, 1)
+    }
+    this.appendGap(units, gap)
+    return units.map((unit, index) =>
+      unit.index === index ? unit : { ...unit, index },
+    )
+  }
+
+  /**
+   * Append to `units` the `newline` units and empty description blocks that
+   * follow its last unit, without the line feeds of comments that separate
+   * nothing there.
+   */
+  private appendGap(units: Unit[], gap: readonly Unit[]): void {
+    const separated = gap.some(
+      (unit) => unit.name === "newline" && !this.takenByComments.has(unit),
+    )
+    const kept =
+      separated || units.length === 0
+        ? undefined
+        : gap.find((unit) => this.takenByComments.has(unit))
+    appendItems(
+      units,
+      gap.filter((unit) => unit === kept || !this.takenByComments.has(unit)),
+    )
+  }
+
+  /** How many units the empty description block at `at` has; 0 where none starts. */
+  private emptyBlockLength(at: number): number {
+    if (this.units[at].name !== "accDescr") return 0
+    if (this.units[at + 1]?.name !== "{") return 0
+    const text = this.units[at + 2]
+    if (text?.name === "}") return 3
+    return text?.name === "description-block-text" &&
+      text.significantRange === null &&
+      this.units[at + 3]?.name === "}"
+      ? 4
+      : 0
   }
 
   /** Makes one unit, whose exterior whitespace is kept only when `ends` says so. */
@@ -350,7 +415,11 @@ export class C4UnitLexer extends UnitLexer<Context, UnitName, Unit> {
     return true
   }
 
-  /** Comments: a unit-start %% comment ends before LF, keeping that separator. */
+  /**
+   * Comments: a unit-start %% comment ends before LF. It takes the line feeds
+   * after it, as in mermaid.js; `oneSeparatorPerGap` says whether they stay a
+   * `newline`.
+   */
   private readComment(at: DiagramCharacter): boolean {
     if (at.codePoint !== PERCENT_SIGN) return false
     const second = this.reader.after(at)
@@ -361,7 +430,8 @@ export class C4UnitLexer extends UnitLexer<Context, UnitName, Unit> {
       mark: "%%",
       valueStart: second.end,
     })
-    this.position = end
+    const after = skipWhile(this.reader, end, (c) => c.codePoint === LINE_FEED)
+    this.takenByComments.add(this.read("newline", end, after))
     return true
   }
 

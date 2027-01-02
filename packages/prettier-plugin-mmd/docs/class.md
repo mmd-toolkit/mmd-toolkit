@@ -2007,7 +2007,11 @@ directives/bare-marker-then-comment-lines-and-directives] [fixture:
 directives/bare-marker-several-directive-lines-unindented] [fixture:
 directives/bare-marker-then-empty-line] [fixture:
 directives/bare-marker-with-braces] [fixture:
-directives/bare-marker-at-end-of-text] [fixture:
+directives/touching-each-other-after-bare-marker-and-comment-line-kept]
+[fixture:
+directives/touching-each-other-after-bare-marker-and-directive-line-kept]
+[fixture: directives/touching-each-other-after-bare-marker-with-brace-kept]
+[fixture: directives/bare-marker-at-end-of-text] [fixture:
 directives/after-comment-of-a-directive] [corpus fixture:
 class/lex-bare-percent-line-between-statements]
 

@@ -44,6 +44,10 @@ export type DivergenceRemoval =
  *   its action runs: the state is popped from the stack of the lexer, and the
  *   action then pushes whatever it pushes. The rules and the text they read
  *   do not change.
+ * - `keep-line-break`: where a comment takes a line feed between two tokens,
+ *   and neither of them is `token`, the lexer returns `token` before the
+ *   second. A comment is a match that starts with `%%` and gives no token. The
+ *   rules and the text they read do not change.
  */
 type LexerChange =
   | {
@@ -66,6 +70,10 @@ type LexerChange =
       readonly kind: "leave-state"
       readonly state: string
       readonly sources: readonly string[]
+    }
+  | {
+      readonly kind: "keep-line-break"
+      readonly token: string
     }
 
 /**
@@ -305,24 +313,14 @@ const REMOVALS: Readonly<Record<DivergenceRemoval, readonly Removal[]>> = {
       ],
     },
     // Both C4 comment rules take the following line feeds
-    // (`c4Diagram.jison`, lines 98 to 99 at the pinned commit). Leave them
-    // outside the comment, so they separate a header, call, or boundary
-    // from what follows it.
+    // (`c4Diagram.jison`, lines 98 to 99 at the pinned commit). Keep that, and
+    // return a `NEWLINE` where the tokens around such a comment have none
+    // between them, so that it separates a header, call, or boundary from what
+    // follows it. An empty description block gives no token.
     {
       diagramType: "c4",
       sampleText: "C4Context\ntitle T\n",
-      changes: [
-        {
-          kind: "pattern",
-          original: String.raw`^(?:%%(?!\{)*[^\n]*(\r?\n?)+)`,
-          source: String.raw`^(?:%%[^\n]*)`,
-        },
-        {
-          kind: "pattern",
-          original: String.raw`^(?:%%[^\n]*(\r?\n)*)`,
-          source: String.raw`^(?:%%[^\n]*)`,
-        },
-      ],
+      changes: [{ kind: "keep-line-break", token: "NEWLINE" }],
     },
   ],
   // Inside a backquoted name and a generic type, the class lexer tries the
@@ -426,8 +424,10 @@ export function isDetectorRemoval(
  * start states, each with the indexes of the rules it tries, in order;
  * `setInput`, which the parser calls with the whole text before reading it; and
  * the stack of its start states, of which `topState` gives the one the lexer is
- * in and `popState` leaves it; and its `options`, of which `flex` and
- * `backtrack_lexer` change which rule the lexer takes.
+ * in and `popState` leaves it; its `options`, of which `flex` and
+ * `backtrack_lexer` change which rule the lexer takes; `next`, which reads one
+ * match and gives its token, or a false value for a match that the lexer skips;
+ * and `match`, the text of that match.
  */
 export interface JisonLexer {
   rules: RegExp[]
@@ -436,6 +436,8 @@ export interface JisonLexer {
   topState: () => string
   popState: () => string
   options: { flex?: boolean; backtrack_lexer?: boolean }
+  next: () => unknown
+  match: string
 }
 
 /**
@@ -562,8 +564,8 @@ class StateLeavingRule extends RegExp {
 
 /**
  * One part of mermaid.js changed for a call. `slot` names the part (a rule of
- * a lexer, the rule order of a start state, `setInput` of a lexer, the
- * detector of a diagram type), so that two swaps of the same part are found.
+ * a lexer, the rule order of a start state, `setInput` or `next` of a lexer,
+ * the detector of a diagram type), so that two swaps of the same part are found.
  * `undo` puts back what `apply` replaced.
  */
 export interface Swap {
@@ -608,17 +610,34 @@ function propertySwap(
 /**
  * Finds the rules of `removal` in `lexer`, or returns why it cannot: a rule
  * that is missing or found more than once means that mermaid.js changed, and
- * the removal must be checked again.
+ * the removal must be checked again. `symbols` gives the number of each token
+ * of the lexer's parser.
  */
 export function findRewrites(
   lexer: JisonLexer,
   removal: LexerRemoval,
+  symbols: Readonly<Record<string, number>> = {},
 ): Rewrite | string {
   const call = new LexerCall()
   const swaps: Swap[] = []
   const lexerSlot = `lexer:${removal.diagramType}`
   let readsLexerCall = false
   for (const change of removal.changes) {
+    if (change.kind === "keep-line-break") {
+      const token = symbols[change.token]
+      if (token === undefined) {
+        return `the ${removal.diagramType} parser has no token ${change.token}`
+      }
+      swaps.push(
+        propertySwap(
+          `${lexerSlot}:next`,
+          lexer as unknown as Record<string, unknown>,
+          "next",
+          lineBreakKeepingNext(lexer.next, token),
+        ),
+      )
+      continue
+    }
     if (change.kind === "try-first") {
       const swap = tryFirstSwap(lexer, removal.diagramType, change)
       if (typeof swap === "string") return swap
@@ -679,6 +698,55 @@ export function findRewrites(
     )
   }
   return { swaps, call }
+}
+
+/** What {@link lineBreakKeepingNext} knows of one lexer that reads a text. */
+interface LineBreakState {
+  /** The last token given. */
+  last?: unknown
+  /** Whether a comment took a line feed since that token. */
+  taken: boolean
+  /** The token to give after the line break given for it. */
+  held?: unknown
+}
+
+/**
+ * The `next` of a lexer with `next` as it is, which gives `lineBreak` before a
+ * token where a comment took a line feed after the token before it, and
+ * neither of the two is `lineBreak` (see `keep-line-break` in
+ * {@link LexerChange}).
+ */
+function lineBreakKeepingNext(
+  next: JisonLexer["next"],
+  lineBreak: number,
+): JisonLexer["next"] {
+  // mermaid.js makes a lexer for each text it reads.
+  const states = new WeakMap<JisonLexer, LineBreakState>()
+  return function (this: JisonLexer): unknown {
+    const state = states.get(this) ?? { taken: false }
+    states.set(this, state)
+    if (state.held !== undefined) {
+      const { held } = state
+      state.held = undefined
+      return held
+    }
+    const token = next.call(this)
+    // As `lex` of jison does, a false value is no token.
+    if (!token) {
+      state.taken ||= this.match.startsWith("%%") && this.match.includes("\n")
+      return token
+    }
+    const lost =
+      state.taken &&
+      state.last !== undefined &&
+      state.last !== lineBreak &&
+      token !== lineBreak
+    state.taken = false
+    state.last = token
+    if (!lost) return token
+    state.held = token
+    return lineBreak
+  }
 }
 
 /**

@@ -686,9 +686,11 @@ it.
 - `comment-takes-line-break`, in the C4 lexer
   ([`c4Diagram.jison`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/c4/parser/c4Diagram.jison#L98-L99)):
   both rules that read `%%`, the rest of the line and the line feeds after it
-  end at the end of the line, so the line terminator after a diagram comment
-  separates the header, call, or boundary from what follows, also with an empty
-  line after it.
+  keep that reading, and where no `NEWLINE` is read between the token before
+  such a comment and the token after it, the lexer returns one before the
+  latter. So the line feeds after a diagram comment separate a header, call, or
+  boundary from what follows where nothing else does. An empty description block
+  gives no token.
 
   [fixture: c4/header-context-comment-glued] [fixture:
   c4/header-context-comment-on-header-line] [fixture:
@@ -697,7 +699,13 @@ it.
   c4/div-boundary-comment-before-next-statement] [fixture:
   c4/div-header-comment-blank-recovery] [fixture:
   c4/div-comment-between-blank-recovery] [fixture: c4/div-diagram-comment-u2028]
-  [fixture: c4/div-diagram-comment-u2029]
+  [fixture: c4/div-diagram-comment-u2029] [fixture:
+  c4/div-comment-then-comment-only-line] [fixture:
+  c4/div-comment-then-directive-and-comment-only-line] [fixture:
+  c4/lex-comment-behind-empty-block] [fixture:
+  c4/lex-comment-then-comment-only-line-then-spaces-line] [fixture:
+  c4/lex-bare-percent-line-behind-empty-block] [fixture:
+  c4/div-comment-then-comment-behind-empty-block]
 
   A spaces-only line after the comment still separates the statements.
 

@@ -10,6 +10,7 @@ import {
   readGap,
   beforeLineBreak,
   keepsCommentSpacing,
+  followsBareMarker,
   takesSpaceBetweenDirectives,
   findDirectiveSpacesBeforeColon,
 } from "./gap.ts"
@@ -162,6 +163,12 @@ export interface AtomLayout {
   readonly outdented: ReadonlySet<number>
   /** Whether comment lines inside the statement start at its indentation too. */
   readonly triviaAtStatementIndentation?: boolean
+  /**
+   * Whether a line of only directives right after a line of only `%%` has no
+   * indentation, as in the block of the statement (see
+   * `BlockRules.keepsDirectiveLinesUnindented`).
+   */
+  readonly keepsDirectiveLinesUnindented?: boolean
   /**
    * The `{` and the `}` of an `accDescr` block. A `{` that starts a line of
    * its own stands at the level of its line, and the `}` stands at that level
@@ -752,6 +759,9 @@ export function printAtoms(
           gapOffset = gap.leading.range[1]
         }
         for (const [index, line] of gap.lines.entries()) {
+          const unindented =
+            layout.keepsDirectiveLinesUnindented === true &&
+            followsBareMarker(source, line.run.range[0])
           const limit =
             index === closedStretch
               ? 0
@@ -762,15 +772,16 @@ export function printAtoms(
           // ends with, which the printer does not add to.
           // An indentation of the trivia that the layout sets is written as it
           // is, so the level inside the braces is part of it.
-          const triviaIndentation = atom.atFirstColumn
-            ? ""
-            : (alignedIndentation ??
-              (line.startsWithCommentLine
-                ? undefined
-                : indentation.otherTriviaLines) ??
-              (layout.triviaAtStatementIndentation === true
-                ? indentation.statement
-                : indentation.trivia))
+          const triviaIndentation =
+            atom.atFirstColumn || unindented
+              ? ""
+              : (alignedIndentation ??
+                (line.startsWithCommentLine
+                  ? undefined
+                  : indentation.otherTriviaLines) ??
+                (layout.triviaAtStatementIndentation === true
+                  ? indentation.statement
+                  : indentation.trivia))
           breakCurrentLine(
             line.blankBefore && limit !== 0,
             false,

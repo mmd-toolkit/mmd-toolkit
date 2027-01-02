@@ -139,8 +139,10 @@ mermaid.js が受理し、この仕様が拒否します。
 [fixture: gantt/lex-double-percent-comment-after-click-id-then-href-line]
 [fixture: gantt/lex-percent-comment-glued-after-header-blank-line]
 
-C4 では見出し、呼び出し、境界の後の図のコメントは、
-この仕様では後続の行終端子をコメントの外に残します。
+C4 では、この仕様は mermaid.js と同じく、
+図のコメントの後の改行をコメントとともに取ります。
+ただし、見出し、呼び出し、境界と同じ行のコメントの後のように、
+その改行が 2 つの単位の間のただ 1 つの改行であるときは、それが区切りになります。
 
 [fixture: c4/header-component-comment-glued]
 [fixture: c4/header-component-comment-on-header-line]
@@ -155,6 +157,11 @@ C4 では見出し、呼び出し、境界の後の図のコメントは、
 [fixture: c4/div-comment-between-joined-statements]
 [fixture: c4/div-boundary-comment-before-inline-body]
 [fixture: c4/div-boundary-comment-before-next-statement]
+[fixture: c4/div-bare-percent-after-line-separator]
+[fixture: c4/div-bare-percent-after-paragraph-separator]
+[fixture: c4/div-bare-percent-after-call-and-empty-block]
+[fixture: c4/div-comment-then-comment-only-line]
+[fixture: c4/div-comment-then-directive-and-comment-only-line]
 
 mermaid.js は後続の連続する LF を取り、必須の区切りを失うこれらの入力を拒否し、
 コメントの後に空行がある場合も同じです。

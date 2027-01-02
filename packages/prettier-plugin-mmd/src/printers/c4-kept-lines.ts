@@ -1,6 +1,7 @@
 import type {
   C4BoundaryStatement,
   C4Statement,
+  Comment,
   Range,
   Token,
 } from "@mmd-toolkit/ast"
@@ -20,6 +21,7 @@ import { expectToken } from "./layout.ts"
 import type { Source } from "./source.ts"
 import {
   findFirstIndex,
+  findClosedDirectiveRangeEndingAt,
   findClosedDirectiveRangeStartingAt,
   findStructuralToken,
   findStructuralTokenEndingBefore,
@@ -29,6 +31,7 @@ import {
   isCommentLine,
   isInlineWhitespace,
   isLineSeparator,
+  isSpaceOrTab,
   isWhitespace,
   isStructural,
 } from "./source.ts"
@@ -184,6 +187,34 @@ export function findC4KeptLines(source: Source, indents: boolean): KeptLines {
 }
 
 /**
+ * The comments that can stand on a line of their own after a U+2028 or U+2029,
+ * each with where that line starts: those that start a joining region, and those
+ * that mermaid.js does not remove, which are only `%%` or start with `%%{` once
+ * their directives are removed (docs/c4.md, Comments).
+ */
+export function c4CommentLines(
+  source: Source,
+): readonly { readonly comment: Comment; readonly start: number }[] {
+  const others = source.root.comments.flatMap((comment) => {
+    if (isCommentLine(source.text, source.root, comment)) return []
+    let start = comment.range[0]
+    for (;;) {
+      while (isSpaceOrTab(source.text[start - 1])) start--
+      const directive = findClosedDirectiveRangeEndingAt(source, start)
+      if (directive === undefined) break
+      start = directive[0]
+    }
+    if (!isLineSeparator(source.text[start - 1])) return []
+    // At the start of a line, the character is indentation of the comment.
+    const lineStart = source.text.lastIndexOf("\n", start - 1) + 1
+    return source.text.slice(lineStart, start).trim() === ""
+      ? []
+      : [{ comment, start }]
+  })
+  return [...source.joiningRegions, ...others].sort((a, b) => a.start - b.start)
+}
+
+/**
  * The lines where the printer ends the segment before the comment or keeps
  * the gap after a boundary opener. The statement after the gap is then
  * formatted on its own line (docs/c4.md, Comments).
@@ -193,7 +224,7 @@ function findC4LinesEndedAfterBraces(
   indents: boolean,
 ): ReadonlySet<number> {
   const lines = new Set<number>()
-  for (const { comment, start } of source.joiningRegions) {
+  for (const { comment, start } of c4CommentLines(source)) {
     if (
       c4SeparatorBeforeComment(source, comment.range[0], indents) !== undefined
     )
@@ -237,29 +268,33 @@ function findC4TextLinesEndedBeforeComments(
 /**
  * The decision of `separatorAfterBrace` for the gap before a comment. An
  * ignored `;` belongs to the printed line. Where the gap after that segment
- * stays as written, the ordinary comment rules apply (docs/c4.md, Comments).
- * Where the next statement takes the directives at the start of its line,
- * `gapEnd` is the start of those directives.
+ * stays as written after a `}`, the ordinary comment rules apply (docs/c4.md,
+ * Comments). The line of a `{` ends at the character in any case (see
+ * `layoutC4Call`). Where the next statement takes the directives at the start
+ * of its line, `gapEnd` is the start of those directives.
  */
 export function c4SeparatorBeforeComment(
   source: Source,
   offset: number,
   indents: boolean,
   gapEnd?: number,
-): "breaks-line" | "keeps-gap" | undefined {
+): "breaks-line" | undefined {
   const brace = findStructuralTokenEndingBefore(source, offset)
   if (brace === undefined) return undefined
   const after = separatorAfterBrace(source, brace)
   if (after !== "breaks-line") return after
   const gapStart = semicolonSegmentEnd(source, brace.range[1])
-  if (gapStart === brace.range[1]) return after
+  if (brace.value === "{" || gapStart === brace.range[1]) return after
   const next = findStructuralToken(source, brace.range[1])
+  // The comments stand after the line break that is printed for the character,
+  // so none of them takes the line break of the line before it.
   return c4KeptGapEnd(
     source,
     gapStart,
     gapEnd ?? next?.range[0] ?? source.text.length,
     next !== undefined,
     indents,
+    true,
   ) === undefined
     ? after
     : undefined
@@ -270,17 +305,13 @@ export function c4SeparatorBeforeComment(
  * boundary or the `}` of a description block with a text, before the first
  * comment after it (docs/c4.md, Comments).
  *
- * - "breaks-line": every comment up to the next statement can stand on a line
- *   of its own (see `isCommentLine`), so the character is printed as a line
- *   break.
- * - "keeps-gap": after a `{`, one of them cannot, so the gap stays as written.
- * - undefined: no such character, or after a `}` one of them cannot, so the
- *   ordinary comment rules apply.
+ * - "breaks-line": the character is printed as a line break.
+ * - undefined: no such character, so the ordinary comment rules apply.
  */
 export function separatorAfterBrace(
   source: Source,
   brace: Token,
-): "breaks-line" | "keeps-gap" | undefined {
+): "breaks-line" | undefined {
   const diagram = source.root.body
   if (diagram.type !== "C4Diagram" || !isStructural(source, brace))
     return undefined
@@ -307,11 +338,7 @@ export function separatorAfterBrace(
       isLineSeparator(source.text[position]) &&
       findTriviaAt(source, position) === undefined
     ) {
-      const standAlone = comments
-        .slice(first, last)
-        .every((comment) => isCommentLine(source.text, source.root, comment))
-      if (standAlone) return "breaks-line"
-      return opens ? "keeps-gap" : undefined
+      return "breaks-line"
     }
   }
   return undefined
@@ -381,6 +408,7 @@ export function c4KeptGapEnd(
   end: number,
   beforeStatement: boolean,
   indents: boolean,
+  commentsBroken = false,
 ): number | undefined {
   const keptEnd = beforeStatement
     ? findIndentationStart(
@@ -396,7 +424,6 @@ export function c4KeptGapEnd(
   const afterBrace =
     beforeGap >= 0 ? separatorAfterBrace(source, all[beforeGap]) : undefined
   if (afterBrace === "breaks-line") return undefined
-  if (afterBrace === "keeps-gap") return keptEnd
   const takesBreak = source.root.comments.some((comment) => {
     if (comment.range[1] > end) return false
     if (
@@ -435,39 +462,127 @@ export function c4KeptGapEnd(
     const standalone = tokens.every((token) => token.type === "Directive")
     return !standalone || !isCommentLine(source.text, source.root, comment)
   })
-  return takesBreak && !holdsCommentLines(source, start, keptEnd)
+  // The closing brace of a boundary is no statement, so no whitespace is needed
+  // before it, and none is needed after the `}` of a description block with a
+  // text, or after a `{` on a line below its call with no
+  // comment between the two (see `isFollowedByCommentOnItsLine` of
+  // c4-layout.ts).
+  const next = findStructuralToken(source, end)
+  const previous = findStructuralTokenEndingBefore(source, start)
+  const needsSpaces =
+    next !== undefined &&
+    source.text[next.range[0]] !== "}" &&
+    !(previous !== undefined && endsTextBlock(source, previous.range[1])) &&
+    !(beforeGap >= 0 && isBraceOnLaterLine(source, all, beforeGap))
+  return takesBreak &&
+    !holdsCommentLines(
+      source,
+      start,
+      keptEnd,
+      needsSpaces,
+      indents,
+      commentsBroken,
+    )
     ? keptEnd
     : undefined
 }
 
 /**
+ * Whether the token at `index` is the `{` of a boundary below its call: a line
+ * feed follows the token before it, before any comment. mermaid.js removes the
+ * directives first.
+ */
+function isBraceOnLaterLine(
+  source: Source,
+  tokens: readonly Token[],
+  index: number,
+): boolean {
+  const diagram = source.root.body
+  const brace = tokens[index]
+  if (
+    diagram.type !== "C4Diagram" ||
+    brace.value !== "{" ||
+    !opensBoundary(source, diagram.body, brace)
+  )
+    return false
+  let before = index - 1
+  while (tokens[before].type === "Directive") before--
+  let position = tokens[before].range[1]
+  while (position < brace.range[0]) {
+    const directive = findClosedDirectiveRangeStartingAt(source, position)
+    if (directive !== undefined) position = directive[1]
+    else if (source.text[position] === "\n") return true
+    else if (isWhitespace(source.text[position])) position++
+    else return false
+  }
+  return false
+}
+
+/**
  * Whether the lines after the line of `start`, up to `keptEnd`, hold a comment
- * line and, beside comments and directives, whitespace alone. mermaid.js
- * removes a comment line whole with its indentation, so it is indented as any
- * comment line (docs/c4.md, Comments).
+ * line or a line of only `%%` and, beside comments and directives, whitespace
+ * alone. mermaid.js removes a comment line whole with its indentation, so it is
+ * indented as any comment line (docs/c4.md, Comments). It also removes the
+ * lines of whitespace before a comment line with it, so one that follows the
+ * last comment before a statement is whitespace that the statement needs, and
+ * the lines then do not count (docs/c4.md, Trailing whitespace).
  */
 function holdsCommentLines(
   source: Source,
   start: number,
   keptEnd: number,
+  needsSpaces: boolean,
+  indents: boolean,
+  commentsBroken: boolean,
 ): boolean {
   const lineBreak = source.text.indexOf("\n", start)
   if (lineBreak === -1 || lineBreak >= keptEnd) return false
   let position = lineBreak
   let comments = false
+  /** Whether a line holds a comment that mermaid.js does not remove. */
+  let unremoved = false
+  /** Whether a line of whitespace follows the last comment. */
+  let spacesLine = false
+  /** Whether the line holds whitespace, a comment, and a directive. */
+  let spaced = false
+  let commented = false
+  let directed = false
   while (position < keptEnd) {
     const trivia = findTriviaAt(source, position)
     if (trivia === undefined) {
-      if (!isWhitespace(source.text[position])) return false
+      const character = source.text[position]
+      if (!isWhitespace(character)) return false
       position++
+      if (character === "\n") {
+        // The indentation of a directive line is such whitespace too, which
+        // the ordinary gap writes only where the block indents its lines.
+        spacesLine ||= spaced && !commented && !(indents && directed)
+        spaced = false
+        commented = false
+        directed = false
+      } else spaced = true
       continue
     }
-    comments ||=
-      trivia.type === "Comment" &&
-      isCommentLine(source.text, source.root, trivia)
+    if (trivia.type === "Comment") {
+      commented = true
+      comments = true
+      // mermaid.js removes a comment line with the lines of whitespace before
+      // it, and keeps a line of only `%%` and one that starts with `%%{`.
+      if (isCommentLine(source.text, source.root, trivia)) spacesLine = false
+      else unremoved = true
+    } else directed = true
     position = trivia.range[1]
   }
-  return comments
+  // The line break of the line of code separates the statements, unless a
+  // comment on that line takes it.
+  const takesLineBreak =
+    !commentsBroken &&
+    findTriviaBetween(source, lineStartOf(source, start), lineBreak).some(
+      (item) => item.type === "Comment",
+    )
+  return (
+    comments && !(needsSpaces && takesLineBreak && (spacesLine || unremoved))
+  )
 }
 
 /**

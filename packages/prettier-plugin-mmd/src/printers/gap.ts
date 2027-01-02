@@ -922,6 +922,85 @@ function isPrintedAsBarePercents(
   return !keepsEnd && trimsToBarePercents(source, comment, isSpaceOrTab)
 }
 
+const directivesAfterBareMarkersBySource = new WeakMap<
+  Source,
+  ReadonlySet<number>
+>()
+
+/**
+ * Whether the directive at `offset` stands on a line of only directives after a
+ * bare marker (see `ItemLine.bareMarker`), with nothing but comment lines and
+ * such lines between them. In a class diagram and in a C4 diagram, that line is
+ * printed without indentation, and its directives stay touching: mermaid.js
+ * would read the whitespace that they leave as a line of its own and reject it
+ * (see `BlockRules.keepsDirectiveLinesUnindented`).
+ */
+export function followsBareMarker(source: Source, offset: number): boolean {
+  let found = directivesAfterBareMarkersBySource.get(source)
+  if (found === undefined) {
+    found = findDirectivesAfterBareMarkers(source)
+    directivesAfterBareMarkersBySource.set(source, found)
+  }
+  return found.has(offset)
+}
+
+/** The starts of the directives that `followsBareMarker` is true for. */
+function findDirectivesAfterBareMarkers(source: Source): ReadonlySet<number> {
+  const found = new Set<number>()
+  let follows = false
+  let startsLine = true
+  // The directives of the line, as long as nothing else stands on it.
+  let directives: number[] = []
+
+  /** Reads the text between two items, and the end of the text. */
+  function readText(start: number, end: number): void {
+    for (let position = start; position <= end; position++) {
+      const character = source.text.charAt(position)
+      // A `}` goes to the line after the directives before it.
+      if (character === "\n" || character === "}" || character === "") {
+        for (const directive of directives) found.add(directive)
+        directives = []
+      }
+      if (position === end) return
+      // A U+2028 or U+2029 starts no line: a line of only `%%`, or one that
+      // starts with `%%{`, stays after it on the line of what stands before.
+      // Where C4 prints such a line on its own, this text has a line feed
+      // already (`breakC4DescriptionLines`).
+      if (character === "\n") startsLine = true
+      else if (!isWhitespace(character)) {
+        directives = []
+        startsLine = false
+        follows = false
+      }
+    }
+  }
+
+  let position = 0
+  for (const item of source.trivia) {
+    readText(position, item.range[0])
+    position = item.range[1]
+    if (item.type === "Directive") {
+      if (follows) directives.push(item.range[0])
+      continue
+    }
+    directives = []
+    const endsWithWhitespace = keepsEndWhitespace(
+      source,
+      item,
+      item.range[0],
+      startsLine,
+    )
+    if (
+      startsLine &&
+      !isPrintedCommentLineAtEnd(source, item, endsWithWhitespace)
+    )
+      follows = item.mark === "%%"
+    startsLine = false
+  }
+  readText(position, source.text.length)
+  return found
+}
+
 /**
  * Whether the gap from `start` to `end` is printed with a `%%` comment that
  * mermaid.js reads: one on a line of its own that is no comment line once
@@ -2077,18 +2156,14 @@ function spacesRunAt(
     )
       return false
   }
-  if (body.type === "ClassDiagram") {
-    // mermaid.js rejects two spaces after `note`, and a line of whitespace
-    // after a bare `%%` (docs/compatibility.md, Directives that touch each
-    // other).
-    if (keyword === "note") return false
-    const above = source.text.slice(0, lineStart).trimEnd()
-    if (
-      before === "" &&
-      above.slice(above.lastIndexOf("\n") + 1).trim() === "%%"
-    )
-      return false
-  }
+  // mermaid.js rejects two spaces after `note`, and a line of whitespace after
+  // a bare `%%` (docs/compatibility.md, Directives that touch each other).
+  if (body.type === "ClassDiagram" && keyword === "note") return false
+  if (
+    (body.type === "ClassDiagram" || body.type === "C4Diagram") &&
+    followsBareMarker(source, offset)
+  )
+    return false
   let semicolon = last
   while (isSpaceOrTab(source.text[semicolon])) semicolon++
   let after = semicolon

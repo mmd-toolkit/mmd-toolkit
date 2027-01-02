@@ -23,6 +23,7 @@ import {
 import type { BlockBounds, BlockRules, PrintedBlock } from "./blocks.ts"
 import {
   c4KeptGapEnd,
+  c4CommentLines,
   c4SeparatorBeforeComment,
   c4StatementLines,
   findC4DirectiveEndEdits,
@@ -47,7 +48,17 @@ import { findCommentEndEdits, findLayoutEnd } from "./layout.ts"
 import { indentationOf, printAsWritten } from "./lines.ts"
 import { findTouchingCommentSpaces } from "./kept-comment-space.ts"
 import type { Source } from "./source.ts"
-import { findFirstIndex, findTokensBetween, isLineSeparator } from "./source.ts"
+import {
+  isCommentLine,
+  findFirstIndex,
+  findStructuralToken,
+  findTokenAt,
+  findTokensBetween,
+  isLineSeparator,
+  findTriviaAt,
+  findTriviaBetween,
+  isWhitespace,
+} from "./source.ts"
 import { readGapElement } from "./gap.ts"
 
 /** Whether the `}` of the boundary stands on the line where `unit` ends. */
@@ -76,11 +87,9 @@ export function breakC4DescriptionLines(
   options?: ParserOptions<MermaidAst>,
 ): string | undefined {
   const diagram = source.root.body
-  const regions = source.joiningRegions
-  if (
-    diagram.type !== "C4Diagram" ||
-    (regions.length === 0 && source.ignoredSemicolons.size === 0)
-  ) {
+  if (diagram.type !== "C4Diagram") return undefined
+  const regions = c4CommentLines(source)
+  if (regions.length === 0 && source.ignoredSemicolons.size === 0) {
     return undefined
   }
   const indents = options === undefined || indentationOf(options, 1) !== ""
@@ -198,10 +207,86 @@ export function breakC4DescriptionLines(
   }
 
   visit(diagram)
+  // A line of only `%%`, and one that starts with `%%{`, are no comment lines,
+  // so the gap would leave them on the line of what stands before them. Each is
+  // printed on a line of its own where a comment line is: before a `{`, at the
+  // end of the text, and after a brace where `separatorAfterBrace` breaks the
+  // line (docs/c4.md, Comments).
+  for (const { comment, start } of regions) {
+    const offset = start - 1
+    if (
+      isCommentLine(source.text, source.root, comment) ||
+      !isLineSeparator(source.text[offset]) ||
+      findTokenAt(source, offset) !== undefined
+    ) {
+      continue
+    }
+    const next = findStructuralToken(source, comment.range[1])
+    if (
+      next === undefined ||
+      next.value === "{" ||
+      c4SeparatorBeforeComment(source, offset, indents) === "breaks-line"
+    ) {
+      breaks.push(offset)
+    }
+  }
   if (breaks.length === 0) return undefined
   const characters = source.text.split("")
+  for (const offset of breaks) {
+    for (const position of findBlanksAfterKeptComment(source, offset))
+      characters[position] = ""
+  }
   for (const offset of breaks) characters[offset] = "\n"
   return characters.join("")
+}
+
+/**
+ * The whitespace at the start and at the end of each line between a comment that
+ * mermaid.js does not remove, one of only `%%` or one that starts with `%%{`,
+ * and the line of the next unit after `offset`. Such a comment takes the line
+ * feeds right after it, and a line feed after whitespace would count as another
+ * line break, which mermaid.js rejects there. The printer leaves the whitespace
+ * out, so the text with the line break is read without it too (docs/c4.md,
+ * Trailing whitespace).
+ */
+function findBlanksAfterKeptComment(
+  source: Source,
+  offset: number,
+): readonly number[] {
+  const { text, root } = source
+  const next = findStructuralToken(source, offset)
+  const end = next?.range[0] ?? text.length
+  const comment = findTriviaBetween(source, offset, end).find(
+    (item) => item.type === "Comment" && !isCommentLine(text, root, item),
+  )
+  if (comment === undefined) return []
+  // The indentation of the next unit is no such whitespace.
+  const readEnd = next === undefined ? end : text.lastIndexOf("\n", end - 1) + 1
+  const positions: number[] = []
+  let position = comment.range[1]
+  while (position < readEnd) {
+    const trivia = findTriviaAt(source, position)
+    if (trivia !== undefined) {
+      position = trivia.range[1]
+      continue
+    }
+    const start = position
+    while (
+      position < readEnd &&
+      text[position] !== "\n" &&
+      isWhitespace(text[position])
+    )
+      position++
+    if (
+      text[start - 1] === "\n" ||
+      text[position] === "\n" ||
+      position === text.length
+    ) {
+      for (let blank = start; blank < position; blank++) positions.push(blank)
+    }
+    if (text[position] === "\n") position++
+  }
+  return positions
 }
 
 /** Prints C4's braced statement tree with the shared block machinery. */
