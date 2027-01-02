@@ -29276,6 +29276,21 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
     'C4Context\n  Boundary(b, "B")\n  { %% a\n    %% b\n    System(a, "A")\n  }\n',
   ],
   [
+    "c4: ls-empty-block-after-brace",
+    'C4Context\nBoundary(b,"B")\n{\u2028accDescr {}\nSystem(a,"A")\n}\n',
+    'C4Context\n  Boundary(b, "B") { accDescr {}\n    System(a, "A")\n  }\n',
+  ],
+  [
+    "c4: ls-comment-after-block-after-brace",
+    'C4Context\nBoundary(b,"B")\n{ accDescr {}\u2028%% c\nSystem(a,"A")\n}\n',
+    'C4Context\n  Boundary(b, "B") { accDescr {}\n    %% c\n    System(a, "A")\n  }\n',
+  ],
+  [
+    "c4: ls-percent-after-block-after-brace",
+    'C4Context\nBoundary(b,"B")\n{ accDescr {}\u2028%%\nSystem(a,"A")\n}\n',
+    'C4Context\n  Boundary(b, "B") { accDescr {}\n    %%\n    System(a, "A")\n  }\n',
+  ],
+  [
     "c4: ls-percent-only-before-boundary-brace",
     'C4Context\nBoundary(b,"B")\u2028%%\n{\nSystem(a,"A")\n}\n',
     'C4Context\n  Boundary(b, "B")\n    %%\n  {\n    System(a, "A")\n  }\n',

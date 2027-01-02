@@ -264,6 +264,30 @@ function findC4TextLinesEndedBeforeComments(
 }
 
 /**
+ * The last structural token before `offset`, or the `{` before the empty
+ * description blocks that end there and stand on its line: after the `{` of a
+ * boundary such blocks stay with it (see `layoutC4BoundaryHead`).
+ */
+function findBraceBeforeEmptyBlocks(
+  source: Source,
+  offset: number,
+): Token | undefined {
+  const last = findStructuralTokenEndingBefore(source, offset)
+  let token = last
+  while (token?.value === "}") {
+    const opening = findStructuralTokenEndingBefore(source, token.range[0])
+    if (opening?.value !== "{") break
+    const keyword = findStructuralTokenEndingBefore(source, opening.range[0])
+    if (keyword?.value !== "accDescr") break
+    token = findStructuralTokenEndingBefore(source, keyword.range[0])
+  }
+  return token?.value === "{" &&
+    !source.text.slice(token.range[1], offset).includes("\n")
+    ? token
+    : last
+}
+
+/**
  * The decision of `separatorAfterBrace` for the gap before a comment. An
  * ignored `;` belongs to the printed line. Where the gap after that segment
  * stays as written, the ordinary comment rules apply (docs/c4.md, Comments).
@@ -276,7 +300,7 @@ export function c4SeparatorBeforeComment(
   indents: boolean,
   gapEnd?: number,
 ): "breaks-line" | "keeps-gap" | undefined {
-  const brace = findStructuralTokenEndingBefore(source, offset)
+  const brace = findBraceBeforeEmptyBlocks(source, offset)
   if (brace === undefined) return undefined
   const after = separatorAfterBrace(source, brace)
   if (after !== "breaks-line") return after
@@ -317,8 +341,8 @@ export function separatorAfterBrace(
     brace.value === "{" && opensBoundary(source, diagram.body, brace)
   if (!opens && !(brace.value === "}" && endsTextBlock(source, brace.range[1])))
     return undefined
-  const end =
-    findStructuralToken(source, brace.range[1])?.range[0] ?? source.text.length
+  const head = findEndOfEmptyBlocks(source, brace)
+  const end = findStructuralToken(source, head)?.range[0] ?? source.text.length
   const { comments } = source.root
   const first = findFirstIndex(
     comments,
@@ -326,11 +350,7 @@ export function separatorAfterBrace(
   )
   const last = findFirstIndex(comments, (comment) => comment.range[0] >= end)
   if (last === first) return undefined
-  for (
-    let position = brace.range[1];
-    position < comments[first].range[0];
-    position++
-  ) {
+  for (let position = head; position < comments[first].range[0]; position++) {
     // A character inside a directive is text of the directive.
     if (
       isLineSeparator(source.text[position]) &&
@@ -349,6 +369,28 @@ export function separatorAfterBrace(
     }
   }
   return undefined
+}
+
+/**
+ * Where the empty description blocks that follow the `{` of a boundary on its
+ * line end, or `brace` ends where none does. They stay with the `{` (see
+ * `layoutC4BoundaryHead`), so what follows them is what follows the `{`.
+ */
+function findEndOfEmptyBlocks(source: Source, brace: Token): number {
+  let next = findStructuralToken(source, brace.range[1])
+  let end = brace.range[1]
+  while (
+    brace.value === "{" &&
+    next?.value === "accDescr" &&
+    !source.text.slice(end, next.range[0]).includes("\n")
+  ) {
+    const opening = findStructuralToken(source, next.range[1])
+    const closing = opening && findStructuralToken(source, opening.range[1])
+    if (closing?.value !== "}") break
+    end = closing.range[1]
+    next = findStructuralToken(source, end)
+  }
+  return end
 }
 
 /** Whether `brace` is the `{` of a boundary among the statements, or of one inside them. */

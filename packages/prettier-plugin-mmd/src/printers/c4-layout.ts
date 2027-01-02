@@ -262,6 +262,59 @@ function compactEmptyInterior(
   }
 }
 
+/**
+ * The head of a boundary up to its `{`, with the empty description blocks that
+ * follow the `{` on its line, where the head ends, and how many statements of
+ * the body those blocks are. As the header keeps its empty blocks, they stay
+ * on the line of the `{`: after the `{` of a call mermaid.js needs a line break,
+ * and it rejects a line that holds only such a block (docs/c4.md, Boundary
+ * bodies).
+ */
+export function layoutC4BoundaryHead(
+  source: Source,
+  statement: C4BoundaryStatement,
+): {
+  readonly layout: AtomLayout
+  readonly end: number
+  readonly blocks: number
+} {
+  const { opening } = c4BoundaryBraces(source, statement)
+  const head = layoutC4Call(source, statement, opening.range[1])
+  const blocks = c4BoundaryHeadBlocks(source, statement, opening)
+  const end = blocks.at(-1)?.range[1] ?? opening.range[1]
+  if (blocks.length === 0) return { layout: head, end, blocks: 0 }
+  const tail = collectAtoms(source, opening.range[1], end, [], [])
+  return {
+    layout: indentC4BeforeBody(source, blocks, {
+      ...head,
+      atoms: [...head.atoms, ...tail],
+    }),
+    end,
+    blocks: blocks.length,
+  }
+}
+
+/** The empty description blocks that follow the `{` of a boundary on its line. */
+function c4BoundaryHeadBlocks(
+  source: Source,
+  statement: C4BoundaryStatement,
+  opening: Token,
+): C4AccDescrBlockStatement[] {
+  const blocks: C4AccDescrBlockStatement[] = []
+  let end = opening.range[1]
+  for (const child of statement.body) {
+    if (
+      child.type !== "C4AccDescrBlockStatement" ||
+      child.value !== null ||
+      breaksLineOutsideDirectives(source, end, child.range[0])
+    )
+      break
+    blocks.push(child)
+    end = child.range[1]
+  }
+  return blocks
+}
+
 /** The boundary braces, outside arguments and beforeBody blocks. */
 export function c4BoundaryBraces(
   source: Source,
@@ -352,9 +405,13 @@ export function layoutC4Call(
   let keptFrom: number | undefined
   if (statement.type === "C4BoundaryStatement" && opening?.value === "{") {
     // Joining even the first empty block on this line would take the brace
-    // and its comment up to the call's line (docs/c4.md, Comments).
+    // and its comment up to the call's line (docs/c4.md, Comments). The empty
+    // blocks after the `{` stand between the two without ending its line.
+    const headEnd =
+      c4BoundaryHeadBlocks(source, statement, opening).at(-1)?.range[1] ??
+      opening.range[1]
     if (
-      isFollowedByCommentOnItsLine(source, opening.range[1]) &&
+      isFollowedByCommentOnItsLine(source, headEnd) &&
       separatorAfterBrace(source, opening) !== "breaks-line"
     )
       keptFrom = findKeptBraceLineStart(

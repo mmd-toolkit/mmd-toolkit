@@ -42,6 +42,7 @@ import {
   layoutC4Header,
   groupC4Units,
   keepsC4NullBlock,
+  layoutC4BoundaryHead,
 } from "./c4-layout.ts"
 import type { C4Unit } from "./c4-layout.ts"
 import { findCommentEndEdits, findLayoutEnd } from "./layout.ts"
@@ -336,11 +337,8 @@ function printStatements(
           source,
           classified.statement,
         )
-        const headerLayout = layoutC4Call(
-          source,
-          classified.statement,
-          opening.range[1],
-        )
+        const head = layoutC4BoundaryHead(source, classified.statement)
+        const headerLayout = head.layout
         const block = printStatements(
           source,
           options,
@@ -349,10 +347,10 @@ function printStatements(
             keepsOpeningLine:
               headerLayout.joinedBefore?.has(opening.range[0]) !== true,
           },
-          classified.statement.body,
+          classified.statement.body.slice(head.blocks),
           depth + 1,
           {
-            start: opening.range[1],
+            start: head.end,
             end: closing.range[0],
             isTopLevel: false,
           },
