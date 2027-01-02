@@ -436,8 +436,9 @@ export function c4KeptGapEnd(
     return !standalone || !isCommentLine(source.text, source.root, comment)
   })
   // The closing brace of a boundary is no statement, so no whitespace is needed
-  // before it, and none is needed after a `{` on a line below its call (see
-  // `isFollowedByCommentOnItsLine` of c4-layout.ts).
+  // before it, and none is needed after a `{` on a line below its call with no
+  // comment between the two (see `isFollowedByCommentOnItsLine` of
+  // c4-layout.ts).
   const next = findStructuralToken(source, end)
   const needsSpaces =
     next !== undefined &&
