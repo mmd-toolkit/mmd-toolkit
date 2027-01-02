@@ -2203,6 +2203,36 @@ export function findCommentEndingAt(
 }
 
 /**
+ * The comment of the tree that ends at `offset`, if there is one. Of a comment
+ * that a comment line cuts, the tree holds the parts, where
+ * `findCommentEndingAt` finds the whole (see `TriviaComment`).
+ */
+export function findTreeCommentEndingAt(
+  source: Source,
+  offset: number,
+): Comment | undefined {
+  // The comments stand in source order and do not overlap.
+  const { comments } = source.root
+  const index = findFirstIndex(comments, ({ range }) => range[1] >= offset)
+  const comment = comments.at(index)
+  return comment?.range[1] === offset ? comment : undefined
+}
+
+/** The comments of the tree that start in `[start, end)`. */
+export function findTreeCommentsBetween(
+  source: Source,
+  start: number,
+  end: number,
+): readonly Comment[] {
+  // The comments stand in source order.
+  const { comments } = source.root
+  return comments.slice(
+    findFirstIndex(comments, ({ range }) => range[0] >= start),
+    findFirstIndex(comments, ({ range }) => range[0] >= end),
+  )
+}
+
+/**
  * The directive of the tree that starts at `offset`, if there is one. The
  * directives stand in source order, so a lookup costs no walk over them.
  */

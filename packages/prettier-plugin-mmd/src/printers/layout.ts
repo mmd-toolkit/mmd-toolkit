@@ -903,24 +903,26 @@ function padOneLineDescription(
   }
 }
 
+/** The set of a caller whose grammar owns no `;`, the same for each call. */
+const noSemicolons: ReadonlySet<number> = new Set()
+
 /**
- * The `;` of the line that starts at `line` that stand in no directive. A line
- * is read for them once: each of its description blocks asks, and reading it
- * for each takes time in the square of their number.
+ * The offsets of the `;` that stand in no directive and are none of
+ * `structuralSemicolons`, found once for a source and such a set. Each
+ * statement asks for those of its segment, which runs to the end of its line,
+ * and each description block for those of its line: reading the line for them
+ * takes time in the square of the statements of a line.
  */
-const findSemicolonsOutsideDirectives = readOnceEach(
-  (source: Source, line: number): readonly number[] => {
-    const end = lineEndOf(source, line)
-    const directives = findDirectiveRangesBetween(source, line, end)
-    const found: number[] = []
-    for (let offset = line; offset < end; offset++) {
-      if (source.text[offset] !== ";") continue
-      const directive =
-        directives[findFirstIndex(directives, ([, stop]) => stop > offset)]
-      if (directive === undefined || offset < directive[0]) found.push(offset)
-    }
-    return found
-  },
+const findTextSemicolons = readOnceEach(
+  (
+    source: Source,
+    structuralSemicolons: ReadonlySet<number>,
+  ): readonly number[] =>
+    findSemicolonOffsets(source).filter(
+      (at) =>
+        findDirectiveRangeAt(source, at) === undefined &&
+        !structuralSemicolons.has(at),
+    ),
 )
 
 /**
@@ -932,10 +934,18 @@ function holdsSemicolonsOfTextOnly(
   line: number,
   [from, to]: Range,
 ): boolean {
-  return findSemicolonsOutsideDirectives(source, line).every(
-    (offset) =>
-      from <= offset && offset < to && !source.ignoredSemicolons.has(offset),
-  )
+  const end = lineEndOf(source, line)
+  const semicolons = findTextSemicolons(source, noSemicolons)
+  for (
+    let index = findFirstIndex(semicolons, (offset) => offset >= line);
+    semicolons[index] < end;
+    index++
+  ) {
+    const offset = semicolons[index]
+    if (offset < from || offset >= to || source.ignoredSemicolons.has(offset))
+      return false
+  }
+  return true
 }
 
 /**
@@ -2069,28 +2079,6 @@ export function readsIndentationAfterTitle(
   }
   return position < source.text.length && source.text[position] !== "\n"
 }
-
-/** The set of a caller whose grammar owns no `;`, the same for each call. */
-const noSemicolons: ReadonlySet<number> = new Set()
-
-/**
- * The offsets of the `;` that stand in no directive and are none of
- * `structuralSemicolons`, found once for a source and such a set. Each
- * statement asks for those of its segment, which runs to the end of its line:
- * reading the segment for them takes time in the square of the statements of a
- * line.
- */
-const findTextSemicolons = readOnceEach(
-  (
-    source: Source,
-    structuralSemicolons: ReadonlySet<number>,
-  ): readonly number[] =>
-    findSemicolonOffsets(source).filter(
-      (at) =>
-        findDirectiveRangeAt(source, at) === undefined &&
-        !structuralSemicolons.has(at),
-    ),
-)
 
 /**
  * Keeps as written the text of a segment with a kept `;` where formatting it

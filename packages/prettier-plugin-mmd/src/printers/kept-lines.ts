@@ -1,7 +1,6 @@
 import type {
   ClassDirectionStatement,
   ClassStatement,
-  Comment,
   Directive,
   ErDirectionStatement,
   FlowchartDirectionStatement,
@@ -127,6 +126,8 @@ import {
   findTokenBeforeDirectives,
   findTokenEndingBefore,
   findTokenStartingAt,
+  findTreeCommentEndingAt,
+  findTreeCommentsBetween,
   diagramBodiesWithSeparatingSemicolons,
   findClosedDirectiveRangeStartingAt,
   findDirectiveRangeEndingAt,
@@ -1049,32 +1050,6 @@ function visitOwnSemicolons(
     )
       visit(offset)
   }
-}
-
-/** The comment of the tree that ends at `offset`, if there is one. */
-function findTreeCommentEndingAt(
-  source: Source,
-  offset: number,
-): Comment | undefined {
-  // The comments stand in source order and do not overlap.
-  const { comments } = source.root
-  const index = findFirstIndex(comments, ({ range }) => range[1] >= offset)
-  const comment = comments.at(index)
-  return comment?.range[1] === offset ? comment : undefined
-}
-
-/** The comments of the tree that start in `[start, end)`. */
-function findTreeCommentsBetween(
-  source: Source,
-  start: number,
-  end: number,
-): readonly Comment[] {
-  // The comments stand in source order.
-  const { comments } = source.root
-  return comments.slice(
-    findFirstIndex(comments, ({ range }) => range[0] >= start),
-    findFirstIndex(comments, ({ range }) => range[0] >= end),
-  )
 }
 
 /**

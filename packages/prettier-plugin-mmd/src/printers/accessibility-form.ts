@@ -621,9 +621,13 @@ function percentFollowerOf(
   if (next === undefined) return undefined
   // The first three characters that are read decide, and the rest of the line
   // can hold thousands of directives, so no more of it is read.
-  const first = skipWhitespaceAndRemoved(source, offset)
-  const third = skipRemoved(source, skipRemoved(source, first + 1) + 1)
-  const opening = textRead(source, first, Math.min(third + 1, lineEnd))
+  let opening = ""
+  for (
+    let at = skipWhitespaceAndRemoved(source, offset);
+    at < lineEnd && opening.length < 3;
+    at = skipRemoved(source, at + 1)
+  )
+    opening += source.text[at]
   if (!startsAsComment(opening)) return undefined
   return (
     nodesAt(source, next.range[0]).find((node) =>
