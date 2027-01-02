@@ -305,22 +305,26 @@ const REMOVALS: Readonly<Record<DivergenceRemoval, readonly Removal[]>> = {
       ],
     },
     // Both C4 comment rules take the following line feeds
-    // (`c4Diagram.jison`, lines 98 to 99 at the pinned commit). Leave them
-    // outside the comment, so they separate a header, call, or boundary
-    // from what follows it.
+    // (`c4Diagram.jison`, lines 98 to 99 at the pinned commit). As for a
+    // class diagram, a comment with only whitespace before it on its line
+    // keeps that reading, and one after anything else ends at the end of its
+    // line, so that it separates a header, call, or boundary from what
+    // follows it.
     {
       diagramType: "c4",
       sampleText: "C4Context\ntitle T\n",
       changes: [
         {
-          kind: "pattern",
+          kind: "by-line-position",
           original: String.raw`^(?:%%(?!\{)*[^\n]*(\r?\n?)+)`,
-          source: String.raw`^(?:%%[^\n]*)`,
+          lineStart: String.raw`^(?:%%(?!\{)*[^\n]*(\r?\n?)+)`,
+          midLine: String.raw`^(?:%%[^\n]*)`,
         },
         {
-          kind: "pattern",
+          kind: "by-line-position",
           original: String.raw`^(?:%%[^\n]*(\r?\n)*)`,
-          source: String.raw`^(?:%%[^\n]*)`,
+          lineStart: String.raw`^(?:%%[^\n]*(\r?\n)*)`,
+          midLine: String.raw`^(?:%%[^\n]*)`,
         },
       ],
     },

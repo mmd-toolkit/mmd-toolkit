@@ -134,8 +134,10 @@ gantt/lex-space-percent-comment-after-call-then-href-line] [fixture:
 gantt/lex-double-percent-comment-after-click-id-then-href-line] [fixture:
 gantt/lex-percent-comment-glued-after-header-blank-line]
 
-In C4, a diagram comment after a header, call, or boundary leaves the following
-line terminator outside the comment in this specification.
+In C4, this specification takes the line feeds after a diagram comment with the
+comment, as mermaid.js does, except where they are the only line break between
+two units, as after a header, call, or boundary that the comment follows on its
+line: there they separate.
 
 [fixture: c4/header-component-comment-glued] [fixture:
 c4/header-component-comment-on-header-line] [fixture:
@@ -152,7 +154,9 @@ c4/div-boundary-comment-before-inline-body] [fixture:
 c4/div-boundary-comment-before-next-statement] [fixture:
 c4/div-bare-percent-after-line-separator] [fixture:
 c4/div-bare-percent-after-paragraph-separator] [fixture:
-c4/div-bare-percent-after-call-and-empty-block]
+c4/div-bare-percent-after-call-and-empty-block] [fixture:
+c4/div-comment-then-comment-only-line] [fixture:
+c4/div-comment-then-directive-and-comment-only-line]
 
 mermaid.js takes consecutive following line feeds and rejects these inputs when
 the required separator disappears, including with an empty line after the

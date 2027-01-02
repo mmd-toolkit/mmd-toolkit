@@ -2,7 +2,7 @@
 "@mmd-toolkit/spec": minor
 ---
 
-Change which `C4` comments add no second line break, so that a line of only `%%`
-and a comment with only empty description blocks before it on its line are
-accepted. The sections "The top-level context" and "Comments" of the `C4`
-diagram changed.
+Change the line feeds after a `C4` comment to make a `newline` only where no
+other one separates the two sides, so that a line of only `%%` after the header
+is accepted. The sections "Whitespace and line terminators", "The top-level
+context", and "Comments" of the `C4` diagram changed.
