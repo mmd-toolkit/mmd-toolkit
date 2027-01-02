@@ -6,6 +6,7 @@ import type {
 } from "@mmd-toolkit/ast"
 import { findNodes } from "./collections.ts"
 import {
+  findBreaksBesideTrivia,
   findKeptBreaks,
   holdsJoiningRegion,
   isDroppedSemicolon,
@@ -83,7 +84,11 @@ export function findJoinedStylesSeparator(
     findTriviaBetween(source, stylesStart, separator).some(
       (trivia) =>
         trivia.type === "Directive" &&
-        standsBetweenCommaAndColon(source, trivia.range),
+        standsBetweenCommaAndColon(
+          source,
+          trivia.range,
+          findBreaksBesideTrivia(source, stylesStart, separator),
+        ),
     )
   )
     return undefined

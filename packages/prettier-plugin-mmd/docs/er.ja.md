@@ -804,8 +804,7 @@ mermaid.js はコメント行の後の行をスタイルの続きとして読む
 残る `;` を持つ文、そのスタイルの 2 つの間にコメントがある文、
 そのスタイルの中にディレクティブがある文、そこで、
 スタイルを始める `,` とその `:` の間に、
-周りが空白とタブだけのディレクティブがある文は、ほかの行と同じく、
-スタイルを書かれたまま残します。
+周りが空白とタブだけのディレクティブがある文は、スタイルを書かれたまま残します。
 そのとき `,` の後の改行は、その前の空白を残します。
 空白がないと、mermaid.js はテキストを拒否します。
 
@@ -2534,8 +2533,20 @@ erDiagram
 ### 方向
 
 方向の行は、`direction` とその値と、前後の mermaid.js が読まないテキストです。
-テキストは書かれたまま残します。
-テキストと `direction` の間（離して書かれていれば）と、
+テキストの中の空白とタブの連なりは、
+空白 1 つで印字します（詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+を参照）。
+ただし、対象にする版の一部が引用符で読むテキストの中の連なりは、
+書かれたまま残します。
+`direction` の横と値の横の連なりは、名前の中にある場合だけ残します。
+そうした版は、その行をエンティティとして読みます。
+`"x   y" direction TB` は、そこではエンティティ `x   y` の名前になり、
+空白 1 つにすると、別のエンティティの名前と同じになることがあります。
+詳しくは
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+名前の外では、テキストと `direction` の間（離して書かれていれば）と、
 `direction` と値の間には空白 1 つを置きます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 `direction` とその値の間の空白とタブを、空白 1 つにします。
@@ -2550,12 +2561,85 @@ Prettier が `return  x` を `return x;` と印字するのと同じです。
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
 
-[fixture: direction/spacing] [fixture: direction/text-kept]
-[fixture: direction/text-inner-whitespace-kept]
-[fixture: direction/text-both-sides-inner-whitespace-kept]
+10.9.8 は、ER 図の `"` を、図の始めから順に組にします。
+ただし、より長い単位に取り込む `"` は別です。
+行末まで続く `accTitle:` と `accDescr:` の値、`}` まで続く `accDescr {` の塊、
+属性の塊の中で `~` を 2 つ以上持つ単語が、その単位です。
+この単語は行の最後の `~` まで続くので、`A { x~y~" }` では、
+単語の後の `"` がコメントを始めます。
+ディレクティブとコメントの中の `"` は読みません。
+mermaid.js が `'` として読むタグの中の `"` は、何とも組になりません。
+1 行の中の組の 2 つの `"` の間の連なりは残します。
+10.9.8 はそこを名前、別名、役、コメントとして読みます。
+`direction` の横と値の横の空白は、名前の中にある場合だけ残します。
+名前は、属性の塊の外にあり、開きの `"` の前が `:` でも `[` でもない組です。
+このため、`"x   direction TB   y"` は書かれたまま印字し、
+`A ||--|| B : "x   y   direction   TB   z"` は
+`A ||--|| B : "x   y direction TB z"` と、
+`"a   b"   direction   TB   "c" ||--|| E : r` は
+`"a   b" direction TB "c" ||--|| E : r` と印字します。
+どれとも組にならない `"` があるテキストは 10.9.8 が拒否するので、
+組のために残す連なりはありません。
+改行をまたぐ組は、名前は改行を含まないので名前ではありませんが、
+その 2 つの `"` を使います。
+対象にする版の一部では、引用符で囲んだ役がそうした組になります。
+`B : "x direction`、コメント行、`TB" "a   b"` では `a   b` が名前なので、
+その中の空白の並びは残ります。
+
+[fixture: direction/quoted-gaps-kept]
+[fixture: direction/quoted-gaps-beside-a-directive-kept]
+[fixture: direction/quoted-line-break-joined]
+[fixture: direction/quoted-name-after-a-quote-that-starts-none-kept]
+[fixture: direction/quoted-gaps-after-quoted-lines-collapsed]
+[fixture: direction/quoted-gaps-after-a-relationship-collapsed]
+[fixture: direction/quoted-gaps-beside-a-tag-mark-collapsed]
+[fixture: direction/quoted-gaps-beside-a-tag-in-a-comment-kept]
+[fixture: direction/quoted-gaps-after-a-dropped-semicolon-collapsed]
+[fixture: direction/quoted-gaps-after-an-unclosed-direction-line-collapsed]
+[fixture: direction/quoted-gaps-after-a-direction-line-with-other-text-kept]
+[fixture: direction/quoted-gaps-beside-a-relationship-on-the-line-collapsed]
+[fixture: direction/quoted-gaps-inside-a-pair-over-a-line-break-collapsed]
+[fixture: direction/quoted-gaps-after-an-attribute-with-a-tilde-and-a-quote-kept]
+[fixture: direction/quote-in-a-directive-or-a-comment-not-counted]
+[fixture: direction/quoted-gaps-beside-a-hyphenated-name-collapsed]
+[fixture: direction/quoted-name-beside-a-letter-outside-ascii-kept]
+[fixture: direction/quoted-gaps-after-a-quote-in-an-accessibility-title-kept]
+[fixture: direction/quoted-gaps-after-a-quote-in-an-accessibility-description-kept]
+[fixture: direction/quoted-gaps-after-a-quote-in-a-description-block-kept]
+[fixture: direction/quoted-gaps-after-a-comment-with-one-tilde-kept]
+[fixture: direction/quoted-gaps-after-many-cardinalities-kept]
+[fixture: direction/quoted-gaps-after-a-zero-or-more-mark-kept]
+[fixture: direction/quoted-gaps-after-a-zero-or-more-keyword-kept]
+[fixture: direction/quoted-gaps-after-a-one-keyword-kept]
+[fixture: direction/quoted-gaps-after-a-block-of-a-hyphenated-name-kept]
+[fixture: direction/quoted-comment-on-a-direction-line-kept]
+[fixture: direction/quoted-gaps-beside-direction-in-a-role-collapsed]
+[fixture: direction/quoted-gaps-beside-direction-in-an-alias-collapsed]
+[fixture: direction/quoted-gaps-beside-direction-in-an-attribute-comment-collapsed]
+[fixture: direction/gaps-outside-quotes-collapsed]
+[test: U+2028 between quotes before the `direction` of an ER direction line]
+[test: U+2028 between direction and its value inside quotes in an ER diagram]
+[test: U+2028 after the value inside quotes on an ER direction line before a later direction line]
+[test: U+2028 before the value inside quotes on an ER direction line before a later direction line]
+[fixture: direction/unclosed-quote-collapsed]
+[fixture: direction/quoted-pair-over-a-joined-line-break]
+[fixture: direction/quoted-pair-over-a-joined-line-break-in-a-subgraph]
+[fixture: direction/quoted-name-after-a-role-over-a-comment-line]
+[fixture: direction/quoted-name-after-a-role-over-a-directive]
+[fixture: direction/quoted-name-after-a-role-over-a-line-break-kept-for-a-tilde-word]
+[fixture: direction/quoted-pair-over-a-line-break-kept-by-a-comment-line]
+[fixture: direction/quoted-pair-over-a-line-break-kept-by-a-directive]
+[fixture: direction/quoted-pair-over-a-line-break-kept-for-a-later-direction]
+[fixture: direction/quoted-pair-over-a-line-break-kept-for-a-tilde-word]
+[test: U+2028 before a joined line break inside quotes on an ER direction line]
+
+[fixture: direction/spacing] [fixture: direction/text-quoted-run-kept]
+[fixture: direction/text-collapsed]
+[fixture: direction/text-inner-whitespace-collapsed]
+[fixture: direction/text-both-sides-inner-whitespace-collapsed]
 [fixture: direction/case-kept] [fixture: direction/case-bt-rl-kept]
 
-`direction` と値の間の U+2028 と U+2029 も、
+残さない連なりでは、`direction` と値の間の U+2028 と U+2029 も、
 [行区切り](./sequence.ja.md#行区切り)の節が残す所を除いて、
 その 1 つの空白として印字します。
 [4 節](./printed-form.ja.md#4-どの決まりも形を決めない所)が、
@@ -2574,6 +2658,7 @@ mermaid.js は大文字小文字を区別せず、`TB`、`BT`、`RL`、`LR` の�
 `[direction TB]` は向きが `TB` になります。
 
 [test: U+2028 in a direction line before a value that is tried first, in an ER diagram]
+[test: U+2028 before the value of an ER direction line with a later direction, before a later direction comment]
 [test: U+2029 in a direction line before a value that is tried first, in an ER diagram]
 [test: U+2028 in a direction line before `BT`, in an ER diagram]
 [test: U+2028 in a direction line before `RL`, in an ER diagram]
@@ -2779,7 +2864,7 @@ U+2028 か U+2029 の後のコメント行がつなぐ行は、書かれたま�
 [test: an empty line after a comment line after U+2029 after direction, and the rest of the statement on the next line]
 
 入力
-([direction/text-kept-input.mmd](../tests/fixtures/er/direction/text-kept-input.mmd)):
+([direction/text-collapsed-input.mmd](../tests/fixtures/er/direction/text-collapsed-input.mmd)):
 
 ```mmd
 erDiagram
@@ -2791,11 +2876,11 @@ direction LRX
 ```
 
 出力
-([direction/text-kept-output.mmd](../tests/fixtures/er/direction/text-kept-output.mmd)):
+([direction/text-collapsed-output.mmd](../tests/fixtures/er/direction/text-collapsed-output.mmd)):
 
 ```mmd
 erDiagram
-  x direction RL y  z
+  x direction RL y z
   A ||--o{ B : x direction LR
   direction LR %% c
   direction LR;
@@ -2858,8 +2943,17 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 最初の style の前のコメントやディレクティブは、この形の印字を妨げません。
 スタイル内部のディレクティブの外の改行区切り、最初の style 以降のコメント、
 スタイルを始める `,` とその `:` の間の、周りが空白とタブだけのディレクティブ、
-同じ物理行に保持するセミコロンがある場合は、既存のスタイルの配置を保ちます。
-ただし、コメント行が行をつなぐときは、上で述べたとおりです。
+[mermaid.js の行の規則](../../spec/docs/common.ja.md#style-行と-classdef-行)
+が無視する `;` が文の行に残る場合は、既存のスタイルの配置を保ちます。
+`:` の後に空白を足すと、規則がその `;` を無視しなくなることがあるためです。
+コメント行が行をつなぐときの style の空白は、
+[属性の空白](#属性の空白) で述べたとおりです。
+ほかの残る `;` は、スタイルの空白をどう整えても同じに読まれるので、
+スタイルを書かれたまま残す理由になりません。
+`STYLE A fill:#f00;` は、規則がこのキーワードを読まず、
+`;` は実体の符号 `#f00;` の終わりなので、
+`STYLE A fill: #f00;` に印字します
+([規則 1](./printed-form.ja.md#1-記号の横の空白))。
 文の中のほかのディレクティブは、スタイルを書かれたまま残す理由になりません。
 ディレクティブはその場に残し、mermaid.js はそれを除いてスタイルを読むので、
 隙間は整えて印字します。
@@ -2885,6 +2979,8 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 [fixture: styles-and-classes/style-inner-whitespace-collapsed]
 [fixture: styles-and-classes/style-words-run-spaced]
 [fixture: styles-and-classes/style-words-touching-kept]
+[fixture: styles-and-classes/style-beside-a-semicolon-that-stays]
+[fixture: directives/style-touching-kept]
 [fixture: styles-and-classes/style-words-directive]
 
 `:` で始まるスタイルも、ほかのスタイルと同じく、`:` の後に空白を 1 つ置き、
@@ -2914,13 +3010,16 @@ Mermaid は、区切る空白にかかわらずスタイルの単位をつなげ
 `:b` がその値なので、`style A fill: red, : :b` と印字します。
 `style A fill:red,:` のように `:` の後ろに何もないときは、
 後ろに空白を足しません。
-`,` と `:` の間に、周りが空白とタブだけのディレクティブがあれば、
+`,` と `:` の間に、周りが空白、タブ、
+整形ツールがつなぐ改行とその後の字下げだけのディレクティブがあれば、
 文のスタイルを書かれたまま残します。
 
 [fixture: styles-and-classes/style-colon-after-comma-touching]
 [fixture: styles-and-classes/style-colon-after-comma-spaced]
 [fixture: styles-and-classes/style-colon-after-comma-empty-value-and-double-colon]
 [fixture: styles-and-classes/style-colon-after-comma-directive-kept]
+[fixture: styles-and-classes/style-colon-after-comma-directive-joined]
+[test: a directive between a comma and a colon of an ER style, before a joined line that U+00A0 indents]
 
 キーワードや名前の後の空白が改行を取り込んで、
 複数行に書かれた `classDef` と `style` の文は、1 行に印字します。
@@ -4269,7 +4368,8 @@ semicolons-at-the-end-of-a-style-statement/directive-then-whitespace-before-unit
 
 そのディレクティブのうち最後のものに、`;` の手前で、
 ノーブレークスペースや U+2028 のような、
-空白とタブと改行以外の空白が接するときは、`;` とスタイルを書かれたまま残します。
+空白とタブと改行以外の空白が接するときは、`;` をその空白とともに残します。
+その空白が U+2028 か U+2029 のときは、スタイルも書かれたまま残します。
 
 [test: ER: keeps a no-break space after a directive and the `;` of a style]
 [test: ER: keeps U+2028 after a directive and the `;` of a style on the same line]
@@ -4304,7 +4404,6 @@ line]
 
 そのディレクティブのどれかの前に空白があるときは、
 その間の内容と `;` を書かれたまま残します。
-文はスタイルも書かれたまま残します。
 `;` がないと、mermaid.js はその空白をスタイルの一部として読みます。
 対象にする版の一部は、別の図を描きます。
 詳しくは次の節を参照してください。
@@ -4501,10 +4600,8 @@ U+2028 や U+2029 の前に空白があるときも、
 間にそのほかの空白があるときも同じで、どちらもない文として印字します。
 `style A fill:red`、U+2028、`;` は、後ろに文、コメント行、
 テキストの終わりのどれが続いても、`style A fill: red` と印字します。
-引用符の中の `;` が行の文をまとめて残すときのように、
-文がスタイルを書かれたまま残す行でも同じです。
-そのような行では、`;` が終えない style は、コメント行の前でも、
-その文字を残します。
+引用符で囲んだ名前の中の `;` のように、
+`;` が行の文をまとめて残すときも同じです。
 
 `;` とコメント行の間の指令の行は、コメント行とともに取り除かれるので、
 何も変えません。
@@ -4530,10 +4627,10 @@ SVG は実体の箱を囲むグループの style 属性にそれを持つので
 [test: ER: drops U+2029 with the `;` on a kept line before a comment line at the end of the text]
 [test: ER: prints a space for U+2028 after classDef on a kept line whose `;` it drops]
 [test: ER: prints a space for U+2028 after classDef on a kept line whose `;` it drops with U+2029]
-[test: ER: keeps U+2029 at the end of a style without `;` on a line that a quoted `;` keeps together]
-[test: ER: prints U+2029 at the end of a style once before a comment line]
-[test: ER: prints U+2028 at the end of a classDef once before a comment line]
-[test: ER: prints U+2029 at the end of a style once before an empty line and a comment line]
+[test: ER: drops U+2029 at the end of a style without `;` on a line that a quoted `;` keeps together]
+[test: ER: drops U+2029 at the end of a style before a comment line on a kept line]
+[test: ER: drops U+2028 at the end of a classDef before a comment line on a kept line]
+[test: ER: drops U+2029 at the end of a style before an empty line and a comment line on a kept line]
 [fixture: semicolons-at-the-end-of-a-style-statement/comment-and-directive-controls]
 [test: ER direct comments] [test: ER two comment lines]
 [test: ER empty lines before comments] [test: ER directives on comment lines]
@@ -4851,6 +4948,21 @@ U+2028、U+2029 です（[行区切り文字](#行区切り文字)を参照）�
 [test: U+2029 inside an empty attribute block before a `~` on its closing line]
 [test: U+2029 in an ER attribute before a direction line that takes `~`]
 [test: U+2028 in an ER attribute before an accDescr block with braces on lines of their own that holds `~`]
+[fixture: multi-line-statements/tilde-accdescr-block-after-an-attribute-block]
+[test: a tilde accDescr block after an ER attribute block, a `~` after U+2028 on a line kept for a `;`]
+[test: a tilde accDescr block after an ER attribute block, U+2028 after the directive after its keyword]
+[test: a tilde accDescr block after an ER attribute block, U+2029 after the directive after its keyword]
+[test: a tilde accDescr block after an ER attribute block, U+2028 before its spaced brace]
+[test: a tilde accDescr block after an ER attribute block, a directive before its text]
+[test: a tilde accDescr block after an ER attribute block, a statement after it]
+[test: a tilde accDescr block after an ER attribute block, a directive and a statement after it]
+[test: a tilde accDescr block after an ER attribute block, a directive before it]
+[test: a tilde accDescr block after an ER attribute block, two directives before it, one touching]
+[test: a tilde accDescr block after an ER attribute block, a directive with a line break before it]
+[test: a tilde accDescr block after an ER attribute block, a second such block after a directive]
+[test: a tilde accDescr block after an ER attribute block, a number name on its line]
+[test: a tilde accDescr block after an ER attribute block, an unclosed directive before it]
+[test: a tilde accDescr block after an ER attribute block, an unclosed and a closed directive before it]
 
 コメント行か、行の始めのディレクティブがある文は改行を残し、
 構造の続きの行と間の注釈を 1 段深く置きます。
@@ -4969,6 +5081,10 @@ multi-line-statements/color-before-spaced-semicolons-kept]
 [fixture: multi-line-statements/classdef-tail-before-comment-line-kept]
 [fixture: multi-line-statements/comment-line-inside-kept]
 [fixture: multi-line-statements/directive-inside-kept]
+[fixture: multi-line-statements/style-trailing-space-before-directive-line-comma]
+[fixture: multi-line-statements/classdef-trailing-space-before-directive-line-comma]
+[fixture: multi-line-statements/style-trailing-space-before-directive-comma-same-line]
+[fixture: multi-line-statements/style-directive-at-line-end-before-directive-line-comma]
 [test: a color before the semicolon that the line rule ignores in a class definition that whitespace and a comment line break]
 [test: a run of spaces after a comma in a class definition that whitespace and a comment line break is printed as one space]
 [test: a tab after a comma in a class definition that whitespace and a comment line break is printed as one space]
