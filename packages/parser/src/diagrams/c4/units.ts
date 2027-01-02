@@ -351,9 +351,9 @@ export class C4UnitLexer extends UnitLexer<Context, UnitName, Unit> {
   }
 
   /**
-   * Comments: a unit-start %% comment ends before LF. After a unit on its
-   * line it keeps that separator; a comment on a line of its own separates
-   * nothing, so the line feeds right after it make no `newline`.
+   * Comments: a unit-start %% comment ends before LF. A comment on a line of
+   * its own separates nothing, so the line feeds right after it make no
+   * `newline`; any other comment keeps that separator.
    */
   private readComment(at: DiagramCharacter): boolean {
     if (at.codePoint !== PERCENT_SIGN) return false
@@ -365,15 +365,32 @@ export class C4UnitLexer extends UnitLexer<Context, UnitName, Unit> {
       mark: "%%",
       valueStart: second.end,
     })
-    // Only a comment on a line of its own follows a `newline` unit directly:
-    // any other unit on its line would stand between them. Whitespace after
-    // the line feeds is left to the whitespace rule, so a further line feed
-    // behind it makes a second `newline`, as in mermaid.js.
-    this.position =
-      this.units.at(-1)?.name === "newline"
-        ? skipWhile(this.reader, end, (c) => c.codePoint === LINE_FEED)
-        : end
+    // Whitespace after the line feeds is left to the whitespace rule, so a
+    // further line feed behind it makes a second `newline`, as in mermaid.js.
+    this.position = this.onLineOfItsOwn()
+      ? skipWhile(this.reader, end, (c) => c.codePoint === LINE_FEED)
+      : end
     return true
+  }
+
+  /**
+   * Whether only empty description blocks stand between the last `newline`
+   * unit and here. mermaid.js reads nothing for such a block, so a comment
+   * after it is still on a line of its own.
+   */
+  private onLineOfItsOwn(): boolean {
+    let last = this.units.length - 1
+    while (this.units[last]?.name === "}") {
+      let open = last - 1
+      const text = this.units[open]
+      if (text?.name === "description-block-text") {
+        if (text.significantRange !== null) return false
+        open -= 1
+      }
+      if (this.units[open - 1]?.name !== "accDescr") return false
+      last = open - 2
+    }
+    return this.units[last]?.name === "newline"
   }
 
   /** Whitespace: fold through the final LF of a run; skip any remainder separately. */

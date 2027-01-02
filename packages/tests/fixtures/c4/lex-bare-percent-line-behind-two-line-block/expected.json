@@ -1,9 +1,8 @@
 {
   "source": {
     "kind": "authored",
-    "note": "A `%%` after an empty description block on its own line keeps the second separator."
+    "note": "An empty description block over two lines stands before `%%`."
   },
-  "knownDivergence": "comment-takes-line-break",
   "accepted": true,
   "diagramType": "c4",
   "db": {

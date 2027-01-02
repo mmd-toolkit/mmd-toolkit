@@ -151,7 +151,8 @@ c4/div-comment-between-joined-statements] [fixture:
 c4/div-boundary-comment-before-inline-body] [fixture:
 c4/div-boundary-comment-before-next-statement] [fixture:
 c4/div-bare-percent-after-line-separator] [fixture:
-c4/div-bare-percent-after-paragraph-separator]
+c4/div-bare-percent-after-paragraph-separator] [fixture:
+c4/div-bare-percent-after-call-and-empty-block]
 
 mermaid.js takes consecutive following line feeds and rejects these inputs when
 the required separator disappears, including with an empty line after the
@@ -166,12 +167,6 @@ the separated statements.
 
 [fixture: c4/header-header-comment-spaces-recovery] [fixture:
 c4/lex-comment-between-spaces-recovery]
-
-After an empty description block on a line of its own, the line break that stays
-is a second separator: this specification rejects the input, and mermaid.js,
-which takes it, accepts.
-
-[fixture: c4/div-bare-percent-after-empty-block-own-line]
 
 ## What it means for an author
 
