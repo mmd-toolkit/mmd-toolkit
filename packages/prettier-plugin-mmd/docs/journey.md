@@ -693,14 +693,14 @@ inside the title (see
 A directive before the text of the title gets no space there either where it
 touches the text (`title %%{init: {}}%%T` is not changed), since the space would
 add a blank that is drawn. `title   My trip  ` is printed `title My trip`, and
-`title    My  trip  ` where one stands is printed `title    My  trip`. The
-spaces and tabs at the end of the value stay as written too where that
-declaration reaches the title, which draws them. Elsewhere they stand at the end
-of the line, where [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
-gives none, as Prettier removes spaces and tabs at the end of a line. The name
-of a `section` is printed as written, the whitespace at its start and at its end
-included: every version that counts draws two sections whose names differ by it
-apart, and as one section once it is left out (see
+`title    My  trip  ` where one stands stays as written. The spaces and tabs at
+the end of the value stay as written too where that declaration reaches the
+title, which draws them. Elsewhere they stand at the end of the line, where
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives none, as
+Prettier removes spaces and tabs at the end of a line. The name of a `section`
+is printed as written, the whitespace at its start and at its end included:
+every version that counts draws two sections whose names differ by it apart, and
+as one section once it is left out (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 The line of a name that stands below `section`, after a comment line, stays as
 written too: whitespace before the name on that line is part of it, so one level
