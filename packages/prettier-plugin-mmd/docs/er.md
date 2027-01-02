@@ -101,12 +101,13 @@ one level deeper than the line of the entity and its closing `}` at that line's
 level, as Prettier prints the lines inside a block. Rule 1 gives the `{` one
 space for spaces and tabs after the entity, on its line, as Prettier prints
 `function f(){}` as `function f() {}`, and `class A`, a line break, and `{}`, as
-`class A {}`. An attribute that holds a comment region that joins two of its
-lines stays as written whole (see [Attribute spacing](#attribute-spacing)).
+`class A {}`. Where a comment region joins two lines of an attribute, the
+attribute can stay as written whole (see
+[Attribute spacing](#attribute-spacing)).
 
-[fixture: attribute-blocks/opening-brace-after-one-space] [test:
-er/attribute-blocks/comment-region-keeps-the-joined-attributes] [fixture:
-attribute-blocks/split]
+[fixture: attribute-blocks/opening-brace-after-one-space] [test: a comment line
+after U+2028 between the key and the comment of an attribute in a diagram whose
+separators all stay] [fixture: attribute-blocks/split]
 
 A block written on one line, or with its first attribute on the line of the `{`
 or its last on the line of the `}`, is split so: mermaid.js reads the attribute
@@ -743,9 +744,8 @@ except where a `~` word would run on over it (see
 standalone trivia stand one level inside the attribute, also in a subgraph;
 type, name and quoted-comment interiors stay as written.
 [Rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) gives the
-reason for the column of the later parts. An attribute that holds a comment
-region that joins two of its lines stays as written whole (see below). The line
-breaks next to the comment line or the directive stay, as
+reason for the column of the later parts. The line breaks next to the comment
+line or the directive stay, as
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 a gap of a kind that Prettier does not have the form that the other diagram
 types print for it: [sequence](./sequence.md#multi-line-statements) keeps such
@@ -756,6 +756,38 @@ attribute-spacing/comment-and-empty-line-kept] [fixture:
 attribute-spacing/directive-inside-kept] [fixture:
 attribute-spacing/comment-continuation-with-multiline-value] [fixture:
 attribute-spacing/directive-continuation-tabs]
+
+An attribute with a comment line after a U+2028 or a U+2029 that its type or its
+name holds keeps its line breaks in the same way, with its later parts one level
+inside it. mermaid.js reads the character as a part of the type or of the name
+and removes the comment line, so no line break can stand for the character, and
+the whitespace after the comment line is the space between two parts. An
+attribute after such a comment line stands on a line of its own, as any
+attribute does. An attribute that keeps the character outside its type and its
+name stays as written whole (see below).
+
+[test:
+er/attribute-spacing/comment-region-after-a-type-that-holds-the-separator]
+[test:
+er/attribute-spacing/comment-region-after-a-name-that-holds-the-separator]
+[test:
+er/attribute-blocks/comment-region-between-attributes-after-a-name-that-holds-the-separator]
+[test: a comment line after U+2029 between the type and the name of an
+attribute] [test: two comment lines after U+2028 between the type and the name
+of an attribute in a subgraph] [test: a comment line after U+2028 between the
+type and the name of an attribute before a key and a comment on lines of their
+own] [test: a comment line after a space after U+2028 between the type and the
+name of an attribute] [test: a comment line after U+2028 between the name and
+the comment of an attribute] [test: an empty line after a comment line after
+U+2028 between the type and the name of an attribute, and the rest of the
+statement on the next line] [test: a directive line after a comment line after
+U+2028 between the type and the name of an attribute, and the rest of the
+statement on the next line] [test: an empty line after a comment line after
+U+2028 between the name and the key of an attribute, and the rest of the
+statement on the next line] [test: a directive line after a comment line after
+U+2028 between the name and the key of an attribute, and the rest of the
+statement on the next line] [test: a comment line after U+2028 between the key
+and the comment of an attribute in a diagram whose separators all stay]
 
 A `;` outside closed directives that stays keeps the statements of its line
 together, except where the line is split at a description block (see
@@ -840,21 +872,21 @@ joining the lines would make a direction line] [test: a separator printed as a
 line break before a comment line leaves the styles as with that line break]
 [test: a style that holds a directive on such a line as written] [test: the
 styles of such a line with a directive between a comma and a colon as written]
-[test: er/attribute-spacing/comment-region-continuation-kept] [test:
-er/attribute-spacing/comment-region-keeps-the-whole-attribute] [test: ER the
-quotes of the names of a relationship on a line that a comment line after U+2028
-joins] [test: ER the quotes of the label of a relationship on a line that a
-comment line after U+2028 joins] [test: ER the quotes of the alias of an entity
-on a line that a comment line after U+2028 joins] [test: ER the quotes of an
-entity name on a line that a comment line after U+2029 joins] [test: ER the
-words of a relationship on a line that a comment line after U+2028 joins are
-printed as symbols] [test: ER a directive on a line that a comment line after
-U+2028 joins stays where it is written] [test: a color before a comma in a style
-on a line that a comment line after U+2028 joins with the next line] [test: a
-color before a comma in a class definition on a line that a comment line after
-U+2029 joins with the next line] [test: the last color of a style that the line
-after a comment line after U+2028 goes on with] [test: a color before a comma
-that follows it after whitespace in a style on a line that a comment line after
+[test: a comment line after U+2028 between the key and the comment of an
+attribute in a diagram whose separators all stay] [test: ER the quotes of the
+names of a relationship on a line that a comment line after U+2028 joins] [test:
+ER the quotes of the label of a relationship on a line that a comment line after
+U+2028 joins] [test: ER the quotes of the alias of an entity on a line that a
+comment line after U+2028 joins] [test: ER the quotes of an entity name on a
+line that a comment line after U+2029 joins] [test: ER the words of a
+relationship on a line that a comment line after U+2028 joins are printed as
+symbols] [test: ER a directive on a line that a comment line after U+2028 joins
+stays where it is written] [test: a color before a comma in a style on a line
+that a comment line after U+2028 joins with the next line] [test: a color before
+a comma in a class definition on a line that a comment line after U+2029 joins
+with the next line] [test: the last color of a style that the line after a
+comment line after U+2028 goes on with] [test: a color before a comma that
+follows it after whitespace in a style on a line that a comment line after
 U+2028 joins with the next line] [test: a color before a comment line after
 U+2028 and a comma at the start of the next line in a style] [test: a color
 before a comment line after U+2028 and a comma on the next line, and the last

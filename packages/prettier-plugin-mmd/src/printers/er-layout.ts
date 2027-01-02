@@ -27,6 +27,7 @@ import {
   isDroppedSemicolon,
   isFirstOnItsLine,
   joinsIntoUnreadDirectionLine,
+  joinsStatement,
   lineEndOf,
   lineStartOf,
   spansKeptBreaks,
@@ -59,7 +60,7 @@ import {
 } from "./er-joined-styles.ts"
 import { sharesLinesWithSemicolonOrPercents } from "./accessibility-lines.ts"
 import { findNodes, readOnce, readOnceEach } from "./collections.ts"
-import type { Source } from "./source.ts"
+import type { JoiningRegion, Source } from "./source.ts"
 import { findQuotesReadAsSingle } from "./tag-attributes.ts"
 import { isWordKeptAfterNumber, printedToken } from "./spelling.ts"
 import {
@@ -74,6 +75,7 @@ import {
   printsEveryColonSpaced,
 } from "./statement-rules.ts"
 import {
+  findCoveringRange,
   findFirstIndex,
   isDigit,
   findStructuralToken,
@@ -88,7 +90,6 @@ import {
   isStructural,
   isWhitespace,
   isWordCharacter,
-  findCoveringRange,
 } from "./source.ts"
 
 /**
@@ -1160,7 +1161,7 @@ export function layoutAttribute(
   attribute: ErAttribute,
 ): AtomLayout {
   const [start, end] = attribute.range
-  const breaks = decideAttributeBreaks(source, attribute.range)
+  const breaks = decideAttributeBreaks(source, attribute)
   if (breaks.asWritten) return keptAsWritten(start, end)
   const rules = new Map<number, GapRule>([[attribute.name.range[0], "space"]])
   for (const token of findTokensBetween(source, start, end)) {
@@ -1203,18 +1204,41 @@ export function layoutAttribute(
  */
 export function decideAttributeBreaks(
   source: Source,
-  [start, end]: Range,
+  attribute: ErAttribute,
 ): {
   readonly asWritten: boolean
   readonly keeps: (from: number, to: number) => boolean
 } {
+  const [start, end] = attribute.range
   const keptBreaks = findKeptBreaks(source, start, end)
   return {
     asWritten:
       spansKeptBreaks(source, keptBreaks, start, end) &&
-      holdsJoiningRegion(source, start, end),
+      holdsJoiningRegion(source, start, end, (region) =>
+        joinsAttribute(source, attribute, region),
+      ),
     keeps: (from, to) => gapKeepsLineBreak(source, keptBreaks, from, to),
   }
+}
+
+/**
+ * Whether the region keeps the attribute as written: it starts after a U+2028
+ * or a U+2029 that neither the type nor the name holds. Where one of them holds
+ * it, no line break can stand for the character, and the attribute is printed
+ * as one with a comment line inside (docs/er.md, Attribute spacing). A region
+ * that starts where another one ends goes with that one.
+ */
+export function joinsAttribute(
+  source: Source,
+  { dataType, name }: ErAttribute,
+  region: JoiningRegion,
+): boolean {
+  const before = region.start - 1
+  return (
+    joinsStatement(region) &&
+    isLineSeparator(source.text[before]) &&
+    findCoveringRange([dataType.range, name.range], before) === undefined
+  )
 }
 
 /**

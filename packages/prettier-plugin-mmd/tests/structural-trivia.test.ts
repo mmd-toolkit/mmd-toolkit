@@ -15,15 +15,15 @@ import { formatMermaid } from "./helpers.ts"
 describe("structural trivia boundaries", () => {
   it.each([
     {
-      name: "er/attribute-spacing/comment-region-continuation-kept",
+      name: "er/attribute-spacing/comment-region-after-a-type-that-holds-the-separator",
       input: "erDiagram\nA {\nint\u2028%% c\n a\n}\n",
-      output: "erDiagram\n  A {\n    int\u2028%% c\n a\n  }\n",
+      output: "erDiagram\n  A {\n    int\u2028%% c\n      a\n  }\n",
     },
     {
-      name: "er/attribute-spacing/comment-region-keeps-the-whole-attribute",
+      name: "er/attribute-spacing/comment-region-after-a-name-that-holds-the-separator",
       input: "erDiagram\nA {\nint\n%% ordinary\n a\u2028%% joined\n PK\n}\n",
       output:
-        "erDiagram\n  A {\n    int\n%% ordinary\n a\u2028%% joined\n PK\n  }\n",
+        "erDiagram\n  A {\n    int\n      %% ordinary\n      a\u2028%% joined\n      PK\n  }\n",
     },
     {
       name: "block/shapes/comment-region-in-the-directions-of-a-block-arrow",
@@ -56,9 +56,9 @@ describe("structural trivia boundaries", () => {
       output: "erDiagram\n  subgraph S\n    A\u2028%% c\n   B\n  end\n",
     },
     {
-      name: "er/attribute-blocks/comment-region-keeps-the-joined-attributes",
+      name: "er/attribute-blocks/comment-region-between-attributes-after-a-name-that-holds-the-separator",
       input: "erDiagram\nA {\nint a\u2028%% c\n   string b\n}\n",
-      output: "erDiagram\n  A {\n    int a\u2028%% c\n   string b\n  }\n",
+      output: "erDiagram\n  A {\n    int a\u2028%% c\n    string b\n  }\n",
     },
     {
       name: "requirement/relationship-spacing/comment-region-before-an-arrow",

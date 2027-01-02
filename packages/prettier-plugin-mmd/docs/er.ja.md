@@ -104,11 +104,11 @@ Prettier がブロックの中の行と閉じる行をその深さに印字す�
 規則 1 は、`{` の前の空白とタブを、実体の行で、空白 1 つにします。
 Prettier は、`function f(){}` を `function f() {}` と印字し、`class A`、改行、
 `{}` を `class A {}` と印字します。
-2 つの行を結ぶコメント領域を含む属性は、
-全体を書かれたまま残します（[属性の空白](#属性の空白)を参照）。
+属性の 2 つの行をコメント領域が結ぶ所では、
+属性全体を書かれたまま残すことがあります（[属性の空白](#属性の空白)を参照）。
 
 [fixture: attribute-blocks/opening-brace-after-one-space]
-[test: er/attribute-blocks/comment-region-keeps-the-joined-attributes]
+[test: a comment line after U+2028 between the key and the comment of an attribute in a diagram whose separators all stay]
 [fixture: attribute-blocks/split]
 
 1 行に書かれたブロックや、最初の属性が `{` の行に、
@@ -701,7 +701,6 @@ Prettier は CSS の `margin: 1px`、改行、
 型、名前、引用符付きコメントの内部は、書かれたまま残します。
 後続の構造部分の列の理由は、
 [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)にあります。
-2 つの行を結ぶコメント領域を含む属性は、全体を書かれたまま残します（下を参照）。
 コメント行やディレクティブの隣の改行は残ります。
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)は、
 Prettier にない種類の隙間を、ほかの図がその隙間に印字する形にします。
@@ -712,6 +711,28 @@ Prettier にない種類の隙間を、ほかの図がその隙間に印字す�
 [fixture: attribute-spacing/directive-inside-kept]
 [fixture: attribute-spacing/comment-continuation-with-multiline-value]
 [fixture: attribute-spacing/directive-continuation-tabs]
+
+型か名前が持つ U+2028 か U+2029 の後にコメント行がある属性も、
+同じように改行を保ち、後続の部分を属性の内側に 1 段字下げします。
+mermaid.js はその文字を型か名前の一部として読み、コメント行を取り除きます。
+そのため、その文字の代わりに改行を書くことはできません。
+コメント行の後の空白は、2 つの部分の間の空白です。
+そのようなコメント行の後の属性は、ほかの属性と同じように、自分の行に置きます。
+その文字が型と名前の外に残る属性は、全体を書かれたまま残します（下を参照）。
+
+[test: er/attribute-spacing/comment-region-after-a-type-that-holds-the-separator]
+[test: er/attribute-spacing/comment-region-after-a-name-that-holds-the-separator]
+[test: er/attribute-blocks/comment-region-between-attributes-after-a-name-that-holds-the-separator]
+[test: a comment line after U+2029 between the type and the name of an attribute]
+[test: two comment lines after U+2028 between the type and the name of an attribute in a subgraph]
+[test: a comment line after U+2028 between the type and the name of an attribute before a key and a comment on lines of their own]
+[test: a comment line after a space after U+2028 between the type and the name of an attribute]
+[test: a comment line after U+2028 between the name and the comment of an attribute]
+[test: an empty line after a comment line after U+2028 between the type and the name of an attribute, and the rest of the statement on the next line]
+[test: a directive line after a comment line after U+2028 between the type and the name of an attribute, and the rest of the statement on the next line]
+[test: an empty line after a comment line after U+2028 between the name and the key of an attribute, and the rest of the statement on the next line]
+[test: a directive line after a comment line after U+2028 between the name and the key of an attribute, and the rest of the statement on the next line]
+[test: a comment line after U+2028 between the key and the comment of an attribute in a diagram whose separators all stay]
 
 閉じたディレクティブの外にあって残る `;` は、その行の文をひとまとめに残します。
 ただし、説明ブロックの所か閉じの所で分ける場合は別です。
@@ -805,8 +826,7 @@ mermaid.js はコメント行の後の行をスタイルの続きとして読む
 [test: a separator printed as a line break before a comment line leaves the styles as with that line break]
 [test: a style that holds a directive on such a line as written]
 [test: the styles of such a line with a directive between a comma and a colon as written]
-[test: er/attribute-spacing/comment-region-continuation-kept]
-[test: er/attribute-spacing/comment-region-keeps-the-whole-attribute]
+[test: a comment line after U+2028 between the key and the comment of an attribute in a diagram whose separators all stay]
 [test: ER the quotes of the names of a relationship on a line that a comment line after U+2028 joins]
 [test: ER the quotes of the label of a relationship on a line that a comment line after U+2028 joins]
 [test: ER the quotes of the alias of an entity on a line that a comment line after U+2028 joins]

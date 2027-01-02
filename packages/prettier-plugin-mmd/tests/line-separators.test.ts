@@ -5942,7 +5942,7 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "an attribute that starts on the line of the opening brace and goes on over a comment line after U+2028, after a comment line after U+2028 inside the name of an ER entity",
     "erDiagram\nA\u2028%% c\nBar { int\u2028%% e\n   x\n}\n",
-    "erDiagram\n  A\u2028%% c\nBar { int\u2028%% e\n   x\n  }\n",
+    "erDiagram\n  A\u2028%% c\nBar {\n    int\u2028%% e\n      x\n  }\n",
   ],
   [
     "an attribute that starts on the line of the opening brace and goes on over two lines, after a comment line after U+2028 inside the name of an ER entity",
@@ -6047,22 +6047,52 @@ const erExamples: readonly (readonly [string, string, string])[] = [
   [
     "an empty line after a comment line after U+2028 between the type and the name of an attribute, and the rest of the statement on the next line",
     "erDiagram\nA {\nint\u2028%% c\n\n   id\n}\n",
-    "erDiagram\n  A {\n    int\u2028%% c\n\n   id\n  }\n",
+    "erDiagram\n  A {\n    int\u2028%% c\n\n      id\n  }\n",
   ],
   [
     "a directive line after a comment line after U+2028 between the type and the name of an attribute, and the rest of the statement on the next line",
     "erDiagram\nA {\nint\u2028%% c\n%%{init: {}}%%\n   id\n}\n",
-    "erDiagram\n  A {\n    int\u2028%% c\n%%{init: {}}%%\n   id\n  }\n",
+    "erDiagram\n  A {\n    int\u2028%% c\n      %%{init: {}}%%\n      id\n  }\n",
   ],
   [
     "an empty line after a comment line after U+2028 between the name and the key of an attribute, and the rest of the statement on the next line",
     "erDiagram\nA {\nint id\u2028%% c\n\n   PK\n}\n",
-    "erDiagram\n  A {\n    int id\u2028%% c\n\n   PK\n  }\n",
+    "erDiagram\n  A {\n    int id\u2028%% c\n\n      PK\n  }\n",
   ],
   [
     "a directive line after a comment line after U+2028 between the name and the key of an attribute, and the rest of the statement on the next line",
     "erDiagram\nA {\nint id\u2028%% c\n%%{init: {}}%%\n   PK\n}\n",
-    "erDiagram\n  A {\n    int id\u2028%% c\n%%{init: {}}%%\n   PK\n  }\n",
+    "erDiagram\n  A {\n    int id\u2028%% c\n      %%{init: {}}%%\n      PK\n  }\n",
+  ],
+  [
+    "a comment line after U+2029 between the type and the name of an attribute",
+    "erDiagram\nA {\nint\u2029%% c\n a\n}\n",
+    "erDiagram\n  A {\n    int\u2029%% c\n      a\n  }\n",
+  ],
+  [
+    "two comment lines after U+2028 between the type and the name of an attribute in a subgraph",
+    "erDiagram\nsubgraph s\nA {\nint\u2028%% c\n%% d\n a\n}\nend\n",
+    "erDiagram\n  subgraph s\n    A {\n      int\u2028%% c\n        %% d\n        a\n    }\n  end\n",
+  ],
+  [
+    "a comment line after U+2028 between the type and the name of an attribute before a key and a comment on lines of their own",
+    'erDiagram\nA {\nint\u2028%% c\n a\n PK\n "x"\n}\n',
+    'erDiagram\n  A {\n    int\u2028%% c\n      a PK "x"\n  }\n',
+  ],
+  [
+    "a comment line after a space after U+2028 between the type and the name of an attribute",
+    "erDiagram\nA {\nint\u2028 %% c\n a\n}\n",
+    "erDiagram\n  A {\n    int\u2028 %% c\n      a\n  }\n",
+  ],
+  [
+    "a comment line after U+2028 between the name and the comment of an attribute",
+    'erDiagram\nA {\nint a\u2028%% c\n "x"\n}\n',
+    'erDiagram\n  A {\n    int a\u2028%% c\n      "x"\n  }\n',
+  ],
+  [
+    "a comment line after U+2028 between the key and the comment of an attribute in a diagram whose separators all stay",
+    'erDiagram\nA {\nint a PK\u2028%% c\n "x"\n}\nclassDef\u2028%% d\n c fill:red\n',
+    'erDiagram\n  A {\n    int a PK\u2028%% c\n "x"\n  }\n  classDef\u2028%% d\n c fill:red\n',
   ],
   [
     "an attribute block over several lines of an entity after a statement that starts with U+2028 and a comment line",
