@@ -120,6 +120,8 @@ import {
   findTriviaAt,
   findStructuralToken,
   findStructuralTokenEndingBefore,
+  findFirstTokenBetween,
+  findTokenBeforeDirectives,
   findTokenEndingBefore,
   findTokenStartingAt,
   diagramBodiesWithSeparatingSemicolons,
@@ -2209,9 +2211,12 @@ export function isLastOnItsLine(
   lineEnd: number = lineEndOf(source, offset),
 ): boolean {
   return (
-    findTokensBetween(source, offset + 1, lineEnd).every(
-      (token) => source.text.slice(...token.range).trim() === "",
-    ) &&
+    findFirstTokenBetween(
+      source,
+      offset + 1,
+      lineEnd,
+      (token) => source.text.slice(...token.range).trim() !== "",
+    ) === undefined &&
     findTriviaBetween(source, offset + 1, lineEnd).length === 0 &&
     !statementContinuesAfter(source, offset)
   )
@@ -3899,10 +3904,7 @@ export function movesFromRightAfterHeader(
   start: number,
 ): boolean {
   const line = lineStartOf(source, start)
-  const { tokens } = source.root
-  let index = findFirstIndex(tokens, (token) => token.range[0] >= start) - 1
-  while (tokens[index]?.type === "Directive") index--
-  const before = tokens[index] as Token | undefined
+  const before = findTokenBeforeDirectives(source, start)
   if (
     before === undefined ||
     before.range[0] < line ||
