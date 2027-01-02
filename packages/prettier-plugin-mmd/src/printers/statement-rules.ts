@@ -1067,8 +1067,9 @@ function withSeparatorsBeside(
  * without the directive (docs/flowchart.md, Directives). With `keeps`, the
  * U+2028 and U+2029 of the gap stay for the line rule: of a stretch that holds
  * one, only what stands after the last one, before the `,`, or before the
- * first one, after it, is replaced, and a run of spaces and tabs between a
- * directive and a character that stays is one space.
+ * first one, after it, is replaced. Each run of spaces and tabs in the rest of
+ * the stretch is one space: `withSeparatorsBeside` gives the word beside the gap
+ * the ones that no directive parts from it, and the others are edited here.
  */
 function addGapEdits(
   source: Source,
@@ -1083,28 +1084,22 @@ function addGapEdits(
 
     if (keeps === "after-separators") {
       range = [afterLastSeparator(source, range), end]
-      // The stretch starts at a directive, and characters of it stay.
-      if (start !== from && range[0] !== start) {
-        let runEnd = start
-        while (isSpaceOrTab(source.text[runEnd])) runEnd++
-        collapse(start, runEnd)
-      }
+      if (start !== from) collapseRuns(start, range[0])
     } else if (keeps === "before-separators") {
       range = [start, firstSeparatorOr(source, range)]
-      // The stretch ends at a directive, and characters of it stay.
-      if (end !== to && range[1] !== end) {
-        let runStart = end
-        while (isSpaceOrTab(source.text[runStart - 1])) runStart--
-        collapse(runStart, end)
-      }
+      if (end !== to) collapseRuns(range[1], end)
     }
 
     edits.push({ range, replacement })
   }
 
-  /** Prints the run of spaces and tabs at `[start, end]` as one space. */
-  function collapse(start: number, end: number): void {
-    if (start < end) edits.push({ range: [start, end], replacement: " " })
+  /** Prints each run of spaces and tabs from `start` to `end` as one space. */
+  function collapseRuns(start: number, end: number): void {
+    for (let at = start; at < end; at++) {
+      const runStart = at
+      while (at < end && isSpaceOrTab(source.text[at])) at++
+      if (runStart < at) edits.push({ range: [runStart, at], replacement: " " })
+    }
   }
 
   let at = from
