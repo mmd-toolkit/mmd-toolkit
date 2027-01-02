@@ -7137,12 +7137,15 @@ function findKeptBreaksWithoutTildeWords(
 
   /**
    * The segments of a line in one way of reading. A U+2028 or U+2029 that stays
-   * ends what a way reads as one.
+   * ends what a way reads as one, but for the reading with no whitespace, which
+   * asks what the rule could ignore however the text is spaced (see
+   * `readingsOfJoinedLines`).
    */
   function readLine(
-    { read }: (typeof readings)[number],
+    { read, mergesWords }: (typeof readings)[number],
     segments: readonly ReadableSegment[],
   ): GrowingSegment[] {
+    if (mergesWords === true) return copySegments(read(segments))
     const result: ReadableSegment[] = []
     let from = 0
     for (const [index, { separator }] of segments.entries()) {
