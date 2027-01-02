@@ -699,6 +699,10 @@ periods-and-events/title-word-then-empty-line-then-comment-line-and-empty-line-t
 [fixture:
 periods-and-events/title-word-with-directive-then-directive-and-comment-lines]
 [fixture:
+periods-and-events/section-word-with-directive-on-header-line-without-direction-then-directive-line]
+[fixture:
+periods-and-events/section-word-with-directive-after-directive-on-its-line-then-directive-line]
+[fixture:
 periods-and-events/title-word-with-directive-on-header-line-then-directive-line]
 [fixture:
 periods-and-events/section-word-with-directive-on-header-line-then-directive-line]
