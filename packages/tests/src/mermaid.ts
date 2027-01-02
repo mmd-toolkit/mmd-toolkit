@@ -508,20 +508,27 @@ async function findRemovalRewrites(): Promise<void> {
       addRemovalRewrite(name, rewrite)
       continue
     }
-    const { lexer } = diagram.parser as {
-      lexer?: { rules?: unknown; conditions?: unknown; setInput?: unknown }
+    const { lexer, symbols_: symbols } = diagram.parser as {
+      lexer?: {
+        rules?: unknown
+        conditions?: unknown
+        setInput?: unknown
+        next?: unknown
+      }
+      symbols_?: Record<string, number>
     }
     if (
       !Array.isArray(lexer?.rules) ||
       typeof lexer.conditions !== "object" ||
       lexer.conditions === null ||
-      typeof lexer.setInput !== "function"
+      typeof lexer.setInput !== "function" ||
+      typeof lexer.next !== "function"
     ) {
       throw new MermaidEnvironmentError(
         `the ${removal.diagramType} parser has no jison lexer`,
       )
     }
-    const rewrites = findRewrites(lexer as JisonLexer, removal)
+    const rewrites = findRewrites(lexer as JisonLexer, removal, symbols)
     if (typeof rewrites === "string") {
       throw new MermaidEnvironmentError(`${name}: ${rewrites}`)
     }

@@ -29,6 +29,8 @@ function fakeLexer(
     setInput: () => undefined,
     topState: () => stack.at(-1) ?? "INITIAL",
     popState: () => stack.pop() ?? "INITIAL",
+    next: () => undefined,
+    match: "",
   }
 }
 
@@ -285,6 +287,75 @@ describe("leave-state", () => {
         leaveStateRemoval,
       ),
     ).toBe("the start state axis of the example lexer does not try the rule ^k")
+  })
+})
+
+describe("keep-line-break", () => {
+  const removal = {
+    diagramType: "example",
+    sampleText: "",
+    changes: [{ kind: "keep-line-break", token: "BREAK" } as const],
+  }
+
+  const BREAK = 2
+
+  /**
+   * The tokens that the lexer gives during the call, when its own `next` reads
+   * `matches`: a token, or in an array the text of a match that it skips.
+   */
+  async function tokensOf(
+    matches: readonly (string | number | readonly [string])[],
+  ): Promise<unknown[]> {
+    const lexer = fakeLexer([])
+    let at = 0
+    lexer.next = function (this: JisonLexer) {
+      const match = matches[at++]
+      this.match = typeof match === "object" ? match[0] : ""
+      return typeof match === "object" ? false : match
+    }
+    const rewrite = findRewrites(lexer, removal, { BREAK })
+    if (typeof rewrite === "string") throw new Error(rewrite)
+    const { result } = await withRewrites(named(rewrite), () =>
+      // A token is given for at most one break more than the matches.
+      Promise.resolve(
+        Array.from({ length: 2 * matches.length }, () => lexer.next()),
+      ),
+    )
+    return (result ?? []).filter(Boolean)
+  }
+
+  it("gives a break where only a comment took the line feed between two tokens", async () => {
+    expect(await tokensOf(["a", ["%% x\n"], "b"])).toEqual(["a", BREAK, "b"])
+    expect(await tokensOf(["a", ["%% x\n"], ["%%\n"], "b", "c"])).toEqual([
+      "a",
+      BREAK,
+      "b",
+      "c",
+    ])
+  })
+
+  it("gives none where a break is read before or after the comment", async () => {
+    expect(await tokensOf(["a", BREAK, ["%%\n"], "b"])).toEqual([
+      "a",
+      BREAK,
+      "b",
+    ])
+    expect(await tokensOf(["a", ["%% x\n"], BREAK, "b"])).toEqual([
+      "a",
+      BREAK,
+      "b",
+    ])
+  })
+
+  it("gives none before the first token, and for a match that takes no line feed or is no comment", async () => {
+    expect(await tokensOf([["%%\n"], "a", ["%% x"], "b"])).toEqual(["a", "b"])
+    expect(await tokensOf(["a", ["{\n"], "b"])).toEqual(["a", "b"])
+  })
+
+  it("reports a parser without the token", () => {
+    expect(findRewrites(fakeLexer([]), removal)).toBe(
+      "the example parser has no token BREAK",
+    )
   })
 })
 

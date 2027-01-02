@@ -196,10 +196,8 @@ export function findC4KeptLines(source: Source, indents: boolean): KeptLines {
 export function c4CommentLines(
   source: Source,
 ): readonly { readonly comment: Comment; readonly start: number }[] {
-  const bare = source.root.comments.flatMap((comment) => {
-    if (commentWithoutDirectives(source.text, source.root, comment) !== "%%") {
-      return []
-    }
+  const others = source.root.comments.flatMap((comment) => {
+    if (isCommentLine(source.text, source.root, comment)) return []
     let start = comment.range[0]
     for (;;) {
       while (isSpaceOrTab(source.text[start - 1])) start--
@@ -209,7 +207,7 @@ export function c4CommentLines(
     }
     return isLineSeparator(source.text[start - 1]) ? [{ comment, start }] : []
   })
-  return [...source.joiningRegions, ...bare].sort((a, b) => a.start - b.start)
+  return [...source.joiningRegions, ...others].sort((a, b) => a.start - b.start)
 }
 
 /**
@@ -299,7 +297,7 @@ export function c4SeparatorBeforeComment(
   offset: number,
   indents: boolean,
   gapEnd?: number,
-): "breaks-line" | "takes-space" | "keeps-gap" | undefined {
+): "breaks-line" | "takes-space" | undefined {
   const brace = findBraceBeforeEmptyBlocks(source, offset)
   if (brace === undefined) return undefined
   const after = separatorAfterBrace(source, brace)
@@ -323,20 +321,16 @@ export function c4SeparatorBeforeComment(
  * boundary or the `}` of a description block with a text, before the first
  * comment after it (docs/c4.md, Comments).
  *
- * - "breaks-line": every comment up to the next statement can stand on a line
- *   of its own (see `isCommentLine`), so the character is printed as a line
- *   break.
+ * - "breaks-line": the character is printed as a line break.
  * - "takes-space": after a `{`, the next unit is an empty description block on a
  *   later line, so the comments stay on the line of the `{` and the character is
  *   printed as a space.
- * - "keeps-gap": after a `{`, one of them cannot, so the gap stays as written.
- * - undefined: no such character, or after a `}` one of them cannot, so the
- *   ordinary comment rules apply.
+ * - undefined: no such character, so the ordinary comment rules apply.
  */
 export function separatorAfterBrace(
   source: Source,
   brace: Token,
-): "breaks-line" | "takes-space" | "keeps-gap" | undefined {
+): "breaks-line" | "takes-space" | undefined {
   const diagram = source.root.body
   if (diagram.type !== "C4Diagram" || !isStructural(source, brace))
     return undefined
@@ -361,16 +355,7 @@ export function separatorAfterBrace(
     ) {
       if (opens && isEmptyBlockOnALaterLine(source, head, comments[first]))
         return "takes-space"
-      const standAlone = comments
-        .slice(first, last)
-        .every(
-          (comment) =>
-            isCommentLine(source.text, source.root, comment) ||
-            commentWithoutDirectives(source.text, source.root, comment) ===
-              "%%",
-        )
-      if (standAlone) return "breaks-line"
-      return opens ? "keeps-gap" : undefined
+      return "breaks-line"
     }
   }
   return undefined
@@ -498,7 +483,6 @@ export function c4KeptGapEnd(
   const afterBrace =
     beforeGap >= 0 ? separatorAfterBrace(source, all[beforeGap]) : undefined
   if (afterBrace === "breaks-line") return undefined
-  if (afterBrace === "keeps-gap") return keptEnd
   const takesBreak = source.root.comments.some((comment) => {
     if (comment.range[1] > end) return false
     if (
@@ -538,13 +522,16 @@ export function c4KeptGapEnd(
     return !standalone || !isCommentLine(source.text, source.root, comment)
   })
   // The closing brace of a boundary is no statement, so no whitespace is needed
-  // before it, and none is needed after a `{` on a line below its call with no
+  // before it, and none is needed after the `}` of a description block with a
+  // text, or after a `{` on a line below its call with no
   // comment between the two (see `isFollowedByCommentOnItsLine` of
   // c4-layout.ts).
   const next = findStructuralToken(source, end)
+  const previous = findStructuralTokenEndingBefore(source, start)
   const needsSpaces =
     next !== undefined &&
     source.text[next.range[0]] !== "}" &&
+    !(previous !== undefined && endsTextBlock(source, previous.range[1])) &&
     !(beforeGap >= 0 && isBraceOnLaterLine(source, all, beforeGap))
   return takesBreak &&
     !holdsCommentLines(source, start, keptEnd, needsSpaces, indents)
@@ -603,6 +590,8 @@ function holdsCommentLines(
   if (lineBreak === -1 || lineBreak >= keptEnd) return false
   let position = lineBreak
   let comments = false
+  /** Whether a line holds a comment that mermaid.js does not remove. */
+  let unremoved = false
   /** Whether a line of whitespace follows the last comment. */
   let spacesLine = false
   /** Whether the line holds whitespace, a comment, and a directive. */
@@ -631,6 +620,7 @@ function holdsCommentLines(
       // it, and keeps a line of only `%%`.
       const removed = isCommentLine(source.text, source.root, trivia)
       if (removed) spacesLine = false
+      else unremoved = true
       comments ||=
         removed ||
         commentWithoutDirectives(source.text, source.root, trivia) === "%%"
@@ -644,7 +634,9 @@ function holdsCommentLines(
     lineStartOf(source, start),
     lineBreak,
   ).some((item) => item.type === "Comment")
-  return comments && !(needsSpaces && takesLineBreak && spacesLine)
+  return (
+    comments && !(needsSpaces && takesLineBreak && (spacesLine || unremoved))
+  )
 }
 
 /**

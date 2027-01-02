@@ -360,7 +360,7 @@ mermaid.js を動かします。
 実装はこれを使って、印の付いた入力での mermaid.js との違いが、
 それらの差異だけから来ることを確かめます。
 こうして読ませた mermaid.js と、自分を比べます。
-印の付いたすべての入力を、こう読ませた mermaid.js と同じに受理・拒否し、
+すべての入力を、こう読ませた mermaid.js と同じに受理・拒否し、
 同じ Db を返すものでなければなりません。
 これを使えるのは、`c4-keyword-anywhere`、`comment-takes-character`、
 `comment-takes-line-break`、`name-start-reads-unit`、
@@ -782,13 +782,15 @@ mermaid.js は検出器を、最初に登録された順に持っています。
 
 - `comment-takes-line-break`、
   C4 の字句解析器 : `%%` と行の残りとその後の改行を読む二つの規則は、
-  行でその前に空白しかないコメントについてだけ、その読み方を保つ。
+  その読み方のままである。
   出典は
   [`c4Diagram.jison`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/c4/parser/c4Diagram.jison#L98-L99)
   です。
-  ヘッダー、呼び出し、境界の後のコメントは行の終わりで終わるので、
-  その後の行区切りがそれらと後に続くものとを分け、
-  コメントの後に空行があっても同じになる。
+  そのコメントの前の字句と後の字句の間で `NEWLINE` が 1 つも読まれないときは、
+  字句解析器が後の字句の前に `NEWLINE` を返す。
+  そのため、図のコメントの後の改行は、ほかに区切るものがないところで、ヘッダー、
+  呼び出し、境界と、その後に続くものとを分ける。
+  空の説明ブロックは字句を返さない。
 
   [fixture: c4/header-context-comment-glued]
   [fixture: c4/header-context-comment-on-header-line]
@@ -801,19 +803,15 @@ mermaid.js は検出器を、最初に登録された順に持っています。
   [fixture: c4/div-diagram-comment-u2029]
   [fixture: c4/div-comment-then-comment-only-line]
   [fixture: c4/div-comment-then-directive-and-comment-only-line]
+  [fixture: c4/lex-comment-behind-empty-block]
+  [fixture: c4/lex-comment-then-comment-only-line-then-spaces-line]
+  [fixture: c4/lex-bare-percent-line-behind-empty-block]
+  [fixture: c4/div-comment-then-comment-behind-empty-block]
 
   コメントの後に空白だけの行がある場合も、文は引き続き分かれる。
 
   [fixture: c4/header-header-comment-spaces-recovery]
   [fixture: c4/lex-comment-between-spaces-recovery]
-
-  印の当たらない（mermaid.js が仕様と同じに読む）次の 2 つの形は、
-  この読み方では拒否される。
-  呼び出しの後のコメントと空白の行の間に `%%` だけの行がある形と、
-  空の `accDescr` ブロックと同じ行で、その後に `%%` だけを書いた形である。
-
-  [fixture: c4/lex-comment-then-comment-only-line-then-spaces-line]
-  [fixture: c4/lex-bare-percent-line-behind-empty-block]
 
 - `percent-brace-after-unit`、
   gantt の字句解析器 : `%%{` のたびに開始状態 `open_directive`
