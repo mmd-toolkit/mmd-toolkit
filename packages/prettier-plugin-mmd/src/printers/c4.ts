@@ -23,6 +23,7 @@ import {
 import type { BlockBounds, BlockRules, PrintedBlock } from "./blocks.ts"
 import {
   c4KeptGapEnd,
+  c4CommentLines,
   c4SeparatorBeforeComment,
   c4StatementLines,
   findC4DirectiveEndEdits,
@@ -47,7 +48,14 @@ import { findCommentEndEdits, findLayoutEnd } from "./layout.ts"
 import { indentationOf, printAsWritten } from "./lines.ts"
 import { findTouchingCommentSpaces } from "./kept-comment-space.ts"
 import type { Source } from "./source.ts"
-import { findFirstIndex, findTokensBetween, isLineSeparator } from "./source.ts"
+import {
+  commentWithoutDirectives,
+  findFirstIndex,
+  findStructuralToken,
+  findStructuralTokenEndingBefore,
+  findTokensBetween,
+  isLineSeparator,
+} from "./source.ts"
 import { readGapElement } from "./gap.ts"
 
 /** Whether the `}` of the boundary stands on the line where `unit` ends. */
@@ -76,11 +84,9 @@ export function breakC4DescriptionLines(
   options?: ParserOptions<MermaidAst>,
 ): string | undefined {
   const diagram = source.root.body
-  const regions = source.joiningRegions
-  if (
-    diagram.type !== "C4Diagram" ||
-    (regions.length === 0 && source.ignoredSemicolons.size === 0)
-  ) {
+  if (diagram.type !== "C4Diagram") return undefined
+  const regions = c4CommentLines(source)
+  if (regions.length === 0 && source.ignoredSemicolons.size === 0) {
     return undefined
   }
   const indents = options === undefined || indentationOf(options, 1) !== ""
@@ -198,6 +204,35 @@ export function breakC4DescriptionLines(
   }
 
   visit(diagram)
+  // A line of only `%%` is no comment line, so the gap would leave it on the
+  // line of what stands before it. It is printed on a line of its own after a
+  // `{` or a `}` where the comment lines are, before a `{`, and after the `}`
+  // of a boundary that ends the text (docs/c4.md, Comments).
+  for (const { comment, start } of regions) {
+    const offset = start - 1
+    if (
+      !isLineSeparator(source.text[offset]) ||
+      commentWithoutDirectives(source.text, source.root, comment) !== "%%"
+    ) {
+      continue
+    }
+    const next = findStructuralToken(source, comment.range[1])
+    const endsLastBoundary =
+      next === undefined &&
+      diagram.body.some(
+        (statement) =>
+          statement.type === "C4BoundaryStatement" &&
+          statement.range[1] ===
+            findStructuralTokenEndingBefore(source, offset)?.range[1],
+      )
+    if (
+      next?.value === "{" ||
+      endsLastBoundary ||
+      c4SeparatorBeforeComment(source, offset, indents) === "breaks-line"
+    ) {
+      breaks.push(offset)
+    }
+  }
   if (breaks.length === 0) return undefined
   const characters = source.text.split("")
   for (const offset of breaks) characters[offset] = "\n"

@@ -1,6 +1,7 @@
 import type {
   C4BoundaryStatement,
   C4Statement,
+  Comment,
   Range,
   Token,
 } from "@mmd-toolkit/ast"
@@ -20,6 +21,7 @@ import { expectToken } from "./layout.ts"
 import type { Source } from "./source.ts"
 import {
   findFirstIndex,
+  findClosedDirectiveRangeEndingAt,
   findClosedDirectiveRangeStartingAt,
   findStructuralToken,
   findStructuralTokenEndingBefore,
@@ -30,6 +32,7 @@ import {
   isCommentLine,
   isInlineWhitespace,
   isLineSeparator,
+  isSpaceOrTab,
   isWhitespace,
   isStructural,
 } from "./source.ts"
@@ -185,6 +188,31 @@ export function findC4KeptLines(source: Source, indents: boolean): KeptLines {
 }
 
 /**
+ * The comments that can stand on a line of their own after a U+2028 or U+2029,
+ * each with where that line starts: those that start a joining region, and the
+ * lines of only `%%` once their directives are removed, which mermaid.js keeps
+ * (docs/c4.md, Comments).
+ */
+export function c4CommentLines(
+  source: Source,
+): readonly { readonly comment: Comment; readonly start: number }[] {
+  const bare = source.root.comments.flatMap((comment) => {
+    if (commentWithoutDirectives(source.text, source.root, comment) !== "%%") {
+      return []
+    }
+    let start = comment.range[0]
+    for (;;) {
+      while (isSpaceOrTab(source.text[start - 1])) start--
+      const directive = findClosedDirectiveRangeEndingAt(source, start)
+      if (directive === undefined) break
+      start = directive[0]
+    }
+    return isLineSeparator(source.text[start - 1]) ? [{ comment, start }] : []
+  })
+  return [...source.joiningRegions, ...bare].sort((a, b) => a.start - b.start)
+}
+
+/**
  * The lines where the printer ends the segment before the comment or keeps
  * the gap after a boundary opener. The statement after the gap is then
  * formatted on its own line (docs/c4.md, Comments).
@@ -194,7 +222,7 @@ function findC4LinesEndedAfterBraces(
   indents: boolean,
 ): ReadonlySet<number> {
   const lines = new Set<number>()
-  for (const { comment, start } of source.joiningRegions) {
+  for (const { comment, start } of c4CommentLines(source)) {
     if (
       c4SeparatorBeforeComment(source, comment.range[0], indents) !== undefined
     )
@@ -308,17 +336,13 @@ export function separatorAfterBrace(
       isLineSeparator(source.text[position]) &&
       findTriviaAt(source, position) === undefined
     ) {
-      // After a `}`, a line of only `%%` below a comment line stands on a line
-      // of its own too, as the ordinary gap prints it.
       const standAlone = comments
         .slice(first, last)
         .every(
-          (comment, index) =>
+          (comment) =>
             isCommentLine(source.text, source.root, comment) ||
-            (!opens &&
-              index > 0 &&
-              commentWithoutDirectives(source.text, source.root, comment) ===
-                "%%"),
+            commentWithoutDirectives(source.text, source.root, comment) ===
+              "%%",
         )
       if (standAlone) return "breaks-line"
       return opens ? "keeps-gap" : undefined
