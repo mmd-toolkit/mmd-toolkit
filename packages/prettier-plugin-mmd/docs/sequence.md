@@ -184,12 +184,14 @@ is printed as written, up to a message of the diagram at its end, which is
 formatted as any message: `(end C->>D: y` is printed as `(end C ->> D: y`, and
 `(accDescr{}a->>B: x` as `(accDescr{}a ->> B: x`. Where a description block goes
 on over later lines and those versions read the line that it ends on as a
-message too, the same holds for that line. The rest of such a line stays on it,
-formatted, with the `;` before it, as in `(else a->>B: x; else z`. The line of a
-section or of an `end` stands at the indentation of the statements before it,
-where its first statement stands, as every line does; those versions leave the
-whitespace before a name out of it. A line that they do not read so, such as
-`(else z` or `(title a,b->>C: x`, is not kept for this.
+message too, after the last `;` of the block on it, the same holds for that
+line. The rest of such a line stays on it, formatted, with the `;` before it, as
+in `(else a->>B: x; else z`. Only an `end` that no statement follows on its line
+goes on a line of its own. The line of a section or of an `end` stands at the
+indentation of the statements before it, where its first statement stands, as
+every line does; those versions leave the whitespace before a name out of it. A
+line that they do not read so, such as `(else z` or `(title a,b->>C: x`, is not
+kept for this.
 
 [fixture:
 statements-one-per-line/ignored-character-kept-with-title-holding-arrow]
@@ -201,7 +203,8 @@ statements-one-per-line/ignored-character-before-end-with-title-kept] [fixture:
 statements-one-per-line/statement-after-text-read-as-message-formatted] [test: a
 U+2028 between a character that mermaid.js does not read and a section keyword]
 [test: a U+2029 between a character that mermaid.js does not read and a section
-keyword]
+keyword] [test: a U+2028 between a block that is read as a message and a
+sequence message]
 
 Otherwise the character stands on a line of its own, except on a line that keeps
 its statements for another reason. So does `>`, and a character that a `;`, a

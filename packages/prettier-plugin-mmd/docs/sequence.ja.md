@@ -189,10 +189,12 @@ mermaid.js が読まない文字 `(`、`)`、`/`、`\`、`<` は、
 そのメッセージはほかのメッセージと同じく整形します。
 `(end C->>D: y` は `(end C ->> D: y` と、
 `(accDescr{}a->>B: x` は `(accDescr{}a ->> B: x` と印字します。
-説明ブロックが後の行まで続き、
-ブロックが終わる行もそれらの版がメッセージと読むときは、その行も同じです。
+説明ブロックが後の行まで続き、ブロックが終わる行も、
+その行にあるブロックの最後の `;` より後を、それらの版がメッセージと読むときは、
+その行も同じです。
 そのような行の残りは、`(else a->>B: x; else z` のように、
 前の `;` と一緒に同じ行に残し、整形します。
+ただし、同じ行に続く文がない `end` は、次の行に置きます。
 区分や `end` の行は、どの行もそうであるように最初の文の位置に置くので、
 前の文と同じ字下げになります。
 それらの版は、名前の前の空白を名前に含めません。
@@ -207,6 +209,7 @@ mermaid.js が読まない文字 `(`、`)`、`/`、`\`、`<` は、
 [fixture: statements-one-per-line/statement-after-text-read-as-message-formatted]
 [test: a U+2028 between a character that mermaid.js does not read and a section keyword]
 [test: a U+2029 between a character that mermaid.js does not read and a section keyword]
+[test: a U+2028 between a block that is read as a message and a sequence message]
 
 それ以外では、行の文をほかの理由で残す場合を除き、その文字を 1 行に分けます。
 `>` と、`;`、改行、`>` のどれかでメッセージから隔てられた文字も同じです。

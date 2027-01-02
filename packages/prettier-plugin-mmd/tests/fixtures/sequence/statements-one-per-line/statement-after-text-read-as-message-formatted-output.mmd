@@ -3,6 +3,15 @@ sequenceDiagram
     (else a->>B: x; else z
     A ->> B: y;(title a->>B: x;A ->> B: y
   end
+  loop q
+    (title a->>B: x;
+  end
+  loop q
+    (title a->>B: x; end A ->> B: y
+  (loop a->>B: x;loop y
+      A ->> B: z
+    end
+  end
   (accDescr{a->>B: x
 foo}  c ->> D: y;A ->> B: z
   (accDescr{a->>B: x

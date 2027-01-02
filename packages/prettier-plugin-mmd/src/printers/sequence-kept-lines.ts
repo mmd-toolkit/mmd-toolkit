@@ -1,4 +1,4 @@
-import { appendItems, minOf } from "./collections.ts"
+import { appendItems } from "./collections.ts"
 import type { Range, SequenceStatement } from "@mmd-toolkit/ast"
 import type { KeptLines } from "./kept-lines.ts"
 import {
@@ -12,7 +12,10 @@ import {
   findCoveringRange,
   findFirstIndex,
   findTokensBetween,
+  isWhitespace,
+  readOffsetBeforeLineRule,
   textRead,
+  textReadBeforeLineRule,
 } from "./source.ts"
 import { toAsciiLowerCase } from "./layout.ts"
 import type { SequenceSimpleStatement } from "./sequence-statements.ts"
@@ -67,34 +70,74 @@ function standsOnOneLine(source: Source, start: number, end: number): boolean {
   )
 }
 
-/**
- * Whether some versions that count read the range as a message, as mermaid.js
- * reads the text, without its directives: a name, an arrow that every version
- * reads, an activation mark or none, a name, and `:`. A name of those versions
- * holds no `,`, `+`, `>`, `:`, `;`, or line break, and each such arrow holds
- * `->`, `-x`, or `-)`, in either letter case.
- */
-function isReadAsMessage(source: Source, range: Range): boolean {
-  const text = toAsciiLowerCase(textRead(source, range[0], range[1]))
-  const colon = text.indexOf(":")
-  const head = text.slice(0, Math.max(colon, 0))
-  const arrows = ["->", "-x", "-)"]
-    .map((arrow) => head.indexOf(arrow))
-    .filter((index) => index >= 0)
-  if (arrows.length === 0) return false
-  const arrow = minOf(arrows)
-  const afterArrow = head
-    .slice(arrow + (head.startsWith("->>", arrow) ? 3 : 2))
-    .trim()
-  // A `-x` or a `-)` there is an arrow, and no activation mark.
-  if (afterArrow.startsWith("-x") || afterArrow.startsWith("-)")) return false
-  const activation = afterArrow.startsWith("+") || afterArrow.startsWith("-")
-  const names = [head.slice(0, arrow), afterArrow.slice(activation ? 1 : 0)]
-  return names.every(
-    (name) =>
-      name !== "" &&
-      [",", "+", ">", ";"].every((character) => !name.includes(character)),
+/** The arrows that hold no `>`, and then all that every version reads. */
+const halfArrows = ["--x", "-x", "--)", "-)"]
+const arrows = ["-->>", "->>", "-->", "->", ...halfArrows]
+
+/** The one of `candidates` that stands at `offset`, in either letter case. */
+function findArrowAt(
+  text: string,
+  offset: number,
+  candidates: readonly string[],
+): string | undefined {
+  return candidates.find(
+    (arrow) =>
+      toAsciiLowerCase(text.slice(offset, offset + arrow.length)) === arrow,
   )
+}
+
+/** Whether a name ends at `offset`, whatever stands before it. */
+function endsName(text: string, offset: number): boolean {
+  return offset === text.length || ",+>:;\n".includes(text[offset])
+}
+
+/**
+ * Where the name of a participant that starts at `start` ends, as some versions
+ * that count read it: before a `,`, `+`, `>`, `:`, `;`, or line break, and
+ * before a `-` that starts an arrow or that none of the name follows. `text` is
+ * the diagram without its directives.
+ */
+function findNameEnd(text: string, start: number): number {
+  let end = start
+  while (!endsName(text, end)) {
+    let afterHyphens = end
+    while (text[afterHyphens] === "-") afterHyphens++
+    if (
+      afterHyphens > end &&
+      (end === start ||
+        endsName(text, afterHyphens) ||
+        findArrowAt(text, end, halfArrows) !== undefined)
+    )
+      break
+    end = Math.max(afterHyphens, end + 1)
+  }
+  return end
+}
+
+/** The first offset from `start` on that holds no whitespace of its line. */
+function skipWhitespaceOnLine(text: string, start: number): number {
+  let end = start
+  while (text[end] !== "\n" && isWhitespace(text[end])) end++
+  return end
+}
+
+/**
+ * Whether the versions of `findNameEnd` read what stands at `nameEnd`, where a
+ * name ends, as the rest of a message: an arrow, an activation mark or none,
+ * another name, and `:`.
+ */
+function isRestOfMessage(text: string, nameEnd: number): boolean {
+  const arrow = findArrowAt(text, nameEnd, arrows)
+  if (arrow === undefined) return false
+  let start = skipWhitespaceOnLine(text, nameEnd + arrow.length)
+  // A `-x` or a `-)` there is an arrow, and no activation mark.
+  if (
+    text[start] === "+" ||
+    (text[start] === "-" && findArrowAt(text, start, halfArrows) === undefined)
+  )
+    start = skipWhitespaceOnLine(text, start + 1)
+  const end = findNameEnd(text, start)
+  return end > start && text[end] === ":"
 }
 
 /**
@@ -112,6 +155,20 @@ function nextSemicolonOrLineEnd(source: Source, offset: number): number {
     if (value === ";") return range[0]
   }
   return end
+}
+
+/**
+ * Whether some versions that count read the line on which a description block
+ * ends, up to the `;` after the block, as a message too. They end a statement
+ * at a `;` of the text of the block as well, so the name starts after the last
+ * of them.
+ */
+function isBlockEndReadAsMessage(source: Source, blockEnd: number): boolean {
+  const lineStart = lineStartOf(source, blockEnd - 1)
+  const line = textRead(source, lineStart, lineEndOf(source, blockEnd))
+  const beforeEnd = textRead(source, lineStart, blockEnd)
+  const nameStart = skipWhitespaceOnLine(line, beforeEnd.lastIndexOf(";") + 1)
+  return isRestOfMessage(line, findNameEnd(line, nameStart))
 }
 
 /** What some versions that count read as messages, and mermaid.js does not. */
@@ -142,6 +199,11 @@ function findReadAsMessages(
   const ranges: Range[] = []
   const gapEnds = new Set<number>()
   const simple = findSimpleStatements(statements)
+  const text = textReadBeforeLineRule(source, 0, source.text.length)
+  // Every name that starts before `nameEnd` ends there, so what follows it is
+  // read once for all of them.
+  let nameEnd = 0
+  let isMessage = false
   for (let index = 0; index < simple.length; index++) {
     if (simple[index].type !== "SequenceIgnoredStatement") continue
     const [start] = simple[index].range
@@ -155,6 +217,12 @@ function findReadAsMessages(
       )
     )
       index++
+    const nameStart = readOffsetBeforeLineRule(source, start)
+    if (nameStart >= nameEnd) {
+      nameEnd = findNameEnd(text, nameStart)
+      isMessage = isRestOfMessage(text, nameEnd)
+    }
+    if (!isMessage) continue
     const end = nextSemicolonOrLineEnd(source, simple[index].range[1])
     const [, ...tokens] = findTokensBetween(source, start, end)
     const next = simple.at(index + 1)
@@ -164,17 +232,16 @@ function findReadAsMessages(
       tokens.every(
         ({ type, range }) => type !== "Keyword" || range[0] > next.range[0],
       )
-    if (joinsMessage || !isReadAsMessage(source, [start, end])) continue
+    if (joinsMessage) continue
     ranges.push([start, end])
     for (const { range } of tokens) gapEnds.add(range[0])
     while (index + 1 < simple.length && simple[index + 1].range[0] < end)
       index++
     const blockEnd = simple[index].range[1]
     if (blockEnd <= end) continue
-    const lastLine = lineStartOf(source, blockEnd - 1)
+    if (!isBlockEndReadAsMessage(source, blockEnd)) continue
     const lastEnd = nextSemicolonOrLineEnd(source, blockEnd)
-    if (!isReadAsMessage(source, [lastLine, lastEnd])) continue
-    ranges.push([lastLine, lastEnd])
+    ranges.push([lineStartOf(source, blockEnd - 1), lastEnd])
     for (const { range } of findTokensBetween(source, blockEnd, lastEnd))
       gapEnds.add(range[0])
   }
