@@ -80,7 +80,11 @@ import {
   findKeptTailStart,
   isReadAsAccValueByOlderVersions,
 } from "./acc-value-join.ts"
-import { type TextEdit, spansLinesThatCannotJoin } from "./layout.ts"
+import {
+  type TextEdit,
+  keepsBlockLineEndSemicolon,
+  spansLinesThatCannotJoin,
+} from "./layout.ts"
 import { printedToken } from "./spelling.ts"
 import { staysOnTimelineHeaderLine } from "./timeline-header-line.ts"
 import { treeviewBoxCharacters } from "./treeview-characters.ts"
@@ -740,6 +744,7 @@ export function printAccessibilityLine(
     (stretch?.keepsFollowing &&
       holdsStatementAfter(source, statement.range[1])) ||
     holdsKeptSemicolonAfter(source, statement.range[1]) ||
+    keepsBlockLineEndSemicolon(source, statement.range) ||
     !commentsAfterAllowed(source, statement.range[1])
   ) {
     return undefined

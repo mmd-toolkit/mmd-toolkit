@@ -329,6 +329,7 @@ railroad、swimlane、agentflow、use case。
 | [gantt](./gantt.ja.md#コメント)                                                                                          | 指令に接する `%%{`（`%%{init: {}}%%%%{ }%%` など）                                                                                                                                                                                                                                                                               | `%%{init: {}}%% %%{ }%%`                                                           | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象にするすべての版（10.9.8、11.7.0、11.17.2、12.0.0、12.3.0）が、もう一方の形を拒否する                                                                              | [fixture: gantt/comments/percent-brace-line-after-directive-touching]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | [user journey](./journey.ja.md#コメント)                                                                                 | `title T# c` と `section S# d`                                                                                                                                                                                                                                                                                                   | `title T # c` と `section S # d`                                                   | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象にするすべての版（10.9.8、11.7.0、11.17.2、12.0.0、12.3.0）が、もう一方の形を違う形に描く                                                                          | [fixture: journey/titles-and-sections/value-ends-at-hash]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | [sequence](./sequence.ja.md#コメント)                                                                                    | `title T# c`                                                                                                                                                                                                                                                                                                                     | `title T # c`                                                                      | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象にするすべての版（10.9.8、11.7.0、11.17.2、12.0.0、12.3.0）が、もう一方の形を違う形に描く                                                                          | [fixture: sequence/comments/hash-touching-title-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
+| [sequence](./compatibility.ja.md#説明ブロックの行末の-)                                                                  | `accDescr {style:#x %%{;%%{z}%%` か `accDescr {style:#x %%{%%{z}%%;`、改行、`x y}`                                                                                                                                                                                                                                               | `;` のない同じ形                                                                   | [4](./printed-form.ja.md#規則-4-で決めた形)                                  | 10.9.8 は、もう一方の形では説明が `style:#x` になる                                                                                                                    | [fixture: sequence/multi-line-values/accdescr-block-semicolon-before-a-closed-directive-kept] [fixture: sequence/multi-line-values/accdescr-block-semicolon-after-a-directive-inside-a-percent-brace-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
 | [sequence](./sequence.ja.md#コメント)                                                                                    | `autonumber 5%% c`                                                                                                                                                                                                                                                                                                               | `autonumber 5 %% c`                                                                | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象にするすべての版（10.9.8、11.7.0、11.17.2、12.0.0、12.3.0）が、もう一方の形を違う形に描く                                                                          | [fixture: sequence/comments/compat-comment-touching-number-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | [sequence](./sequence.ja.md#コメント)                                                                                    | `autonumber 5 2%% c`                                                                                                                                                                                                                                                                                                             | `autonumber 5 2 %% c`                                                              | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象にするすべての版（10.9.8、11.7.0、11.17.2、12.0.0、12.3.0）が、もう一方の形を違う形に描く                                                                          | [fixture: sequence/comments/autonumber-step-touching-comment-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | [sequence](./sequence.ja.md#コメント)                                                                                    | `)%% c`。`(`、`)`、`/`、`<`、`>`、`\` だけの行に接するコメント                                                                                                                                                                                                                                                                   | `) %% c`                                                                           | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 10.9.8 と 11.7.0 は別の形を拒否する                                                                                                                                    | [fixture: sequence/comments/ignored-line-touching-comment-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
@@ -6486,31 +6487,57 @@ the end of a line]
   [test: block semicolon: U+2028 before an unclosed directive keeps the `;`]
   [test: block semicolon: left out after a U+2028 on a line where an earlier one stays]
 
-- ブロックの中でその `;` より前の `%%{` に、`;` より前の `}%%` がなく、
-  `;` の後ろが空白（改行を含む）か `}%%` である所。
-  `;` を取ると、ディレクティブがそこまで伸びるか、
-  `%%{` がディレクティブになることがあります（詳しくは
+- ブロックの中でその `;` より前の `%%{` に、`;` より前の `}%%` がない所。
+  閉じたディレクティブは数えません。
+  `;` を取ると、ディレクティブが後ろへ伸びるか、
+  `%%{` がディレクティブになることがあります。
+  ブロックを `:` の 1 行で印字する所では、
+  次の行まで伸びます（詳しくは
   [ディレクティブの位置](../../spec/docs/common.ja.md#ディレクティブの位置)
   を参照）。
   `style:#x %%{x y;` の次の行に `next` がある形は書かれたまま残ります。
   `style:#x %%{;` の次の行に `x y` がある形も残ります。
   こちらの `%%{` は、`;` がないときにだけディレクティブを始めます。
+  `;` の隣の閉じたディレクティブは、このことを変えません。
+  `style:#x %%{;%%{z}%%` と `style:#x %%{%%{z}%%;` は、
+  次の行に `x y` があるとき、`;` を取ると、
+  対象にする版の一部で説明が `style:#x` になります。
+  版と形は、次の表にあります。
+  [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
 
-  [fixture: pie/description-blocks/block-semicolon-after-unclosed-directive-kept]
-  [fixture: pie/description-blocks/block-semicolon-after-unclosed-directive-and-space-kept]
-  [fixture: flowchart/multi-line-values/accdescr-block-semicolon-after-unclosed-directive-kept]
-  [fixture: flowchart/multi-line-values/accdescr-block-two-semicolons-after-unclosed-directive-kept]
+  [fixture:
+  pie/description-blocks/block-semicolon-after-unclosed-directive-kept]
+  [fixture:
+  pie/description-blocks/block-semicolon-after-unclosed-directive-and-space-kept]
+  [fixture:
+  flowchart/multi-line-values/accdescr-block-semicolon-after-unclosed-directive-kept]
+  [fixture:
+  flowchart/multi-line-values/accdescr-block-two-semicolons-after-unclosed-directive-kept]
   [fixture: pie/description-blocks/block-semicolon-before-a-directive-name-kept]
-  [fixture: flowchart/multi-line-values/accdescr-block-semicolon-before-a-directive-name-kept]
-  [fixture: sequence/multi-line-values/accdescr-block-semicolon-before-a-directive-name-kept]
-  [fixture: agentflow/multiline-statements-and-values/accdescr-block-semicolon-before-a-directive-name-kept]
-  [fixture: pie/description-blocks/block-semicolon-after-a-percent-brace-and-text-kept]
-  [fixture: pie/description-blocks/block-semicolon-before-brace-and-percents-kept]
+  [fixture:
+  flowchart/multi-line-values/accdescr-block-semicolon-before-a-directive-name-kept]
+  [fixture:
+  sequence/multi-line-values/accdescr-block-semicolon-before-a-directive-name-kept]
+  [fixture:
+  agentflow/multiline-statements-and-values/accdescr-block-semicolon-before-a-directive-name-kept]
+  [fixture:
+  pie/description-blocks/block-semicolon-after-a-percent-brace-and-text-kept]
+  [fixture:
+  pie/description-blocks/block-semicolon-before-brace-and-percents-kept]
+  [fixture:
+  pie/description-blocks/block-semicolon-after-unclosed-directive-before-brace-kept]
+  [fixture:
+  pie/description-blocks/block-semicolon-after-a-percent-brace-at-brace-kept]
+  [fixture:
+  pie/description-blocks/block-semicolon-after-a-percent-brace-on-the-line-before-brace-kept]
+  [fixture:
+  sequence/multi-line-values/accdescr-block-semicolon-before-a-closed-directive-kept]
+  [fixture:
+  sequence/multi-line-values/accdescr-block-semicolon-after-a-directive-inside-a-percent-brace-kept]
 
-  直後に `}` がある `%%{x y;}` の `;` は落とします。
-  `}%%` が閉じた `%%{` や、ブロックより前の `%%{` の後の `;` も落とします。
+  `%%{` を閉じる `}%%` の後の `;` と、
+  ブロックより前の `%%{` の後の `;` は落とします。
 
-  [fixture: pie/description-blocks/block-semicolon-after-unclosed-directive-before-brace-dropped]
   [fixture: pie/description-blocks/block-semicolon-after-closed-directive-dropped]
   [fixture: flowchart/multi-line-values/accdescr-block-semicolon-after-a-percent-brace-before-the-block-dropped]
 
@@ -17386,9 +17413,12 @@ U+FEFF のことで、改行（LF、CR）、U+2028、U+2029 は含みません�
 ほかの場所で行が終わってしまいます（詳しくは
 [`;` が終わらせる行](#-が終わらせる行)を参照）。
 その文字と `}` の間に空白と閉じたディレクティブしかないときは、
-どの図の種類でも `;` を落とします。
+その文字は `;` を残す理由になりません。
 行の規則は今の文章のままでその `;` を取り除き、
 間にあるものはどれも本文ではないからです。
+そこでは `}` の直前の `;` と同じに落とします。
+[説明ブロックの行末の `;`](#説明ブロックの行末の-) が残すとする所は残り、
+eventmodeling 図ではすべての `;` が残ります。
 `accDescr {   a   b style:#x  ;`、U+2028、
 `  }` は `accDescr: a b style:#x` と印字します。
 `accDescr {style:#x;`、U+2028、`%%{x}%%`、改行、`%%{y}%%`、改行、
@@ -17530,6 +17560,17 @@ swimlane 図、agentflow と、`participant style;` の後の sequence 図でも
 [test: U+2029 before the text of a flowchart description block after a style word]
 [test: U+2028 before the text of a swimlane description block after a style word]
 [test: U+2028 before the text of a sequence diagram description block after a style word]
+
+`%%{` のために残した `;` が本文の行を終えるブロックも、
+ブロックのまま残します（詳しくは
+[説明ブロックの行末の `;`](#説明ブロックの行末の-) を参照）。
+`:` の 1 行にすると、その `;` が行を終えることになり、
+次の整形がそこで落とすためです。
+`accDescr {style:#x %%{;}` は書かれたまま残ります。
+`;` がないと、mermaid.js は次の行をディレクティブの一部として読みます。
+
+[fixture: pie/description-blocks/block-semicolon-after-a-percent-brace-at-brace-kept]
+[fixture: pie/description-blocks/block-semicolon-after-a-percent-brace-on-the-line-before-brace-kept]
 
 本文の後の、波かっこの内側か `}` の後にあるディレクティブと、
 同じ行で文の前にあるディレクティブは、原文で直前に空白がある場合は、
