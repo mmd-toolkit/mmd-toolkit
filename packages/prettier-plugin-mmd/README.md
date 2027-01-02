@@ -130,8 +130,16 @@ The formatting rules of each diagram type are in its document:
 
 ## Guarantees and limitations
 
-- Formatting preserves what mermaid.js reads, apart from the documented
-  whitespace changes below.
+- Formatting does not change what mermaid.js draws, apart from the limitations
+  below.
+- What mermaid.js reads from the text can still change in ways that the drawing
+  does not show. Most such changes are to whitespace, for example in titles,
+  accessibility descriptions, and styles: the title `a   b` of a sequence
+  diagram, with three spaces, is printed `a b`. Some are to how something is
+  written: `#FFAA00` in `style A fill:#FFAA00` is printed `#ffaa00`, and
+  `a ----> b` in a usecase diagram is printed `a --> b`. The document on how the
+  printed form is decided
+  [lists every kind of such change](./docs/printed-form.md#the-check-and-formatting-that-changes-the-db).
 - mermaid.js is the reference, at the version recorded in the specification,
   currently 12.3.0. A formatted text is also drawn by other versions, so the
   formatter checks what it prints against up to five versions of mermaid.js for
@@ -150,8 +158,8 @@ The formatting rules of each diagram type are in its document:
   a backslash that ends the last style, and a style of whitespace only, such as
   the blank value in `linkStyle default stroke: `. mermaid.js keeps them at the
   end of the last style. Whitespace of another kind there, such as a no-break
-  space, stays where it changes the figure, in a class diagram and a flowchart
-  for example.
+  space, stays where it changes the figure, for example in a class diagram and a
+  flowchart, where the spaces and tabs beside it stay too.
 - The lines inside `eventmodeling` data and note blocks are aligned where the
   [Data blocks](./docs/eventmodeling.md#data-blocks) rule permits it. This can
   change the spaces in the text that mermaid.js keeps, while the rendered
@@ -163,9 +171,10 @@ The formatting rules of each diagram type are in its document:
   affect the drawing keep the margins of their later lines as written.
 - The content of directives, of `@{ ... }` data blocks, and of the frontmatter
   is not checked. A diagram that mermaid.js rejects because of that content is
-  still formatted. Directives are kept as written. A `@{ ... }` data block keeps
-  its keys and values; the whitespace around them, its ends, its indentation,
-  and whether a long block stands on one line can change, as
+  still formatted. Directives are kept as written, apart from the indentation of
+  their lines. A `@{ ... }` data block keeps its keys and values; the whitespace
+  around them, the whitespace inside the braces, its indentation, and whether a
+  long block stands on one line can change, as
   [Data blocks](./docs/flowchart.md#data-blocks) says. The frontmatter is
   formatted only when Prettier can read it as YAML. The metadata properties of a
   usecase diagram are syntax of the diagram, so they are read and checked.
