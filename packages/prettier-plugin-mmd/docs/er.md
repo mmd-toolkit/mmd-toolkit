@@ -770,27 +770,76 @@ U+2028 or U+2029 stays and no name or value holds it. A comment region after
 U+2028 or U+2029 makes mermaid.js read the lines around it as one, and the
 formatter then keeps the whitespace and the line breaks of such a line as
 written, from the start of its first statement to its end, apart from the block
-of an entity and the gap before its `{` (see
-[Multi-line statements](#multi-line-statements) and
+of an entity, the gap before its `{`, and the styles that are spaced as said
+below (see [Multi-line statements](#multi-line-statements) and
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
-A directive on such a line stays where it is written, with its whitespace. The
-quotes of a name and of a label stay as written, where a plain line prints them
-without when the text is one plain word, and the quotes of an alias stay, as
-they do on a plain line. The cardinalities and the line of a relationship are
-printed as symbols, as on a plain line, with the whitespace between them as
-written: `A only one to zero or more B` is printed `A || -- o{ B`. The colors of
-a style or a class definition on such a line are printed as under
-[Colors](#colors): a color is in lower case where a `,` follows it, or the text
-of the style ends after it, with no other characters between than those that
-mermaid.js trims from a style, also where a comment line stands between them. A
-color stays as written where other characters follow it, also after a comment
-line: where more text of the style follows the color, the U+2028 or U+2029 that
-the text of the style keeps after the color makes it a word that the character
-touches (see
+A directive on such a line stays where it is written, with its whitespace, but
+for one beside a `,` between two styles, as said below. The quotes of a name and
+of a label stay as written, where a plain line prints them without when the text
+is one plain word, and the quotes of an alias stay, as they do on a plain line.
+The cardinalities and the line of a relationship are printed as symbols, as on a
+plain line, with the whitespace between them as written:
+`A only one to zero or more B` is printed `A || -- o{ B`. The colors of a style
+or a class definition on such a line are printed as under [Colors](#colors): a
+color is in lower case where a `,` follows it, or the text of the style ends
+after it, with no other characters between than those that mermaid.js trims from
+a style, also where a comment line stands between them. A color stays as written
+where other characters follow it, also after a comment line: where more text of
+the style follows the color, the U+2028 or U+2029 that the text of the style
+keeps after the color makes it a word that the character touches (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
-The whitespace inside the styles of such a line stays as written (`classDef`,
-U+2028, `%% c`, and `c fill:#F00,   stroke:#ABC` keep the run after the comma).
+In a `classDef` or `style` statement on such a line, what stands before the
+first U+2028 or U+2029 outside comments and directives after its styles start is
+spaced as on any other line: the colon, a run between two words of a style, and
+the `,` between two styles are those of
+[Styles and classes](#styles-and-classes), so `style A border:1px  solid`,
+U+2028, and `%% c` are printed with `style A border: 1px solid` before the
+character, and a directive beside such a `,` is printed as on any other line.
+Where a comment line stands between two parts of the statement, as after a `,`,
+the statement is otherwise printed as written, and a `,` with a directive beside
+it keeps the whitespace around it. As on any other line, a statement stays as
+written where the lines up to the character, joined, would make a direction
+line, which mermaid.js reads instead of the statement. The whitespace after the
+character stays as written. In that example the character stays, since
+mermaid.js reads the line after the comment line as more of the style: where
+`%% c`, a line break, and `A` follow the character, 11.7.0, 11.17.2, 12.0.0, and
+12.3.0 draw another figure with a line break in its place, and reject the text
+with a space, as the `%%` then starts no line (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Where the text reads the same with a line break, the character is printed as one
+(see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)),
+and the statement is printed as one written so: in `style A fill : #F00,`, a
+space, U+2028, `%% c`, a line break, and `stroke:#ABC`, the spaces beside the
+colon of `fill` stay. No space is added between a `:` and the character. A
+statement that holds a `;` that stays, a comment between two of those styles, a
+directive inside one of them, or a directive there between the `,` that starts a
+style and its `:`, with only spaces and tabs around it, keeps its styles as
+written. A line break after a `,` then keeps the whitespace before it, without
+which mermaid.js rejects the text.
 
+[test: the U+2028 after a style on a line that a comment line joins, with the
+words of the style spaced] [test: the U+2029 after a style of a class definition
+on a line that a comment line joins, with the words of the style spaced] [test:
+a run of spaces before the U+2028 on such a line as one space, as the runs after
+the keyword and the name] [test: a run of spaces after a comma in a style on a
+line that a comment line after U+2028 joins is printed as one space] [test: a
+colon that touches the U+2028 on such a line without a space] [test: one space
+after a colon that spaces part from the U+2028 on such a line] [test: a
+directive between two styles on such a line, with the styles spaced] [test: a
+no-break space beside a comma between two styles on such a line is left out as
+on any line] [test: a line break before a comma between two styles on such a
+line is left out as on any line] [test: a directive before a comma between two
+styles on such a line is printed as on any line] [test: a U+2028 in a directive
+before a comma is none of the text of the styles] [test: a no-break space beside
+a comma in a statement that a comment line cuts is left out] [test: a directive
+beside a comma in a statement that a comment line cuts stays with its
+whitespace] [test: a line break beside a comma stays where joining the lines
+would make a direction line] [test: the same for a class definition, where
+joining the lines would make a direction line] [test: a separator printed as a
+line break before a comment line leaves the styles as with that line break]
+[test: a style that holds a directive on such a line as written] [test: the
+styles of such a line with a directive between a comma and a colon as written]
 [test: er/attribute-spacing/comment-region-continuation-kept] [test:
 er/attribute-spacing/comment-region-keeps-the-whole-attribute] [test: ER the
 quotes of the names of a relationship on a line that a comment line after U+2028
@@ -883,8 +932,12 @@ definition that a comment line after U+2028 cuts, where a statement follows it,
 is printed in lower case] [test: a color before a comma on the first line of a
 class definition that a comment line after U+2028 cuts is printed in lower case]
 [test: a comment beside a separator: a class definition that stays keeps the run
-after its comma, of an er diagram] [test: a run of spaces after a comma in a
-style before U+2028 and a comment line becomes one space]
+after its comma, of an er diagram] [test: the styles of such a line with a
+comment line after a comma as written] [test: the styles of such a line of a
+class definition with a comment line after a comma as written] [test: the styles
+of such a line with a directive line after a comma spaced, with the whitespace
+before the line break] [test: a directive line before a direction value leaves
+the styles of such a line spaced]
 
 A directive between the parts of an attribute is placed as under
 [Directives](./flowchart.md#directives): mermaid.js removes a directive before
@@ -2928,10 +2981,12 @@ between the `,` that starts a style and its `:`, with only spaces and tabs
 around it, and statements on whose lines a `;` that the
 [line rule of mermaid.js](../../spec/docs/common.md#style-and-classdef-lines)
 ignores stays retain the existing style layout: with a space added after a `:`,
-the rule could ignore it no longer. Any other `;` that stays is read the same
-whatever spaces the styles get, so it keeps no style as written:
-`STYLE A fill:#f00;`, where the rule does not read the keyword and the `;` ends
-the entity `#f00;`, is printed `STYLE A fill: #f00;`
+the rule could ignore it no longer. On a line that a comment line joins,
+[Attribute spacing](#attribute-spacing) says how the styles are spaced. Any
+other `;` that stays is read the same whatever spaces the styles get, so it
+keeps no style as written: `STYLE A fill:#f00;`, where the rule does not read
+the keyword and the `;` ends the entity `#f00;`, is printed
+`STYLE A fill: #f00;`
 ([rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)). Any other
 directive inside the statement does not keep its styles as written: the
 directive stays where it stands, and since mermaid.js reads the styles without
@@ -4675,11 +4730,13 @@ stands between it and what follows on its line, that whitespace is printed as
 one space. Where a comment or a directive follows the characters on their line,
 the characters and what follows them stay as written, whatever follows the line,
 and so does the whitespace inside each style, except for the one directive that
-the next paragraphs name. A run of spaces and tabs between the keyword, the
-name, and the styles is printed as one space, except in S where a comment
-follows the characters on their line, or a comment line stands before the
-statement or the directive line: then the line stays as written, runs included,
-as [Multi-line statements](#multi-line-statements) says.
+the next paragraphs name and where a comment line joins the lines, as
+[Attribute spacing](#attribute-spacing) says. A run of spaces and tabs between
+the keyword, the name, and the styles is printed as one space, except in S where
+a comment follows the characters on their line, or a comment line stands before
+the statement or the directive line: then the line stays as written, runs
+included, as [Multi-line statements](#multi-line-statements) says, but for the
+styles that [Attribute spacing](#attribute-spacing) spaces.
 
 The exception is a `classDef`, and a `style` that names only entities without
 attributes, where one character is followed by nothing but the comment, comment

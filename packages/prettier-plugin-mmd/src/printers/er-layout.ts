@@ -53,6 +53,10 @@ import {
   isErLineKept,
   gapEndsTildeWord,
 } from "./er-kept-lines.ts"
+import {
+  findJoinedStylesSeparator,
+  holdsKeptSemicolon,
+} from "./er-joined-styles.ts"
 import { sharesLinesWithSemicolonOrPercents } from "./accessibility-lines.ts"
 import { findNodes, readOnce, readOnceEach } from "./collections.ts"
 import type { Source } from "./source.ts"
@@ -663,6 +667,14 @@ export function layoutErStatement(
     return keptAsWritten(start, end)
   }
   const kept = findKeptStretches(source, statement)
+  // On a line that a comment line joins, the styles are spaced up to the first
+  // U+2028 or U+2029 outside comments and directives after they start, and what
+  // follows it is printed as written (docs/er.md, Attribute spacing).
+  const joinedStylesSeparator =
+    statement.type === "ErStyleStatement" ||
+    statement.type === "ErClassDefStatement"
+      ? findJoinedStylesSeparator(source, statement)
+      : undefined
   // A statement with a kept line break and a `;` keeps its styles as written:
   // printing them changes whether joining its lines is safe, so a second pass
   // would join them. Without a `;`, the line rule ignores nothing, and the
@@ -697,6 +709,34 @@ export function layoutErStatement(
         ],
       })
     }
+  else if (joinedStylesSeparator !== undefined) {
+    // The spacing inside these styles is made of respellings, which a stretch
+    // printed as written takes; the gaps between them are those of any line.
+    let writtenFrom = joinedStylesSeparator
+    for (const [index, style] of styles.entries()) {
+      if (style.range[0] >= joinedStylesSeparator) break
+      const unitEnd = findStyleAtomEnd(source, written[index])
+      writtenFrom = Math.max(writtenFrom, unitEnd)
+      kept.push({ start: style.range[0], end: unitEnd })
+      if (index === styles.length - 1) break
+      const comma = expectToken(
+        findStructuralToken(source, written[index].range[1]),
+        "the comma between styles",
+      )
+      // The `,` alone, without the respelling that spaces it where the
+      // statement is printed as written. There is none where a directive
+      // follows the `,`, whose gap is printed as on any line.
+      if (
+        comma.range[0] < joinedStylesSeparator &&
+        findTriviaBetween(source, comma.range[1], styles[index + 1].range[0])
+          .length === 0
+      )
+        kept.push({ start: comma.range[0], end: comma.range[1], doc: "," })
+    }
+    const stylesEnd = styles.at(-1)!.range[1]
+    if (writtenFrom < stylesEnd)
+      kept.push({ start: writtenFrom, end: stylesEnd })
+  }
   const atoms = collectAtoms(
     source,
     start,
@@ -713,7 +753,11 @@ export function layoutErStatement(
     ),
     kept,
   )
-  const rules = statementRules(source, statement, printsStyles)
+  const rules = statementRules(
+    source,
+    statement,
+    printsStyles ? Infinity : joinedStylesSeparator,
+  )
   if (statement.type === "ErClassStatement")
     keepKeywordDashTouching(source, atoms, rules)
   return {
@@ -937,23 +981,6 @@ function quotedDirectionGaps(
       )
       .map(({ start }) => start),
   )
-}
-
-/**
- * Whether the text of a `classDef` or `style` statement at `[start, end)`
- * holds a `;` other than an ending one that the printer drops.
- */
-function holdsKeptSemicolon(
-  source: Source,
-  start: number,
-  end: number,
-): boolean {
-  const last = findTokenEndingBefore(source, end)
-  const printedEnd =
-    last?.value === ";" && isDroppedSemicolon(source, last.range[0])
-      ? last.range[0]
-      : end
-  return source.text.slice(start, printedEnd).includes(";")
 }
 
 /**
@@ -1208,7 +1235,8 @@ function findStructuralTokenBefore(
 function statementRules(
   source: Source,
   statement: ErSimpleStatement | ErEntityStatement,
-  compactStyles = false,
+  // Where the compaction of the styles of a `classDef` or `style` ends.
+  compactBefore?: number,
 ): Map<number, GapRule> {
   switch (statement.type) {
     case "ErEntityStatement": {
@@ -1235,14 +1263,16 @@ function statementRules(
         source,
         statement.cssClasses,
         statement.styles,
-        compactStyles,
+        compactBefore !== undefined,
+        compactBefore,
       )
     case "ErStyleStatement":
       return styleStatementRules(
         source,
         statement.entities,
         statement.styles,
-        compactStyles,
+        compactBefore !== undefined,
+        compactBefore,
       )
     case "ErClassStatement":
       return classStatementRules(

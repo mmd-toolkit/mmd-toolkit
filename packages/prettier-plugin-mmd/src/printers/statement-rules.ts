@@ -168,18 +168,23 @@ export function styleStatementRules(
   names: readonly Node[],
   styles: readonly Node[],
   compactStyles = false,
+  // Only the gaps between styles before this offset are compacted.
+  compactBefore?: number,
 ): Map<number, GapRule> {
   const rules = new Map<number, GapRule>()
   addNameListRules(source, names, rules)
   rules.set(styles[0].range[0], "space")
   if (compactStyles) {
+    const until = compactBefore ?? Infinity
     for (let index = 1; index < styles.length; index++) {
       const comma = expectToken(
         findStructuralToken(source, styles[index - 1].range[1]),
         "the comma between styles",
       )
+      if (comma.range[0] >= until) break
       rules.set(comma.range[0], "none")
-      rules.set(styles[index].range[0], "space")
+      if (styles[index].range[0] < until)
+        rules.set(styles[index].range[0], "space")
     }
   }
   return rules
@@ -212,40 +217,43 @@ export function findStyleAtomEnd(source: Source, style: Node): number {
  */
 export function printStyleUnitSpacing(source: Source, style: Node): Doc {
   const [start, end] = style.range
-  const gap = findColonGap(source, start, end)
-  if (gap === undefined) {
-    // The whitespace beside a `:` that stays as written stays, as
-    // `addWordGapEdits` leaves it.
-    return printWordGaps(source, start, end, findStyleColon(source, start, end))
-  }
-  return [
-    printWordGaps(source, start, gap.nameEnd),
-    ":",
-    gap.valueStart < end
-      ? [" ", printWordGaps(source, gap.valueStart, end)]
-      : "",
-  ]
-}
-
-/**
- * The text at `[start, end)`, with each run of spaces and tabs that
- * `styleRunEdits` lists printed as one space, except a run beside `colon`.
- */
-function printWordGaps(
-  source: Source,
-  start: number,
-  end: number,
-  colon = -1,
-): Doc {
   const parts: Doc[] = []
   let position = start
-  for (const { range, replacement } of styleRunEdits(source, start, end)) {
-    if (colon !== -1 && (range[1] === colon || range[0] === colon + 1)) continue
+  for (const { range, replacement } of styleUnitEdits(source, style.range)) {
     parts.push(printAsWritten(source, position, range[0]), replacement)
     position = range[1]
   }
   parts.push(printAsWritten(source, position, end))
   return parts
+}
+
+/**
+ * The edits that space the style at `[start, end)`: its `:` touches the name
+ * and has one space after it, or none where no value follows, and each run of
+ * spaces and tabs that `styleRunEdits` lists is one space.
+ */
+export function styleUnitEdits(
+  source: Source,
+  [start, end]: Range,
+): TextEdit[] {
+  const gap = findColonGap(source, start, end)
+  if (gap === undefined) {
+    // The whitespace beside a `:` that stays as written stays, as
+    // `addWordGapEdits` leaves it.
+    const colon = findStyleColon(source, start, end)
+    return styleRunEdits(source, start, end).filter(
+      ({ range }) =>
+        colon === -1 || (range[1] !== colon && range[0] !== colon + 1),
+    )
+  }
+  const name = styleRunEdits(source, start, gap.nameEnd)
+  if (gap.valueStart >= end)
+    return [...name, { range: [gap.nameEnd, end], replacement: ":" }]
+  return [
+    ...name,
+    { range: [gap.nameEnd, gap.valueStart], replacement: ": " },
+    ...styleRunEdits(source, gap.valueStart, end),
+  ]
 }
 
 /**
@@ -429,7 +437,7 @@ export function styleUnitsCanCompact(
  * other removed text around it. A line break that is not in `keptBreaks` is
  * joined, so it is a space there.
  */
-function standsBetweenCommaAndColon(
+export function standsBetweenCommaAndColon(
   source: Source,
   range: Range,
   keptBreaks: ReadonlySet<number>,
