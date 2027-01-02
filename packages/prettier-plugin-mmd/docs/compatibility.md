@@ -22635,7 +22635,7 @@ have, as agentflow (see
 whitespace and `;` lead from a `%%{` to a word, also where it stands in no
 comment line, and one that forms where a directive is taken out opens none:
 there `accDescr {a %%{ %%{z}%%}` is printed `accDescr: a %%{ %%{z}%%`, and no
-`;` is kept before a comment that ends in a `%%{`.
+`;` before a comment stays on account of a `%%{` that the comment ends in.
 
 The `%%{` of a comment line goes with the line, which mermaid.js removes, so a
 directive or another comment line after it parts it from the word for good: only
@@ -22651,24 +22651,38 @@ over that line: after `A->>B: a %%{;` and the line `%% c %%{`, a line with only
 
 In a diagram type where `;` separates statements, a `;` can keep a comment from
 being a comment line: a comment that without its directives starts with `%%` and
-goes on with something other than `{`, with only whitespace, `;`, and closed
-directives before it on its line, and no U+2028 or U+2029 between the `;` and
-the comment, since either starts a line for the removal of comment lines. Where
-such a comment ends in a `%%{`, its directives aside, the `;` is left out, so
-that the comment has a line of its own and goes with its `%%{`: `; %% c %%{` and
-the line `; %% e` before a message are printed without both `;`. In a diagram
-type that 10.9.8 has, one `;`, the first of the line, stays where a word follows
-the `%%{` after a directive or a comment line, or where the `%%{` forms by
-removal and a word follows it: before a message, `; ; %% c %%{` and a line
-`%%{z}%%` are printed as `; %% c %%{` and that line, and `; %% c %%%%{z}%%{`
-stays as written. mermaid.js 10.9.8 removes the directives and then the comment
-lines, twice: with the `;`, the second time reads the directive of that `%%{`,
-and without it the comment is gone before then. Where only whitespace stands
-between a written `%%{` and the word, the first time reads the directive with
-and without the `;`, which is left out. An earlier `%%{` does not keep it: after
-`A->>B: a %%{`, the lines `; %% c %%{` and `; %% e` keep only the second `;`,
-which holds that `%%{` back. Before any other comment, as in
-`; %% c %%{wrap}%%`, the `;` is left out unless it holds an earlier `%%{` back.
+goes on with something other than `{`, with only whitespace and `;` before it on
+its line once the directives are taken out, and no U+2028 or U+2029 between the
+`;` and the comment, since either starts a line for the removal of comment
+lines. mermaid.js takes out the directives before it removes the comment lines,
+also one that is not closed, with the whitespace that it takes, so a line break
+or a U+2028 there starts no line: in `; %%{x y`, a line break, and `%% c %%{`,
+the `;` stands before the comment on its line. Where such a comment ends in a
+`%%{`, its directives aside, the `;` is left out, so that the comment has a line
+of its own and goes with its `%%{`: `; %% c %%{` and the line `; %% e` before a
+message are printed without both `;`. In a diagram type that 10.9.8 has, one
+`;`, the first of the line, stays where a word follows the `%%{` after a
+directive or a comment line, or where the `%%{` forms by removal and a word
+follows it: before a message, `; ; %% c %%{` and a line `%%{z}%%` are printed as
+`; %% c %%{` and that line, and `; %% c %%%%{z}%%{` stays as written. mermaid.js
+10.9.8 removes the directives and then the comment lines, twice: with the `;`,
+the second time reads the directive of that `%%{`, and without it the comment is
+gone before then. Where only whitespace stands between a written `%%{` and the
+word, the first time reads the directive with and without the `;`, which is left
+out. An earlier `%%{` does not keep it: after `A->>B: a %%{`, the lines
+`; %% c %%{` and `; %% e` keep only the second `;`, which holds that `%%{` back.
+Before any other comment, as in `; %% c %%{wrap}%%`, the `;` is left out unless
+it holds an earlier `%%{` back. Where the first `;` of the line follows a
+directive that is not closed, with only whitespace between them, that `;` stays,
+and the `%%{` is read as one of a text: in `%%{x y`, a line break, and
+`; %% c %%{`, it is printed. A `;` after a directive that ends in a U+2028 or a
+U+2029 stays too, as in `; %%{x y`, a U+2028, and `; %% c %%{`. Where the first
+`;` of a line stays and a directive that is not closed follows it there, a `;`
+after that directive stays too, since what stands after it is then printed as
+written (see
+[A line that a directive that is not closed joins](#a-line-that-a-directive-that-is-not-closed-joins)):
+before a line `%%{z}%%` and a message, `; %%{x y`, a line break, and
+`; %% c %%{` keep both.
 
 [fixture:
 sequence/multi-line-values/accdescr-block-percent-brace-before-the-brace-kept]
@@ -22793,6 +22807,19 @@ sequence/statements-one-per-line/semicolon-before-a-comment-ending-in-a-percent-
 [fixture:
 sequence/statements-one-per-line/semicolon-before-a-comment-read-with-one-percent-sign-dropped]
 [fixture:
+sequence/statements-one-per-line/semicolon-before-a-directive-that-is-not-closed-and-a-comment-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-before-a-comment-on-a-line-joined-by-a-directive-kept]
+[fixture:
+sequence/statements-one-per-line/semicolons-around-a-directive-that-joins-a-line-before-a-comment-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-after-a-directive-that-is-not-closed-before-a-comment-kept]
+[fixture:
+sequence/statements-one-per-line/semicolons-around-a-comment-line-joined-by-a-directive-dropped]
+[test: U+2028 taken by a directive that is not closed, between a semicolon and a
+comment that holds a percent brace] [test: U+2028 that ends a directive that is
+not closed, between the two semicolons before a comment that holds a percent
+brace] [fixture:
 sequence/statements-one-per-line/semicolon-after-a-percent-brace-formed-around-a-closed-directive-kept]
 [fixture:
 sequence/statements-one-per-line/semicolon-after-a-percent-brace-formed-in-a-comment-line-dropped]

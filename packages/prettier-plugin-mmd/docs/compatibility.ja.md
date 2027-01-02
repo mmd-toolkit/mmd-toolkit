@@ -22674,7 +22674,7 @@ U+2028、`%{` では前の `%` と後の `%{` がつながります。
 コメント行の中にない `%%{` でも、単語へつながるのは空白と `;` だけで、
 ディレクティブを取り除いてできる `%%{` は何も開きません。
 その図種では、`accDescr {a %%{ %%{z}%%}` は `accDescr: a %%{ %%{z}%%` になり、
-`%%{` で終わるコメントの前の `;` は 1 つも残しません。
+コメントの末尾の `%%{` を理由に、コメントの前の `;` を残すことはありません。
 
 コメント行の `%%{` は、mermaid.js が行ごと取り除きます。
 そのため、後ろのディレクティブや別のコメント行が、`%%{` と単語を完全に分けます。
@@ -22692,9 +22692,14 @@ mermaid.js がディレクティブを読むテキストに残るので、
 
 `;` で文を区切る図種では、
 `;` があるためにコメント行でなくなるコメントがあります。
-ディレクティブを除くと `%%` で始まって `{` 以外が続き、行で前に空白、`;`、
-閉じたディレクティブしかなく、`;` との間に U+2028 や U+2029 がないコメントです。
+ディレクティブを除くと `%%` で始まって `{` 以外が続き、
+ディレクティブを除いた行で前に空白と `;` しかなく、
+`;` との間に U+2028 や U+2029 がないコメントです。
 U+2028 と U+2029 は、コメント行を取り除くときに行を始めます。
+mermaid.js はコメント行を取り除く前にディレクティブを取り除きます。
+閉じていないディレクティブも、取り込んだ空白ごと取り除くので、
+そこにある改行や U+2028 は行を始めません。
+`; %%{x y`、改行、`%% c %%{` では、`;` は同じ行でコメントの前にあります。
 そのコメントが、ディレクティブを除いて `%%{` で終わるときは、`;` を省きます。
 コメントは独立した行になり、その `%%{` ごと取り除かれます。
 メッセージの前の `; %% c %%{` と `; %% e` の行は、
@@ -22716,6 +22721,19 @@ mermaid.js 10.9.8 は、ディレクティブを取り除いてからコメン�
 それが前の `%%{` を止めます。
 ほかのコメントの前の `;` は、`; %% c %%{wrap}%%` のように、
 前の `%%{` を止めるのでなければ省きます。
+行の最初の `;` が閉じていないディレクティブの後にあって、間が空白だけのときは、
+その `;` は残り、`%%{` はテキストのものとして読みます。
+`%%{x y`、改行、`; %% c %%{` の `;` は印字します。
+U+2028 や U+2029 で終わるディレクティブの後の `;` も同じで、`; %%{x y`、U+2028、
+`; %% c %%{` の後ろの `;` は残ります。
+行の最初の `;` が残り、その後ろに閉じていないディレクティブがあるときは、
+そのディレクティブより後ろの `;` も残ります。
+その後ろは書かれたまま印字するためです。
+この印字は
+[閉じていないディレクティブがつなぐ行](#閉じていないディレクティブがつなぐ行)
+にあります。
+`%%{z}%%` の行とメッセージの前の `; %%{x y`、改行、`; %% c %%{` は、
+`;` を 2 つとも残します。
 
 [fixture:
 sequence/multi-line-values/accdescr-block-percent-brace-before-the-brace-kept]
@@ -22845,6 +22863,19 @@ sequence/statements-one-per-line/semicolon-before-a-comment-ending-in-a-percent-
 [fixture:
 sequence/statements-one-per-line/semicolon-before-a-comment-read-with-one-percent-sign-dropped]
 [fixture:
+sequence/statements-one-per-line/semicolon-before-a-directive-that-is-not-closed-and-a-comment-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-before-a-comment-on-a-line-joined-by-a-directive-kept]
+[fixture:
+sequence/statements-one-per-line/semicolons-around-a-directive-that-joins-a-line-before-a-comment-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-after-a-directive-that-is-not-closed-before-a-comment-kept]
+[fixture:
+sequence/statements-one-per-line/semicolons-around-a-comment-line-joined-by-a-directive-dropped]
+[test: U+2028 taken by a directive that is not closed, between a semicolon and
+a comment that holds a percent brace]
+[test: U+2028 that ends a directive that is not closed, between the two
+semicolons before a comment that holds a percent brace] [fixture:
 sequence/statements-one-per-line/semicolon-after-a-percent-brace-formed-around-a-closed-directive-kept]
 [fixture:
 sequence/statements-one-per-line/semicolon-after-a-percent-brace-formed-in-a-comment-line-dropped]

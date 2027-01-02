@@ -5,6 +5,7 @@ import { keepsSeparatorGap } from "./atoms.ts"
 import type { Atom, AtomLayout, BlankLineLimit, GapRule } from "./atoms.ts"
 import {
   includesLineSeparator,
+  isAfterKeptLineSeparator,
   keepsEndWhitespace,
   readGapElement,
 } from "./gap.ts"
@@ -1787,11 +1788,16 @@ function findCommentSemicolons(source: Source): CommentSemicolons {
 
 /**
  * The `;` before a comment that only they keep from being a comment line
- * (`isCommentLine`, which reads it without its directives): whitespace, `;`,
- * and closed directives alone stand before it on its line, and the `;` of the
- * diagram type separate statements, so that they can be left out. Those before
- * a U+2028 or U+2029, which starts a line for the removal of comment lines, are
- * none of them.
+ * (`isCommentLine`, which reads it without its directives): only whitespace and
+ * `;` stand before it on its line once the directives are taken out, and the
+ * `;` of the diagram type separate statements, so that they can be left out.
+ * mermaid.js takes out every directive before it removes the comment lines,
+ * also one that is not closed with the whitespace it takes, so nothing of one
+ * is text of the line or starts a line. Those before a U+2028 or U+2029, which
+ * starts a line for that removal, are none of them. The comment has none either
+ * where one of them stays whatever it says: the first `;` of the line after a
+ * directive that is not closed, and one after a directive that ends in a U+2028
+ * or U+2029 (gap.ts, `isAfterKeptLineSeparator`).
  */
 function semicolonsBeforeComment(
   source: Source,
@@ -1810,8 +1816,10 @@ function semicolonsBeforeComment(
   let separated = false
   let position = start
   while (position > lineStart) {
-    const directive = findClosedDirectiveRangeEndingAt(source, position)
-    if (directive !== undefined) position = directive[0]
+    // The range of a directive that is not closed holds the whitespace that it
+    // takes.
+    const trivia = findTriviaAt(source, position - 1)
+    if (trivia?.type === "Directive") position = trivia.range[0]
     else if (text[position - 1] === ";") {
       position--
       if (!separated) semicolons.push(position)
@@ -1820,7 +1828,23 @@ function semicolonsBeforeComment(
       separated ||= isLineSeparator(text[position])
     } else return []
   }
-  return semicolons
+  const first = semicolons.at(-1)
+  return (first !== undefined && followsUnclosedDirective(source, first)) ||
+    // A U+2028 or U+2029 outside a directive ends the walk above, so no gap
+    // has to start before one.
+    semicolons.some((at) => isAfterKeptLineSeparator(source, 0, at))
+    ? []
+    : semicolons
+}
+
+/** Whether `offset` follows a directive that is not closed, blanks aside. */
+function followsUnclosedDirective(source: Source, offset: number): boolean {
+  for (let at = offset - 1; at >= 0; at--) {
+    const trivia = findTriviaAt(source, at)
+    if (trivia?.type === "Directive") return !trivia.closed
+    if (source.text[at].trim() !== "") break
+  }
+  return false
 }
 
 /**
