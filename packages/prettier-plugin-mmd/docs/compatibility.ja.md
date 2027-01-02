@@ -22033,9 +22033,6 @@ flowchart と違い、数えるのは文字より前の語だけです。
 ほかでは落とす所にもこの文字が残ります。
 行のほかの部分はいつもどおり整形します。
 
-[test: sequence: U+2028 after an id that ends in `title` goes]
-[test: class: a line break inside call arguments parts the line, so the U+2028 goes]
-
 [test: sequence: U+2028 between two statements stays with a U+00A0 after its `:`]
 [test: sequence: a part whose `;` the rule ignores keeps its colon as written, so the U+2028 stays]
 [test: block: the `:` of a selector of a classDef is read as written, so the U+2028 stays]

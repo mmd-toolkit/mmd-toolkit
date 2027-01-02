@@ -21973,9 +21973,6 @@ Where both hold, such a character also stays in forms from which it is left out
 otherwise, such as those in the table below; the rest of the line is formatted
 as usual.
 
-[test: sequence: U+2028 after an id that ends in `title` goes] [test: class: a
-line break inside call arguments parts the line, so the U+2028 goes]
-
 [test: sequence: U+2028 between two statements stays with a U+00A0 after its
 `:`] [test: sequence: a part whose `;` the rule ignores keeps its colon as
 written, so the U+2028 stays] [test: block: the `:` of a selector of a classDef

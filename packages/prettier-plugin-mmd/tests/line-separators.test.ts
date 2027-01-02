@@ -61941,6 +61941,16 @@ describe("a U+2028 outside a string on the line that a join would make", () => {
       "block-beta\n  A\n  classDef c fill: #f00, \u2028%%{init: {}}%% color: white\n",
     ],
     [
+      "block: the runs on both sides of a U+2028 before the comma of a classDef are one space",
+      "block-beta\nA\nclassDef c fill:#f00  \u2028  ,color:white\n",
+      "block-beta\n  A\n  classDef c fill: #f00 \u2028, color: white\n",
+    ],
+    [
+      "block: the runs on both sides of a U+2028 after the comma of a classDef are one space",
+      "block-beta\nA\nclassDef c fill:#f00,  \u2028  color:white\n",
+      "block-beta\n  A\n  classDef c fill: #f00, \u2028 color: white\n",
+    ],
+    [
       "sequence: U+2028 after an id that ends in `title` goes",
       "sequenceDiagram\naccDescr: style #x\nparticipant subtitle\u2028as X\n",
       "sequenceDiagram\n  accDescr: style #x\n  participant subtitle as X\n",

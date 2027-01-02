@@ -793,13 +793,6 @@ interface StyleListStatement {
   readonly styles: readonly (Node | null)[]
 }
 
-/** Whether a `,` or a `;` follows `offset`, after whitespace only. */
-function standsBeforeMark(source: Source, offset: number): boolean {
-  let next = offset
-  while (next < source.text.length && isWhitespace(source.text[next])) next++
-  return source.text[next] === "," || source.text[next] === ";"
-}
-
 /**
  * The edits that `normalizeStyleList` makes in a statement, none where its
  * styles stay as written. `ownLines` is as for `styleUnitsCanCompact`.
@@ -964,7 +957,11 @@ export function styleListEdits(
       if (collapsesWordGaps) {
         addWordGapEdits(
           source,
-          [wordsStart, wordsEnd],
+          // The runs between the words and a U+2028 or U+2029 that stays
+          // beside them are runs between words.
+          keepsBesideMarks
+            ? withSeparatorsBeside(source, [wordsStart, wordsEnd], start, comma)
+            : [wordsStart, wordsEnd],
           edits,
           keptParentheses,
           joinsFormFeeds,
@@ -985,12 +982,8 @@ export function styleListEdits(
       // before it, a run becoming one space, as at the end of any line.
       const beforeDirective =
         findTriviaBetween(source, comma, comma + 1).length > 0
-      const at =
-        keepsBesideMarks && standsBeforeMark(source, core[1])
-          ? afterLastSeparator(source, [core[1], comma])
-          : core[1]
       edits.push({
-        range: [at, comma],
+        range: [core[1], comma],
         replacement: beforeDirective ? " " : "",
       })
     }
@@ -1042,6 +1035,29 @@ export function styleListEdits(
     }
   }
   return edits
+}
+
+/**
+ * The range of the words of a style from `from` to `to`, its ends among the
+ * commas, with the U+2028 and U+2029 that only whitespace parts from them.
+ */
+function withSeparatorsBeside(
+  source: Source,
+  [start, end]: Range,
+  from: number,
+  to: number,
+): Range {
+  let first = start
+  for (let at = start - 1; at >= from && isWhitespace(source.text[at]); at--) {
+    if (isLineSeparator(source.text[at])) first = at
+  }
+
+  let last = end
+  for (let at = end; at < to && isWhitespace(source.text[at]); at++) {
+    if (isLineSeparator(source.text[at])) last = at + 1
+  }
+
+  return [first, last]
 }
 
 /**
