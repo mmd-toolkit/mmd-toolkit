@@ -1643,8 +1643,14 @@ mermaid.js 10.9.8 と 11.7.0 は、
 `:` と `%%` の間に空白を書いたときは、1 つの空白にして印字します。
 `A :  %% c` は `A: %% c` になります。
 こうした本体の中 (入れ子の本体や `--` の後も含みます) では、対象にするどの版も、
-接した形を空白 1 つの形と同じに描くので、空白を足します。
-`state C {` の本体の `A :%% c` は `A: %% c` と印字します。
+接した形を空白 1 つの形と同じに描くので、
+`state C {` の本体の `A :%% c` が `A: %% c` になるように、空白を足します。
+ただし、
+対象にする版の一部が `{` を読まない本体（`%`
+の語で始まる文より後の行の残りにある `{` と、
+行の先頭にあって `%%` コメントが接する `{`。
+[複合状態](#複合状態)を参照）が図にあるときは、
+それらの版が説明として読む行が変わるので、その図ではどこでも接した形を保ちます。
 
 [fixture: descriptions-and-labels/percent-after-colon-touching]
 [fixture: descriptions-and-labels/percent-after-label-colon-touching]
@@ -1658,6 +1664,12 @@ mermaid.js 10.9.8 と 11.7.0 は、
 [fixture: descriptions-and-labels/percent-after-colon-in-nested-composite]
 [fixture: descriptions-and-labels/percent-after-colon-in-concurrency-region]
 [fixture: descriptions-and-labels/percent-after-colon-in-alias-body]
+[fixture: descriptions-and-labels/percent-after-colon-in-brace-with-comment-body]
+[fixture: descriptions-and-labels/percent-after-colon-in-body-nested-in-unopened-body]
+[fixture: descriptions-and-labels/percent-after-colon-in-body-after-unopened-body]
+[fixture: descriptions-and-labels/percent-after-label-colon-in-unopened-body]
+[fixture: descriptions-and-labels/percent-after-label-colon-in-commented-body]
+[fixture: descriptions-and-labels/several-descriptions-commented-composite-over-lines-runs-kept]
 
 キーワードと同じつづりのクラスの後の説明の `:` は、接したまま残します。
 `A:::style:x` は `A:::style: x` になります。
@@ -1668,7 +1680,8 @@ mermaid.js 10.9.8 と 11.7.0 は、
 
 [fixture: descriptions-and-labels/class-named-style-then-description-kept]
 
-説明と遷移のラベルのテキストは、連なりも含めて書かれたまま残します。
+遷移のラベルと、説明を 1 つ持つ状態の説明のテキストは、
+連なりも含めて書かれたまま残します。
 折り返すラベルは、
 対象にする版の一部が連なりを描くからです（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
@@ -1685,14 +1698,78 @@ mermaid.js 10.9.8 と 11.7.0 は、
 [fixture: descriptions-and-labels/long-text-kept]
 [fixture: descriptions-and-labels/text-ignored-semicolon-runs-kept]
 
-説明を 2 つ以上持つ状態でも、空白の連なりは残します。
-テキストが `flowchart.htmlLabels` を `false` にするとき、対象にする版の一部が、
-連なりの空白をすべて描きます。
-詳しくは
-[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
-を参照してください。
+説明を 2 つ以上持つ状態では、
+説明の中の空白とタブの連なりをそれぞれ空白 1 つで印字します。
+mermaid.js はそのような説明の連なりを空白 1 つに描くからで、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が空白 1 つを与えます。
+状態を説明付きで書く文は説明を 1 つ足し、本体を持たない別名の定義は、
+空白だけでなければ文字列を、`:` があればその後の 2 つ目の説明を足します。
+別の複合状態に書かれていても数えます。
 
-[fixture: descriptions-and-labels/several-descriptions-runs-kept]
+数えて空白 1 つにするのは、対象にするどの版も説明として読むものだけです。
+複合状態や別名の定義の本体の外では、次のものを除きます。
+`:` に接した `%%` で始まる説明は、
+mermaid.js 10.9.8 と 11.7.0 がコメントとして読むので除きます。
+最上位の行で `%` の語で始まる文より後の説明は、
+対象にする版の一部がその行の残りをコメントとして読むので、
+その文の説明も含めて除きます。
+この行は、ディレクティブの中の改行では終わりません。
+同じ行で id の後に `%%` コメントが続く別名の定義の文字列も除きます。
+mermaid.js 10.9.8 から 11.14.0 は、そのコメントを id の一部として読むからです。
+id が `[*]` の別名の定義は、文字列と `:` の後の説明の両方を除きます。
+その id の状態は複合状態と領域ごとに別にあり、整形はそれを区別しないからです。
+
+対象にする版の一部が `{` を読まない本体（前述）が図にあるときは、
+それらの版が説明として読む行が変わるので、どの説明も数えません。
+
+テキストが `flowchart.htmlLabels` を `false` にするときは、連なりを残します。
+対象にする版の一部が空白をすべて描くからです（詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
+`classDef` か `style` が `white-space` を小文字で挙げるとき、
+または `white-space` か `white-space-collapse`
+を連なりを保てる値で宣言するときと、
+frontmatter かディレクティブが `white-space` か `white-space-collapse`
+を宣言していて、それが説明に届くときも残します。
+次の説明も残します。
+ディレクティブ、U+2028、U+2029 を含む説明。
+`<pre>`、`<textarea>`、`<listing>`、`<xmp>`、`<plaintext>` のある説明。
+リンク先のように、タグと、その後ろの `=` がある説明。
+空白の 1 つずつが描かれうる、`$$…$$` の数式を含む説明。
+
+[fixture: descriptions-and-labels/several-descriptions-runs-collapsed]
+[fixture: aliases/description-string-runs-collapsed]
+[fixture: descriptions-and-labels/several-descriptions-html-labels-false-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-style-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-attribute-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-equals-before-tag-runs-collapsed]
+[fixture: descriptions-and-labels/several-descriptions-formula-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-percent-after-colon-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-percent-word-directive-line-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-percent-word-directive-line-alias-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-commented-composite-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-commented-composite-over-lines-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-commented-alias-body-over-lines-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-commented-composite-percent-word-inside-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-percent-word-line-split-in-unopened-body-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-start-alias-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-brace-with-comment-body-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-start-alias-second-description-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-percent-word-line-runs-kept]
+[fixture: aliases/description-string-followed-by-comment-runs-kept]
+[fixture: aliases/description-string-after-percent-word-runs-kept]
+[fixture: aliases/blank-string-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-theme-css-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-directive-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-pre-runs-kept]
+[test: a U+2028 keeps the runs of a description of a state with two]
+[fixture: descriptions-and-labels/several-descriptions-textarea-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-listing-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-xmp-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-plaintext-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-white-space-collapse-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-style-statement-runs-kept]
+[fixture: descriptions-and-labels/several-descriptions-frontmatter-runs-kept]
+[test: a U+2029 keeps the runs of a description of a state with two]
 
 空白だけの説明は、`:` の後の空白を残します。
 `A : ` は説明を与えませんが、`A :` は拒否されるからです。
@@ -1734,11 +1811,14 @@ stateDiagram-v2
   B --> C : approved
 ```
 
-`;` を含む行では、class 図と同じく、
+残る `;` を含む行では、class 図と同じく、
 `:` の後に空白が書かれているかどうかを保ちます（[ラベル](./class.ja.md#ラベル)
 を参照）。
 mermaid.js の行単位の規則は、`:` の直後から `#` までのテキストを読むからです。
 複合状態の本体の中でも同じで、そこの `A :%% c;` は `A:%% c;` と印字します。
+規則が行末で無視する `;` は削除し、`:` はほかと同じに空けます。
+`mystyle --> B :#z;` は `mystyle --> B : #z`
+と印字します（[`;` を含む行](./compatibility.ja.md#-を含む行)を参照）。
 
 [fixture: descriptions-and-labels/semicolon-line-kept]
 [fixture: descriptions-and-labels/semicolon-line-space-after-colon-kept]
@@ -1749,7 +1829,7 @@ mermaid.js の行単位の規則は、`:` の直後から `#` までのテキス
 
 ```mmd
 stateDiagram-v2
-styleA :#f00;
+styleA :#f00;%%{x}%%
 ```
 
 出力
@@ -1757,7 +1837,7 @@ styleA :#f00;
 
 ```mmd
 stateDiagram-v2
-  styleA:#f00;
+  styleA:#f00;%%{x}%%
 ```
 
 ### ノート
@@ -2297,12 +2377,16 @@ mermaid.js は、2 つ目の説明、つまり `:` の後のテキストを、
 説明の先頭のディレクティブは、`:`、互い、後ろのテキストから、
 空白 1 つで離します。
 説明の残りは、書かれたまま残します。
+ただし、説明を 2 つ以上持つ状態の説明では、
+空白とタブの連なりは残しません（詳しくは
+[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)）。
 末尾のノーブレークスペースは、除くと描画が変わるので、
 残します（詳しくは
 [同じに描かれるキーワードの後のテキスト](./compatibility.ja.md#同じに描かれるキーワードの後のテキスト)
 を参照）。
 説明が、ノーブレークスペースなど、
-スペースでもタブでもない空白文字で始まるときと、
+スペースでもタブでもない空白文字で始まるときは、
+`:` とその文字の間に書かれたものを残します。
 2 つ目の `:` で始まって空になるときは、最初の `:` の後に書かれたものを残します。
 宣言した `white-space` が説明に届くときと、
 図の `classDef` か `style` のスタイルが `white-space`
@@ -2315,6 +2399,9 @@ mermaid.js は、2 つ目の説明、つまり `:` の後のテキストを、
 そこに空白を入れると、
 mermaid.js が行末の `;` を無視するかどうかが変わるためです。
 `state "d" as A style :#x;` は `#x` と描かれ、空白を入れると `&x;` になります。
+
+[fixture: aliases/runs-of-two-states-with-one-description-each-kept]
+[fixture: aliases/runs-of-an-alias-and-a-description-line-collapsed]
 
 [fixture: aliases/second-description-leading-whitespace]
 [fixture: aliases/second-description-leading-tab]
@@ -2334,17 +2421,16 @@ mermaid.js が行末の `;` を無視するかどうかが変わるためです�
 [test: a second description of an alias that a directive ends with blanks on a U+2028 line]
 [test: a second description of an alias with blanks around its text and a directive on a U+2028 line]
 
-2 つ目の説明の中の空白の連なりは残します。
-ただし、U+2028 か U+2029 が切るディレクティブの前の空白は、
+[説明とラベル](./state.ja.md#説明とラベル)の数え方で説明を 2
+つ以上持つ状態では、2 つ目の説明の中の空白とタブの連なりを、
+空白 1 つで印字します。
+例外は、その節が挙げるとおりです。
+それより少ない状態と、数えない説明では、連なりは書かれたままです。
+連なりが残るところでも、U+2028 か U+2029 が切るディレクティブの前の空白は、
 図に連なりが現れなければ、
 1 つで印字します（詳しくは
 [改行かセミコロンを含むディレクティブ](./compatibility.ja.md#改行かセミコロンを含むディレクティブ)
 を参照）。
-テキストが `flowchart.htmlLabels` を `false` にするとき、対象にする版の一部が、
-連なりの空白をすべて描きます。
-詳しくは
-[同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
-を参照してください。
 説明の末尾のディレクティブは、前に空白かタブがあれば空白 1 つを置き、
 最後のディレクティブの後ろの空白とタブは除きます。
 `state "d" as A : x   %%{x}%%  ` は `state "d" as A : x %%{x}%%` と印字します。
@@ -2365,7 +2451,7 @@ Prettier は、行の中でほかのものの後に続くブロックコメン�
 を参照してください。
 
 [corpus fixture: state/db-alias-colon-spaces-second]
-[fixture: aliases/second-description-inner-run-kept]
+[fixture: aliases/second-description-inner-run-collapsed]
 [fixture: aliases/second-description-trailing-directive-blanks-dropped]
 [fixture: aliases/second-description-two-directives-trailing-blanks-dropped]
 [fixture: aliases/second-description-blank-kept]
@@ -2533,6 +2619,15 @@ Prettier がブロックの中の行をそう印字するためです。
 [fixture: directives/kept] [fixture: directives/before-header]
 [fixture: directives/after-statement]
 [fixture: directives/whitespace-on-each-side]
+
+ヘッダー、ほかの文、または閉じ波かっこと同じ行に残る説明ブロックと、
+その前のディレクティブの間の空白とタブは、空白 1 つで印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+ディレクティブの前の空白と同じく後の空白も保つためです。
+
+[fixture: directives/before-header-line-description-block-spaced]
+[fixture: directives/before-description-block-after-closing-spaced]
+[fixture: directives/before-description-block-after-statement-spaced]
 
 元は同じ行にあった単位を別の行へ分けるときは、
 間のディレクティブを次の単位に付けます。
@@ -3452,8 +3547,8 @@ mermaid.js が行を読む前にディレクティブを取り除くので、数
 詳しくは
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 を参照してください。
-`accTitle`、説明（`state "…" as` が与えるものも含みます）、遷移のラベル、
-ノートのテキストの中の連なりは、書かれたまま残します。
+`accTitle`、説明が 1 つの状態の説明（`state "…" as` が与えるものも含みます）、
+遷移のラベル、ノートのテキストの中の連なりは、書かれたまま残します。
 コメントの改行か、行の先頭にあるディレクティブの改行の後の行にある style は、
 そのコメントやディレクティブのない 1 行の文の style と同じに印字します。
 そこの `fill:red,font-family:A   B` は `fill: red, font-family: A B`
@@ -4111,16 +4206,16 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
 変えると図が変わるか、入力が拒否されるからです。
 
 - 値のテキスト。
-  説明（別名の定義の 2 つ目の説明では、両端のスペースとタブを除きます）、
-  ラベル、ノート、`as` の後の id、擬似状態の名前、
-  スタイル（キーのコロンと `,` の前後の空白と、文字列、コメント、`url(` の外で、
+  説明（別名の定義の 2 つ目の説明の両端のスペースとタブと、
+  説明を 2 つ以上持つ状態の説明の中の連なりを除きます）、ラベル、ノート、
+  `as` の後の id、擬似状態の名前、スタイル（キーのコロンと `,` の前後の空白と、
+  文字列、コメント、`url(` の外で、
   バックスラッシュの後ろのエスケープでもない所の語の間の連続を除きます）、
   `accTitle` のテキスト。
 
   [fixture: whitespace-between-tokens/style-string-runs-kept]
   [fixture: descriptions-and-labels/acc-text-runs-collapsed]
   [fixture: aliases/id-kept]
-  [fixture: aliases/second-description-inner-run-kept]
 
 - 1 行のノートの id の後、空白だけの説明の `:` の後の空白。
 
@@ -4139,7 +4234,8 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
 - 空白でキーワードになる id に接した矢印と `:`。
 
 - U+2028 か U+2029 を含む行。
-  ただし、空白とタブと同じに印字する隙間、`{}` に詰める空の説明ブロックの中、
+  ただし、方向の行の mermaid.js が読まないテキストの中の空白とタブの連なり、
+  空白とタブと同じに印字する隙間、`{}` に詰める空の説明ブロックの中、
   テキストを持つ閉じた `accDescr` のブロックの、
   `{` の前と波かっこの中は除きます。
   詳しくは[行区切り文字](#行区切り文字)を参照してください。
@@ -4153,11 +4249,6 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
   [fixture: statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]
 
 - 注釈を含む隙間の最初の改行の前の空白。
-
-- 方向の行の、`direction` の前と値の後のテキスト。
-
-  [corpus fixture: state/lex-direction-line-same-line-transition]
-  [fixture: whitespace-between-tokens/direction-line-text-kept]
 
 [同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)
 の表で挙げていないキーワードは、大文字小文字を保ちます。

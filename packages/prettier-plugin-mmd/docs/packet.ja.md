@@ -18,7 +18,8 @@
 も、見出しの行に書かれた文をそれぞれの行に印字します。
 `packet` だけは直後の境界が必要で、接着した綴りを作りません。
 その境界を除いた形は拒否されます。
-隠れた形の境界と、
+ヘッダーと文の間の隠れた形は、
+[隠れた形の置き場所](./compatibility.ja.md#隠れた形の置き場所) のとおりに置き、
 [`;` を含む行](./compatibility.ja.md#-を含む行)が残す行を優先します。
 同義の名前は、書かれたまま保ちます。
 対象にする版に `packet-beta` だけを読むものがあるためです。
@@ -1077,6 +1078,7 @@ packet
 
 ### Semicolons
 
+[`;` を含む行](./compatibility.ja.md#-を含む行)が削除するもの以外の、
 全セミコロンを残します。
 保つ `;` を含む区間は、行の規則が無視する `;` が整形で変わる所を除き、
 ほかの場所と同じように整形します。
@@ -1093,6 +1095,7 @@ packet
 書かれたまま残します。
 それ以外の複数行の文は、1 行の文と同じように整形します。
 
+[fixture: semicolons/line-end-ignored-semicolon-dropped]
 [fixture: semicolons/stretch-kept-rest-formatted]
 [fixture: semicolons/no-stretch-formatted]
 
@@ -1159,7 +1162,7 @@ Prettier が Markdown の `\n\nA\n\n\n\nB\n\n\n` を `A\n\nB\n` と印字する�
 その行の先頭の空白が変わります。
 詳しくは [ディレクティブ](./flowchart.ja.md#ディレクティブ) を参照してください。
 
-隠れた形の境界やセミコロンの保護で文が見出しの行に残っても、
+セミコロンの保護で文が見出しの行に残っても、
 その文の後置隠れた形の後は文と文の間として扱います。
 
 [fixture: packet/blank-lines/hidden-following-blanks]
