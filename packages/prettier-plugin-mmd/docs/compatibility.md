@@ -19598,6 +19598,7 @@ er/directives/touching-each-other-between-statements-spaced] [fixture:
 class/directives/touching-each-other-after-bare-marker-before-comment-spaced]
 [fixture:
 class/directives/touching-each-other-after-bare-marker-before-statement-spaced]
+[test: class: ls-percent-only-then-indented-touching-directives-after-statement]
 [fixture: railroad/global-directives/touching-each-other-call-arguments-spaced]
 
 Where only a line break that the formatter joins, with its indentation, parts
