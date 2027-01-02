@@ -3378,10 +3378,10 @@ a statement before the block either, so the two statements of
 accessibility-statements/direction-text-of-a-block-after-an-empty-block-split]
 
 Where the braces stay as written, the line holds the direction, and the block
-keeps the first column. They stay beside a directive that is not closed, in a
-block whose first or last line is printed as written because of a `;` (see
-[A line that a `;` ends](./compatibility.md#a-line-that-a--ends)) or of a
-comment line after a U+2028 or U+2029 (see
+keeps the first column. This is so, for example, beside a directive that is not
+closed, in a block whose first or last line is printed as written because of a
+`;` (see [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)) or of
+a comment line after a U+2028 or U+2029 (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)),
 and in a block that closes on the line where such a block starts.
 
