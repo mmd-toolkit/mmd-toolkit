@@ -6378,6 +6378,19 @@ radar/hidden-boundaries/directives-around-form-moved] [fixture:
 radar/hidden-boundaries/directive-apart-before-form-ending-line] [fixture:
 radar/hidden-boundaries/directive-on-accessibility-line-before-form]
 
+Where a directive touches a form and the two start a printed line, one space
+stands between them, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) says of a directive
+before the first unit of a line: `axis a %%{x}%%%%{!x}%% axis b` is printed with
+`%%{x}%% %%{!x}%%` on a line between `axis a` and `axis b`. Where the two stay
+on a line behind text or another form, they stay touching.
+
+[fixture: radar/hidden-boundaries/directive-touching-form-moved] [fixture:
+radar/hidden-boundaries/directive-touching-form-behind-text-kept] [fixture:
+radar/hidden-boundaries/directive-touching-form-behind-form-kept] [fixture:
+railroad/semicolons/directive-touching-form-after-semicolon-kept] [fixture:
+eventmodeling/hidden-forms/directive-touching-form-before-written-gap-kept]
+
 A form ends a title of a railroad diagram, where a directive is part of it:
 `title t %%{!x}%% accTitle: u` is two statements, each on a line of its own, and
 `title t %%{y}%% accTitle: u` is one title.
@@ -16531,12 +16544,13 @@ without it, no space, tab, or line break remains between the header word and the
 following statement after mermaid.js removes the directives. Text inside a
 directive does not count as a gap. mermaid.js also removes the whitespace after
 an unclosed directive. `cynefin-beta%%{x y: %%{wrap}%%complex "A"` before the
-line `"style:""#x;"` is not changed, and neither is
-`radar-beta%%{x y:%%{wrap}%%axis a["A` before the line `style:"]accDescr{# d};`.
-Nor are `cynefin-beta%%{x y:%%{z w%%{wrap}%%complex "style:"accDescr{# d}` and
-`radar-beta%%{x y:%%{z w%%{wrap}%%axis A`, whose statement would move to the
-next line, where the unclosed directive takes the line break. A space or tab
-before the unclosed directive keeps the words apart, so
+line `"style:""#x;"` loses its colon, and so does
+`radar-beta%%{x y:%%{wrap}%%axis a["A` before the line `style:"]accDescr{# d};`:
+the space after `%%{wrap}%%` on the printed line stays between the words.
+`cynefin-beta%%{x y:%%{z w%%{wrap}%%complex "style:"accDescr{# d}` and
+`radar-beta%%{x y:%%{z w%%{wrap}%%axis A` are not changed: their statement would
+move to the next line, where the unclosed directive takes the line break. A
+space or tab before the unclosed directive keeps the words apart, so
 `radar-beta %%{x y:%%{wrap}%%axis a["classDef:#x;;"]` loses its colon. A
 directive printed on the next line also leaves a line break between the words:
 `cynefin-beta%%{x y:%%{init: {"label":"style:#x;"}}%%complex "A"` loses its
@@ -16627,8 +16641,8 @@ cynefin/header/colon-kept-before-statements-sharing-lines] [fixture:
 cynefin/header/colon-removed-before-statements-split-before-kept-line] [fixture:
 radar/header/colon-removed-before-statements-split-before-kept-line] [fixture:
 radar/header/one-space-kept-where-whitespace-follows-directive] [fixture:
-cynefin/header/colon-kept-before-statement-kept-for-later-line] [fixture:
-radar/header/colon-kept-before-statement-kept-for-later-line] [fixture:
+cynefin/header/colon-removed-where-directive-takes-space] [fixture:
+radar/header/colon-removed-where-directive-takes-space] [fixture:
 cynefin/header/colon-kept-for-ignored-semicolon] [fixture:
 cynefin/header/colon-before-directive-after-unclosed-on-split-line-removed]
 [fixture:

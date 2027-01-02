@@ -6428,6 +6428,20 @@ mermaid.js が形とその行の後ろの文章をコメントとして読むと
 [fixture: radar/hidden-boundaries/directive-apart-before-form-ending-line]
 [fixture: radar/hidden-boundaries/directive-on-accessibility-line-before-form]
 
+ディレクティブが形に接していて、2 つが印字する行の先頭に来るときは、
+間に空白を 1 つ置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白) が、
+行の最初の単位の前のディレクティブに与える空白です。
+`axis a %%{x}%%%%{!x}%% axis b` は、`%%{x}%% %%{!x}%%` を、
+`axis a` と `axis b` の間の行に印字します。
+2 つが、同じ行の文章かほかの形の後ろに残るときは、接したままにします。
+
+[fixture: radar/hidden-boundaries/directive-touching-form-moved]
+[fixture: radar/hidden-boundaries/directive-touching-form-behind-text-kept]
+[fixture: radar/hidden-boundaries/directive-touching-form-behind-form-kept]
+[fixture: railroad/semicolons/directive-touching-form-after-semicolon-kept]
+[fixture: eventmodeling/hidden-forms/directive-touching-form-before-written-gap-kept]
+
 railroad の図では、形はタイトルを終わらせますが、
 ディレクティブはタイトルの一部です。
 `title t %%{!x}%% accTitle: u` は 2 つの文で、それぞれの行に置き、
@@ -16715,11 +16729,12 @@ mermaid.js と同じようにディレクティブを取り除いて判断しま
 ディレクティブ内の文字は、間の空白として数えません。
 mermaid.js は、閉じていないディレクティブの後ろの空白も取り除きます。
 行 `"style:""#x;"` の前の `cynefin-beta%%{x y: %%{wrap}%%complex "A"`
-は変えません。
+はコロンを除きます。
 行 `style:"]accDescr{# d};` の前の `radar-beta%%{x y:%%{wrap}%%axis a["A`
-も変えません。
+も同じです。
+印字する行の `%%{wrap}%%` の後ろの空白が、語の間に残るためです。
 `cynefin-beta%%{x y:%%{z w%%{wrap}%%complex "style:"accDescr{# d}` と
-`radar-beta%%{x y:%%{z w%%{wrap}%%axis A` も変えません。
+`radar-beta%%{x y:%%{z w%%{wrap}%%axis A` は変えません。
 どちらも文が次の行に移る形で、
 閉じていないディレクティブがその改行を取り込みます。
 閉じていないディレクティブの前に空白やタブが残れば、語は離れます。
@@ -16803,8 +16818,8 @@ cynefin/header/colon-before-unclosed-and-closed-directives-and-semicolon-kept]
 [fixture: cynefin/header/colon-removed-before-statements-split-before-kept-line]
 [fixture: radar/header/colon-removed-before-statements-split-before-kept-line]
 [fixture: radar/header/one-space-kept-where-whitespace-follows-directive]
-[fixture: cynefin/header/colon-kept-before-statement-kept-for-later-line]
-[fixture: radar/header/colon-kept-before-statement-kept-for-later-line]
+[fixture: cynefin/header/colon-removed-where-directive-takes-space]
+[fixture: radar/header/colon-removed-where-directive-takes-space]
 [fixture: cynefin/header/colon-kept-for-ignored-semicolon]
 [fixture: cynefin/header/colon-before-directive-after-unclosed-on-split-line-removed]
 [fixture: cynefin/header/colon-before-space-and-directive-after-unclosed-on-split-line-removed]
