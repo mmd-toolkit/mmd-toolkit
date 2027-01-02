@@ -38,6 +38,7 @@ import {
   findGraphHeaderEnd as findHeaderEnd,
   findGraphEndKeyword as findEndKeyword,
 } from "./graph-layout.ts"
+import { drawsSemicolonMembers } from "./flowchart-clusters.ts"
 import { narrowPath } from "./paths.ts"
 import {
   indentationOf,
@@ -80,11 +81,12 @@ export const flowchartLayouts: GraphLayouts<FlowchartStatement> =
  *
  * Each statement stands on a line of its own, one level deeper than the
  * header or the `subgraph` line that contains it. The `;` that separate
- * statements are dropped; a `;` that is a statement of its own is dropped
- * at the top level and kept, on a line of its own, inside a subgraph, where
- * the Db lists it. Comments and directives on lines of their own stand at
- * the level of the statements around them. Runs of empty lines become one,
- * and empty lines at the start and the end of a block are dropped.
+ * statements are dropped, and so is a `;` that is a statement of its own, at
+ * the top level and in subgraphs; the subgraphs keep it, on a line of its own,
+ * where a subgraph has the id `;` (docs/flowchart.md, Semicolons). Comments
+ * and directives on lines of their own stand at the level of the statements
+ * around them. Runs of empty lines become one, and empty lines at the start
+ * and the end of a block are dropped.
  *
  * Within a statement, see `layoutStatement` and `printAtoms`.
  */
@@ -219,8 +221,8 @@ function printSubgraph(
 
 /**
  * The block rules of a flowchart (see `BlockRules`): a subgraph holds
- * statements, and a `;` of its own is dropped at the top level, where the
- * Db does not list it.
+ * statements, and a `;` of its own is dropped at the top level, and in a
+ * subgraph where no `;` member draws.
  */
 function flowchartBlockRules(
   source: Source,
@@ -238,6 +240,7 @@ function flowchartBlockRules(
       flowchartStatements(source),
     ),
     isDroppedAtTopLevel: (statement) => isDroppedAtTopLevel(source, statement),
+    dropsInBlocks: !drawsSemicolonMembers(source),
     dropsTrailingLineSeparators: true,
     // As for gaps within a statement, but the line rule keeps a separator only
     // where spaces can change which `;` it ignores (docs/flowchart.md,

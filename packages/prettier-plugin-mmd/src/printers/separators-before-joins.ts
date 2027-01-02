@@ -14,6 +14,7 @@ import type {
 import { forEachNode } from "./accessibility-form.ts"
 import { holdsDirection } from "./accessibility-lines.ts"
 import { appendItems, findNodes } from "./collections.ts"
+import { isStyleStatement } from "./graph-kept-lines.ts"
 import {
   findLineFeedAfterDirective,
   isBlankBesideJoin,
@@ -28,6 +29,7 @@ import {
   findRangeAround,
   findTextRanges,
   findTokensBetween,
+  findTriviaBetween,
   isLineSeparator,
   isSpaceOrTab,
   isWhitespace,
@@ -40,11 +42,12 @@ import { findTimelineHeaderLineStatements } from "./timeline-header-line.ts"
  * The text with each U+2028 and U+2029 written as a space where it stands in a
  * gap whose line feed is joined after a directive (docs/compatibility.md, Line
  * breaks after a directive). In the statements named by
- * `readsSeparatorAsSpace` the printer prints such a separator as a space, so
- * the line feed has to be joined already in the first formatting. Also each one
- * before a `{` whose line the printer writes anew from its start (see
- * `findRewrittenBodyOpenings`). Undefined where there is no such
- * character.
+ * `readsSeparatorAsSpace` the printer prints such a separator as a space, and
+ * outside a state diagram it prints none that indents the line after the line
+ * feed (see `findUnprintedSeparators`), so the line feed has to be joined
+ * already in the first formatting. Also each one before a `{` whose line the
+ * printer writes anew from its start (see `findRewrittenBodyOpenings`).
+ * Undefined where there is no such character.
  */
 export function spaceSeparatorsBeforeJoins(source: Source): string | undefined {
   const offsets: number[] = []
@@ -53,32 +56,25 @@ export function spaceSeparatorsBeforeJoins(source: Source): string | undefined {
     diagram.type === "StateDiagram"
       ? findRewrittenBodyOpenings(source, diagram.body)
       : new Set<number>()
+  // A state diagram keeps lines as written, which `readsSeparatorAsSpace`
+  // leaves alone.
+  if (diagram.type !== "StateDiagram")
+    appendItems(offsets, findUnprintedSeparators(source))
   forEachNode(diagram, (node) => {
-    const indentsValue = startsValueOnIndentedLine(node)
-    const readsAt = indentsValue
-      ? () => true
-      : readsSeparatorAsSpace(source, node, openings)
+    const readsAt = readsSeparatorAsSpace(source, node, openings)
     if (readsAt === undefined) return
     const tokens = findTokensBetween(source, ...node.range).filter(
       (token) => token.type !== "Directive",
     )
     for (let index = 1; index < tokens.length; index++) {
       if (!readsAt(tokens[index - 1], tokens[index])) continue
-      const from = tokens[index - 1].range[1]
       const joined = findJoinedSeparators(
         source,
-        from,
+        tokens[index - 1].range[1],
         tokens[index].range[0],
         openings,
       )
-      appendItems(
-        offsets,
-        indentsValue
-          ? joined.filter((offset) =>
-              source.text.slice(from, offset).includes("\n"),
-            )
-          : joined,
-      )
+      appendItems(offsets, joined?.separators ?? [])
     }
   })
   // The printer writes the start of the line of the `{` anew even where the
@@ -117,40 +113,59 @@ function findSeparatorsOnLineBefore(
 }
 
 /**
- * Whether the statement is an accessibility line whose value can start on a
- * later line, where a U+2028 or a U+2029 before it is indentation that is not
- * printed. Such a character after the line feed is read as a space, so that the
- * line feed after a directive is joined in the first formatting
- * (docs/compatibility.md, Line breaks after a directive). One before the line
- * feed is printed as written. The accessibility lines of the other diagram
- * types are in `readsSeparatorAsSpace`, or do not go on over a line feed.
+ * The offsets of the separators beside a line feed that is joined after a
+ * directive and that the printer does not print: it would join the line only in
+ * the next formatting. Those are the ones that indent the line after the line
+ * feed, and in a flowchart and an agentflow diagram those before it too
+ * (docs/compatibility.md, Line breaks after a directive).
  */
-function startsValueOnIndentedLine(node: Node): boolean {
-  switch (node.type) {
-    case "C4AccTitleStatement":
-    case "C4AccDescrStatement":
-    case "ClassAccTitleStatement":
-    case "ClassAccDescrStatement":
-    case "ErAccTitleStatement":
-    case "ErAccDescrStatement":
-    case "GanttAccTitleStatement":
-    case "GanttAccDescrStatement":
-    case "JourneyAccTitleStatement":
-    case "JourneyAccDescrStatement":
-    case "QuadrantAccTitleStatement":
-    case "QuadrantAccDescrStatement":
-    case "RequirementAccTitleStatement":
-    case "RequirementAccDescrStatement":
-    case "SequenceAccTitleStatement":
-    case "SequenceAccDescrStatement":
-    case "TimelineAccTitleStatement":
-    case "TimelineAccDescrStatement":
-    case "XychartAccTitleStatement":
-    case "XychartAccDescrStatement":
-      return true
-    default:
-      return false
+function findUnprintedSeparators(source: Source): readonly number[] {
+  const { type, range } = source.root.body
+  const printsNoneBeforeLineFeed =
+    type === "FlowchartDiagram" || type === "AgentflowDiagram"
+  const tokens = findTokensBetween(source, ...range).filter(
+    (token) => token.type !== "Directive",
+  )
+  // Found only for a flowchart or an agentflow diagram with such a gap.
+  let keptGaps: ReadonlySet<number> | undefined
+  const offsets: number[] = []
+  for (let index = 1; index < tokens.length; index++) {
+    const from = tokens[index - 1].range[1]
+    const joined = findJoinedSeparators(
+      source,
+      from,
+      tokens[index].range[0],
+      new Set(),
+    )
+    if (joined === undefined) continue
+    const { lineFeed, separators } = joined
+    if (printsNoneBeforeLineFeed) keptGaps ??= findGapsThatKeepThem(source)
+    appendItems(
+      offsets,
+      keptGaps?.has(from) === false
+        ? separators
+        : separators.filter((offset) => offset > lineFeed),
+    )
   }
+  return offsets
+}
+
+/**
+ * The starts of the gaps of a flowchart or an agentflow diagram where a
+ * separator before the line feed is left as written: those that start at the end
+ * of a statement, where no line is joined, and those inside a `style`, `classDef`, or
+ * `linkStyle` statement, which keeps its line breaks.
+ */
+function findGapsThatKeepThem(source: Source): ReadonlySet<number> {
+  const gaps = new Set<number>()
+  forEachNode(source.root.body, (node) => {
+    if (!node.type.endsWith("Statement")) return
+    gaps.add(node.range[1])
+    if (!isStyleStatement(node)) return
+    for (const token of findTokensBetween(source, ...node.range))
+      gaps.add(token.range[1])
+  })
+  return gaps
 }
 
 /**
@@ -229,35 +244,35 @@ function holdsKeptLine(source: Source, from: number, next: Token): boolean {
 }
 
 /**
- * The offsets of the separators between `from` and `to`, two tokens, where the
- * gap has a line feed that is joined once they are spaces. Empty for every
- * other gap.
+ * The line feed of the gap from `from` to `to`, two tokens, that is joined once
+ * the separators of the gap are spaces, and the offsets of those separators.
+ * One inside a directive is part of it, and stays as written. Undefined where
+ * the gap has no separator or no such line feed.
  */
 function findJoinedSeparators(
   source: Source,
   from: number,
   to: number,
   dropsEmptyLinesBefore: ReadonlySet<number>,
-): readonly number[] {
+): { lineFeed: number; separators: readonly number[] } | undefined {
   const separators: number[] = []
-  for (let offset = from; offset < to; offset++) {
-    const character = source.text[offset]
-    if (character === "\u2028" || character === "\u2029") {
-      separators.push(offset)
-    }
+  let start = from
+  for (const { range } of findTriviaBetween(source, from, to)) {
+    appendItems(separators, findSeparatorsBetween(source, start, range[0]))
+    start = range[1]
   }
-  if (separators.length === 0) return []
-  const isJoined =
-    findLineFeedAfterDirective(
-      source,
-      from,
-      to,
-      (offset, isAfterLineFeed) =>
-        "\u2028\u2029".includes(source.text[offset]) ||
-        isBlankBesideJoin(source, from, to, offset, isAfterLineFeed),
-      dropsEmptyLinesBefore,
-    ) !== undefined
-  return isJoined ? separators : []
+  appendItems(separators, findSeparatorsBetween(source, start, to))
+  if (separators.length === 0) return undefined
+  const lineFeed = findLineFeedAfterDirective(
+    source,
+    from,
+    to,
+    (offset, isAfterLineFeed) =>
+      isLineSeparator(source.text[offset]) ||
+      isBlankBesideJoin(source, from, to, offset, isAfterLineFeed),
+    dropsEmptyLinesBefore,
+  )
+  return lineFeed === undefined ? undefined : { lineFeed, separators }
 }
 
 /** The diagrams that read how far a line is indented. */

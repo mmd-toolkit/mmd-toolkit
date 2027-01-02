@@ -241,16 +241,16 @@ export const agentflowCases: readonly AgentflowCase[] = [
   {
     name: "agentflow: a space after a click id before a directive and a semicolon that a flow prints",
     input:
-      "agentflow-beta TB\nflow F\nA[style:#x]-->click;connector click #x;  \n%%{wrap}%% ;\nB\nend\n",
+      'agentflow-beta TB\nflow F\nA[style:#x]-->click;connector click #x;  \n%%{wrap}%% ;\nB\nend\nflow ";"\nend\n',
     output:
-      "agentflow-beta TB\n  flow F\n    A[style:#x] --> click;connector click #x; \n    %%{wrap}%% ;\n    B\n  end\n",
+      'agentflow-beta TB\n  flow F\n    A[style:#x] --> click;connector click #x; \n    %%{wrap}%% ;\n    B\n  end\n  flow ";"\n  end\n',
   },
   {
     name: "agentflow: a space after a click id before a semicolon and a directive that a global prints",
     input:
-      "agentflow-beta TB\nglobal\nA[style:#x]-->click;connector click #x;  \n; %%{wrap}%%\nB\nend\n",
+      'agentflow-beta TB\nglobal\nA[style:#x]-->click;connector click #x;  \n; %%{wrap}%%\nB\nend\nflow ";"\nend\n',
     output:
-      "agentflow-beta TB\n  global\n    A[style:#x] --> click;connector click #x; \n    ; %%{wrap}%%\n    B\n  end\n",
+      'agentflow-beta TB\n  global\n    A[style:#x] --> click;connector click #x; \n    ; %%{wrap}%%\n    B\n  end\n  flow ";"\n  end\n',
   },
   {
     name: "agentflow: no space after a click and an empty string before a directive line on a line printed as written",
@@ -371,25 +371,32 @@ export const agentflowCases: readonly AgentflowCase[] = [
       "agentflow-beta TB\n  A[style:#x]; connector I %%{x}%% end; %%{y}%%\n",
   },
   {
+    name: "agentflow: two directives apart after an ignored semicolon after a one-word name",
+    input:
+      "agentflow-beta TB\nA[style:#x]; connector x  ; %%{y}%% %%{z}%%\nB\n",
+    output:
+      "agentflow-beta TB\n  A[style:#x]; connector x  ; %%{y}%% %%{z}%%\n  B\n",
+  },
+  {
     name: "agentflow: a directive that touches an ignored semicolon at the end of a line, after a name that holds a directive",
     input:
       "agentflow-beta TB\nA[style:#x]; connector I %%{x}%% end  ;%%{y}%%  \nB\n",
     output:
-      "agentflow-beta TB\n  A[style:#x]; connector I %%{x}%% end  ;%%{y}%%\n  B\n",
+      "agentflow-beta TB\n  A[style:#x]; connector I %%{x}%% end;%%{y}%%\n  B\n",
   },
   {
     name: "agentflow: two directives apart after an ignored semicolon after a name that holds a directive",
     input:
       "agentflow-beta TB\nA[style:#x]; connector I %%{x}%% end  ; %%{y}%% %%{z}%%  \nB\n",
     output:
-      "agentflow-beta TB\n  A[style:#x]; connector I %%{x}%% end  ; %%{y}%% %%{z}%%\n  B\n",
+      "agentflow-beta TB\n  A[style:#x]; connector I %%{x}%% end; %%{y}%% %%{z}%%\n  B\n",
   },
   {
     name: "agentflow: a directive and a comment after an ignored semicolon after a name that holds a directive",
     input:
       "agentflow-beta TB\nA[style:#x]; connector I %%{x}%% end  ; %%{y}%% %% c  \nB\n",
     output:
-      "agentflow-beta TB\n  A[style:#x]; connector I %%{x}%% end  ; %%{y}%% %% c\n  B\n",
+      "agentflow-beta TB\n  A[style:#x]; connector I %%{x}%% end; %%{y}%% %% c\n  B\n",
   },
   {
     name: "agentflow: an ignored semicolon after a name in a flow statement printed as written",
@@ -451,20 +458,20 @@ export const agentflowCases: readonly AgentflowCase[] = [
     name: "agentflow: an ignored semicolon apart from a flow name that a directive splits, before a comment",
     input: "agentflow-beta TB\nA[style:#x]; flow Front e%%{x}%%nd ;%% c\nend\n",
     output:
-      "agentflow-beta TB\n  A[style:#x]; flow Front e%%{x}%%nd; %% c\n  end\n",
+      "agentflow-beta TB\n  A[style:#x]; flow Front e%%{x}%%nd;%% c\n  end\n",
   },
   {
     name: "agentflow: an ignored semicolon apart from a connector name that a directive splits, before a comment",
     input: "agentflow-beta TB\nA[style:#x]; connector glo%%{x}%%bal ;%% c\nB\n",
     output:
-      "agentflow-beta TB\n  A[style:#x]; connector glo%%{x}%%bal; %% c\n  B\n",
+      "agentflow-beta TB\n  A[style:#x]; connector glo%%{x}%%bal;%% c\n  B\n",
   },
   {
     name: "agentflow: an ignored semicolon after a directive that follows a split keyword name, before a comment",
     input:
       "agentflow-beta TB\nA[style:#x]; flow Front e%%{x}%%nd %%{y}%% ;%% c\nend\n",
     output:
-      "agentflow-beta TB\n  A[style:#x]; flow Front e%%{x}%%nd %%{y}%%; %% c\n  end\n",
+      "agentflow-beta TB\n  A[style:#x]; flow Front e%%{x}%%nd %%{y}%%;%% c\n  end\n",
   },
   {
     name: "agentflow: an ignored semicolon after a directive in a name that itself holds a style",
@@ -728,12 +735,12 @@ export const agentflowCases: readonly AgentflowCase[] = [
   {
     name: "agentflow: spaces after the semicolon after a directive and end",
     input: "agentflow-beta TB\nconnector I %%{x}%% end;  %% c\nB\n",
-    output: "agentflow-beta TB\n  connector I %%{x}%% end %% c\n  B\n",
+    output: "agentflow-beta TB\n  connector I %%{x}%% end%% c\n  B\n",
   },
   {
     name: "agentflow: a tab before two semicolons after a directive and end",
     input: "agentflow-beta TB\nconnector I %%{x}%% end\t;;%% c",
-    output: "agentflow-beta TB\n  connector I %%{x}%% end\t%% c\n",
+    output: "agentflow-beta TB\n  connector I %%{x}%% end%% c\n",
   },
   {
     name: "agentflow: an unclosed directive before end in a name of one part",
@@ -747,29 +754,30 @@ export const agentflowCases: readonly AgentflowCase[] = [
   },
   {
     name: "agentflow: a directive and end before an empty statement in a flow",
-    input: "agentflow-beta TB\nflow F\nconnector I %%{x}%% end  ;;%% c\nend\n",
+    input:
+      'agentflow-beta TB\nflow F\nconnector I %%{x}%% end  ;;%% c\nend\nflow ";"\nend\n',
     output:
-      "agentflow-beta TB\n  flow F\n    connector I %%{x}%% end  \n    ; %% c\n  end\n",
+      'agentflow-beta TB\n  flow F\n    connector I %%{x}%% end\n    ; %% c\n  end\n  flow ";"\n  end\n',
   },
   {
     name: "agentflow: spaces around the semicolon after a directive and end",
     input: "agentflow-beta TB\nconnector I %%{x}%% end  ;  %% c\nB\n",
-    output: "agentflow-beta TB\n  connector I %%{x}%% end   %% c\n  B\n",
+    output: "agentflow-beta TB\n  connector I %%{x}%% end%% c\n  B\n",
   },
   {
     name: "agentflow: a directive touching end in a name of several parts",
     input: 'agentflow-beta TB\nconnector I "" %%{x}%%end  ;%% c\nB\n',
-    output: 'agentflow-beta TB\n  connector I "" %%{x}%%end   %% c\n  B\n',
+    output: 'agentflow-beta TB\n  connector I "" %%{x}%%end%% c\n  B\n',
   },
   {
     name: "agentflow: a comment touching end that a directive touches in a name of several parts",
     input: 'agentflow-beta TB\nconnector I "" %%{x}%%end%% c\nB\n',
-    output: 'agentflow-beta TB\n  connector I "" %%{x}%%end %% c\n  B\n',
+    output: 'agentflow-beta TB\n  connector I "" %%{x}%%end%% c\n  B\n',
   },
   {
     name: "agentflow: a number between a directive and end",
     input: "agentflow-beta TB\nconnector I %%{x}%%9end  ;%% c\nB\n",
-    output: "agentflow-beta TB\n  connector I %%{x}%%9end %% c\n  B\n",
+    output: "agentflow-beta TB\n  connector I %%{x}%%9end%% c\n  B\n",
   },
   {
     name: "agentflow: an unclosed directive joins end to a connector id",
@@ -799,7 +807,7 @@ export const agentflowCases: readonly AgentflowCase[] = [
   {
     name: "agentflow: CRLF after a comment that follows a directive and end",
     input: "agentflow-beta TB\nconnector I %%{x}%% end  ;%% c\r\nB\r\n",
-    output: "agentflow-beta TB\n  connector I %%{x}%% end  %% c\n  B\n",
+    output: "agentflow-beta TB\n  connector I %%{x}%% end%% c\n  B\n",
   },
   {
     name: "agentflow: a no-break space before the semicolon after a directive and end",
@@ -809,17 +817,17 @@ export const agentflowCases: readonly AgentflowCase[] = [
   {
     name: "agentflow: spaces after end in a name of several parts",
     input: 'agentflow-beta TB\nconnector "" I end  %% c\nB\n',
-    output: 'agentflow-beta TB\n  connector "" I end  %% c\n  B\n',
+    output: 'agentflow-beta TB\n  connector "" I end%% c\n  B\n',
   },
   {
     name: "agentflow: spaces around a semicolon after end in a name of several parts",
     input: 'agentflow-beta TB\nconnector "" I end  ;  %% c\nB\n',
-    output: 'agentflow-beta TB\n  connector "" I end   %% c\n  B\n',
+    output: 'agentflow-beta TB\n  connector "" I end%% c\n  B\n',
   },
   {
     name: "agentflow: a semicolon after global in a flow name of several parts",
     input: 'agentflow-beta TB\nflow "" I global  ;%% c\n  A\nend\n',
-    output: 'agentflow-beta TB\n  flow "" I global  %% c\n    A\n  end\n',
+    output: 'agentflow-beta TB\n  flow "" I global%% c\n    A\n  end\n',
   },
   {
     name: "agentflow: a no-break space before the semicolon after end",
@@ -834,60 +842,59 @@ export const agentflowCases: readonly AgentflowCase[] = [
   {
     name: "agentflow: a directive between I and end, a semicolon and a comment",
     input: "agentflow-beta TB\nconnector I %%{x}%% end  ;%% c\nB\n",
-    output: "agentflow-beta TB\n  connector I %%{x}%% end  %% c\n  B\n",
+    output: "agentflow-beta TB\n  connector I %%{x}%% end%% c\n  B\n",
   },
   {
     name: "agentflow: a directive between I and global in a flow name",
     input: "agentflow-beta TB\nflow I %%{x}%% global  ;%% c\n  A\nend\n",
-    output: "agentflow-beta TB\n  flow I %%{x}%% global  %% c\n    A\n  end\n",
+    output: "agentflow-beta TB\n  flow I %%{x}%% global%% c\n    A\n  end\n",
   },
   {
     name: "agentflow: an empty string and a directive before end in a name",
     input: 'agentflow-beta TB\nconnector I "" %%{x}%% end  ;%% c\nB\n',
-    output: 'agentflow-beta TB\n  connector I "" %%{x}%% end  %% c\n  B\n',
+    output: 'agentflow-beta TB\n  connector I "" %%{x}%% end%% c\n  B\n',
   },
   {
     name: "agentflow: a directive before end after click and U+00A0",
     input:
       'agentflow-beta TB\nconnector click ""\n\u00a0%%{x}%% end  ;%% c\nB\n',
     output:
-      'agentflow-beta TB\n  connector click ""\n\u00a0%%{x}%% end  %% c\n  B\n',
+      'agentflow-beta TB\n  connector click ""\n\u00a0%%{x}%% end%% c\n  B\n',
   },
   {
     name: "agentflow: a semicolon at line end after a directive and end",
     input: "agentflow-beta TB\nconnector I %%{x}%% end  ;\nB\n",
-    output: "agentflow-beta TB\n  connector I %%{x}%% end  \n  B\n",
+    output: "agentflow-beta TB\n  connector I %%{x}%% end\n  B\n",
   },
   {
     name: "agentflow: spaces after a directive and end without a semicolon",
     input: "agentflow-beta TB\nconnector I %%{x}%% end  %% c\nB\n",
-    output: "agentflow-beta TB\n  connector I %%{x}%% end  %% c\n  B\n",
+    output: "agentflow-beta TB\n  connector I %%{x}%% end%% c\n  B\n",
   },
   {
     name: "agentflow: a directive before end and a semicolon that stays",
     input: "agentflow-beta TB\nconnector I %%{x}%% end ; %% style:#x;\nB\n",
-    output:
-      "agentflow-beta TB\n  connector I %%{x}%% end ; %% style:#x;\n  B\n",
+    output: "agentflow-beta TB\n  connector I %%{x}%% end; %% style:#x;\n  B\n",
   },
   {
     name: "agentflow: a directive before end and a semicolon that the line rule ignores",
     input: "agentflow-beta TB\nconnector style:#%%{x}%% end; %% c\nB\n",
-    output: "agentflow-beta TB\n  connector style:#%%{x}%% end; %% c\n  B\n",
+    output: "agentflow-beta TB\n  connector style:#%%{x}%% end;%% c\n  B\n",
   },
   {
     name: "agentflow: a directive touching end and a semicolon",
     input: "agentflow-beta TB\nconnector I %%{x}%%end ;  %% c\nB\n",
-    output: "agentflow-beta TB\n  connector I %%{x}%%end %% c\n  B\n",
+    output: "agentflow-beta TB\n  connector I %%{x}%%end%% c\n  B\n",
   },
   {
     name: "agentflow: spaces after end that a directive touches",
     input: "agentflow-beta TB\nconnector I %%{x}%%end  %% c\nB\n",
-    output: "agentflow-beta TB\n  connector I %%{x}%%end  %% c\n  B\n",
+    output: "agentflow-beta TB\n  connector I %%{x}%%end%% c\n  B\n",
   },
   {
     name: "agentflow: a comment touching end that a directive touches",
     input: "agentflow-beta TB\nconnector I %%{x}%%end%% c\nB\n",
-    output: "agentflow-beta TB\n  connector I %%{x}%%end %% c\n  B\n",
+    output: "agentflow-beta TB\n  connector I %%{x}%%end%% c\n  B\n",
   },
   {
     name: "agentflow: a semicolon at line end after end that a directive touches",
@@ -897,7 +904,7 @@ export const agentflowCases: readonly AgentflowCase[] = [
   {
     name: "agentflow: a directive before end and a semicolon before a directive",
     input: "agentflow-beta TB\nconnector I %%{x}%% end ; %%{y}%%\nB\n",
-    output: "agentflow-beta TB\n  connector I %%{x}%% end ; %%{y}%%\n  B\n",
+    output: "agentflow-beta TB\n  connector I %%{x}%% end %%{y}%%\n  B\n",
   },
   {
     name: "agentflow: U+00A0 after a click id, then a directive",
@@ -1536,15 +1543,17 @@ export const agentflowCases: readonly AgentflowCase[] = [
   },
   {
     name: "agentflow: U+2028 after the `;` between two `end` of nested flows on a kept line",
-    input: "agentflow-beta TB\nflow F; flow G; A[x;] --> B; end ;\u2028end\n",
+    input:
+      'agentflow-beta TB\nflow F; flow G; A[x;] --> B; end ;\u2028end\nflow ";"\nend\n',
     output:
-      "agentflow-beta TB\n  flow F; flow G; A[x;] --> B;\n    end\n    ;\n  end\n",
+      'agentflow-beta TB\n  flow F; flow G; A[x;] --> B;\n    end\n    ;\n  end\n  flow ";"\n  end\n',
   },
   {
     name: "agentflow: U+2028 after a space after the `;` between two `end` of nested flows on a kept line",
-    input: "agentflow-beta TB\nflow F; flow G; A[x;] --> B; end ; \u2028end\n",
+    input:
+      'agentflow-beta TB\nflow F; flow G; A[x;] --> B; end ; \u2028end\nflow ";"\nend\n',
     output:
-      "agentflow-beta TB\n  flow F; flow G; A[x;] --> B;\n    end\n    ;\n  end\n",
+      'agentflow-beta TB\n  flow F; flow G; A[x;] --> B;\n    end\n    ;\n  end\n  flow ";"\n  end\n',
   },
   {
     name: "agentflow: U+2028 after two `end` of nested flows on a kept line",
@@ -1560,15 +1569,17 @@ export const agentflowCases: readonly AgentflowCase[] = [
   },
   {
     name: "agentflow: U+2029 after the `;` between two `end` of nested flows on a kept line",
-    input: "agentflow-beta TB\nflow F; flow G; A[x;] --> B; end ;\u2029end\n",
+    input:
+      'agentflow-beta TB\nflow F; flow G; A[x;] --> B; end ;\u2029end\nflow ";"\nend\n',
     output:
-      "agentflow-beta TB\n  flow F; flow G; A[x;] --> B;\n    end\n    ;\n  end\n",
+      'agentflow-beta TB\n  flow F; flow G; A[x;] --> B;\n    end\n    ;\n  end\n  flow ";"\n  end\n',
   },
   {
     name: "agentflow: U+2029 after a space after the `;` between two `end` of nested flows on a kept line",
-    input: "agentflow-beta TB\nflow F; flow G; A[x;] --> B; end ; \u2029end\n",
+    input:
+      'agentflow-beta TB\nflow F; flow G; A[x;] --> B; end ; \u2029end\nflow ";"\nend\n',
     output:
-      "agentflow-beta TB\n  flow F; flow G; A[x;] --> B;\n    end\n    ;\n  end\n",
+      'agentflow-beta TB\n  flow F; flow G; A[x;] --> B;\n    end\n    ;\n  end\n  flow ";"\n  end\n',
   },
   {
     name: "agentflow: U+2029 after two `end` of nested flows on a kept line",
@@ -2151,16 +2162,16 @@ export const agentflowCases: readonly AgentflowCase[] = [
   {
     name: "agentflow: spacing kept where a read semicolon would take a member from a flow",
     input:
-      'agentflow-beta LR\nflow s["s"]\n;\nX\nend\nglobal\nA-->click;style A fill:#f00,stroke:red;accDescr {};\nend\n',
+      'agentflow-beta LR\nflow s["s"]\n;\nX\nend\nglobal\nA-->click;style A fill:#f00,stroke:red;accDescr {};\nend\nflow ";"\nend\n',
     output:
-      'agentflow-beta LR\n  flow s["s"]\n    ;\n    X\n  end\n  global\n    A --> click;style A fill:#f00,stroke:red;accDescr {};\n  end\n',
+      'agentflow-beta LR\n  flow s["s"]\n    ;\n    X\n  end\n  global\n    A --> click;style A fill:#f00,stroke:red;accDescr {};\n  end\n  flow ";"\n  end\n',
   },
   {
     name: "agentflow: spacing kept where a read semicolon would add a member to a flow",
     input:
-      "agentflow-beta LR\nflow s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\nend\n",
+      'agentflow-beta LR\nflow s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\nend\nflow ";"\nend\n',
     output:
-      "agentflow-beta LR\n  flow s\n    A --> click;style A fill:#f00,stroke:red;accDescr {};\n  end\n",
+      'agentflow-beta LR\n  flow s\n    A --> click;style A fill:#f00,stroke:red;accDescr {};\n  end\n  flow ";"\n  end\n',
   },
   {
     name: "agentflow: spacing where a read semicolon after a description block changes no member",
@@ -2186,37 +2197,37 @@ export const agentflowCases: readonly AgentflowCase[] = [
   {
     name: "agentflow: spacing after the empty statement that gives a flow its semicolon",
     input:
-      "agentflow-beta TB\nflow s\n;\nA-->click;style A fill:#f00,stroke:red;accDescr {};\nend\n",
+      'agentflow-beta TB\nflow s\n;\nA-->click;style A fill:#f00,stroke:red;accDescr {};\nend\nflow ";"\nend\n',
     output:
-      "agentflow-beta TB\n  flow s\n    ;\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n  end\n",
+      'agentflow-beta TB\n  flow s\n    ;\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n  end\n  flow ";"\n  end\n',
   },
   {
     name: "agentflow: spacing before the semicolon that a flow gets next",
     input:
-      "agentflow-beta TB\nflow s\nX\nA-->click;style A fill:#f00,stroke:red;accDescr {};\n;\nend\n",
+      'agentflow-beta TB\nflow s\nX\nA-->click;style A fill:#f00,stroke:red;accDescr {};\n;\nend\nflow ";"\nend\n',
     output:
-      "agentflow-beta TB\n  flow s\n    X\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n    ;\n  end\n",
+      'agentflow-beta TB\n  flow s\n    X\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n    ;\n  end\n  flow ";"\n  end\n',
   },
   {
     name: "agentflow: spacing kept where a flow gets another member before its semicolon",
     input:
-      "agentflow-beta TB\nflow s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\nX\n;\nend\n",
+      'agentflow-beta TB\nflow s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\nX\n;\nend\nflow ";"\nend\n',
     output:
-      "agentflow-beta TB\n  flow s\n    A --> click;style A fill:#f00,stroke:red;accDescr {};\n    X\n    ;\n  end\n",
+      'agentflow-beta TB\n  flow s\n    A --> click;style A fill:#f00,stroke:red;accDescr {};\n    X\n    ;\n  end\n  flow ";"\n  end\n',
   },
   {
     name: "agentflow: spacing where a flow that closes first holds the semicolon",
     input:
-      "agentflow-beta TB\nflow s\nflow t\n;\nend\nA-->click;style A fill:#f00,stroke:red;accDescr {};\nend\n",
+      'agentflow-beta TB\nflow s\nflow t\n;\nend\nA-->click;style A fill:#f00,stroke:red;accDescr {};\nend\nflow ";"\nend\n',
     output:
-      "agentflow-beta TB\n  flow s\n    flow t\n      ;\n    end\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n  end\n",
+      'agentflow-beta TB\n  flow s\n    flow t\n      ;\n    end\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n  end\n  flow ";"\n  end\n',
   },
   {
     name: "agentflow: spacing where a global holds the semicolon",
     input:
-      "agentflow-beta TB\nglobal\n;\nend\nflow s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\nend\n",
+      'agentflow-beta TB\nglobal\n;\nend\nflow s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\nend\nflow ";"\nend\n',
     output:
-      "agentflow-beta TB\n  global\n    ;\n  end\n  flow s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n  end\n",
+      'agentflow-beta TB\n  global\n    ;\n  end\n  flow s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n  end\n  flow ";"\n  end\n',
   },
   {
     name: "agentflow: spacing in a flow whose id is a semicolon",
@@ -2228,16 +2239,16 @@ export const agentflowCases: readonly AgentflowCase[] = [
   {
     name: "agentflow: spacing kept after the member hasOwnProperty",
     input:
-      "agentflow-beta TB\nflow s\n;\nhasOwnProperty-->click;style A fill:#f00,stroke:red;accDescr {};\nend\n",
+      'agentflow-beta TB\nflow s\n;\nhasOwnProperty-->click;style A fill:#f00,stroke:red;accDescr {};\nend\nflow ";"\nend\n',
     output:
-      "agentflow-beta TB\n  flow s\n    ;\n    hasOwnProperty --> click;style A fill:#f00,stroke:red;accDescr {};\n  end\n",
+      'agentflow-beta TB\n  flow s\n    ;\n    hasOwnProperty --> click;style A fill:#f00,stroke:red;accDescr {};\n  end\n  flow ";"\n  end\n',
   },
   {
     name: "agentflow: a global line is spaced where its semicolon ends the header",
     input:
-      "agentflow-beta TB\nflow f\n;\nX\nend\nflow g\nA-->click;style A fill:#f00,stroke:red;end;global accDescr {};\nX\nend\n",
+      'agentflow-beta TB\nflow f\n;\nX\nend\nflow g\nA-->click;style A fill:#f00,stroke:red;end;global accDescr {};\nX\nend\nflow ";"\nend\n',
     output:
-      "agentflow-beta TB\n  flow f\n    ;\n    X\n  end\n  flow g\n    A --> click;style A fill: #f00, stroke: red; end;global accDescr {};\n    X\n  end\n",
+      'agentflow-beta TB\n  flow f\n    ;\n    X\n  end\n  flow g\n    A --> click;style A fill: #f00, stroke: red; end;global accDescr {};\n    X\n  end\n  flow ";"\n  end\n',
   },
   {
     name: "agentflow: a flow line is spaced where its semicolon ends a header",
@@ -2249,37 +2260,37 @@ export const agentflowCases: readonly AgentflowCase[] = [
   {
     name: "agentflow: a global line keeps its spacing where its semicolon follows a separator and an empty block",
     input:
-      "agentflow-beta TB\nflow f\n;\nX\nend\nflow g\nA-->click;style A fill:#f00,stroke:red;end;global;accDescr {};\nX\nend\n",
+      'agentflow-beta TB\nflow f\n;\nX\nend\nflow g\nA-->click;style A fill:#f00,stroke:red;end;global;accDescr {};\nX\nend\nflow ";"\nend\n',
     output:
-      "agentflow-beta TB\n  flow f\n    ;\n    X\n  end\n  flow g\n    A --> click;style A fill:#f00,stroke:red; end;global;accDescr {};\n    X\n  end\n",
+      'agentflow-beta TB\n  flow f\n    ;\n    X\n  end\n  flow g\n    A --> click;style A fill:#f00,stroke:red; end;global;accDescr {};\n    X\n  end\n  flow ";"\n  end\n',
   },
   {
     name: "agentflow: spacing kept where an accDescr value gives a flow a semicolon",
     input:
-      'agentflow-beta TB\nflow s["s"]\naccDescr: ;\nX\nend\nglobal\nA-->click;style A fill:#f00,stroke:red;accDescr {};\nend\n',
+      'agentflow-beta TB\nflow s["s"]\naccDescr: ;\nX\nend\nglobal\nA-->click;style A fill:#f00,stroke:red;accDescr {};\nend\nflow ";"\nend\n',
     output:
-      'agentflow-beta TB\n  flow s["s"]\n    accDescr: ;\n    X\n  end\n  global\n    A --> click;style A fill:#f00,stroke:red;accDescr {};\n  end\n',
+      'agentflow-beta TB\n  flow s["s"]\n    accDescr: ;\n    X\n  end\n  global\n    A --> click;style A fill:#f00,stroke:red;accDescr {};\n  end\n  flow ";"\n  end\n',
   },
   {
     name: "agentflow: spacing kept where an accTitle value gives a flow a semicolon",
     input:
-      'agentflow-beta TB\nflow s["s"]\naccTitle: ;\nX\nend\nglobal\nA-->click;style A fill:#f00,stroke:red;accDescr {};\nend\n',
+      'agentflow-beta TB\nflow s["s"]\naccTitle: ;\nX\nend\nglobal\nA-->click;style A fill:#f00,stroke:red;accDescr {};\nend\nflow ";"\nend\n',
     output:
-      'agentflow-beta TB\n  flow s["s"]\n    accTitle: ;\n    X\n  end\n  global\n    A --> click;style A fill:#f00,stroke:red;accDescr {};\n  end\n',
+      'agentflow-beta TB\n  flow s["s"]\n    accTitle: ;\n    X\n  end\n  global\n    A --> click;style A fill:#f00,stroke:red;accDescr {};\n  end\n  flow ";"\n  end\n',
   },
   {
     name: "agentflow: spacing kept where an accDescr block gives a flow a semicolon",
     input:
-      'agentflow-beta TB\nflow s["s"]\naccDescr {;}\nX\nend\nglobal\nA-->click;style A fill:#f00,stroke:red;accDescr {};\nend\n',
+      'agentflow-beta TB\nflow s["s"]\naccDescr {;}\nX\nend\nglobal\nA-->click;style A fill:#f00,stroke:red;accDescr {};\nend\nflow ";"\nend\n',
     output:
-      'agentflow-beta TB\n  flow s["s"]\n    accDescr: ;\n    X\n  end\n  global\n    A --> click;style A fill:#f00,stroke:red;accDescr {};\n  end\n',
+      'agentflow-beta TB\n  flow s["s"]\n    accDescr: ;\n    X\n  end\n  global\n    A --> click;style A fill:#f00,stroke:red;accDescr {};\n  end\n  flow ";"\n  end\n',
   },
   {
     name: "agentflow: spacing kept where a connector name gives a flow a semicolon",
     input:
-      'agentflow-beta TB\nflow s["s"]\nconnector ";"\nX\nend\nglobal\nA-->click;style A fill:#f00,stroke:red;accDescr {};\nend\n',
+      'agentflow-beta TB\nflow s["s"]\nconnector ";"\nX\nend\nglobal\nA-->click;style A fill:#f00,stroke:red;accDescr {};\nend\nflow ";"\nend\n',
     output:
-      'agentflow-beta TB\n  flow s["s"]\n    connector ";"\n    X\n  end\n  global\n    A --> click;style A fill:#f00,stroke:red;accDescr {};\n  end\n',
+      'agentflow-beta TB\n  flow s["s"]\n    connector ";"\n    X\n  end\n  global\n    A --> click;style A fill:#f00,stroke:red;accDescr {};\n  end\n  flow ";"\n  end\n',
   },
   {
     name: "agentflow: spacing kept where a nested flow name gives a flow a semicolon",
@@ -2291,23 +2302,23 @@ export const agentflowCases: readonly AgentflowCase[] = [
   {
     name: "agentflow: spacing kept where a later flow of the same id gives another member and then a semicolon",
     input:
-      "agentflow-beta TB\nflow s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\nend\nflow s\nX\n;\nend\n",
+      'agentflow-beta TB\nflow s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\nend\nflow s\nX\n;\nend\nflow ";"\nend\n',
     output:
-      "agentflow-beta TB\n  flow s\n    A --> click;style A fill:#f00,stroke:red;accDescr {};\n  end\n  flow s\n    X\n    ;\n  end\n",
+      'agentflow-beta TB\n  flow s\n    A --> click;style A fill:#f00,stroke:red;accDescr {};\n  end\n  flow s\n    X\n    ;\n  end\n  flow ";"\n  end\n',
   },
   {
     name: "agentflow: a global is spaced where another global gives the semicolon",
     input:
-      "agentflow-beta TB\nflow F\n;\nend\nglobal\n;\nend\nglobal\nA-->click;style A fill:#f00,stroke:red;accDescr {};\nend\n",
+      'agentflow-beta TB\nflow F\n;\nend\nglobal\n;\nend\nglobal\nA-->click;style A fill:#f00,stroke:red;accDescr {};\nend\nflow ";"\nend\n',
     output:
-      "agentflow-beta TB\n  flow F\n    ;\n  end\n  global\n    ;\n  end\n  global\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n  end\n",
+      'agentflow-beta TB\n  flow F\n    ;\n  end\n  global\n    ;\n  end\n  global\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n  end\n  flow ";"\n  end\n',
   },
   {
     name: "agentflow: a flow keeps its spacing beside a global line that loses its semicolon",
     input:
-      "agentflow-beta TB\nflow F\nA-->click;style A fill:#f00,stroke:red;accDescr {};\nend\nglobal\nA-->click;style A fill:red;B:[ #z];;accDescr {d}\nend\n",
+      'agentflow-beta TB\nflow F\nA-->click;style A fill:#f00,stroke:red;accDescr {};\nend\nglobal\nA-->click;style A fill:red;B:[ #z];;accDescr {d}\nend\nflow ";"\nend\n',
     output:
-      "agentflow-beta TB\n  flow F\n    A --> click;style A fill:#f00,stroke:red;accDescr {};\n  end\n  global\n    A --> click;style A fill: red;B:[#z];;accDescr: d\n  end\n",
+      'agentflow-beta TB\n  flow F\n    A --> click;style A fill:#f00,stroke:red;accDescr {};\n  end\n  global\n    A --> click;style A fill: red;B:[#z];;accDescr: d\n  end\n  flow ";"\n  end\n',
   },
   {
     name: "agentflow: a flow below a global line that gets a semicolon is spaced",
@@ -2319,51 +2330,51 @@ export const agentflowCases: readonly AgentflowCase[] = [
   {
     name: "agentflow: a split that would ignore a semicolon of a flow keeps the line",
     input:
-      "agentflow-beta TB\nflow F\nA[style:#x];; accDescr {%%{b}%%d} connector #x;\nend\n",
+      'agentflow-beta TB\nflow F\nA[style:#x];; accDescr {%%{b}%%d} connector #x;\nend\nflow ";"\nend\n',
     output:
-      'agentflow-beta TB\n  flow F\n    A["style:#x"];; accDescr {%%{b}%%d} connector #x;\n  end\n',
+      'agentflow-beta TB\n  flow F\n    A["style:#x"];; accDescr {%%{b}%%d} connector #x;\n  end\n  flow ";"\n  end\n',
   },
   {
     name: "agentflow: a split that would ignore a semicolon of a global keeps the line",
     input:
-      "agentflow-beta TB\nflow F\n;\nend\nglobal\nA[style:#x];; accDescr {%%{b}%%d} connector #x;\nend\n",
+      'agentflow-beta TB\nflow F\n;\nend\nglobal\nA[style:#x];; accDescr {%%{b}%%d} connector #x;\nend\nflow ";"\nend\n',
     output:
-      'agentflow-beta TB\n  flow F\n    ;\n  end\n  global\n    A["style:#x"];; accDescr {%%{b}%%d} connector #x;\n  end\n',
+      'agentflow-beta TB\n  flow F\n    ;\n  end\n  global\n    A["style:#x"];; accDescr {%%{b}%%d} connector #x;\n  end\n  flow ";"\n  end\n',
   },
   {
     name: "agentflow: a split that keeps the semicolon of a flow splits the line",
     input:
-      "agentflow-beta TB\nflow F\nA[style:#x];; accDescr {d} connector #x;\nend\n",
+      'agentflow-beta TB\nflow F\nA[style:#x];; accDescr {d} connector #x;\nend\nflow ";"\nend\n',
     output:
-      'agentflow-beta TB\n  flow F\n    A["style:#x"]\n    ;\n    accDescr: d\n    connector #x\n  end\n',
+      'agentflow-beta TB\n  flow F\n    A["style:#x"]\n    ;\n    accDescr: d\n    connector #x\n  end\n  flow ";"\n  end\n',
   },
   {
     name: "agentflow: a split that ignores a semicolon that the flow already has splits the line",
     input:
-      "agentflow-beta TB\nflow F\n;\nA[style:#x];; accDescr {%%{b}%%d} connector #x;\nend\n",
+      'agentflow-beta TB\nflow F\n;\nA[style:#x];; accDescr {%%{b}%%d} connector #x;\nend\nflow ";"\nend\n',
     output:
-      "agentflow-beta TB\n  flow F\n    ;\n    A[style:#x];; accDescr: %%{b}%%d\n    connector #x\n  end\n",
+      'agentflow-beta TB\n  flow F\n    ;\n    A[style:#x];; accDescr: %%{b}%%d\n    connector #x\n  end\n  flow ";"\n  end\n',
   },
   {
     name: "agentflow: a split that would read a semicolon into a flow keeps the line",
     input:
-      "agentflow-beta TB\nflow F\nstyle A fill:#f00,stroke:red;accDescr {%%{b}%%d} B;accDescr {};\nend\n",
+      'agentflow-beta TB\nflow F\nstyle A fill:#f00,stroke:red;accDescr {%%{b}%%d} B;accDescr {};\nend\nflow ";"\nend\n',
     output:
-      "agentflow-beta TB\n  flow F\n    style A fill:#f00,stroke:red;accDescr {%%{b}%%d} B;accDescr {};\n  end\n",
+      'agentflow-beta TB\n  flow F\n    style A fill:#f00,stroke:red;accDescr {%%{b}%%d} B;accDescr {};\n  end\n  flow ";"\n  end\n',
   },
   {
     name: "agentflow: a split that would read a semicolon into a global keeps the line",
     input:
-      "agentflow-beta TB\nflow F\n;\nend\nglobal\nstyle A fill:#f00,stroke:red;accDescr {%%{b}%%d} B;accDescr {};\nend\n",
+      'agentflow-beta TB\nflow F\n;\nend\nglobal\nstyle A fill:#f00,stroke:red;accDescr {%%{b}%%d} B;accDescr {};\nend\nflow ";"\nend\n',
     output:
-      "agentflow-beta TB\n  flow F\n    ;\n  end\n  global\n    style A fill:#f00,stroke:red;accDescr {%%{b}%%d} B;accDescr {};\n  end\n",
+      'agentflow-beta TB\n  flow F\n    ;\n  end\n  global\n    style A fill:#f00,stroke:red;accDescr {%%{b}%%d} B;accDescr {};\n  end\n  flow ";"\n  end\n',
   },
   {
     name: "agentflow: a global keeps the empty statement that takes a semicolon from a flow",
     input:
-      "agentflow-beta TB\nflow F\n;\nend\nglobal\nA-->click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;accDescr {d};\nend\n",
+      'agentflow-beta TB\nflow F\n;\nend\nglobal\nA-->click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;accDescr {d};\nend\nflow ";"\nend\n',
     output:
-      "agentflow-beta TB\n  flow F\n    ;\n  end\n  global\n    A --> click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;accDescr: d;\n  end\n",
+      'agentflow-beta TB\n  flow F\n    ;\n  end\n  global\n    A --> click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;accDescr: d;\n  end\n  flow ";"\n  end\n',
   },
   {
     name: "agentflow: a global drops the empty statement where no flow lists a semicolon",
@@ -2375,114 +2386,114 @@ export const agentflowCases: readonly AgentflowCase[] = [
   {
     name: "agentflow: a global drops the empty statement beside another that gives a semicolon",
     input:
-      "agentflow-beta TB\nflow F\n;\nend\nglobal\n;\nA-->click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;accDescr {d};\nend\n",
+      'agentflow-beta TB\nflow F\n;\nend\nglobal\n;\nA-->click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;accDescr {d};\nend\nflow ";"\nend\n',
     output:
-      "agentflow-beta TB\n  flow F\n    ;\n  end\n  global\n    ;\n    A --> click;classDef k fill: #f00, stroke: red;style A fill: red;B:[#z];;accDescr: d;\n  end\n",
+      'agentflow-beta TB\n  flow F\n    ;\n  end\n  global\n    ;\n    A --> click;classDef k fill: #f00, stroke: red;style A fill: red;B:[#z];;accDescr: d;\n  end\n  flow ";"\n  end\n',
   },
   {
     name: "agentflow: a global keeps the first of two empty statements that the line rule can ignore",
     input:
-      "agentflow-beta TB\nflow F\n;\nend\nglobal\nA-->click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;accDescr {d};\nA-->click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;accDescr {d};\nend\n",
+      'agentflow-beta TB\nflow F\n;\nend\nglobal\nA-->click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;accDescr {d};\nA-->click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;accDescr {d};\nend\nflow ";"\nend\n',
     output:
-      "agentflow-beta TB\n  flow F\n    ;\n  end\n  global\n    A --> click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;accDescr: d;\n    A --> click;classDef k fill: #f00, stroke: red;style A fill: red;B:[#z];;accDescr: d;\n  end\n",
+      'agentflow-beta TB\n  flow F\n    ;\n  end\n  global\n    A --> click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;accDescr: d;\n    A --> click;classDef k fill: #f00, stroke: red;style A fill: red;B:[#z];;accDescr: d;\n  end\n  flow ";"\n  end\n',
   },
   {
     name: "agentflow: a global keeps the first of two empty statements that spacing lets the line rule ignore",
     input:
-      "agentflow-beta TB\nflow F\n;\nend\nglobal\nA-->click;style A fill:red;B:[ #z];;accDescr {d}\nA-->click;style A fill:red;B:[ #z];;accDescr {d}\nend\n",
+      'agentflow-beta TB\nflow F\n;\nend\nglobal\nA-->click;style A fill:red;B:[ #z];;accDescr {d}\nA-->click;style A fill:red;B:[ #z];;accDescr {d}\nend\nflow ";"\nend\n',
     output:
-      "agentflow-beta TB\n  flow F\n    ;\n  end\n  global\n    A --> click;style A fill: red;B:[ #z];;accDescr: d\n    A --> click;style A fill: red;B:[#z];;accDescr: d\n  end\n",
+      'agentflow-beta TB\n  flow F\n    ;\n  end\n  global\n    A --> click;style A fill: red;B:[ #z];;accDescr: d\n    A --> click;style A fill: red;B:[#z];;accDescr: d\n  end\n  flow ";"\n  end\n',
   },
   {
     name: "agentflow: a global drops the empty statement before one on a line of its own",
     input:
-      "agentflow-beta TB\nflow F\n;\nend\nglobal\nA-->click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;accDescr {d};\n;\nend\n",
+      'agentflow-beta TB\nflow F\n;\nend\nglobal\nA-->click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;accDescr {d};\n;\nend\nflow ";"\nend\n',
     output:
-      "agentflow-beta TB\n  flow F\n    ;\n  end\n  global\n    A --> click;classDef k fill: #f00, stroke: red;style A fill: red;B:[#z];;accDescr: d;\n    ;\n  end\n",
+      'agentflow-beta TB\n  flow F\n    ;\n  end\n  global\n    A --> click;classDef k fill: #f00, stroke: red;style A fill: red;B:[#z];;accDescr: d;\n    ;\n  end\n  flow ";"\n  end\n',
   },
   {
     name: "agentflow: a global drops the empty statement before one on a line that is split",
     input:
-      'agentflow-beta TB\nflow F\n;\nend\nglobal\nA-->click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;accDescr {d};\nstyle B fill: red;B["#1"];;\nend\n',
+      'agentflow-beta TB\nflow F\n;\nend\nglobal\nA-->click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;accDescr {d};\nstyle B fill: red;B["#1"];;\nend\nflow ";"\nend\n',
     output:
-      'agentflow-beta TB\n  flow F\n    ;\n  end\n  global\n    A --> click;classDef k fill: #f00, stroke: red;style A fill: red;B:[#z];;accDescr: d;\n    style B fill: red\n    B["#1"]\n    ;\n  end\n',
+      'agentflow-beta TB\n  flow F\n    ;\n  end\n  global\n    A --> click;classDef k fill: #f00, stroke: red;style A fill: red;B:[#z];;accDescr: d;\n    style B fill: red\n    B["#1"]\n    ;\n  end\n  flow ";"\n  end\n',
   },
   {
     name: "agentflow: a global drops the empty statement before a line where one of two stays",
     input:
-      "agentflow-beta TB\nflow F\n;\nend\nglobal\nA-->click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;accDescr {d};\nA-->click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;;accDescr {d};\nend\n",
+      'agentflow-beta TB\nflow F\n;\nend\nglobal\nA-->click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;accDescr {d};\nA-->click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;;accDescr {d};\nend\nflow ";"\nend\n',
     output:
-      "agentflow-beta TB\n  flow F\n    ;\n  end\n  global\n    A --> click;classDef k fill: #f00, stroke: red;style A fill: red;B:[#z];;accDescr: d;\n    A --> click;classDef k fill: #f00, stroke: red;style A fill: red;B:[#z];;;accDescr: d;\n  end\n",
+      'agentflow-beta TB\n  flow F\n    ;\n  end\n  global\n    A --> click;classDef k fill: #f00, stroke: red;style A fill: red;B:[#z];;accDescr: d;\n    A --> click;classDef k fill: #f00, stroke: red;style A fill: red;B:[#z];;;accDescr: d;\n  end\n  flow ";"\n  end\n',
   },
   {
     name: "agentflow: a global drops the empty statement before a line that is printed as written",
     input:
-      "agentflow-beta TB\nflow F\n;\nend\nglobal\nA-->click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;accDescr {d};\nA-->click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;;accDescr {d}\nend\n",
+      'agentflow-beta TB\nflow F\n;\nend\nglobal\nA-->click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;accDescr {d};\nA-->click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;;accDescr {d}\nend\nflow ";"\nend\n',
     output:
-      "agentflow-beta TB\n  flow F\n    ;\n  end\n  global\n    A --> click;classDef k fill: #f00, stroke: red;style A fill: red;B:[#z];;accDescr: d;\n    A-->click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;;accDescr {d}\n  end\n",
+      'agentflow-beta TB\n  flow F\n    ;\n  end\n  global\n    A --> click;classDef k fill: #f00, stroke: red;style A fill: red;B:[#z];;accDescr: d;\n    A-->click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;;accDescr {d}\n  end\n  flow ";"\n  end\n',
   },
   {
     name: "agentflow: a global drops the empty statement before a line that keeps its own spacing",
     input:
-      "agentflow-beta TB\nflow F\n;\nend\nglobal\nA-->click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;accDescr {d};\nA-->click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;accDescr {d};%%{wrap: ;}%%\nend\n",
+      'agentflow-beta TB\nflow F\n;\nend\nglobal\nA-->click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;accDescr {d};\nA-->click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;accDescr {d};%%{wrap: ;}%%\nend\nflow ";"\nend\n',
     output:
-      "agentflow-beta TB\n  flow F\n    ;\n  end\n  global\n    A --> click;classDef k fill: #f00, stroke: red;style A fill: red;B:[#z];;accDescr: d;\n    A --> click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;accDescr: d;%%{wrap: ;}%%\n  end\n",
+      'agentflow-beta TB\n  flow F\n    ;\n  end\n  global\n    A --> click;classDef k fill: #f00, stroke: red;style A fill: red;B:[#z];;accDescr: d;\n    A --> click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;accDescr: d;%%{wrap: ;}%%\n  end\n  flow ";"\n  end\n',
   },
   {
     name: "agentflow: spacing where a later flow of the same id holds the semicolon",
     input:
-      "agentflow-beta TB\nflow s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\nend\nflow s\n;\nend\n",
+      'agentflow-beta TB\nflow s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\nend\nflow s\n;\nend\nflow ";"\nend\n',
     output:
-      "agentflow-beta TB\n  flow s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n  end\n  flow s\n    ;\n  end\n",
+      'agentflow-beta TB\n  flow s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n  end\n  flow s\n    ;\n  end\n  flow ";"\n  end\n',
   },
   {
     name: "agentflow: spacing where a later flow of the same id lists a held member and then a semicolon",
     input:
-      "agentflow-beta TB\nflow s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\nend\nflow s\nA\n;\nend\n",
+      'agentflow-beta TB\nflow s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\nend\nflow s\nA\n;\nend\nflow ";"\nend\n',
     output:
-      "agentflow-beta TB\n  flow s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n  end\n  flow s\n    A\n    ;\n  end\n",
+      'agentflow-beta TB\n  flow s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n  end\n  flow s\n    A\n    ;\n  end\n  flow ";"\n  end\n',
   },
   {
     name: "agentflow: spacing where a later nested flow of the same id holds the semicolon",
     input:
-      "agentflow-beta TB\nflow s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\nend\nflow u\nflow s\n;\nend\nend\n",
+      'agentflow-beta TB\nflow s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\nend\nflow u\nflow s\n;\nend\nend\nflow ";"\nend\n',
     output:
-      "agentflow-beta TB\n  flow s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n  end\n  flow u\n    flow s\n      ;\n    end\n  end\n",
+      'agentflow-beta TB\n  flow s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n  end\n  flow u\n    flow s\n      ;\n    end\n  end\n  flow ";"\n  end\n',
   },
   {
     name: "agentflow: spacing kept where a later flow of the same id gives another member first",
     input:
-      "agentflow-beta TB\nflow s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\nend\nflow s\nX\nend\n",
+      'agentflow-beta TB\nflow s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\nend\nflow s\nX\nend\nflow ";"\nend\n',
     output:
-      "agentflow-beta TB\n  flow s\n    A --> click;style A fill:#f00,stroke:red;accDescr {};\n  end\n  flow s\n    X\n  end\n",
+      'agentflow-beta TB\n  flow s\n    A --> click;style A fill:#f00,stroke:red;accDescr {};\n  end\n  flow s\n    X\n  end\n  flow ";"\n  end\n',
   },
   {
     name: "agentflow: spacing kept where a flow between two of the same id holds the semicolon",
     input:
-      "agentflow-beta TB\nflow s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\nend\nflow t\n;\nend\nflow s\n;\nend\n",
+      'agentflow-beta TB\nflow s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\nend\nflow t\n;\nend\nflow s\n;\nend\nflow ";"\nend\n',
     output:
-      "agentflow-beta TB\n  flow s\n    A --> click;style A fill:#f00,stroke:red;accDescr {};\n  end\n  flow t\n    ;\n  end\n  flow s\n    ;\n  end\n",
+      'agentflow-beta TB\n  flow s\n    A --> click;style A fill:#f00,stroke:red;accDescr {};\n  end\n  flow t\n    ;\n  end\n  flow s\n    ;\n  end\n  flow ";"\n  end\n',
   },
   {
     name: "agentflow: spacing where a flow already lists the vertex that stands before its semicolon",
     input:
-      "agentflow-beta TB\nflow s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\nA\n;\nend\n",
+      'agentflow-beta TB\nflow s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\nA\n;\nend\nflow ";"\nend\n',
     output:
-      "agentflow-beta TB\n  flow s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n    A\n    ;\n  end\n",
+      'agentflow-beta TB\n  flow s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n    A\n    ;\n  end\n  flow ";"\n  end\n',
   },
   {
     name: "agentflow: spacing where an earlier flow holds the vertex that stands before a semicolon",
     input:
-      "agentflow-beta TB\nflow t\nX\nend\nflow s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\nX\n;\nend\n",
+      'agentflow-beta TB\nflow t\nX\nend\nflow s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\nX\n;\nend\nflow ";"\nend\n',
     output:
-      "agentflow-beta TB\n  flow t\n    X\n  end\n  flow s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n    X\n    ;\n  end\n",
+      'agentflow-beta TB\n  flow t\n    X\n  end\n  flow s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n    X\n    ;\n  end\n  flow ";"\n  end\n',
   },
   {
     name: "agentflow: spacing where a blank connector name stands before the semicolon of a flow",
     input:
-      'agentflow-beta TB\nflow s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\nconnector " "\n;\nend\n',
+      'agentflow-beta TB\nflow s\nA-->click;style A fill:#f00,stroke:red;accDescr {};\nconnector " "\n;\nend\nflow ";"\nend\n',
     output:
-      'agentflow-beta TB\n  flow s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n    connector " "\n    ;\n  end\n',
+      'agentflow-beta TB\n  flow s\n    A --> click;style A fill: #f00, stroke: red;accDescr {};\n    connector " "\n    ;\n  end\n  flow ";"\n  end\n',
   },
   {
     name: "agentflow: U+2028 before a dropped semicolon, a no-break space, and a comment",
@@ -2585,5 +2596,45 @@ export const agentflowCases: readonly AgentflowCase[] = [
     name: "agentflow: U+00A0 before a comment that holds a `#` and a `;` after a style",
     input: "agentflow-beta TB\nA[style:]-->B\u00a0%% #x;\n",
     output: "agentflow-beta TB\n  A[style:] --> B %% #x;\n",
+  },
+  {
+    name: "agentflow: a dropped semicolon and a directive after a name of several parts at the end of the text",
+    input: "agentflow-beta TB\nconnector I click F x ;%%{x}%%",
+    output: "agentflow-beta TB\n  connector I click F x %%{x}%%\n",
+  },
+  {
+    name: "agentflow: U+2028 between a dropped semicolon and a directive after a name of several parts",
+    input: "agentflow-beta TB\nconnector I click F x ;\u2028%%{x}%%\n",
+    output: "agentflow-beta TB\n  connector I click F x %%{x}%%\n",
+  },
+  {
+    name: "agentflow: U+2029 between a dropped semicolon and a directive after a name of several parts",
+    input: "agentflow-beta TB\nconnector I click F x ;\u2029%%{x}%%\n",
+    output: "agentflow-beta TB\n  connector I click F x %%{x}%%\n",
+  },
+  {
+    name: "agentflow: spaces after a name of several parts at the end of the text",
+    input: "agentflow-beta TB\nconnector I click F x  ",
+    output: "agentflow-beta TB\n  connector I click F x\n",
+  },
+  {
+    name: "agentflow: spaces after a click id at the end of the text",
+    input: "agentflow-beta TB\nconnector click F  ",
+    output: "agentflow-beta TB\n  connector click F\n",
+  },
+  {
+    name: "agentflow: a no-break space and spaces after a name of several parts at the end of a line",
+    input: "agentflow-beta TB\nconnector I click F x \u00a0 \n",
+    output: "agentflow-beta TB\n  connector I click F x \u00a0\n",
+  },
+  {
+    name: "agentflow: U+2028 after spaces after a name of several parts",
+    input: "agentflow-beta TB\nconnector I click F x  \u2028  \n",
+    output: "agentflow-beta TB\n  connector I click F x  \u2028\n",
+  },
+  {
+    name: "agentflow: U+2029 after spaces after a name of several parts",
+    input: "agentflow-beta TB\nconnector I click F x  \u2029  \n",
+    output: "agentflow-beta TB\n  connector I click F x  \u2029\n",
   },
 ]
