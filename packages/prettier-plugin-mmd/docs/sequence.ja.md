@@ -181,14 +181,18 @@ mermaid.js が読まない文字 `(`、`)`、`/`、`\`、`<` は、
 `(title a->>B: x` のような `title` の前、`(else a->>B: x` のような `else`、
 `and`、`option` の前、`(end C->>D: y` のような `end` の前、
 `(accDescr{}a->>B: x` のような説明ブロックの前がこれに当たります。
-それらの版は、キーワードの大文字と小文字、空白、ブロックの書き方を、
-名前やテキストの一部として読みます。
+それらの版は、キーワードの大文字と小文字、空白、ブロックの書き方と、
+ブロックや `end` の後ろのコメントを、名前やテキストの一部として読みます。
 そのため、それらの版がメッセージと読む所、つまり文字から次の `;` か行末までは、
 書かれたまま印字します。
-ただし、その終わりに図のメッセージがあれば、
-そのメッセージはほかのメッセージと同じく整形します。
+ただし、その終わりに図のメッセージがあり、
+それらの版がそのメッセージの矢印を矢印と読むときは、
+そのメッセージをほかのメッセージと同じく整形します。
 `(end C->>D: y` は `(end C ->> D: y` と、
 `(accDescr{}a->>B: x` は `(accDescr{}a ->> B: x` と印字します。
+`(accDescr{a->>B: x} c->>D: y` の `c->>D: y` のように、
+それらの版が読む矢印より後ろにあるメッセージは、
+それらの版が描く名前やテキストの一部なので、整形しません。
 説明ブロックが後の行まで続き、ブロックが終わる行も、
 その行にあるブロックの最後の `;` より後を、それらの版がメッセージと読むときは、
 その行も同じです。
@@ -207,6 +211,8 @@ mermaid.js が読まない文字 `(`、`)`、`/`、`\`、`<` は、
 [fixture: statements-one-per-line/ignored-character-before-end-kept]
 [fixture: statements-one-per-line/ignored-character-before-end-with-title-kept]
 [fixture: statements-one-per-line/statement-after-text-read-as-message-formatted]
+[fixture: statements-one-per-line/message-after-arrow-of-text-read-as-message-kept]
+[fixture: statements-one-per-line/comment-after-end-in-text-read-as-message-kept]
 [test: a U+2028 between a character that mermaid.js does not read and a section keyword]
 [test: a U+2029 between a character that mermaid.js does not read and a section keyword]
 [test: a U+2028 between a block that is read as a message and a sequence message]
@@ -216,6 +222,7 @@ mermaid.js が読まない文字 `(`、`)`、`/`、`\`、`<` は、
 それらの版は、この 3 つのどれかを含む名前を読まないからです。
 
 [fixture: statements-one-per-line/ignored-character-before-title-without-arrow-split]
+[fixture: statements-one-per-line/ignored-character-before-title-ending-in-arrow-at-end-of-text-split]
 [fixture: statements-one-per-line/ignored-character-before-section-without-arrow-split]
 [fixture: statements-one-per-line/ignored-character-before-semicolon-or-greater-than-split]
 [fixture: statements-one-per-line/ignored-character-on-own-line-split]

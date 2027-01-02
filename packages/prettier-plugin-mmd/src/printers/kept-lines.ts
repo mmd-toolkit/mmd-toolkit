@@ -212,7 +212,7 @@ export interface KeptLines {
    * Where the gaps of a joined line that are printed as written end, so that
    * the line is read the same: those of a graph, and those of a sequence
    * diagram in what some versions read as the name of a participant. A closing
-   * at one of them gets no space before it.
+   * at one of them stays on its line and gets no space before it.
    */
   readonly protectedGaps?: ReadonlySet<number>
   /**
@@ -5883,7 +5883,12 @@ export function splitsClosing(
       end--
   }
   if (lineStartOf(source, end - 1) !== line) return true
-  if (kept.verbatim.has(line) || keptClosingJoin !== undefined) return false
+  if (
+    kept.verbatim.has(line) ||
+    kept.protectedGaps?.has(closingStart) === true ||
+    keptClosingJoin !== undefined
+  )
+    return false
   const closing = findTokenStartingAt(source, closingStart)
   if (closing === undefined) return true
   // The closings that may start a line are decided once per line, each with

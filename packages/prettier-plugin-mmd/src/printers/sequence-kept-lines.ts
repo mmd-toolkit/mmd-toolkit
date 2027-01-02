@@ -13,9 +13,8 @@ import {
   findFirstIndex,
   findTokensBetween,
   isWhitespace,
-  readOffsetBeforeLineRule,
+  readOffset,
   textRead,
-  textReadBeforeLineRule,
 } from "./source.ts"
 import { toAsciiLowerCase } from "./layout.ts"
 import type { SequenceSimpleStatement } from "./sequence-statements.ts"
@@ -117,7 +116,8 @@ function findNameEnd(text: string, start: number): number {
 /** The first offset from `start` on that holds no whitespace of its line. */
 function skipWhitespaceOnLine(text: string, start: number): number {
   let end = start
-  while (text[end] !== "\n" && isWhitespace(text[end])) end++
+  while (end < text.length && text[end] !== "\n" && isWhitespace(text[end]))
+    end++
   return end
 }
 
@@ -157,18 +157,69 @@ function nextSemicolonOrLineEnd(source: Source, offset: number): number {
   return end
 }
 
+/** A part of one line that some versions that count read as one message. */
+interface MessagePart {
+  readonly start: number
+  /** Where its arrow stands in the text that the lexer reads. */
+  readonly arrow: number
+  readonly end: number
+}
+
 /**
- * Whether some versions that count read the line on which a description block
- * ends, up to the `;` after the block, as a message too. They end a statement
- * at a `;` of the text of the block as well, so the name starts after the last
- * of them.
+ * The line on which `statement`, a description block that goes on after `end`,
+ * ends, up to the `;` after the block, where some versions that count read it
+ * as a message too. They end a statement at a `;` of the text of the block as
+ * well, so the name starts after the last of them. `text` is the diagram as the
+ * lexer reads it.
  */
-function isBlockEndReadAsMessage(source: Source, blockEnd: number): boolean {
-  const lineStart = lineStartOf(source, blockEnd - 1)
-  const line = textRead(source, lineStart, lineEndOf(source, blockEnd))
-  const beforeEnd = textRead(source, lineStart, blockEnd)
-  const nameStart = skipWhitespaceOnLine(line, beforeEnd.lastIndexOf(";") + 1)
-  return isRestOfMessage(line, findNameEnd(line, nameStart))
+function findPartAfterBlock(
+  source: Source,
+  text: string,
+  statement: SequenceSimpleStatement,
+  end: number,
+): MessagePart | undefined {
+  const blockEnd = statement.range[1]
+  if (blockEnd <= end) return undefined
+  const start = lineStartOf(source, blockEnd - 1)
+  const line = readOffset(source, start)
+  const beforeEnd = text.slice(line, readOffset(source, blockEnd))
+  const arrow = findNameEnd(
+    text,
+    skipWhitespaceOnLine(text, line + beforeEnd.lastIndexOf(";") + 1),
+  )
+  return isRestOfMessage(text, arrow)
+    ? { start, arrow, end: nextSemicolonOrLineEnd(source, blockEnd) }
+    : undefined
+}
+
+/** The last of `statements` from `index` on that starts before `end`. */
+function findLastStartingBefore(
+  statements: readonly SequenceSimpleStatement[],
+  index: number,
+  end: number,
+): number {
+  let last = index
+  while (last + 1 < statements.length && statements[last + 1].range[0] < end)
+    last++
+  return last
+}
+
+/**
+ * Where the text of `part` that is printed as written ends: before `last`, the
+ * last statement in it, where it is a message whose arrow is the one that those
+ * versions read. A message that stands after their arrow is part of a name or
+ * of the text that they draw.
+ */
+function findWrittenEnd(
+  source: Source,
+  last: SequenceSimpleStatement,
+  part: MessagePart,
+): number {
+  const [start] = last.range
+  return last.type === "SequenceMessageStatement" &&
+    readOffset(source, start) < part.arrow
+    ? start
+    : part.end
 }
 
 /** What some versions that count read as messages, and mermaid.js does not. */
@@ -176,7 +227,8 @@ interface ReadAsMessages {
   /**
    * From the character that mermaid.js ignores to the next `;` or the end of
    * the line, in source order. Where a description block in one of them goes on
-   * over later lines, its last line to there is another.
+   * over later lines, its last line to there is another. A message that is
+   * formatted is not in them.
    */
   readonly ranges: readonly Range[]
   /** The ends of the gaps in them, which are printed as written. */
@@ -188,9 +240,9 @@ interface ReadAsMessages {
  * count read as a message, and no message of the same block follows it there,
  * but such as a title, a section, a description block, or an `end`. The printer
  * would break the line before what follows, or print it in a form of its own,
- * which the name or the text of the message of those versions holds. So all but
- * a message of the tree at its end is printed as written (docs/sequence.md,
- * Statements one per line).
+ * which the name or the text of the message of those versions holds. So it is
+ * printed as written (docs/sequence.md, Statements one per line; see
+ * `findWrittenEnd` for a message of the tree at its end).
  */
 function findReadAsMessages(
   source: Source,
@@ -199,7 +251,7 @@ function findReadAsMessages(
   const ranges: Range[] = []
   const gapEnds = new Set<number>()
   const simple = findSimpleStatements(statements)
-  const text = textReadBeforeLineRule(source, 0, source.text.length)
+  const text = textRead(source, 0, source.text.length)
   // Every name that starts before `nameEnd` ends there, so what follows it is
   // read once for all of them.
   let nameEnd = 0
@@ -217,33 +269,33 @@ function findReadAsMessages(
       )
     )
       index++
-    const nameStart = readOffsetBeforeLineRule(source, start)
+    const nameStart = readOffset(source, start)
     if (nameStart >= nameEnd) {
       nameEnd = findNameEnd(text, nameStart)
       isMessage = isRestOfMessage(text, nameEnd)
     }
     if (!isMessage) continue
-    const end = nextSemicolonOrLineEnd(source, simple[index].range[1])
-    const [, ...tokens] = findTokensBetween(source, start, end)
+    const firstEnd = nextSemicolonOrLineEnd(source, simple[index].range[1])
     const next = simple.at(index + 1)
     const joinsMessage =
       next?.type === "SequenceMessageStatement" &&
-      next.range[0] < end &&
-      tokens.every(
-        ({ type, range }) => type !== "Keyword" || range[0] > next.range[0],
+      next.range[0] < firstEnd &&
+      findTokensBetween(source, start, next.range[0]).every(
+        ({ type }) => type !== "Keyword",
       )
     if (joinsMessage) continue
-    ranges.push([start, end])
-    for (const { range } of tokens) gapEnds.add(range[0])
-    while (index + 1 < simple.length && simple[index + 1].range[0] < end)
-      index++
-    const blockEnd = simple[index].range[1]
-    if (blockEnd <= end) continue
-    if (!isBlockEndReadAsMessage(source, blockEnd)) continue
-    const lastEnd = nextSemicolonOrLineEnd(source, blockEnd)
-    ranges.push([lineStartOf(source, blockEnd - 1), lastEnd])
-    for (const { range } of findTokensBetween(source, blockEnd, lastEnd))
-      gapEnds.add(range[0])
+    let part = { start, arrow: nameEnd, end: firstEnd }
+    for (;;) {
+      index = findLastStartingBefore(simple, index, part.end)
+      const writtenEnd = findWrittenEnd(source, simple[index], part)
+      ranges.push([part.start, writtenEnd])
+      for (const { range } of findTokensBetween(source, part.start, part.end))
+        if (range[0] > part.start && range[0] <= writtenEnd)
+          gapEnds.add(range[0])
+      const lastPart = findPartAfterBlock(source, text, simple[index], part.end)
+      if (lastPart === undefined) break
+      part = lastPart
+    }
   }
   return { ranges, gapEnds }
 }
@@ -265,14 +317,19 @@ function readAsMessagesOf(source: Source): ReadAsMessages {
 }
 
 /**
- * Whether what starts at `offset` is part of what some versions read as a
- * message (see `findReadAsMessages`), so that it keeps its written form unless
- * it is a message itself.
+ * Where the part that is printed as written ends, of what some versions read as
+ * a message, where `offset` is in one (see `findReadAsMessages`).
  */
+export function findEndReadInMessage(
+  source: Source,
+  offset: number,
+): number | undefined {
+  return findCoveringRange(readAsMessagesOf(source).ranges, offset)?.[1]
+}
+
+/** Whether what starts at `offset` is in such a part. */
 export function isReadInMessage(source: Source, offset: number): boolean {
-  return (
-    findCoveringRange(readAsMessagesOf(source).ranges, offset) !== undefined
-  )
+  return findEndReadInMessage(source, offset) !== undefined
 }
 
 /** The kept lines of each source, found once per source. */

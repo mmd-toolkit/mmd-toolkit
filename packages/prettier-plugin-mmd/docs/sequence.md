@@ -178,15 +178,18 @@ or `;`, and the directives are left out. So it is before a `title`, as in
 `(title a->>B: x`, before `else`, `and`, or `option`, as in `(else a->>B: x`,
 before `end`, as in `(end C->>D: y`, and before a description block, as in
 `(accDescr{}a->>B: x`. Those versions read the case of a keyword, the
-whitespace, and the form of a block as part of a name or a text. So what they
-read as the message, from the character to the next `;` or the end of the line,
-is printed as written, up to a message of the diagram at its end, which is
-formatted as any message: `(end C->>D: y` is printed as `(end C ->> D: y`, and
-`(accDescr{}a->>B: x` as `(accDescr{}a ->> B: x`. Where a description block goes
-on over later lines and those versions read the line that it ends on as a
-message too, after the last `;` of the block on it, the same holds for that
-line. The rest of such a line stays on it, formatted, with the `;` before it, as
-in `(else a->>B: x; else z`. Only an `end` that no statement follows on its line
+whitespace, the form of a block, and a comment after a block or an `end` as part
+of a name or a text. So what they read as the message, from the character to the
+next `;` or the end of the line, is printed as written. Only a message of the
+diagram at its end whose arrow is the one that those versions read is formatted
+as any message: `(end C->>D: y` is printed as `(end C ->> D: y`, and
+`(accDescr{}a->>B: x` as `(accDescr{}a ->> B: x`. After their arrow, a message
+is part of a name or of the text that they draw, as `c->>D: y` is in
+`(accDescr{a->>B: x} c->>D: y`. Where a description block goes on over later
+lines and those versions read the line that it ends on as a message too, after
+the last `;` of the block on it, the same holds for that line. The rest of such
+a line stays on it, formatted, with the `;` before it, as in
+`(else a->>B: x; else z`. Only an `end` that no statement follows on its line
 goes on a line of its own. The line of a section or of an `end` stands at the
 indentation of the statements before it, where its first statement stands, as
 every line does; those versions leave the whitespace before a name out of it. A
@@ -200,7 +203,11 @@ statements-one-per-line/ignored-character-kept-with-title-holding-arrow]
 statements-one-per-line/ignored-character-before-accessibility-block-kept]
 [fixture: statements-one-per-line/ignored-character-before-end-kept] [fixture:
 statements-one-per-line/ignored-character-before-end-with-title-kept] [fixture:
-statements-one-per-line/statement-after-text-read-as-message-formatted] [test: a
+statements-one-per-line/statement-after-text-read-as-message-formatted]
+[fixture:
+statements-one-per-line/message-after-arrow-of-text-read-as-message-kept]
+[fixture:
+statements-one-per-line/comment-after-end-in-text-read-as-message-kept] [test: a
 U+2028 between a character that mermaid.js does not read and a section keyword]
 [test: a U+2029 between a character that mermaid.js does not read and a section
 keyword] [test: a U+2028 between a block that is read as a message and a
@@ -213,6 +220,8 @@ holds one of the three.
 
 [fixture:
 statements-one-per-line/ignored-character-before-title-without-arrow-split]
+[fixture:
+statements-one-per-line/ignored-character-before-title-ending-in-arrow-at-end-of-text-split]
 [fixture:
 statements-one-per-line/ignored-character-before-section-without-arrow-split]
 [fixture:

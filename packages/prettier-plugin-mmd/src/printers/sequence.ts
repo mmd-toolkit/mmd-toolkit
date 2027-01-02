@@ -29,6 +29,7 @@ import {
   findSequenceKeptLines,
   findStatementsAfterIgnoredCharacters,
   printedEndAfterSemicolons,
+  findEndReadInMessage,
   isReadInMessage,
 } from "./sequence-kept-lines.ts"
 import type {
@@ -96,10 +97,7 @@ export function printSequence(
       )
     case "simple": {
       const { statement } = classified
-      if (
-        statement.type !== "SequenceMessageStatement" &&
-        isReadInMessage(source, statement.range[0])
-      )
+      if (isReadInMessage(source, statement.range[0]))
         return replaceEndOfLine(
           source.text.slice(
             statement.range[0],
@@ -323,7 +321,7 @@ function sequenceBlockRules(
     lineEndStatementOf: (statement) => statement,
     kept,
     keptInlineGapEnd: (start, end) =>
-      kept.protectedGaps?.has(end) === true ? end : start,
+      Math.min(findEndReadInMessage(source, start) ?? start, end),
     printedEnd: (statement) => findSequencePrintedEnd(source, statement),
     // The whitespace character that stays after a `:` with no text is printed
     // as a space, also where another character is written.
