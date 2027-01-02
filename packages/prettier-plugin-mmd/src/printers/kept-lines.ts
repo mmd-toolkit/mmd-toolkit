@@ -1810,6 +1810,8 @@ function holdsSeparatorsOnlyAtItsEnd(
   )
 }
 
+const linesEndedBySemicolonBySource = new WeakMap<Source, ReadonlySet<number>>()
+
 /**
  * The lines that a `;` decides the end of: a printer that can drop a `;` prints
  * them as written, with the statements on them. The `;` that the line rule
@@ -1850,6 +1852,13 @@ export function findLinesEndedBySemicolon(
   trimmedLines: ReadonlySet<number> = new Set(),
   unjoined?: ReadonlySet<number>,
 ): ReadonlySet<number> {
+  // The answer without the lines of a printer is one for the whole diagram,
+  // and is asked for each statement, so it is found once.
+  const ofSourceAlone = trimmedLines.size === 0 && unjoined === undefined
+  const cached = ofSourceAlone
+    ? linesEndedBySemicolonBySource.get(source)
+    : undefined
+  if (cached !== undefined) return cached
   const lines = new Set(
     findLinesWithEndDecidedBySemicolon(source, trimmedLines, unjoined),
   )
@@ -1865,6 +1874,7 @@ export function findLinesEndedBySemicolon(
     )
       lines.delete(line)
   }
+  if (ofSourceAlone) linesEndedBySemicolonBySource.set(source, lines)
   return lines
 }
 
@@ -2070,10 +2080,7 @@ export function isAfterUnclosedDirective(
   while (position > 0) {
     const directive = findDirectiveEndingAt(source, position)
     if (directive !== undefined) {
-      return source.root.directives.some(
-        (candidate) =>
-          candidate.range[0] === directive.range[0] && !candidate.closed,
-      )
+      return !isClosedDirective(directive)
     }
     const character = source.text[position - 1]
     if (character === "\n" || character === "\r" || !isWhitespace(character)) {
