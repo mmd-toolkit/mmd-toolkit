@@ -29291,6 +29291,31 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
     'C4Context\n  Boundary(b, "B") { accDescr {}\n    %%\n    System(a, "A")\n  }\n',
   ],
   [
+    "c4: ls-comment-before-empty-block-line",
+    'C4Context\nBoundary(b,"B")\n{\u2028%% c\naccDescr {}\nSystem(a,"A")\n}\n',
+    'C4Context\n  Boundary(b, "B")\n  { %% c\n    accDescr {}\n    System(a, "A")\n  }\n',
+  ],
+  [
+    "c4: ls-comment-before-empty-block-line-after-call-brace",
+    'C4Context\nBoundary(b,"B") {\u2028%% c\naccDescr {}\nSystem(a,"A")\n}\n',
+    'C4Context\n  Boundary(b, "B") { %% c\n    accDescr {}\n    System(a, "A")\n  }\n',
+  ],
+  [
+    "c4: ls-percent-before-empty-block-line",
+    'C4Context\nBoundary(b,"B")\n{\u2028%%\naccDescr {}\nSystem(a,"A")\n}\n',
+    'C4Context\n  Boundary(b, "B")\n  { %%\n    accDescr {}\n    System(a, "A")\n  }\n',
+  ],
+  [
+    "c4: ls-directive-comment-before-empty-block-line",
+    'C4Context\nBoundary(b,"B") { %%{x}%%\u2028%% c\naccDescr {}\nSystem(a,"A")\n}\n',
+    'C4Context\n  Boundary(b, "B") { %%{x}%% %% c\n    accDescr {}\n    System(a, "A")\n  }\n',
+  ],
+  [
+    "c4: ls-comments-before-two-empty-blocks-line",
+    'C4Context\nBoundary(b,"B") {\u2028%% c\n%% d\naccDescr {} accDescr {}\nSystem(a,"A")\n}\n',
+    'C4Context\n  Boundary(b, "B") { %% c\n    %% d\n    accDescr {} accDescr {}\n    System(a, "A")\n  }\n',
+  ],
+  [
     "c4: ls-percent-only-before-boundary-brace",
     'C4Context\nBoundary(b,"B")\u2028%%\n{\nSystem(a,"A")\n}\n',
     'C4Context\n  Boundary(b, "B")\n    %%\n  {\n    System(a, "A")\n  }\n',
@@ -29516,7 +29541,6 @@ describe("C4 whitespace and line boundaries", () => {
     'C4Context\nBoundary(b,"B")\naccDescr { d } {\u2028%%\nSystem(a,"A")\n}\n',
     'C4Context\nBoundary(b,"B")\n{;\u2028%%\nSystem(a,"A")\n}\n',
     'C4Context\nBoundary(b,\n"B") {\u2028%%\nSystem(a,"A")\n}\n',
-    'C4Context\nBoundary(b,"B")\n{\u2028%% c\naccDescr {}\nSystem(a,"A")\n}\n',
     'C4Context\nBoundary(b,"B")\n{\u2028%% c\naccDescr { d }\nSystem(a,"A")\n}\n',
     'C4Context\naccDescr { d }\u2028%% c\naccDescr { e }\nSystem(a,"A")\n',
   ])(

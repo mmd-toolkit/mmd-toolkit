@@ -299,7 +299,7 @@ export function c4SeparatorBeforeComment(
   offset: number,
   indents: boolean,
   gapEnd?: number,
-): "breaks-line" | "keeps-gap" | undefined {
+): "breaks-line" | "takes-space" | "keeps-gap" | undefined {
   const brace = findBraceBeforeEmptyBlocks(source, offset)
   if (brace === undefined) return undefined
   const after = separatorAfterBrace(source, brace)
@@ -326,6 +326,9 @@ export function c4SeparatorBeforeComment(
  * - "breaks-line": every comment up to the next statement can stand on a line
  *   of its own (see `isCommentLine`), so the character is printed as a line
  *   break.
+ * - "takes-space": after a `{`, the next unit is an empty description block on a
+ *   later line, so the comments stay on the line of the `{` and the character is
+ *   printed as a space.
  * - "keeps-gap": after a `{`, one of them cannot, so the gap stays as written.
  * - undefined: no such character, or after a `}` one of them cannot, so the
  *   ordinary comment rules apply.
@@ -333,7 +336,7 @@ export function c4SeparatorBeforeComment(
 export function separatorAfterBrace(
   source: Source,
   brace: Token,
-): "breaks-line" | "keeps-gap" | undefined {
+): "breaks-line" | "takes-space" | "keeps-gap" | undefined {
   const diagram = source.root.body
   if (diagram.type !== "C4Diagram" || !isStructural(source, brace))
     return undefined
@@ -356,6 +359,8 @@ export function separatorAfterBrace(
       isLineSeparator(source.text[position]) &&
       findTriviaAt(source, position) === undefined
     ) {
+      if (opens && isEmptyBlockOnALaterLine(source, head, comments[first]))
+        return "takes-space"
       const standAlone = comments
         .slice(first, last)
         .every(
@@ -391,6 +396,27 @@ function findEndOfEmptyBlocks(source: Source, brace: Token): number {
     next = findStructuralToken(source, end)
   }
   return end
+}
+
+/**
+ * Whether the next unit after `head`, the end of the `{` of a boundary and the
+ * empty blocks on its line, is an empty description block, and `comment`,
+ * before it, stands on the line of the `{`. A line break before the comment
+ * would put the block on a line of its own, which mermaid.js rejects.
+ */
+function isEmptyBlockOnALaterLine(
+  source: Source,
+  head: number,
+  comment: Comment,
+): boolean {
+  const keyword = findStructuralToken(source, head)
+  const opening = keyword && findStructuralToken(source, keyword.range[1])
+  const closing = opening && findStructuralToken(source, opening.range[1])
+  return (
+    keyword?.value === "accDescr" &&
+    closing?.value === "}" &&
+    !source.text.slice(head, comment.range[0]).includes("\n")
+  )
 }
 
 /** Whether `brace` is the `{` of a boundary among the statements, or of one inside them. */

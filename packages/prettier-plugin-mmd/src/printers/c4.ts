@@ -55,6 +55,7 @@ import {
   findStructuralToken,
   findStructuralTokenEndingBefore,
   findTokensBetween,
+  findTriviaAt,
   isLineSeparator,
 } from "./source.ts"
 import { readGapElement } from "./gap.ts"
@@ -234,8 +235,31 @@ export function breakC4DescriptionLines(
       breaks.push(offset)
     }
   }
-  if (breaks.length === 0) return undefined
+  // Where the next unit after a `{` is an empty block on a later line, the
+  // comment stays on the line of the `{`, as it does without the character
+  // before it (docs/c4.md, Boundary bodies).
+  const spaces: number[] = []
+  for (const { comment } of regions) {
+    const brace = findStructuralTokenEndingBefore(source, comment.range[0])
+    if (
+      brace === undefined ||
+      c4SeparatorBeforeComment(source, comment.range[0], indents) !==
+        "takes-space"
+    ) {
+      continue
+    }
+    for (let offset = brace.range[1]; offset < comment.range[0]; offset++) {
+      const trivia = findTriviaAt(source, offset)
+      // A character inside a directive is text of the directive, and the
+      // comments after the first one stay on their lines.
+      if (trivia?.type === "Comment") break
+      if (trivia === undefined && isLineSeparator(source.text[offset]))
+        spaces.push(offset)
+    }
+  }
+  if (breaks.length === 0 && spaces.length === 0) return undefined
   const characters = source.text.split("")
+  for (const offset of spaces) characters[offset] = " "
   for (const offset of breaks) characters[offset] = "\n"
   return characters.join("")
 }
