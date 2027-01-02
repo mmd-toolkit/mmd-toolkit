@@ -1925,7 +1925,7 @@ U+2028 または U+2029 の直後に始まるコメント行は、mermaid.js が
 `loop   %% c` は `loop %% c` と印字します。
 
 [fixture: comments/percent-in-texts-kept] [fixture: directives/touching-kept]
-[fixture: title/title-between-words-directive-runs-kept]
+[fixture: title/title-between-words-directive-runs-one-space]
 [test: a `%%` comment line after U+2028, which joins the next line]
 [fixture: colons/whitespace-only-text]
 [fixture: comments/percent-at-text-start-spaced]

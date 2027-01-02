@@ -2510,7 +2510,9 @@ spaces separate, the text ends, in an accDescr line of a radar chart]
 Where the text stands before a U+2028 or a U+2029 that stands before the
 directives, and a comment follows the last one, the line is printed as such a
 title line is (see [Title](#title)). The colon touches the keyword, so a gap
-before it is printed as no gap also where the line stays as written.
+before it is printed as no gap also where the line stays as written. The one
+space after the `:` of an `accDescr:` line is printed there too, unless a
+directive stands before the text.
 
 Where a U+2028 or a U+2029 stands inside a text that no directive stands before
 or inside, or between two directives, and neither of the two paragraphs above on

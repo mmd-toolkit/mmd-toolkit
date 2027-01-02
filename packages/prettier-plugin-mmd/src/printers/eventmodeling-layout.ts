@@ -45,7 +45,7 @@ import { indentationOf } from "./lines.ts"
 import { findLineFeedAfterDirective } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import { touchingDirectiveEdits } from "./statement-rules.ts"
-import { collapseRunEdits } from "./text-runs.ts"
+import { collapseRunEdits, collapseRunsAroundDirectives } from "./text-runs.ts"
 import {
   findDirectiveRangeAt,
   findStructuralToken,
@@ -210,12 +210,13 @@ function layoutCommonStatement(
       touchingDirectiveEdits(source, [token.range[1], end]),
     )
     // No drawing shows the text of a `title`, and a description is read with
-    // its runs as one space (docs/eventmodeling.md, Title).
-    if (
-      findTriviaBetween(source, start, end).every(
-        (item) => item.type !== "Directive",
-      )
-    ) {
+    // its runs as one space, so both print their runs as one space, also beside
+    // the directives that mermaid.js removes before it reads the line
+    // (docs/eventmodeling.md, Title).
+    const directives = findTriviaBetween(source, start, end).filter(
+      (item) => item.type === "Directive",
+    )
+    if (directives.every((item) => item.closed)) {
       // Blanks before a comment on the line are one gap, which the collapsing
       // of runs prints as one space.
       let textEnd = end
@@ -226,7 +227,9 @@ function layoutCommonStatement(
         )
           textEnd--
       replaceInAtoms(source, atoms, [
-        ...collapseRunEdits(source, token.range[1], textEnd),
+        ...(directives.length === 0
+          ? collapseRunEdits(source, token.range[1], textEnd)
+          : collapseRunsAroundDirectives(source, token.range[1], textEnd)),
         ...(textEnd < end
           ? [
               {

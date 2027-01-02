@@ -2998,16 +2998,19 @@ it takes are printed as written instead (see
 [A line that a directive that is not closed joins](./compatibility.md#a-line-that-a-directive-that-is-not-closed-joins)).
 
 [fixture: multi-line-statements/unclosed-directive-line-break-kept] [fixture:
-multi-line-statements/breaks-decided-one-by-one]
+multi-line-statements/breaks-decided-one-by-one] [fixture:
+multi-line-statements/accdescr-directive-blanks-one-space]
 
-Joining lines leaves the whitespace inside a value as it is, except for a run of
-spaces and tabs in the text of `accDescr`, which is printed as one space where
-no directive stands in the text (see [Labels](#labels)). A run inside the text
-of `accTitle` or of a note stays, including the two spaces of a note
-(`note "a %%{init: {}}%% b"` has the text `a`, two spaces, and `b`). The line
-that stays ends without spaces and tabs; joining regions keep the whole
-statement as written, apart from the part of a block's opening line up to its
-`{` where
+Joining lines leaves the whitespace inside a value as it is, except in the text
+of `accDescr`: a run of spaces and tabs there is printed as one space, also in a
+text that holds a directive (see [Labels](#labels)), and the blanks beside a
+directive are printed as
+[Blanks beside directives in titles and accessibility lines](./compatibility.md#blanks-beside-directives-in-titles-and-accessibility-lines)
+says. A run inside the text of `accTitle` or of a note stays, including the two
+spaces of a note (`note "a %%{init: {}}%% b"` has the text `a`, two spaces, and
+`b`). The line that stays ends without spaces and tabs; joining regions keep the
+whole statement as written, apart from the part of a block's opening line up to
+its `{` where
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
 formats it. No `;` separates statements in a class diagram, and the first line
 of a statement other than a direction statement holds only its keyword, so

@@ -1218,12 +1218,17 @@ The description of an `accDescr:` line that mermaid.js reads changes with the
 written text, a difference of the Db of the kind that
 [Texts after a keyword that are drawn the same](./compatibility.md#texts-after-a-keyword-that-are-drawn-the-same)
 defines. The lines of an `accDescr { }` block have the form of
-[Description blocks](#description-blocks). The runs of a `title` or `accDescr:`
-line that holds a directive are printed as written.
+[Description blocks](#description-blocks). Those of a `title` line and of an
+`accDescr:` line are one space also where the line holds closed directives,
+since mermaid.js removes them before it reads the line.
 
 [fixture: eventmodeling/title/header-line-title-inner-spaces-one-space]
-[fixture: eventmodeling/title/header-line-directive-inner-runs-kept] [fixture:
+[fixture:
+eventmodeling/title/header-line-title-and-description-directive-runs-one-space]
+[fixture:
 eventmodeling/title/header-line-accdescr-runs-before-directive-one-space]
+[fixture:
+eventmodeling/title/header-line-accdescr-runs-beside-directive-and-at-line-end-one-space]
 [fixture: eventmodeling/title/header-line-title-inner-tabs-one-space] [fixture:
 eventmodeling/title/frame-line-title-inner-spaces-one-space] [fixture:
 eventmodeling/title/frame-line-title-inner-tabs-one-space] [fixture:

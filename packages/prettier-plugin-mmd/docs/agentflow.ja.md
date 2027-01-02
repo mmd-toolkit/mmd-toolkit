@@ -4743,7 +4743,7 @@ flowchartと異なり、コロンの後のコメントらしい行も値の文�
 [fixture: accessibility/next-line-percent-value]
 
 文中にディレクティブがあれば、短い形の空白は当てません。
-継続行とディレクティブ行をキーワードより1段深く置き、文字を保ちます。
+継続行とディレクティブ行を、それぞれの行のままキーワードより1段深く置きます。
 コロンの前の改行は、そこに何も置かずにつなぎます。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 キーのコロンに与える形だからです。
@@ -4752,7 +4752,14 @@ flowchartと異なり、コロンの後のコメントらしい行も値の文�
 詳しくは
 [ディレクティブの後の改行](./compatibility.ja.md#ディレクティブの後の改行)
 を参照してください。
-空白を含むテキストも書かれたまま残します。
+テキストの空白とタブは、
+[描画が同じになるテキスト内の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
+の通りに印字します。
+ディレクティブの隣の空白は、
+[題とアクセシビリティの行のディレクティブの周りの空白](./compatibility.ja.md#題とアクセシビリティの行のディレクティブの周りの空白)
+の通りです。
+そのため、`accDescr` の連なりは空白 1 つになり、
+`accTitle` の中の連なりは残ります。
 動かすと mermaid.js が拒否する後続の行は、元の位置に残します。
 
 [fixture: accessibility/inline-directive-kept]
@@ -4761,6 +4768,7 @@ flowchartと異なり、コロンの後のコメントらしい行も値の文�
 [fixture: accessibility/title-directive-continuation]
 [corpus fixture: agentflow/db-accdescr-directive-next-line]
 [corpus fixture: agentflow/lex-directive-acctitle-next-line]
+[fixture: accessibility/description-runs-beside-directive-one-space]
 
 非区切りの`;`を含む行に別の文があるときは、アクセシビリティの文字と、
 `;`の脇の空白を、書かれたまま残します。

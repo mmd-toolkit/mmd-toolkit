@@ -1730,10 +1730,10 @@ keyword and one space precedes the trimmed value. Equivalent exterior whitespace
 gets the same compact form as the sibling diagrams. Internal characters and
 whitespace, comments, directives, percent and semicolon text stay, except that a
 run of spaces and tabs in the text of an `accDescr:` line is printed as one
-space where no directive stands in the text, as the sentences below on the
-directives that end the value state. For an accessibility title,
-`accTitle: first  last` stays, since every version that counts draws different
-title text for `accTitle: first last` (see
+space, also beside a closed directive, as the sentences below on the directives
+that end the value state. For an accessibility title, `accTitle: first  last`
+stays, since every version that counts draws different title text for
+`accTitle: first last` (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 The spaces and tabs at the end of each text line in a multiline `accDescr` block
 are dropped (see
@@ -1999,29 +1999,28 @@ usecase accTitle: U+200B after a directive over lines is no blank]
 The text before the directives that end the value may hold a `;`, a directive of
 its own, or a U+2028 or U+2029, and the end is printed the same:
 `accTitle: A;b  %%{z}%%  ` is printed `accTitle: A;b %%{z}%%`. The runs of the
-text of an `accDescr:` line are printed as one space where no directive stands
-in the text, and stay where one does: `accDescr: A;  b  %%{z}%%  ` is printed
-`accDescr: A; b %%{z}%%`. Where whitespace separates two of those directives, it
-is printed as one space: `accTitle: A;b  %%{x}%%  %%{z}%%  ` is printed
-`accTitle: A;b %%{x}%% %%{z}%%`. The gap before the last directive is one space
-whatever whitespace it holds: mermaid.js removes the directive from the text and
-trims the value of every whitespace character, so a U+2028, a U+2029, or a
-no-break space between the text and the last directive is part of the gap, and
-the line is printed the same with and without the whitespace after the
-directive. `accTitle: A;`, U+2028, `%%{z}%%`, and a space is printed
-`accTitle: A; %%{z}%%`. A U+200B or a U+0085 is no whitespace to it and stays in
-the text. After a `;` that the line rule ignores and that ends the text, the
-gaps before and between the directives are printed as
-[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) says, not as
-written: `accTitle: a style:#x;  %%{x}%%  %%{z}%%  ` is printed
+text of an `accDescr:` line are printed as one space, also beside a closed
+directive: `accDescr: A;  b  %%{z}%%  ` is printed `accDescr: A; b %%{z}%%`.
+Where whitespace separates two of those directives, it is printed as one space:
+`accTitle: A;b  %%{x}%%  %%{z}%%  ` is printed `accTitle: A;b %%{x}%% %%{z}%%`.
+The gap before the last directive is one space whatever whitespace it holds:
+mermaid.js removes the directive from the text and trims the value of every
+whitespace character, so a U+2028, a U+2029, or a no-break space between the
+text and the last directive is part of the gap, and the line is printed the same
+with and without the whitespace after the directive. `accTitle: A;`, U+2028,
+`%%{z}%%`, and a space is printed `accTitle: A; %%{z}%%`. A U+200B or a U+0085
+is no whitespace to it and stays in the text. After a `;` that the line rule
+ignores and that ends the text, the gaps before and between the directives are
+printed as [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) says,
+not as written: `accTitle: a style:#x;  %%{x}%%  %%{z}%%  ` is printed
 `accTitle: a style:#x %%{x}%% %%{z}%%`. A U+2028 or U+2029 after that `;` is
 left out of an `accTitle:` and an `accDescr:` line, as it is at the end of any
 such line of a C4 diagram (see
 [Accessibility lines](./c4.md#accessibility-lines)), and the `;` ends the text:
 `accTitle: a   b style:#x  ;` and U+2028 is printed `accTitle: a   b style:#x`.
 A U+200B between the `;` and the character is a character of the text, so the
-`;` does not end it, and the line keeps the runs and the whitespace before the
-`;`: `accTitle: a   b style:#x  ;`, U+200B, and U+2028 is printed
+`;` does not end it, and an `accTitle:` line keeps the runs and the whitespace
+before the `;`: `accTitle: a   b style:#x  ;`, U+200B, and U+2028 is printed
 `accTitle: a   b style:#x  ;` and the U+200B, and a directive after the U+2028
 is one space after the U+200B. A no-break space between the `;` and a directive
 is printed as a space is: `accTitle: a   b style:#x  ;`, a no-break space, and
@@ -2037,11 +2036,11 @@ printed `accDescr: a b style:#x ;;`. A directive between them has one space
 before it where spaces or tabs stand before it, and none after it:
 `accDescr: a   b style:#x  ;  %%{x}%%  ;` is printed
 `accDescr: a b style:#x ; %%{x}%%;`. A directive between them that a space or a
-tab separates from the directive before it is part of the text, which keeps its
-runs as written, with one space between the two directives:
+tab separates from the directive before it is part of the text, whose runs are
+one space too, with one space between the two directives:
 `accDescr: a   b style:#x  ;  %%{x}%%   %%{y}%%  ;` is printed
-`accDescr: a   b style:#x  ;  %%{x}%% %%{y}%%;`. A no-break space between the
-two `;` is whitespace of the text, which is left out as the spaces are:
+`accDescr: a b style:#x ; %%{x}%% %%{y}%%;`. A no-break space between the two
+`;` is whitespace of the text, which is left out as the spaces are:
 `accDescr: a   b style:#x  ;`, a no-break space, and `;` is printed
 `accDescr: a b style:#x ;;`. A no-break space after the last `;` is whitespace
 of the text too, which is left out as the spaces are, also with spaces beside

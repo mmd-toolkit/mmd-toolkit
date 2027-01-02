@@ -673,8 +673,9 @@ line の title と同じ形になり、プロットの行がそろって読め�
 [同じに描かれるテキスト中の空白の連なり](./compatibility.ja.md#同じに描かれるテキスト中の空白の連なり)
 が書かれたまま残すテキストに当たる title は、全体を書かれたまま残します。
 title のテキストは、引用符の間にあるものです。
-引用符の中のディレクティブは、テキストの先頭や末尾にあっても、
-title を書かれたまま残します。
+引用符の中の閉じたディレクティブは、テキストの先頭や末尾にあっても、
+連なりを残しません。
+mermaid.js が title を読む前にディレクティブを取り除くからです。
 引用符の中の `%%` はコメントではなく、
 引用符の外のディレクティブは文字列の一部ではないので、どちらも、
 title を書かれたまま残す印にはなりません。
@@ -688,10 +689,10 @@ title を書かれたまま残す印にはなりません。
 [fixture: quotes/strings-runs-collapsed]
 [fixture: quotes/title-ends-runs-collapsed]
 [fixture: quotes/title-with-line-break-runs-kept]
-[fixture: quotes/title-with-directive-runs-kept]
+[fixture: quotes/title-with-directive-runs-one-space]
 [fixture: quotes/title-with-tag-runs-collapsed]
 [fixture: quotes/title-with-white-space-runs-kept]
-[fixture: quotes/title-with-directive-at-ends-runs-kept]
+[fixture: quotes/title-with-directive-at-ends-runs-one-space]
 [fixture: quotes/title-with-white-space-frontmatter-runs-kept]
 [fixture: quotes/title-beside-marks-runs-collapsed]
 [fixture: quotes/title-beside-marks-white-space-runs-kept]

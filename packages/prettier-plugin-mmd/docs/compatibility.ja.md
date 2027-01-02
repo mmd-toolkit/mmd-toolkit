@@ -8218,9 +8218,12 @@ Wardley、treeView、info、railroad の図と、gitGraph の題で空白 1 つ�
 2 つのものの間のブロックコメントの横と同じように決めます。
 下の表が挙げるほかの空白文字も、同じように印字します。
 mermaid.js はディレクティブを取り除き、コメントを描かないので、図は同じです。
+XY chart の題は文字列か引用符のないテキストで、
+[Quotes](./xychart.ja.md#引用符) が印字するので、この節が及ぶのは、
+その図の accessibility の行だけです。
 
 [fixture: architecture/title/title-directives-in-the-text-one-space]
-[fixture: gantt/titles-and-sections/title-between-words-directive-runs-kept]
+[fixture: gantt/titles-and-sections/title-between-words-directive-runs-one-space]
 [fixture: radar/accessibility-lines/acc-directives-then-comment]
 [fixture: gantt/directives/inside-values-kept]
 [fixture: c4/title-and-accdescription/title-directive-touching-text-space-added]
@@ -8297,10 +8300,20 @@ LF のどれでもない空白文字との間にディレクティブしかな�
 どの空白文字で描いても同じ文字列とは限らないので、
 対象の空白は図の種類で異なります。
 
-| 図の種類                                                                                                            | 空白                                                         |
-| ------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
-| pie、radar、packet、architecture、gitGraph、cynefin、treemap、Wardley、treeView、info、railroad、quadrant、use case | 空白とタブ。描かれる文字列の端の連なりでは、ほかの空白文字も |
-| Gantt、user journey、timeline、sequence、Venn、C4                                                                   | 空白とタブ                                                   |
+| 図の種類                                                                                                             | 空白                                                         |
+| -------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| pie、radar、packet、architecture、gitGraph、cynefin、treemap、Wardley、treeView、info、railroad、quadrant、use case  | 空白とタブ。描かれる文字列の端の連なりでは、ほかの空白文字も |
+| Gantt、user journey、timeline、sequence、Venn、C4、flowchart、swimlane、state、agentflow、ER、class、requirement、XY | 空白とタブ                                                   |
+
+[fixture:
+flowchart/accessibility-lines/directive-blanks-one-space] [fixture:
+flowchart/accessibility-lines/swimlane-directive-blanks-one-space] [fixture:
+state/directives/accessibility-line-blanks-one-space] [fixture:
+agentflow/accessibility/directive-blanks-one-space] [fixture:
+er/accessibility-statements/directive-blanks-one-space] [fixture:
+class/directives/accessibility-line-blanks-one-space] [fixture:
+requirement/accessibility-statements/directive-blanks-one-space] [fixture:
+xychart/accessibility-statements/directive-blanks-one-space]
 
 連なりと値の先頭か末尾の間に描かれるものがなければ、
 その連なりは描かれる文字列の端にあります。
@@ -8314,31 +8327,58 @@ LF のどれでもない空白文字との間にディレクティブしかな�
 [test: a no-break space after the last directive of a title of an architecture diagram]
 [test: wide spaces before and after a directive of a title or accessibility line of directives only]
 
-- ディレクティブを除いた文字列に `<` があるか、
-  行上の改行を含むディレクティブが文字列に改行を残す。
 - `%%{}%%` のように mermaid.js が取り除かない `%%{` の形がある。
 - 行の組版が空白 1 つにせず除きもしない U+2028 か U+2029 がある。
-- mermaid.js が無視し、行に残る `;` がある。
 - その行が、前にある値のない `accTitle:` か `accDescr:` の値として、
   書いたまま残る。
   pie 図と gitGraph がそうです（詳しくは
   [Accessibility lines](./pie.ja.md#accessibility-lines) を参照）。
+- subgraph か flow の中の説明で、そこで名前になりうる。
+  名前との違いが空白とタブの連なりの長さだけの場合も含みます（詳しくは
+  [subgraph か flow の中の説明ブロック](#subgraph-か-flow-の中の説明ブロック)
+  を参照）。
 - 宣言された `white-space` がその文字列に届く。
   `accTitle:` と `accDescr:` の行の文字列は図に描かれないので届きません。
   C4 図の `accTitle:` は図に描くので届きます。
 
-[fixture: pie/title/title-angle-text-directive-blanks-kept]
+[fixture:
+flowchart/accessibility-lines/directive-blanks-beside-a-name-kept] [fixture:
+er/accessibility-statements/directive-blanks-beside-a-name-kept]
 [fixture: gitgraph/title-and-common-values/acc-title-empty-directive-gap-kept]
 [test: a U+2028 inside a title or accessibility line that two spaced directives end]
 [fixture: gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-comment-blanks-kept]
-[fixture: quadrant/titles-and-accessibility-statements/title-semicolons-beside-a-directive-kept]
-[fixture: sequence/title/acc-descr-semicolons-beside-a-directive-kept]
 [fixture: c4/title-and-accdescription/title-white-space-theme-css-leading-directive-kept]
 [fixture: pie/accessibility-lines/title-after-empty-acc-title-directive-blanks-kept]
 [fixture: gitgraph/title-and-common-values/acc-descr-after-empty-acc-descr-directive-blanks-kept]
 [fixture: pie/accessibility-lines/acc-descr-trailing-directive-white-space-theme-css-one-space]
 [fixture: c4/title-and-accdescription/acc-title-directive-white-space-theme-css-kept]
 [fixture: architecture/title/title-directives-white-space-theme-css-one-space]
+
+閉じたディレクティブは、タイトル、`accDescr`、
+ツールチップに出ない `accTitle:` の行の中の連なりを残しません。
+mermaid.js はテキストを読む前にディレクティブを取り除くので、
+ディレクティブのない形で空白 1 つになる連なりは、
+空白 1 つになります（詳しくは
+[同じに描かれるテキスト中の空白の連なり](#同じに描かれるテキスト中の空白の連なり)
+を参照）。
+テキストに `<` があるとき、ディレクティブが改行を含むとき、
+mermaid.js が無視する `;` が行に残るときも同じです。
+sequence 図の `accDescr: a style:#x;  %%{y}%%  b;` は
+`accDescr: a style:#x; %%{y}%% b;` と印字します。
+radar 図、architecture 図、Wardley map では、
+テキストの前にディレクティブのないタイトルの行のキーワードと、
+アクセシビリティの行の `:` の後ろは、
+U+2028 か U+2029 が行の連なりを残すときも空白 1 つです。
+
+[fixture: sequence/title/acc-descr-semicolons-beside-a-directive-kept]
+[fixture: quadrant/titles-and-accessibility-statements/title-semicolons-beside-a-directive-kept]
+[fixture: timeline/titles-and-sections/title-runs-beside-directive-staying-semicolon-one-space]
+[fixture: pie/title/title-angle-text-directive-blanks-one-space]
+[fixture: pie/accessibility-lines/description-runs-beside-directive-angle-bracket-one-space]
+[fixture: radar/accessibility-lines/acc-title-runs-beside-directive-angle-bracket-one-space]
+[fixture: pie/title/title-runs-beside-directive-with-line-break-one-space]
+[test: a U+2028 inside a title or accessibility line that one directive ends]
+[test: a U+2028 inside a title or accessibility line that two spaced directives end]
 
 mermaid.js が無視する `;` を整形ツールが除くところでは、行は、
 その `;` のない行と同じに印字します。
@@ -8702,14 +8742,26 @@ eventmodeling の数える版すべてで描いて同じでした（詳しくは
 
 [fixture: eventmodeling/title/header-line-accdescr-directive-space-added]
 
-文の中にディレクティブがないときは、その説明は行末の空白とタブを失い、
-中のほかの連なりは空白 1 つになります。
+文のディレクティブがすべて閉じているときと、ディレクティブがないときは、
+その説明は行末の空白とタブを失い、行の中の連なりは空白 1 つになります。
+そのため、ディレクティブの両側に空白がある所では、説明に空白が 2 つ残ります。
 同じ理由で、
 読み手に届かない Db の違いです（詳しくは [Title](./eventmodeling.ja.md#title)
 を参照）。
 
 [fixture: eventmodeling/title/header-line-accdescr-inner-spaces-one-space]
+[fixture: eventmodeling/title/header-line-accdescr-runs-beside-directive-and-at-line-end-one-space]
 [fixture: eventmodeling/title/header-line-accdescr-runs-before-directive-one-space]
+
+見出し行の title と説明は、タグを始める `<` を持つとき、
+ディレクティブがあってもなくても、連なりを残します。
+`eventmodeling accDescr: <b>a   b</b>` は変わらず、
+`eventmodeling title <b>a</b>   %%{init: {}}%%   c` も変わりません。
+
+[fixture: eventmodeling/title/header-line-title-tag-runs-kept]
+[fixture: eventmodeling/title/header-line-title-tag-beside-directive-runs-kept]
+[fixture: eventmodeling/title/header-line-accdescr-tag-runs-kept]
+[fixture: eventmodeling/title/header-line-accdescr-tag-beside-directive-runs-kept]
 
 timeline の period と、後ろに別のコロンが続く event は、末尾に空白がなければ、
 そのコロンの前に空白を 1 つ足します。
@@ -8835,9 +8887,9 @@ user journey, a timeline, a sequence diagram, a Venn diagram, and a C4 diagram
 changes with one space in place of a form feed before a comment after the text
 of a title]
 
-eventmodeling 図も、ディレクティブを持つ `title` の行では、
-行末の空白とタブを落とします。
-`accTitle:` と `accDescr:` の行のものは、
+eventmodeling 図も、ディレクティブを持つ `title` の行と、
+閉じたディレクティブを持つ `accDescr:` の行では、行末の空白とタブを落とします。
+`accTitle:` の行のものは、
 書かれたまま残します（詳しくは [Title](./eventmodeling.ja.md#title) と
 [Accessibility lines](./eventmodeling.ja.md#accessibility-lines) を参照）。
 
@@ -9921,13 +9973,13 @@ Prettier は `x = a;   /*x*/   /*y*/  ` を `x = a; /*x*/ /*y*/` と印字しま
 [fixture: ishikawa/trailing-whitespace/directive-after-white-space-text-blanks-gap-one-space]
 [fixture: gantt/titles-and-sections/title-white-space-text-gap-kept]
 [fixture: gantt/titles-and-sections/title-white-space-text-blanks-gap-kept]
-[fixture: gantt/titles-and-sections/title-between-words-directive-runs-kept]
+[fixture: gantt/titles-and-sections/title-between-words-directive-runs-one-space]
 [fixture: gantt/titles-and-sections/title-between-words-directive-blanks-gap-one-space]
-[fixture: journey/titles-and-sections/title-between-words-directive-runs-kept]
+[fixture: journey/titles-and-sections/title-between-words-directive-runs-one-space]
 [fixture: journey/titles-and-sections/title-between-words-directive-blanks-gap-one-space]
-[fixture: timeline/titles-and-sections/title-between-words-directive-runs-kept]
+[fixture: timeline/titles-and-sections/title-between-words-directive-runs-one-space]
 [fixture: timeline/titles-and-sections/title-between-words-directive-blanks-gap-one-space]
-[fixture: sequence/title/title-between-words-directive-runs-kept]
+[fixture: sequence/title/title-between-words-directive-runs-one-space]
 [fixture: sequence/title/title-between-words-directive-blanks-gap-one-space]
 [fixture: sequence/title/title-leading-directive-gap-one-space]
 [fixture: sequence/title/title-leading-directive-blanks-gap-one-space]
@@ -9958,7 +10010,7 @@ Prettier は `x = a;   /*x*/   /*y*/  ` を `x = a; /*x*/ /*y*/` と印字しま
 [test: C4 title with a U+2028 in its text and a directive at its end, two spaces after the directive]
 [test: C4 accDescription with a U+2028 in its text and a directive at its end, no blanks after the directive]
 [test: C4 accDescription with a U+2028 in its text and a directive at its end, two spaces after the directive]
-[fixture: gantt/titles-and-sections/title-two-ignored-semicolons-gap-kept]
+[fixture: gantt/titles-and-sections/title-two-ignored-semicolons-gap-one-space]
 [fixture: gantt/titles-and-sections/title-ignored-semicolon-gap-kept]
 [fixture: gantt/titles-and-sections/title-two-ignored-semicolons-blanks-gap-one-space]
 [fixture: gantt/titles-and-sections/title-ignored-semicolon-blanks-gap-one-space]
@@ -10401,13 +10453,11 @@ Gantt 図とタイムラインではタイトルが `;` を含むときも同じ
 `title %%{x}%%%%{y}%% A  b` と `title %%{x}%% A  b` も同じ形で、
 キーワードと最初のディレクティブの間に空白が 2 つ以上かタブがある
 `title  %%{x}%%A  b` も同じです。
-単語の間にディレクティブがあるタイトルは、
-そのディレクティブの横の空白とタブを空白 1 つにし、
-ほかの連なりを書かれたままにします。
-`title A  %%{x}%%  b  c` は `title A %%{x}%% b  c` と印字します。
-ディレクティブの後に `%% c` が続くタイトルも同じです。
+単語の間にディレクティブがあるタイトルと、
+ディレクティブの後に `%% c` が続くタイトルの連なりも、空白 1 つです。
+`title A  %%{x}%%  b  c` は `title A %%{x}%% b c` と、
 `title %%{x}%%%%{y}%%A  b  %%{z}%%  %% c` は
-`title %%{x}%% %%{y}%% A  b %%{z}%% %% c` と印字します。
+`title %%{x}%% %%{y}%% A b %%{z}%% %% c` と印字します。
 2 つのディレクティブの間のノーブレークスペースは空白ではなくタイトルの文字です。
 テキストの中の U+2028 と U+2029 は、そのテキストを書かれたままにし、
 その前のディレクティブは、間とテキストの前に空白 1 つを置いて印字します。
@@ -10446,13 +10496,13 @@ Gantt 図とタイムラインではタイトルが `;` を含むときも同じ
 [fixture: timeline/titles-and-sections/title-percent-text-runs-collapsed]
 [fixture: gantt/titles-and-sections/title-leading-directive-unclosed-kept]
 [fixture: gantt/titles-and-sections/title-directives-gap-line-break-one-space]
-[fixture: gantt/titles-and-sections/title-directives-gap-end-of-text-comment-mark-runs-kept]
-[fixture: gantt/titles-and-sections/title-directives-gap-comment-mark-after-directive-runs-kept]
+[fixture: gantt/titles-and-sections/title-directives-gap-end-of-text-comment-mark-runs-one-space]
+[fixture: gantt/titles-and-sections/title-directives-gap-comment-mark-after-directive-runs-one-space]
 [fixture: journey/titles-and-sections/title-directives-gap-line-break-one-space]
-[fixture: journey/titles-and-sections/title-directives-gap-comment-mark-after-directive-runs-kept]
+[fixture: journey/titles-and-sections/title-directives-gap-comment-mark-after-directive-runs-one-space]
 [fixture: timeline/titles-and-sections/title-directives-gap-empty-line-kept]
 [fixture: timeline/titles-and-sections/title-directives-gap-line-break-one-space]
-[fixture: timeline/titles-and-sections/title-directives-gap-comment-mark-after-directive-runs-kept]
+[fixture: timeline/titles-and-sections/title-directives-gap-comment-mark-after-directive-runs-one-space]
 [fixture: gantt/titles-and-sections/title-directive-lines-end-runs-collapsed]
 [fixture: gantt/titles-and-sections/title-directive-lines-end-blanks-dropped]
 [fixture: journey/titles-and-sections/title-directive-lines-end-runs-collapsed]
@@ -11421,8 +11471,8 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   ディレクティブの前の空白は、空白 1 つで印字します。
   行の中でテキストの後にある `%%` は、テキストの文字です。
   文の前後のコメント行と空行は、何も変えません。
-  テキストの中にディレクティブがあるときは、どのテキストでもそうであるように、
-  テキスト全体を書かれたまま残します。
+  テキストの中にディレクティブがあるときは、テキスト全体を書かれたまま残します。
+  例外は、タイトル、`accDescr`、ツールチップに出ない `accTitle` です。
 
   [fixture: sequence/whitespace-between-tokens/wrap-text-directive-runs-kept]
   [fixture: sequence/whitespace-between-tokens/wrap-text-end-directive-tab-runs-kept]
@@ -11479,6 +11529,53 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   [test: runs outside the strings of a properties statement with a U+2028 in a string]
   [test: runs inside the text of a details statement with a U+2028 in it]
   [test: runs inside the text of a details statement with a U+2029 in it]
+
+  タイトル、`accDescr`、
+  ツールチップに出ない `accTitle` のテキストの中の閉じたディレクティブは、
+  そのような印ではありません。
+  mermaid.js はテキストを読む前にディレクティブを取り除くので、
+  横の連なりは空白 1 つとして描かれ、
+  [規則 1](./printed-form.ja.md#1-記号の横の空白) はそこに空白 1 つを与えます。
+  `accDescr:   a  b  %%{x}%%  c` は `accDescr: a b %%{x}%% c` と、
+  `title a   b %%{x}%%  c` は `title a b %%{x}%% c` と印字します。
+
+  [fixture: agentflow/accessibility/description-runs-beside-directive-one-space]
+  [fixture: architecture/accessibility-lines/description-runs-beside-directive-one-space]
+  [fixture: c4/accessibility-lines/description-runs-beside-directive-one-space]
+  [fixture: class/directives/description-runs-beside-directive-one-space]
+  [fixture: cynefin/accessibility-lines/description-runs-beside-directive-one-space]
+  [fixture: er/accessibility-statements/description-runs-beside-directive-one-space]
+  [fixture: flowchart/accessibility-lines/description-runs-beside-directive-one-space]
+  [fixture: gantt/accessibility-statements/description-runs-beside-directive-one-space]
+  [fixture: gitgraph/title-and-common-values/description-runs-beside-directive-one-space]
+  [fixture: info/accessibility-lines/description-runs-beside-directive-one-space]
+  [fixture: journey/accessibility-statements/description-runs-beside-directive-one-space]
+  [fixture: packet/accessibility-lines/description-runs-beside-directive-one-space]
+  [fixture: pie/accessibility-lines/description-runs-beside-directive-one-space]
+  [fixture: quadrant/titles-and-accessibility-statements/description-runs-beside-directive-one-space]
+  [fixture: radar/accessibility-lines/description-runs-beside-directive-one-space]
+  [fixture: railroad/accessibility-lines/description-runs-beside-directive-one-space]
+  [fixture: requirement/accessibility-statements/description-runs-beside-directive-one-space]
+  [fixture: sequence/title/description-runs-beside-directive-one-space]
+  [fixture: state/directives/description-runs-beside-directive-one-space]
+  [fixture: timeline/accessibility-statements/description-runs-beside-directive-one-space]
+  [fixture: treemap/accessibility-lines/description-runs-beside-directive-one-space]
+  [fixture: treeview/accessibility-lines/description-runs-beside-directive-one-space]
+  [fixture: usecase/direction-and-accessibility/description-runs-beside-directive-one-space]
+  [fixture: wardley/accessibility/description-runs-beside-directive-one-space]
+  [fixture: xychart/accessibility-statements/description-runs-beside-directive-one-space]
+  [fixture: flowchart/accessibility-lines/swimlane-description-runs-beside-directive-one-space]
+  [fixture: pie/accessibility-lines/description-colon-touching-text-with-directive-spaced]
+  [fixture: pie/accessibility-lines/description-runs-after-starting-directive-one-space]
+  [fixture: pie/accessibility-lines/description-runs-beside-multiline-directives-one-space]
+  [fixture: pie/accessibility-lines/description-runs-beside-directive-before-comment-one-space]
+  [fixture: pie/description-blocks/block-runs-beside-directive-one-space]
+  [fixture: c4/title-and-accdescription/accdescription-runs-beside-directive-one-space]
+  [fixture: gantt/titles-and-sections/title-between-words-directive-runs-one-space]
+  [fixture: journey/titles-and-sections/title-between-words-directive-runs-one-space]
+  [fixture: timeline/titles-and-sections/title-between-words-directive-runs-one-space]
+  [fixture: sequence/title/title-between-words-directive-runs-one-space]
+  [fixture: pie/accessibility-lines/description-runs-beside-directive-angle-bracket-one-space]
 
 - シーケンス図の `link` の名前と URL、`links` と `properties` の JSON の文字列。
   中にある空白とタブの連なりは、書かれたまま残します。
@@ -11810,6 +11907,9 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   ブロックと namespace のラベル、
   subgraph やフローのタイトルの `<br/>` の横では、
   連なりでも空白 1 つでも図は同じでした。
+  eventmodeling の図の見出し行の title と説明は、
+  タグを始める `<` を持つとき連なりを残します（詳しくは
+  [Title](./eventmodeling.ja.md#title) を参照）。
   ほかのすべてのテキストでは、`<` はほかの文字と同じで、連なりを残しません。
   その横が連なりでも空白 1 つでも、
   その図種で対象にするどの版でも図は同じでした。
@@ -13589,6 +13689,11 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   単独のタブは、
   対象にするどの版もツールチップに描くので残します（詳しくは
   [対象にする版で描いた記録](#対象にする版で描いた記録) を参照）。
+  U+2028 も U+2029 もない行でタブが単独なのは、
+  mermaid.js が読むとおりに行のディレクティブを除いた後で、
+  そのタブに空白もタブも接しないときです。
+  architecture の図では、`accTitle: A`、タブ、`%%{init: {}}%%B` は変わらず、
+  `accTitle: A`、タブ、`%%{init: {}}%% B` のタブは空白 1 つで印字します。
   C4 の図の `accTitle` は図が表題として描くテキストで、
   info と timeline の図の `accTitle` は、タブでも空白でも同じに描かれるので、
   それらの連なりは空白 1 つで印字します。
@@ -13598,6 +13703,10 @@ parser がそこでは空の文字列を拒否するためです (既知の相�
   の図では、書かれたまま残します。
 
   [fixture: architecture/accessibility-lines/acc-title-single-tab-kept]
+  [fixture: architecture/accessibility-lines/acc-title-tab-beside-directive-kept]
+  [fixture: architecture/accessibility-lines/acc-title-tab-before-directive-and-space-after-one-space]
+  [fixture: architecture/accessibility-lines/acc-title-space-before-directive-and-tab-after-one-space]
+  [fixture: architecture/accessibility-lines/acc-title-tabs-around-two-directives-one-space]
   [fixture: cynefin/accessibility-lines/acc-title-single-tab-kept]
   [fixture: packet/accessibility-lines/acc-title-single-tab-kept]
   [fixture: radar/accessibility-lines/acc-title-single-tab-kept]
@@ -17551,10 +17660,10 @@ pie 図では、`accDescr {a%%{init: {}}%%b}` のアクセシブルな説明は�
 
 行の規則が無視する `;` で本文が終わるブロックには、上の文が扱わない形があり、
 整形ツールは次のように印字します。
-本文の中のディレクティブは、行と同じく本文の連なりを残し、
+本文の中にディレクティブがあるときも、行と同じく本文の連なりは空白 1 つにし、
 `;` の前の空白は印字しません。
 `accDescr { a   b %%{x}%% c style:#x  ; }` は
-`accDescr: a   b %%{x}%% c style:#x;` と印字します。
+`accDescr: a b %%{x}%% c style:#x;` と印字します。
 本文と `;` の間にあり、両側がスペースとタブだけのディレクティブは、行と同じく、
 本文の末尾のディレクティブです。
 本文の連なりはスペース 1 つになり、ディレクティブは、
@@ -21946,12 +22055,13 @@ mermaid.js がほかのセクション名と比べる名前の一部です。
 同じ行でその後ろに何があっても、テキストの中の連なりの扱いは変わりません。
 pie 図のタイトル `a   b;  c` の後ろに `%%{x}%%` と空白 2 つがあるときは、
 テキストの後ろに何もないときと同じく、`a b; c %%{x}%%` と印字します。
-テキストの中のディレクティブは、`;` の後ろに何もない行と同じく、
-テキストの連なりを残します。
+`;` の前のテキストの中の閉じたディレクティブは、`;` の後ろに何もない行と同じく、
+題、`accDescr:` の行、
+ツールチップに出ない `accTitle:` の行の連なりを残しません。
 テキストと `;` の間にあるディレクティブは、`;` の後ろに何があっても、
 テキストの末尾のディレクティブです。
 pie 図のタイトル `a   b %%{x}%% c style:#x  ;  %%{y}%%` は
-`a   b %%{x}%% c style:#x; %%{y}%%` と、
+`a b %%{x}%% c style:#x; %%{y}%%` と、
 `a   b style:#x  %%{x}%%  ;  %%{y}%%` は `a b style:#x %%{x}%%; %%{y}%%`
 と印字します。
 最後のディレクティブの後ろに何もないときと同じです。
@@ -24535,6 +24645,12 @@ subgraph と flow の名前は両端の空白を除いて読み、
 それは、各行の前後の空白、タブ、
 フォームフィードと空行を除くとテキストと同じ行を持ち、
 空でない 2 行目以降がブロックの行以上に字下げされた名前です。
+ディレクティブの両側の空白は空白 1 つにするので、
+ディレクティブを含むテキストは、
+空白とタブの連なりの長さだけが違う名前がある所でも残します。
+改行と両端は区別します。
+2 行のテキストは 1 行で書いた名前にはならず、
+説明 `a b` はエンティティの名前 `" a b "` ではありません。
 mermaid.js が `"` を `'` と読む所がある図では、
 整形ツールはすべての `"` を `'` として比べます。
 題のない flowchart か swimlane の subgraph の名前が空白を含むと、
@@ -24566,6 +24682,10 @@ id は自動で付き、空白を含みません。
 [fixture: flowchart/multi-line-values/accdescr-block-lines-beside-a-partly-indented-name-aligned]
 [fixture: flowchart/multi-line-values/accdescr-block-lines-beside-a-name-indented-otherwise-aligned]
 [fixture: flowchart/accessibility-lines/member-unlike-a-name-by-quotes-outside-a-tag-collapsed]
+[fixture: flowchart/accessibility-lines/directive-blanks-beside-a-name-over-lines-kept]
+[fixture: flowchart/accessibility-lines/directive-text-over-lines-beside-a-one-line-name-indented]
+[fixture: flowchart/accessibility-lines/directive-text-over-lines-beside-an-unindented-name-indented]
+[fixture: er/accessibility-statements/directive-blanks-beside-a-name-with-end-spaces-one-space]
 [test: accessibility blocks: flowchart form-feed-in-a-member-that-would-become-a-name-kept]
 [test: accessibility blocks: agentflow form-feed-in-a-member-that-would-become-a-name-kept]
 [test: accessibility blocks: flowchart form-feed-in-a-member-that-names-nothing-left-out]
@@ -25724,10 +25844,10 @@ mermaid.js は sankey 図を CSV として読みます。
 
   [fixture: quotes/strings-runs-collapsed]
   [fixture: quotes/title-with-line-break-runs-kept]
-  [fixture: quotes/title-with-directive-runs-kept]
+  [fixture: quotes/title-with-directive-runs-one-space]
   [fixture: quotes/title-with-tag-runs-collapsed]
   [fixture: quotes/title-with-white-space-runs-kept]
-  [fixture: quotes/title-with-directive-at-ends-runs-kept]
+  [fixture: quotes/title-with-directive-at-ends-runs-one-space]
   [fixture: quotes/title-with-white-space-frontmatter-runs-kept]
   [fixture: quotes/title-beside-marks-runs-collapsed]
   [fixture: quotes/title-with-ignored-semicolon-runs-kept]

@@ -786,15 +786,15 @@ same way: `title a   b style:#x  ;  %%{init: {"a": "b;c"}}%%` is printed
 `title a b style:#x; %%{init: {"a": "b;c"}}%%`. A directive between the text and
 the `;` is a directive at the end of the text:
 `title a   b style:#x  %%{x}%%  ;` is printed `title a b style:#x %%{x}%%;`. A
-directive inside the text keeps the runs: `title a   b %%{x}%% c style:#x  ;` is
-printed `title a   b %%{x}%% c style:#x;`. The spaces and tabs between the text
-of a title and its `#` are one space whether or not a `;` follows:
-`title a #b style:#x  ;` and `title a  #b style:#x  ;` are printed
-`title a #b style:#x;`. Where only spaces and tabs stand between `title` and the
-`#`, they stay, as they do without a `;`: `title   #b style:#x ;` is printed
-`title   #b style:#x;`. A `;` that stands next to another `;`, with only
-whitespace and directives between them, is the one that the rule ignores, and
-the line stays as written (see
+closed directive inside the text keeps no run:
+`title a   b %%{x}%% c style:#x  ;` is printed `title a b %%{x}%% c style:#x;`.
+The spaces and tabs between the text of a title and its `#` are one space
+whether or not a `;` follows: `title a #b style:#x  ;` and
+`title a  #b style:#x  ;` are printed `title a #b style:#x;`. Where only spaces
+and tabs stand between `title` and the `#`, they stay, as they do without a `;`:
+`title   #b style:#x ;` is printed `title   #b style:#x;`. A `;` that stands
+next to another `;`, with only whitespace and directives between them, is the
+one that the rule ignores, and the line stays as written (see
 [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)):
 `title a   b style:#x  ;  ;  ` is not changed. A directive that is not closed is
 one of those directives where its argument stops before a U+2028 or U+2029,

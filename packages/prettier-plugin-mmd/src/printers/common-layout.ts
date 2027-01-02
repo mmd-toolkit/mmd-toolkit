@@ -95,21 +95,22 @@ import {
 } from "./gap.ts"
 import {
   findClosedDirectiveRangeEndingAt,
+  findClosedDirectiveRangeStartingAt,
   findDirectiveEndingAt,
+  findDirectiveRangesBetween,
   findStructuralToken,
-  findTokenStartingAt,
   findTokensBetween,
+  findTokenStartingAt,
   findTriviaBetween,
   isInlineWhitespace,
+  isLineSeparator,
+  isSeparatorGapCharacter,
   isSpaceOrTab,
   isStructural,
   isWhitespace,
   skipBlanks,
   skipRemoved,
-  isLineSeparator,
-  findClosedDirectiveRangeStartingAt,
   textRead,
-  isSeparatorGapCharacter,
 } from "./source.ts"
 
 type CommonStatement = (
@@ -571,7 +572,24 @@ export function layoutCommonLine(
       valueStart++
   }
   const holdsTrivia = textHasTrivia && !endsInDirectives
-  if (holdsTrivia) valueStart = delimiter.range[1]
+  // The `:` of an accessibility line, and the keyword of a title line, take
+  // their one space also where the text holds a directive, so the text starts
+  // after the spaces and tabs that follow. One that has only whitespace before
+  // its first directive starts at the `:` or the keyword, and
+  // `trimmedTextDirectiveEdits` spaces the directives.
+  let startsAtColon = holdsTrivia
+  if (holdsTrivia) {
+    valueStart = delimiter.range[1]
+    const text: Range = [valueStart, valueEnd]
+    if (
+      (statement.type?.endsWith("AccDescrStatement") === true ||
+        findDirectiveRangesBetween(source, ...text).length > 0) &&
+      !findTextStart(source, text, isWhitespace).skipsDirective
+    ) {
+      valueStart = findTextStart(source, text, isSpaceOrTab).start
+      startsAtColon = false
+    }
+  }
   // A text that holds a directive stays as written, but the blanks before a
   // `;` that the line rule ignores and that ends it are left out whatever
   // stands after the `;` (see `findTextEnd`): the value of the tree ends before
@@ -594,7 +612,7 @@ export function layoutCommonLine(
         value: printedValue,
       })
   if (printedValue !== null)
-    lineRules.set(valueStart, holdsTrivia ? "none" : "space")
+    lineRules.set(valueStart, startsAtColon ? "none" : "space")
   if (tail !== null) lineRules.set(tail.semicolon, "none")
   // Collect only the keyword/delimiter and the trimmed value. The original
   // RawText token includes padding and must not be collected a second time.

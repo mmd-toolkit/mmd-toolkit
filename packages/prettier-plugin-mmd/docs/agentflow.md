@@ -4449,22 +4449,28 @@ join it as such and leave the next statement separate.
 [fixture: accessibility/next-line-percent-value]
 
 A directive inside the statement declines compact spacing: continuation and
-directive lines stand one level deeper than the keyword, with their text
-retained. A line break before the colon is joined with nothing there, as
+directive lines stand one level deeper than the keyword, each on its own line. A
+line break before the colon is joined with nothing there, as
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives for a key
 colon. A line break next to a comment or a directive and the whitespace before
 it stay, except a line break after a directive that ends a line, which is joined
 (see
 [Line breaks after a directive](./compatibility.md#line-breaks-after-a-directive));
-text with its whitespace also stays as written, and so does the place of a later
-line that mermaid.js rejects once it is moved.
+the spaces and tabs of the text are printed as
+[Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
+and, beside a directive,
+[Blanks beside directives in titles and accessibility lines](./compatibility.md#blanks-beside-directives-in-titles-and-accessibility-lines)
+say, so a run of them in an `accDescr` is one space and one inside an `accTitle`
+stays. The place of a later line that mermaid.js rejects once it is moved stays
+too.
 
 [fixture: accessibility/inline-directive-kept] [fixture:
 accessibility/break-before-colon-joined] [fixture:
 accessibility/next-line-directive-kept] [fixture:
 accessibility/title-directive-continuation] [corpus fixture:
 agentflow/db-accdescr-directive-next-line] [corpus fixture:
-agentflow/lex-directive-acctitle-next-line]
+agentflow/lex-directive-acctitle-next-line] [fixture:
+accessibility/description-runs-beside-directive-one-space]
 
 Where another statement stands on a line that holds a non-separator `;`, the
 accessibility text and the whitespace beside `;` stay as written (see

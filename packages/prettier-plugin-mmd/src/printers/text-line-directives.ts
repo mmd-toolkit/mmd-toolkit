@@ -12,6 +12,7 @@ import {
 } from "./acc-value-join.ts"
 import type { Atom } from "./atoms.ts"
 import { rangeBeforeCommentLine } from "./common-layout.ts"
+import { keepsSeparatorOfLine } from "./gap.ts"
 import { printWithEdits, type TextEdit } from "./layout.ts"
 import {
   findClosedDirectiveRangeStartingAt,
@@ -29,6 +30,7 @@ import {
 } from "./source.ts"
 import { collapseRuns, isReachedByWhiteSpace } from "./text-runs.ts"
 import { isDroppedSemicolon, lineEndOf } from "./kept-lines.ts"
+import { holdsKeptMemberText } from "./member-descriptions.ts"
 
 /**
  * The diagram types whose lines this reaches. `"any"` says that the drawing is
@@ -36,9 +38,13 @@ import { isDroppedSemicolon, lineEndOf } from "./kept-lines.ts"
  * is the same with spaces and tabs only.
  */
 const lineBlanks: ReadonlyMap<string, "any" | "spaces"> = new Map([
+  ["AgentflowDiagram", "spaces"],
   ["ArchitectureDiagram", "any"],
   ["C4Diagram", "spaces"],
+  ["ClassDiagram", "spaces"],
   ["CynefinDiagram", "any"],
+  ["ErDiagram", "spaces"],
+  ["FlowchartDiagram", "spaces"],
   ["GanttDiagram", "spaces"],
   ["GitgraphDiagram", "any"],
   ["InfoDiagram", "any"],
@@ -48,13 +54,16 @@ const lineBlanks: ReadonlyMap<string, "any" | "spaces"> = new Map([
   ["QuadrantDiagram", "any"],
   ["RadarDiagram", "any"],
   ["RailroadDiagram", "any"],
+  ["RequirementDiagram", "spaces"],
   ["SequenceDiagram", "spaces"],
+  ["StateDiagram", "spaces"],
   ["TimelineDiagram", "spaces"],
   ["TreemapDiagram", "any"],
   ["TreeviewDiagram", "any"],
   ["UsecaseDiagram", "any"],
   ["VennDiagram", "spaces"],
   ["WardleyDiagram", "any"],
+  ["XychartDiagram", "spaces"],
 ])
 
 /**
@@ -97,13 +106,20 @@ const spacedApartBodies: ReadonlySet<string> = new Set([
  * in a text that are drawn the same).
  */
 const keptAccTitleRuns: ReadonlySet<string> = new Set([
+  "AgentflowDiagram",
+  "ClassDiagram",
+  "ErDiagram",
+  "FlowchartDiagram",
   "GanttDiagram",
   "GitgraphDiagram",
   "JourneyDiagram",
   "PieDiagram",
   "QuadrantDiagram",
+  "RequirementDiagram",
   "SequenceDiagram",
+  "StateDiagram",
   "UsecaseDiagram",
+  "XychartDiagram",
 ])
 
 /**
@@ -325,6 +341,9 @@ function readTextLine(source: Source, node: Node): TextLine | null {
   const { type } = node
   const isTitle = type.endsWith("TitleStatement")
   if (!isTitle && !type.endsWith("AccDescrStatement")) return null
+  // The title of an xychart is a string or a run of units, which the rules of
+  // the diagram type print (docs/xychart.md, Quotes).
+  if (type === "XychartTitleStatement") return null
   // The line that a version that counts reads as the value of an empty
   // accessibility line before it stays as written.
   if (isReadAsAccValueByOlderVersions(source, node)) return null
@@ -423,10 +442,16 @@ function lineEdits(
   const end = unclosed === undefined ? to : unclosed.range[0]
   const read = textRead(source, from, Math.min(end, textEnd))
   const { type } = source.root.body
-  const separatorRuns = findSeparatorRuns(source, trivia, from, end)
   // Where the text starts and ends outside the items, found once: every item
   // and every run is asked whether it stands before or after it.
   const [textStart, textStop] = findTextSpan(source, trivia, [from, to])
+  // The layout of the line leaves out the U+2028 and U+2029 beside the
+  // directives before the text, so that they are blanks of the line, as the next
+  // formatting finds it without them.
+  const dropsSeparators = !keepsSeparatorOfLine(source, from)
+  const separatorRuns = findSeparatorRuns(source, trivia, from, end).filter(
+    ([start]) => !dropsSeparators || start >= textStart,
+  )
   // The line breaks before the text are joined by the layout, or it keeps the
   // line as written (see `keepsLineBreakOfLine`). Those inside it stay.
   const inText = textRead(
@@ -447,6 +472,8 @@ function lineEdits(
     // character that starts the comment line.
     startsCommentLineBeforeText(source, textStart, to) ||
     holdsKeptIgnoredSemicolon(source, from, to) ||
+    // A description inside a subgraph or a flow that can be a name there.
+    holdsKeptMemberText(source, from, to) ||
     (textStart === to &&
       trivia.some(({ range }) => source.text[range[0]] === "#")) ||
     (drawn !== undefined && isReachedByWhiteSpace(source, ...drawn))
@@ -468,8 +495,17 @@ function lineEdits(
 
   // Whitespace other than spaces and tabs before a title is drawn in the types
   // that are the same with spaces and tabs only.
-  const isBlankBesideLeading =
+  const isInlineBlank =
     blanks === "any" || isAcc ? isInlineWhitespace : isSpaceOrTab
+
+  /** Whether the character before the text is a blank of the line. */
+  function isBlankBesideLeading(character: string): boolean {
+    return (
+      isInlineBlank(character) ||
+      (dropsSeparators && isLineSeparator(character))
+    )
+  }
+
   // Where directives touch the keyword or the `:`, the first whitespace after
   // them is what separates it from the text, whichever character it is, and the
   // layout leaves it out.
@@ -488,15 +524,31 @@ function lineEdits(
   )
   const [wideStart] = findTextSpan(source, trivia, [from, to], isSpaceOrTab)
 
+  /** Whether the run is a tab with no blank beside it where it is read. */
+  function isTabAlone([start, stop]: Range): boolean {
+    if (source.text.slice(start, stop) !== "\t") return false
+    // A directive that holds a U+2028 or a U+2029 can be cut there, so a line
+    // with one of them is judged by the written run alone.
+    const line = source.text.slice(from, to)
+    if (line.includes("\u2028") || line.includes("\u2029")) return true
+    let before = start
+    for (const { range } of unread.toReversed())
+      if (range[1] === before) before = range[0]
+    let after = stop
+    for (const { range } of unread) if (range[0] === after) after = range[1]
+    return (
+      !isSpaceOrTab(source.text[before - 1]) &&
+      !isSpaceOrTab(source.text[after])
+    )
+  }
+
   /** Whether the tooltip shows the run, so that it stays as written. */
   function isShown(run: Range): boolean {
-    const [start, stop] = run
     return (
       isAccTitle &&
       !isAtEnd(run) &&
       (keptAccTitleRuns.has(type) ||
-        (source.text.slice(start, stop) === "\t" &&
-          !tabAsSpaceAccTitles.has(type)))
+        (isTabAlone(run) && !tabAsSpaceAccTitles.has(type)))
     )
   }
 

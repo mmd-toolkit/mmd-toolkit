@@ -191,6 +191,42 @@ function withRunsAsOneSpace(text: string): string {
   return result
 }
 
+/**
+ * Whether the printed text is the written one with each run of spaces and tabs
+ * after its start as one or two spaces, never longer than written, and with or
+ * without the blanks at its end. The run at its start stands before the
+ * keyword and is as written. Two spaces stay where mermaid.js removes a
+ * directive and leaves the spaces printed on its two sides together.
+ */
+function shortensRuns(written: string, printed: string): boolean {
+  let from = skipBlanks(written, 0)
+  let to = from
+  if (printed.slice(0, to) !== written.slice(0, from)) return false
+  while (to < printed.length) {
+    const writtenEnd = skipBlanks(written, from)
+    const printedEnd = skipBlanks(printed, to)
+    if (writtenEnd === from && printedEnd === to) {
+      if (written[from] !== printed[to]) return false
+      from++
+      to++
+      continue
+    }
+    const run = printed.slice(to, printedEnd)
+    if ((run !== " " && run !== "  ") || run.length > writtenEnd - from)
+      return false
+    from = writtenEnd
+    to = printedEnd
+  }
+  return withoutTrailingBlanks(written.slice(from)) === ""
+}
+
+/** The offset of the first character from `offset` that is no space or tab. */
+function skipBlanks(text: string, offset: number): number {
+  let end = offset
+  while (text[end] === " " || text[end] === "\t") end++
+  return end
+}
+
 /** The text without the blanks and line separators at its end. */
 function withoutTrailingSeparators(text: string): string {
   let end = text.length
@@ -258,11 +294,8 @@ function isSameText(ends: Ends, written: string, printed: string): boolean {
     )
   }
   if (ends === "eventmodeling-description") {
-    const collapsed = withRunsAsOneSpace(written)
     return (
-      printed === collapsed ||
-      printed === withoutTrailingBlanks(collapsed) ||
-      addsSpacesBeforeText(written, printed)
+      shortensRuns(written, printed) || addsSpacesBeforeText(written, printed)
     )
   }
   if (ends === "end-and-start-blanks") {

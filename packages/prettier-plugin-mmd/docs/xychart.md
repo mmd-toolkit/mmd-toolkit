@@ -626,22 +626,23 @@ string, is printed as one space, as in the `title` of other diagram types,
 unless the title is one of the texts that
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 keeps as written: then the whole title stays as written. The text of the title
-is what stands between its quotes. A directive inside the quotes keeps the title
-as written also at the start or the end of the text. A `%%` inside the quotes is
-no comment, and a directive beside the quotes is no part of the string, so
-neither is a mark that keeps the title as written. A directive beside the quotes
-keeps it only where it declares a `white-space`. The empty string is read as no
-token by mermaid.js, but it stays, and no quotes are added to nothing. An empty
-string stands where the grammar takes one: as the title of a plot, as the title
-of an axis before data, and as the label of a value.
+is what stands between its quotes. A closed directive inside the quotes keeps no
+run, also at the start or the end of the text, since mermaid.js removes it
+before it reads the title. A `%%` inside the quotes is no comment, and a
+directive beside the quotes is no part of the string, so neither keeps the title
+as written either. A directive beside the quotes keeps it only where it declares
+a `white-space`. The empty string is read as no token by mermaid.js, but it
+stays, and no quotes are added to nothing. An empty string stands where the
+grammar takes one: as the title of a plot, as the title of an axis before data,
+and as the label of a value.
 
 [fixture: quotes/strings-runs-collapsed] [fixture:
 quotes/title-ends-runs-collapsed] [fixture:
 quotes/title-with-line-break-runs-kept] [fixture:
-quotes/title-with-directive-runs-kept] [fixture:
+quotes/title-with-directive-runs-one-space] [fixture:
 quotes/title-with-tag-runs-collapsed] [fixture:
 quotes/title-with-white-space-runs-kept] [fixture:
-quotes/title-with-directive-at-ends-runs-kept] [fixture:
+quotes/title-with-directive-at-ends-runs-one-space] [fixture:
 quotes/title-with-white-space-frontmatter-runs-kept] [fixture:
 quotes/title-beside-marks-runs-collapsed] [fixture:
 quotes/title-beside-marks-white-space-runs-kept] [fixture:

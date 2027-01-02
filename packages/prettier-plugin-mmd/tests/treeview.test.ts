@@ -699,7 +699,6 @@ const whitespaceBeforeTheLastDirectiveRows: readonly WhitespaceBeforeTheLastDire
       name: "treeview: the whitespace before the last directive, with text after a space",
       written: "T{w}%%{x}%% U",
       tab: "T %%{x}%% U",
-      accTitleTab: "as written",
       like: "as written",
       separator: "as written",
       nel: "as written",
@@ -828,16 +827,6 @@ function tabFormOf(
   return keyword === "accTitle:" ? (row.accTitleTab ?? row.tab) : row.tab
 }
 
-/**
- * The run with a tab that no space or tab stands beside as a space, where it
- * touches the directive at the end of the run.
- */
-function withATabAloneAtTheEndAsASpace(run: string): string {
-  const alone =
-    run.endsWith("\t") && !run.endsWith(" \t") && !run.endsWith("\t\t")
-  return alone ? `${run.slice(0, -1)} ` : run
-}
-
 /** Whether a `;` or text follows the last directive of the row. */
 function textFollows(row: WhitespaceBeforeTheLastDirectiveRow): boolean {
   return row.written.endsWith(";") || row.written.endsWith(" U")
@@ -894,15 +883,17 @@ async function expectRunsOfATabAndAnotherColumn(
         if (printed === null || printed === undefined) continue
         for (const run of columnRuns) {
           const line = row.written.replace("{w}", run)
-          const kept = textFollows(row)
-            ? keyword === "accTitle:"
-              ? run
-              : withATabAloneAtTheEndAsASpace(run)
-            : keyword === "accTitle:"
-              ? withTheLastRunOfSpacesAndTabsAsOneSpace(
-                  withEachRunButASingleTabAsOneSpace(run),
-                )
-              : withEachRunOfSpacesAndTabsAsOneSpace(run)
+          // On an `accTitle:` line a tab alone stays where the `;` follows the
+          // directive; the run before the directive meets the space after it
+          // in the other rows, or ends the text.
+          const kept =
+            keyword !== "accTitle:"
+              ? withEachRunOfSpacesAndTabsAsOneSpace(run)
+              : row.written.endsWith(";")
+                ? withEachRunButASingleTabAsOneSpace(run)
+                : withTheLastRunOfSpacesAndTabsAsOneSpace(
+                    withEachRunButASingleTabAsOneSpace(run),
+                  )
           const form = printedBeforeTheLastDirective(row.written, printed, kept)
           await expectDirectiveRowKeptUpToRuns(
             `treeView-beta\n${keyword} ${line}\n${statementAfter ? "R\n" : ""}`,
@@ -1003,12 +994,7 @@ async function expectRunsBetweenTheLastDirectiveAndAComment(
       )
     }
     for (const run of tabAsSpace) {
-      // On an `accTitle:` line a tab inside the text stays, since the tooltip
-      // shows it.
-      const printed =
-        keyword === "accTitle:" && run.startsWith("\t")
-          ? run
-          : run.replace("\t", " ")
+      const printed = run.replace("\t", " ")
       await expectDirectiveRowKeptUpToRuns(
         `treeView-beta\n${lineBetween(keyword, run)}\n${after}`,
         `treeView-beta\n  ${lineBetween(keyword, printed)}\n${statementAfter ? "  R\n" : ""}`,

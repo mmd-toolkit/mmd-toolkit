@@ -3500,7 +3500,17 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
     "a directive after %% after a U+2028 beside a directive that a flowchart line leaves out",
     "flowchart LR\naccTitle: \u2028%%{y}%%%%%%{x}%%\n",
-    "flowchart LR\n  accTitle: %%{y}%%%% %%{x}%%\n",
+    "flowchart LR\n  accTitle: %%{y}%% %% %%{x}%%\n",
+  ],
+  [
+    "a directive after %% after a U+2028 beside a directive that a flowchart description line leaves out",
+    "flowchart LR\naccDescr: \u2028%%{y}%%%%%%{x}%%\n",
+    "flowchart LR\n  accDescr: %%{y}%% %% %%{x}%%\n",
+  ],
+  [
+    "a %% after a U+2028 that a flowchart line leaves out after a directive",
+    "flowchart LR\naccTitle: %%{y}%%\u2028%%%%{x}%%\n",
+    "flowchart LR\n  accTitle: %%{y}%% %% %%{x}%%\n",
   ],
   [
     "a directive after %% after a U+2028 beside a directive after the text of a flowchart line",
@@ -19973,7 +19983,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "the gap before the colon of an accTitle line with U+2028 after its last directive of an architecture diagram",
     "accTitle :   T  %%{x}%%\u2028",
-    "accTitle:   T %%{x}%%\u2028",
+    "accTitle: T %%{x}%%\u2028",
   ],
   [
     "a space, a tab, and U+2029 after the last directive of an accTitle line of an architecture diagram",
@@ -19983,7 +19993,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "the gap before the colon of an accTitle line with U+2029 after its last directive of an architecture diagram",
     "accTitle :   T  %%{x}%%\u2029",
-    "accTitle:   T %%{x}%%\u2029",
+    "accTitle: T %%{x}%%\u2029",
   ],
   [
     "a semicolon before the directive of an accTitle line of an architecture diagram, spaces after it",
@@ -20038,7 +20048,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "the gap before the colon of an accDescr line with U+2028 after its last directive of an architecture diagram",
     "accDescr :   T  %%{x}%%\u2028",
-    "accDescr:   T %%{x}%%\u2028",
+    "accDescr: T %%{x}%%\u2028",
   ],
   [
     "a space, a tab, and U+2029 after the last directive of an accDescr line of an architecture diagram",
@@ -20048,7 +20058,7 @@ const architectureDirectiveEndExamples: readonly (readonly [
   [
     "the gap before the colon of an accDescr line with U+2029 after its last directive of an architecture diagram",
     "accDescr :   T  %%{x}%%\u2029",
-    "accDescr:   T %%{x}%%\u2029",
+    "accDescr: T %%{x}%%\u2029",
   ],
   [
     "a semicolon before the directive of an accDescr line of an architecture diagram, spaces after it",
@@ -30084,7 +30094,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "the gap before the colon of an accTitle line with U+2028 after its last directive of a radar chart",
     "accTitle :   T  %%{x}%%\u2028",
-    "accTitle:   T %%{x}%%\u2028",
+    "accTitle: T %%{x}%%\u2028",
   ],
   [
     "a space, a tab, and U+2029 after the last directive of an accTitle line of a radar chart",
@@ -30094,7 +30104,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "the gap before the colon of an accTitle line with U+2029 after its last directive of a radar chart",
     "accTitle :   T  %%{x}%%\u2029",
-    "accTitle:   T %%{x}%%\u2029",
+    "accTitle: T %%{x}%%\u2029",
   ],
   [
     "a semicolon before the directive of an accTitle line of a radar chart, spaces after it",
@@ -30149,7 +30159,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "the gap before the colon of an accDescr line with U+2028 after its last directive of a radar chart",
     "accDescr :   T  %%{x}%%\u2028",
-    "accDescr:   T %%{x}%%\u2028",
+    "accDescr: T %%{x}%%\u2028",
   ],
   [
     "a space, a tab, and U+2029 after the last directive of an accDescr line of a radar chart",
@@ -30159,7 +30169,7 @@ const radarDirectiveEndExamples: readonly (readonly [
   [
     "the gap before the colon of an accDescr line with U+2029 after its last directive of a radar chart",
     "accDescr :   T  %%{x}%%\u2029",
-    "accDescr:   T %%{x}%%\u2029",
+    "accDescr: T %%{x}%%\u2029",
   ],
   [
     "a semicolon before the directive of an accDescr line of a radar chart, spaces after it",
@@ -38933,7 +38943,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "the gap before the colon of an accTitle line with U+2028 after its last directive of a Wardley map",
     "accTitle :   T  %%{x}%%\u2028",
-    "accTitle:   T %%{x}%%\u2028",
+    "accTitle: T %%{x}%%\u2028",
   ],
   [
     "a space, a tab, and U+2029 after the last directive of an accTitle line of a Wardley map",
@@ -38943,7 +38953,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "the gap before the colon of an accTitle line with U+2029 after its last directive of a Wardley map",
     "accTitle :   T  %%{x}%%\u2029",
-    "accTitle:   T %%{x}%%\u2029",
+    "accTitle: T %%{x}%%\u2029",
   ],
   [
     "a semicolon before the directive of an accTitle line of a Wardley map, spaces after it",
@@ -38998,7 +39008,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "the gap before the colon of an accDescr line with U+2028 after its last directive of a Wardley map",
     "accDescr :   T  %%{x}%%\u2028",
-    "accDescr:   T %%{x}%%\u2028",
+    "accDescr: T %%{x}%%\u2028",
   ],
   [
     "a space, a tab, and U+2029 after the last directive of an accDescr line of a Wardley map",
@@ -39008,7 +39018,7 @@ const wardleyDirectiveEndExamples: readonly (readonly [
   [
     "the gap before the colon of an accDescr line with U+2029 after its last directive of a Wardley map",
     "accDescr :   T  %%{x}%%\u2029",
-    "accDescr:   T %%{x}%%\u2029",
+    "accDescr: T %%{x}%%\u2029",
   ],
   [
     "a semicolon before the directive of an accDescr line of a Wardley map, spaces after it",
@@ -51414,7 +51424,7 @@ const c4DirectiveTextExamples: readonly (readonly [string, string, string])[] =
     [
       "U+3000 between two directives and spaces at the end of a C4 accDescription",
       'C4Context\naccDescription t %%{x}%%\u3000%%{y}%%  \nPerson(a, "A")\n',
-      'C4Context\n  accDescription t %%{x}%%\u3000%%{y}%%  \n  Person(a, "A")\n',
+      'C4Context\n  accDescription t %%{x}%%\u3000%%{y}%%\n  Person(a, "A")\n',
     ],
   ]
 
@@ -52428,12 +52438,12 @@ const directiveAndCommentLineExamples: readonly (readonly [
   [
     "a comment after the last directive of a C4 accDescription",
     'C4Context\naccDescription T  %%{x}%% %% c\nPerson(a, "A")\n',
-    'C4Context\n  accDescription T  %%{x}%% %% c\n  Person(a, "A")\n',
+    'C4Context\n  accDescription T %%{x}%% %% c\n  Person(a, "A")\n',
   ],
   [
     "a no-break space after the last directive of a C4 accDescription",
     'C4Context\naccDescription T  %%{x}%%\u00a0\nPerson(a, "A")\n',
-    'C4Context\n  accDescription T  %%{x}%%\u00a0\n  Person(a, "A")\n',
+    'C4Context\n  accDescription T %%{x}%%\u00a0\n  Person(a, "A")\n',
   ],
   [
     "two spaces after the last directive of a C4 accTitle line",

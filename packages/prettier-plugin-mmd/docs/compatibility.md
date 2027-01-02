@@ -8096,11 +8096,13 @@ Wardley, treeView, info, or railroad diagram, and on the title of a gitGraph.
 for spaces and tabs, as beside a block comment between two things, and leaves
 out those at the end of a line. The other whitespace characters that the table
 names are printed the same way. mermaid.js removes a directive and does not draw
-a comment, so the figure is the same.
+a comment, so the figure is the same. The title of an XY chart is a string or
+unquoted text, which [Quotes](./xychart.md#quotes) prints, so this section
+reaches only the accessibility lines of that chart.
 
 [fixture: architecture/title/title-directives-in-the-text-one-space] [fixture:
-gantt/titles-and-sections/title-between-words-directive-runs-kept] [fixture:
-radar/accessibility-lines/acc-directives-then-comment] [fixture:
+gantt/titles-and-sections/title-between-words-directive-runs-one-space]
+[fixture: radar/accessibility-lines/acc-directives-then-comment] [fixture:
 gantt/directives/inside-values-kept] [fixture:
 c4/title-and-accdescription/title-directive-touching-text-space-added] [fixture:
 radar/title/title-directives-then-comment] [fixture:
@@ -8178,10 +8180,19 @@ space between them, and a no-break space]
 Which whitespace this covers depends on the diagram type, since not every text
 is drawn alike with every whitespace character:
 
-| Diagram types                                                                                                           | Whitespace                                                               |
-| ----------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| pie, radar, packet, architecture, gitGraph, cynefin, treemap, Wardley, treeView, info, railroad, quadrant, and use case | spaces and tabs, and any whitespace in a run at an end of the drawn text |
-| Gantt, user journey, timeline, sequence, Venn, and C4                                                                   | spaces and tabs                                                          |
+| Diagram types                                                                                                            | Whitespace                                                               |
+| ------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------ |
+| pie, radar, packet, architecture, gitGraph, cynefin, treemap, Wardley, treeView, info, railroad, quadrant, and use case  | spaces and tabs, and any whitespace in a run at an end of the drawn text |
+| Gantt, user journey, timeline, sequence, Venn, C4, flowchart, swimlane, state, agentflow, ER, class, requirement, and XY | spaces and tabs                                                          |
+
+[fixture: flowchart/accessibility-lines/directive-blanks-one-space] [fixture:
+flowchart/accessibility-lines/swimlane-directive-blanks-one-space] [fixture:
+state/directives/accessibility-line-blanks-one-space] [fixture:
+agentflow/accessibility/directive-blanks-one-space] [fixture:
+er/accessibility-statements/directive-blanks-one-space] [fixture:
+class/directives/accessibility-line-blanks-one-space] [fixture:
+requirement/accessibility-statements/directive-blanks-one-space] [fixture:
+xychart/accessibility-statements/directive-blanks-one-space]
 
 A run is at an end of the drawn text where nothing that is drawn stands between
 it and the start or the end of the value. A line keeps what a section about its
@@ -8195,28 +8206,28 @@ no-break space after the last directive of a title of an architecture diagram]
 [test: wide spaces before and after a directive of a title or accessibility line
 of directives only]
 
-- its text, without its directives, holds `<`, or a directive on it that holds a
-  line break leaves one in the text;
 - it holds a `%%{}%%` or another `%%{` construct that mermaid.js does not
   remove;
 - it holds a U+2028 or a U+2029 that the layout of the line does not print as
   one space or leave out;
-- it holds a `;` that mermaid.js ignores and that stays on the line;
 - it stays as written as the value of an empty `accTitle:` or `accDescr:` before
   it, as in a pie chart and a gitGraph (see
   [Accessibility lines](./pie.md#accessibility-lines));
+- it is a description inside a subgraph or a flow that can be a name there, also
+  where that name differs from it only in the lengths of its runs of spaces and
+  tabs (see
+  [Description blocks inside a subgraph or a flow](#description-blocks-inside-a-subgraph-or-a-flow));
 - a declared `white-space` reaches its text. It reaches the text of no
   `accTitle:` or `accDescr:` line, which the figure does not draw, but that of
   the `accTitle:` of a C4 diagram, which it draws.
 
-[fixture: pie/title/title-angle-text-directive-blanks-kept] [fixture:
-gitgraph/title-and-common-values/acc-title-empty-directive-gap-kept] [test: a
-U+2028 inside a title or accessibility line that two spaced directives end]
-[fixture:
+[fixture: flowchart/accessibility-lines/directive-blanks-beside-a-name-kept]
+[fixture: er/accessibility-statements/directive-blanks-beside-a-name-kept]
+[fixture: gitgraph/title-and-common-values/acc-title-empty-directive-gap-kept]
+[test: a U+2028 inside a title or accessibility line that two spaced directives
+end] [fixture:
 gitgraph/title-and-common-values/acc-title-ignored-semicolon-then-comment-blanks-kept]
 [fixture:
-quadrant/titles-and-accessibility-statements/title-semicolons-beside-a-directive-kept]
-[fixture: sequence/title/acc-descr-semicolons-beside-a-directive-kept] [fixture:
 c4/title-and-accdescription/title-white-space-theme-css-leading-directive-kept]
 [fixture:
 pie/accessibility-lines/title-after-empty-acc-title-directive-blanks-kept]
@@ -8227,6 +8238,31 @@ pie/accessibility-lines/acc-descr-trailing-directive-white-space-theme-css-one-s
 [fixture:
 c4/title-and-accdescription/acc-title-directive-white-space-theme-css-kept]
 [fixture: architecture/title/title-directives-white-space-theme-css-one-space]
+
+Closed directives keep no run inside a title, an `accDescr`, or an `accTitle:`
+line that no tooltip shows. mermaid.js removes them before it reads the text, so
+its runs are one space where they are one space without the directives (see
+[Runs of whitespace in a text that are drawn the same](#runs-of-whitespace-in-a-text-that-are-drawn-the-same)),
+also where the text holds `<`, a directive holds a line break, or a `;` that
+mermaid.js ignores stays on the line: in a sequence diagram,
+`accDescr: a style:#x;  %%{y}%%  b;` is printed
+`accDescr: a style:#x; %%{y}%% b;`. In a radar chart, an architecture diagram,
+and a Wardley map, the keyword of a title line and the `:` of an accessibility
+line that have no directive before their text have one space after them also
+where a U+2028 or a U+2029 keeps the runs of the line.
+
+[fixture: sequence/title/acc-descr-semicolons-beside-a-directive-kept] [fixture:
+quadrant/titles-and-accessibility-statements/title-semicolons-beside-a-directive-kept]
+[fixture:
+timeline/titles-and-sections/title-runs-beside-directive-staying-semicolon-one-space]
+[fixture: pie/title/title-angle-text-directive-blanks-one-space] [fixture:
+pie/accessibility-lines/description-runs-beside-directive-angle-bracket-one-space]
+[fixture:
+radar/accessibility-lines/acc-title-runs-beside-directive-angle-bracket-one-space]
+[fixture: pie/title/title-runs-beside-directive-with-line-break-one-space]
+[test: a U+2028 inside a title or accessibility line that one directive ends]
+[test: a U+2028 inside a title or accessibility line that two spaced directives
+end]
 
 Where the formatter leaves out a `;` that mermaid.js ignores, the line is
 printed as the line without it: in a quadrant chart,
@@ -8570,14 +8606,27 @@ eventmodeling and was the same (see
 
 [fixture: eventmodeling/title/header-line-accdescr-directive-space-added]
 
-Where the statement holds no directive, that description loses the spaces and
-tabs at its end, and each other run of them in it becomes one space, a
-difference of the Db that no reader gets for the same reason (see
-[Title](./eventmodeling.md#title)).
+Where every directive of the statement is closed, and where it holds none, that
+description loses the spaces and tabs at its end, and each run of them in the
+line becomes one space, so the description holds two where a space stands on
+each side of a directive, a difference of the Db that no reader gets for the
+same reason (see [Title](./eventmodeling.md#title)).
 
 [fixture: eventmodeling/title/header-line-accdescr-inner-spaces-one-space]
 [fixture:
 eventmodeling/title/header-line-accdescr-runs-before-directive-one-space]
+[fixture:
+eventmodeling/title/header-line-accdescr-runs-beside-directive-and-at-line-end-one-space]
+
+A title or a description of the header line that holds a `<` that starts a tag
+keeps its runs, with a directive as without one:
+`eventmodeling accDescr: <b>a   b</b>` is not changed, and neither is
+`eventmodeling title <b>a</b>   %%{init: {}}%%   c`.
+
+[fixture: eventmodeling/title/header-line-title-tag-runs-kept] [fixture:
+eventmodeling/title/header-line-title-tag-beside-directive-runs-kept] [fixture:
+eventmodeling/title/header-line-accdescr-tag-runs-kept] [fixture:
+eventmodeling/title/header-line-accdescr-tag-beside-directive-runs-kept]
 
 A period of a timeline, and an event that another colon follows, gain one space
 at their end where they end without whitespace, which stands before that colon:
@@ -8693,8 +8742,9 @@ changes with one space in place of a form feed before a comment after the text
 of a title]
 
 An eventmodeling diagram leaves out the spaces and tabs at the end of a `title`
-line that holds a directive too, and keeps those of an `accTitle:` and an
-`accDescr:` line as written (see [Title](./eventmodeling.md#title) and
+line that holds a directive too, and of an `accDescr:` line that holds closed
+directives, and keeps those of an `accTitle:` line as written (see
+[Title](./eventmodeling.md#title) and
 [Accessibility lines](./eventmodeling.md#accessibility-lines)).
 
 [fixture: eventmodeling/title/title-directive-only-end-blanks-dropped] [fixture:
@@ -9768,15 +9818,18 @@ ishikawa/trailing-whitespace/directive-after-white-space-text-gap-kept]
 ishikawa/trailing-whitespace/directive-after-white-space-text-blanks-gap-one-space]
 [fixture: gantt/titles-and-sections/title-white-space-text-gap-kept] [fixture:
 gantt/titles-and-sections/title-white-space-text-blanks-gap-kept] [fixture:
-gantt/titles-and-sections/title-between-words-directive-runs-kept] [fixture:
+gantt/titles-and-sections/title-between-words-directive-runs-one-space]
+[fixture:
 gantt/titles-and-sections/title-between-words-directive-blanks-gap-one-space]
-[fixture: journey/titles-and-sections/title-between-words-directive-runs-kept]
+[fixture:
+journey/titles-and-sections/title-between-words-directive-runs-one-space]
 [fixture:
 journey/titles-and-sections/title-between-words-directive-blanks-gap-one-space]
-[fixture: timeline/titles-and-sections/title-between-words-directive-runs-kept]
+[fixture:
+timeline/titles-and-sections/title-between-words-directive-runs-one-space]
 [fixture:
 timeline/titles-and-sections/title-between-words-directive-blanks-gap-one-space]
-[fixture: sequence/title/title-between-words-directive-runs-kept] [fixture:
+[fixture: sequence/title/title-between-words-directive-runs-one-space] [fixture:
 sequence/title/title-between-words-directive-blanks-gap-one-space] [fixture:
 sequence/title/title-leading-directive-gap-one-space] [fixture:
 sequence/title/title-leading-directive-blanks-gap-one-space] [fixture:
@@ -9822,7 +9875,7 @@ a U+2028 in its text and a directive at its end, two spaces after the directive]
 [test: C4 accDescription with a U+2028 in its text and a directive at its end,
 no blanks after the directive] [test: C4 accDescription with a U+2028 in its
 text and a directive at its end, two spaces after the directive] [fixture:
-gantt/titles-and-sections/title-two-ignored-semicolons-gap-kept] [fixture:
+gantt/titles-and-sections/title-two-ignored-semicolons-gap-one-space] [fixture:
 gantt/titles-and-sections/title-ignored-semicolon-gap-kept] [fixture:
 gantt/titles-and-sections/title-two-ignored-semicolons-blanks-gap-one-space]
 [fixture:
@@ -10238,12 +10291,11 @@ also where a `%%` follows the text (`title A  b  %% c` is printed
 and, in a Gantt chart and a timeline, where the title holds a `;`:
 `title %%{x}%%%%{y}%% A  b` and `title %%{x}%% A  b` are printed the same way,
 and so are the forms with more than one space, or a tab, between the keyword and
-the first directive, `title  %%{x}%%A  b`. A title that holds a directive
-between its words has the spaces and tabs beside that directive printed as one
-space and keeps its other runs: `title A  %%{x}%%  b  c` is printed
-`title A %%{x}%% b  c`. So does a title in which a `%% c` follows a directive:
+the first directive, `title  %%{x}%%A  b`. So are they in a title that holds a
+directive between its words, and in one in which a `%% c` follows a directive:
+`title A  %%{x}%%  b  c` is printed `title A %%{x}%% b c`, and
 `title %%{x}%%%%{y}%%A  b  %%{z}%%  %% c` is printed
-`title %%{x}%% %%{y}%% A  b %%{z}%% %% c`. A no-break space between two
+`title %%{x}%% %%{y}%% A b %%{z}%% %% c`. A no-break space between two
 directives is a character of the title, not whitespace. A U+2028 or U+2029 in
 the text keeps the text as written, and the directives before it are still
 printed with one space between them and before the text.
@@ -10302,17 +10354,17 @@ timeline/titles-and-sections/title-directives-gap-without-text-one-space]
 [fixture: gantt/titles-and-sections/title-leading-directive-unclosed-kept]
 [fixture: gantt/titles-and-sections/title-directives-gap-line-break-one-space]
 [fixture:
-gantt/titles-and-sections/title-directives-gap-end-of-text-comment-mark-runs-kept]
+gantt/titles-and-sections/title-directives-gap-end-of-text-comment-mark-runs-one-space]
 [fixture:
-gantt/titles-and-sections/title-directives-gap-comment-mark-after-directive-runs-kept]
+gantt/titles-and-sections/title-directives-gap-comment-mark-after-directive-runs-one-space]
 [fixture: journey/titles-and-sections/title-directives-gap-line-break-one-space]
 [fixture:
-journey/titles-and-sections/title-directives-gap-comment-mark-after-directive-runs-kept]
+journey/titles-and-sections/title-directives-gap-comment-mark-after-directive-runs-one-space]
 [fixture: timeline/titles-and-sections/title-directives-gap-empty-line-kept]
 [fixture:
 timeline/titles-and-sections/title-directives-gap-line-break-one-space]
 [fixture:
-timeline/titles-and-sections/title-directives-gap-comment-mark-after-directive-runs-kept]
+timeline/titles-and-sections/title-directives-gap-comment-mark-after-directive-runs-one-space]
 [fixture: gantt/titles-and-sections/title-directive-lines-end-runs-collapsed]
 [fixture: gantt/titles-and-sections/title-directive-lines-end-blanks-dropped]
 [fixture: journey/titles-and-sections/title-directive-lines-end-runs-collapsed]
@@ -11299,8 +11351,9 @@ These stay as written:
   a `;` after it are no part of it, and the whitespace before the directive is
   printed as one space; a `%%` after text on the line is a character of the
   text; the comment lines and the empty lines around the statement change
-  nothing; and a directive inside the text keeps the whole text as written, as
-  for every text.
+  nothing; and a directive inside the text keeps the whole text as written. A
+  title, an `accDescr`, and an `accTitle` that no tooltip shows are the
+  exceptions.
 
   [fixture: sequence/whitespace-between-tokens/wrap-text-directive-runs-kept]
   [fixture:
@@ -11354,6 +11407,79 @@ These stay as written:
   statement with a U+2028 in a string] [test: runs inside the text of a details
   statement with a U+2028 in it] [test: runs inside the text of a details
   statement with a U+2029 in it]
+
+  A closed directive in a title, in an `accDescr`, or in an `accTitle` that no
+  tooltip shows is no such mark. mermaid.js removes it before it reads the text,
+  so the runs beside it are drawn as one space, and
+  [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+  there: `accDescr:   a  b  %%{x}%%  c` is printed `accDescr: a b %%{x}%% c`,
+  and `title a   b %%{x}%%  c` is printed `title a b %%{x}%% c`.
+
+  [fixture: agentflow/accessibility/description-runs-beside-directive-one-space]
+  [fixture:
+  architecture/accessibility-lines/description-runs-beside-directive-one-space]
+  [fixture: c4/accessibility-lines/description-runs-beside-directive-one-space]
+  [fixture: class/directives/description-runs-beside-directive-one-space]
+  [fixture:
+  cynefin/accessibility-lines/description-runs-beside-directive-one-space]
+  [fixture:
+  er/accessibility-statements/description-runs-beside-directive-one-space]
+  [fixture:
+  flowchart/accessibility-lines/description-runs-beside-directive-one-space]
+  [fixture:
+  gantt/accessibility-statements/description-runs-beside-directive-one-space]
+  [fixture:
+  gitgraph/title-and-common-values/description-runs-beside-directive-one-space]
+  [fixture:
+  info/accessibility-lines/description-runs-beside-directive-one-space]
+  [fixture:
+  journey/accessibility-statements/description-runs-beside-directive-one-space]
+  [fixture:
+  packet/accessibility-lines/description-runs-beside-directive-one-space]
+  [fixture: pie/accessibility-lines/description-runs-beside-directive-one-space]
+  [fixture:
+  quadrant/titles-and-accessibility-statements/description-runs-beside-directive-one-space]
+  [fixture:
+  radar/accessibility-lines/description-runs-beside-directive-one-space]
+  [fixture:
+  railroad/accessibility-lines/description-runs-beside-directive-one-space]
+  [fixture:
+  requirement/accessibility-statements/description-runs-beside-directive-one-space]
+  [fixture: sequence/title/description-runs-beside-directive-one-space]
+  [fixture: state/directives/description-runs-beside-directive-one-space]
+  [fixture:
+  timeline/accessibility-statements/description-runs-beside-directive-one-space]
+  [fixture:
+  treemap/accessibility-lines/description-runs-beside-directive-one-space]
+  [fixture:
+  treeview/accessibility-lines/description-runs-beside-directive-one-space]
+  [fixture:
+  usecase/direction-and-accessibility/description-runs-beside-directive-one-space]
+  [fixture: wardley/accessibility/description-runs-beside-directive-one-space]
+  [fixture:
+  xychart/accessibility-statements/description-runs-beside-directive-one-space]
+  [fixture:
+  flowchart/accessibility-lines/swimlane-description-runs-beside-directive-one-space]
+  [fixture:
+  pie/accessibility-lines/description-colon-touching-text-with-directive-spaced]
+  [fixture:
+  pie/accessibility-lines/description-runs-after-starting-directive-one-space]
+  [fixture:
+  pie/accessibility-lines/description-runs-beside-multiline-directives-one-space]
+  [fixture:
+  pie/accessibility-lines/description-runs-beside-directive-before-comment-one-space]
+  [fixture: pie/description-blocks/block-runs-beside-directive-one-space]
+  [fixture:
+  c4/title-and-accdescription/accdescription-runs-beside-directive-one-space]
+  [fixture:
+  gantt/titles-and-sections/title-between-words-directive-runs-one-space]
+  [fixture:
+  journey/titles-and-sections/title-between-words-directive-runs-one-space]
+  [fixture:
+  timeline/titles-and-sections/title-between-words-directive-runs-one-space]
+  [fixture: sequence/title/title-between-words-directive-runs-one-space]
+  [fixture:
+  pie/accessibility-lines/description-runs-beside-directive-angle-bracket-one-space]
 
 - The name and the URL of a `link` of a sequence diagram, and the strings of the
   JSON of `links` and `properties`: a run of spaces and tabs inside one stays as
@@ -11699,12 +11825,14 @@ These stay as written:
   keeps the runs without reading the declarations. Another tag keeps no run: the
   figure was the same with a run and with one space in a `<b>`, an `<i>`, a
   `<code>`, and a `<p>` in each of these texts, and beside a `<br/>` in a block
-  label, in a namespace label, and in a title of a subgraph or of a flow. In
-  every other text a `<` is a character like any other and keeps no run: the
-  figure was the same with a run and with one space beside it in every version
-  that counts for the type, in the class of a `class` statement of a block
-  diagram and the color of a `rect` too, where the SVG differs only in the
-  whitespace inside the value of an attribute.
+  label, in a namespace label, and in a title of a subgraph or of a flow. A
+  title and a description on the header line of an eventmodeling diagram keep
+  their runs where they hold a `<` that starts a tag (see
+  [Title](./eventmodeling.md#title)). In every other text a `<` is a character
+  like any other and keeps no run: the figure was the same with a run and with
+  one space beside it in every version that counts for the type, in the class of
+  a `class` statement of a block diagram and the color of a `rect` too, where
+  the SVG differs only in the whitespace inside the value of an attribute.
 
   [fixture: architecture/text-icons/icon-text-tag-runs-kept] [fixture:
   architecture/label-content/group-title-tag-runs-kept] [fixture:
@@ -13580,14 +13708,26 @@ These stay as written:
   and tabs as one space, so the run is printed as one space. A tab that stands
   alone stays, since every version that counts draws it in the tooltip (see
   [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
-  The `accTitle` of a C4 diagram is the title that the figure draws, and that of
-  an info diagram and a timeline is drawn the same with a tab as with a space,
-  so their runs are printed as one space, but in a C4 diagram whose frontmatter
-  or directives declare
+  In a line without a U+2028 and a U+2029, it stands alone where no space or tab
+  meets it once the directives of the line are removed, as mermaid.js reads the
+  text: in an architecture diagram `accTitle: A`, a tab, and `%%{init: {}}%%B`
+  is not changed, and the tab of `accTitle: A`, a tab, and `%%{init: {}}%% B` is
+  printed as one space. The `accTitle` of a C4 diagram is the title that the
+  figure draws, and that of an info diagram and a timeline is drawn the same
+  with a tab as with a space, so their runs are printed as one space, but in a
+  C4 diagram whose frontmatter or directives declare
   [`white-space`](#runs-of-whitespace-in-a-text-that-are-drawn-the-same) for the
   text, where they stay as written.
 
   [fixture: architecture/accessibility-lines/acc-title-single-tab-kept]
+  [fixture:
+  architecture/accessibility-lines/acc-title-tab-beside-directive-kept]
+  [fixture:
+  architecture/accessibility-lines/acc-title-tab-before-directive-and-space-after-one-space]
+  [fixture:
+  architecture/accessibility-lines/acc-title-space-before-directive-and-tab-after-one-space]
+  [fixture:
+  architecture/accessibility-lines/acc-title-tabs-around-two-directives-one-space]
   [fixture: cynefin/accessibility-lines/acc-title-single-tab-kept] [fixture:
   packet/accessibility-lines/acc-title-single-tab-kept] [fixture:
   radar/accessibility-lines/acc-title-single-tab-kept] [fixture:
@@ -17344,11 +17484,11 @@ spaces between them in the others (see
 [Records of drawings by the versions that count](#records-of-drawings-by-the-versions-that-count)).
 
 A block with a `;` that the line rule ignores at the end of its text has forms
-that the sentences above leave out, and the formatter prints them as follows. A
-directive inside the text keeps the runs of the text as they are, as it does in
-a line, and the whitespace before the `;` is not printed:
+that the sentences above leave out, and the formatter prints them as follows.
+With a directive inside the text, the runs of the text are one space, as in a
+line, and the whitespace before the `;` is not printed:
 `accDescr { a   b %%{x}%% c style:#x  ; }` is printed
-`accDescr: a   b %%{x}%% c style:#x;`. A directive that stands between the text
+`accDescr: a b %%{x}%% c style:#x;`. A directive that stands between the text
 and the `;`, with only spaces and tabs around it, is a directive at the end of
 the text, as it is in a line: the runs of the text are one space, the directive
 is one space after the text where the source has whitespace there, its own text
@@ -21764,21 +21904,22 @@ the end of any value of `todayMarker` that is neither `off` nor blank. A `;`
 that the line rule does not ignore is part of the text and stays where it is.
 What follows it on its line does not decide the runs inside the text either: a
 pie title `a   b;  c` followed by `%%{x}%%` and two spaces is printed
-`a b; c %%{x}%%`, as it is with nothing after the text. A directive inside the
-text before the `;` keeps the runs of the text, as it does in a line where
-nothing follows the `;`, and a directive that stands between the text and the
-`;` is a directive at the end of the text, whatever follows the `;`: a pie title
+`a b; c %%{x}%%`, as it is with nothing after the text. A closed directive
+inside the text before the `;` keeps no run of a title, an `accDescr:` line, or
+an `accTitle:` line that no tooltip shows, as in a line where nothing follows
+the `;`, and a directive that stands between the text and the `;` is a directive
+at the end of the text, whatever follows the `;`: a pie title
 `a   b %%{x}%% c style:#x  ;  %%{y}%%` is printed
-`a   b %%{x}%% c style:#x; %%{y}%%`, and `a   b style:#x  %%{x}%%  ;  %%{y}%%`
-is printed `a b style:#x %%{x}%%; %%{y}%%`, as they are with nothing after the
-last directive. A U+2028 or U+2029 after the `;` ends the line that the rule
-reads (see [A line that a `;` ends](#a-line-that-a--ends)), and the `;` stays
-the one that ends it without the character. The `title`, `accTitle:`, and
-`accDescr:` lines print the text before the `;` as they do where nothing follows
-it, and they leave the character out at the end of the line where they leave it
-out without the `;`: a pie title `a   b style:#x  ;` followed by U+2028 is
-printed `title a b style:#x`. The `title` of a timeline and a Gantt chart keeps
-the character, and the line stays as written. Any other line that keeps the
+`a b %%{x}%% c style:#x; %%{y}%%`, and `a   b style:#x  %%{x}%%  ;  %%{y}%%` is
+printed `a b style:#x %%{x}%%; %%{y}%%`, as they are with nothing after the last
+directive. A U+2028 or U+2029 after the `;` ends the line that the rule reads
+(see [A line that a `;` ends](#a-line-that-a--ends)), and the `;` stays the one
+that ends it without the character. The `title`, `accTitle:`, and `accDescr:`
+lines print the text before the `;` as they do where nothing follows it, and
+they leave the character out at the end of the line where they leave it out
+without the `;`: a pie title `a   b style:#x  ;` followed by U+2028 is printed
+`title a b style:#x`. The `title` of a timeline and a Gantt chart keeps the
+character, and the line stays as written. Any other line that keeps the
 character without the `;` stays as written too. A U+200B between the `;` and the
 U+2028 is a character of the text and no whitespace, so the `;` does not end the
 text, and the `;` and the U+200B stay, with the whitespace before them:
@@ -24566,12 +24707,17 @@ of empty lines as one, and with each later line that is not empty indented as
 the lines of its block are. It stays where it is a name as written, or where a
 name has the same lines but for the spaces, tabs, and form feeds around each and
 for empty lines, and indents each of its later lines that is not empty at least
-as deeply as the lines of the block are. In a diagram where mermaid.js reads a
-`"` as `'`, the formatter compares every `"` as `'`. A subgraph of a flowchart
-or a swimlane diagram without a title whose name holds whitespace has a
-generated id, which holds none. What stands around the text, which is the
-whitespace after the `:` or the `{` and the indentation of the first line and of
-the `}`, is printed as in any other description.
+as deeply as the lines of the block are. The blanks beside a directive are
+printed as one space on each side of it, so a text that holds a directive also
+stays where a name differs from it only in the lengths of the runs of spaces and
+tabs. The line breaks and the ends still count: a text over two lines is no name
+written on one line, and the description `a b` is not the entity name `" a b "`.
+In a diagram where mermaid.js reads a `"` as `'`, the formatter compares every
+`"` as `'`. A subgraph of a flowchart or a swimlane diagram without a title
+whose name holds whitespace has a generated id, which holds none. What stands
+around the text, which is the whitespace after the `:` or the `{` and the
+indentation of the first line and of the `}`, is printed as in any other
+description.
 
 [fixture:
 flowchart/multi-line-values/accdescr-block-member-naming-a-subgraph-kept]
@@ -24612,6 +24758,14 @@ flowchart/multi-line-values/accdescr-block-lines-beside-a-partly-indented-name-a
 flowchart/multi-line-values/accdescr-block-lines-beside-a-name-indented-otherwise-aligned]
 [fixture:
 flowchart/accessibility-lines/member-unlike-a-name-by-quotes-outside-a-tag-collapsed]
+[fixture:
+flowchart/accessibility-lines/directive-blanks-beside-a-name-over-lines-kept]
+[fixture:
+flowchart/accessibility-lines/directive-text-over-lines-beside-a-one-line-name-indented]
+[fixture:
+flowchart/accessibility-lines/directive-text-over-lines-beside-an-unindented-name-indented]
+[fixture:
+er/accessibility-statements/directive-blanks-beside-a-name-with-end-spaces-one-space]
 [test: accessibility blocks: flowchart
 form-feed-in-a-member-that-would-become-a-name-kept] [test: accessibility
 blocks: agentflow form-feed-in-a-member-that-would-become-a-name-kept] [test:
@@ -25681,10 +25835,10 @@ Formatting changes most whitespace of an XY chart. See
 
   [fixture: quotes/strings-runs-collapsed] [fixture:
   quotes/title-with-line-break-runs-kept] [fixture:
-  quotes/title-with-directive-runs-kept] [fixture:
+  quotes/title-with-directive-runs-one-space] [fixture:
   quotes/title-with-tag-runs-collapsed] [fixture:
   quotes/title-with-white-space-runs-kept] [fixture:
-  quotes/title-with-directive-at-ends-runs-kept] [fixture:
+  quotes/title-with-directive-at-ends-runs-one-space] [fixture:
   quotes/title-with-white-space-frontmatter-runs-kept] [fixture:
   quotes/title-beside-marks-runs-collapsed] [fixture:
   quotes/title-with-ignored-semicolon-runs-kept] [fixture:
