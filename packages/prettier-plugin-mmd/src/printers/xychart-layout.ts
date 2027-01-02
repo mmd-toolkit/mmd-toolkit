@@ -11,6 +11,7 @@ import type {
   XychartYAxisStatement,
 } from "@mmd-toolkit/ast"
 import type { AtomLayout, GapRule } from "./atoms.ts"
+import { readOnce } from "./collections.ts"
 import {
   findKeptBreaks,
   gapKeepsLineBreak,
@@ -62,6 +63,13 @@ const descriptionBlockTextTypes: ReadonlySet<Node["type"]> = new Set([
 /** A statement of the block of an XY chart: a statement or a later header. */
 export type XychartBlockStatement = XychartHeader | XychartStatement
 
+// The printer asks for the first statement of the block many times, so the list
+// is made once for a diagram.
+const findBlockStatements = readOnce((diagram) => {
+  const { headers, body } = diagram as XychartDiagram
+  return [...headers.slice(1), ...body]
+})
+
 /**
  * The statements of the block: the headers after the first stand on lines of
  * their own, like the statements.
@@ -69,7 +77,7 @@ export type XychartBlockStatement = XychartHeader | XychartStatement
 export function xychartBlockStatements(
   diagram: XychartDiagram,
 ): readonly XychartBlockStatement[] {
-  return [...diagram.headers.slice(1), ...diagram.body]
+  return findBlockStatements(diagram)
 }
 
 /**

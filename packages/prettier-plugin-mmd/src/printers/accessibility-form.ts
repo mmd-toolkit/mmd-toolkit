@@ -314,7 +314,8 @@ function readBlockText(
     return undefined
   }
   const { value } = statement
-  const tokens = source.root.tokens.filter(
+  // Only the tokens of the statement: a diagram can hold thousands of blocks.
+  const tokens = findTokensBetween(source, ...statement.range).filter(
     (token) =>
       !omitted.some(
         (range) => range[0] <= token.range[0] && token.range[1] <= range[1],
@@ -322,9 +323,7 @@ function readBlockText(
   )
   // The keyword is the first token of the statement, but for the prefix of a
   // branch in the box of a treeView, which the printer draws again.
-  const index = tokens.findIndex(
-    (token) => token.range[0] >= statement.range[0] && token.type === "Keyword",
-  )
+  const index = tokens.findIndex((token) => token.type === "Keyword")
   const end = tokens.findIndex((token) => token.range[1] === statement.range[1])
   const parts = index === -1 || end === -1 ? [] : tokens.slice(index, end + 1)
   const open = parts.findIndex(
@@ -442,12 +441,10 @@ function readBlockText(
   // A directive that is not closed takes the whitespace after it, line breaks
   // included, so in the form with the `:`, which ends at the line, what follows
   // would go on the line of the text.
-  const holdsUnclosedDirective = source.root.directives.some(
-    (directive) =>
-      !directive.closed &&
-      statement.range[0] <= directive.range[0] &&
-      directive.range[0] < statement.range[1],
-  )
+  const holdsUnclosedDirective = findTriviaBetween(
+    source,
+    ...statement.range,
+  ).some((item) => item.type === "Directive" && !item.closed)
   if (
     holdsLineBreak(spelled) ||
     holdsUnclosedDirective ||
@@ -890,19 +887,13 @@ function printedColonEdits(
  */
 function holdsKeptSemicolonAfter(source: Source, end: number): boolean {
   const lineEnd = lineEndOf(source, end)
-  const following = source.root.tokens.find(
-    (token) =>
-      end <= token.range[0] &&
-      token.range[0] < lineEnd &&
-      token.value !== ";" &&
-      token.type !== "Directive",
+  const following = findTokensBetween(source, end, lineEnd).find(
+    (token) => token.value !== ";" && token.type !== "Directive",
   )
   const limit = following?.range[0] ?? lineEnd
-  return source.root.tokens.some(
+  return findTokensBetween(source, end, limit).some(
     (token) =>
       token.value === ";" &&
-      end <= token.range[0] &&
-      token.range[1] <= limit &&
       !source.ignoredSemicolons.has(token.range[0]) &&
       !isDroppedBeforeDirectives(source, token.range[0]) &&
       findTriviaBetween(source, token.range[1], lineEnd).length > 0 &&
