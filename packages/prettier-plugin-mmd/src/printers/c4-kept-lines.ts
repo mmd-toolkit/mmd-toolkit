@@ -279,8 +279,9 @@ function findBraceBeforeEmptyBlocks(
     if (keyword?.value !== "accDescr") break
     token = findStructuralTokenEndingBefore(source, keyword.range[0])
   }
-  return token?.value === "{" &&
-    !source.text.slice(token.range[1], offset).includes("\n")
+  return last !== undefined &&
+    token?.value === "{" &&
+    findEndOfEmptyBlocks(source, token) >= last.range[1]
     ? token
     : last
 }
@@ -366,13 +367,13 @@ export function separatorAfterBrace(
  * line end, or `brace` ends where none does. They stay with the `{` (see
  * `layoutC4BoundaryHead`), so what follows them is what follows the `{`.
  */
-function findEndOfEmptyBlocks(source: Source, brace: Token): number {
+export function findEndOfEmptyBlocks(source: Source, brace: Token): number {
   let next = findStructuralToken(source, brace.range[1])
   let end = brace.range[1]
   while (
     brace.value === "{" &&
     next?.value === "accDescr" &&
-    !source.text.slice(end, next.range[0]).includes("\n")
+    !breaksLineOutsideDirectives(source, end, next.range[0])
   ) {
     const opening = findStructuralToken(source, next.range[1])
     const closing = opening && findStructuralToken(source, opening.range[1])
@@ -400,8 +401,27 @@ function isEmptyBlockOnALaterLine(
   return (
     keyword?.value === "accDescr" &&
     closing?.value === "}" &&
-    !source.text.slice(head, comment.range[0]).includes("\n")
+    !breaksLineOutsideDirectives(source, head, comment.range[0])
   )
+}
+
+/**
+ * Whether a line ends between `from` and `to` outside the directives there. A
+ * line break inside a directive stays with the directive, so the whitespace
+ * beside it is that of a gap on one line (docs/c4.md, Directives).
+ */
+export function breaksLineOutsideDirectives(
+  source: Source,
+  from: number,
+  to: number,
+): boolean {
+  let at = from
+  for (const item of findTriviaBetween(source, from, to)) {
+    if (item.type !== "Directive") continue
+    if (source.text.slice(at, item.range[0]).includes("\n")) return true
+    at = item.range[1]
+  }
+  return source.text.slice(at, to).includes("\n")
 }
 
 /** Whether `brace` is the `{` of a boundary among the statements, or of one inside them. */
@@ -480,6 +500,14 @@ export function c4KeptGapEnd(
   const all = source.root.tokens
   let beforeGap = findFirstIndex(all, (token) => token.range[0] >= start) - 1
   while (all[beforeGap]?.type === "Directive") beforeGap--
+  if (all[beforeGap]?.value === "}") {
+    const brace = findBraceBeforeEmptyBlocks(source, all[beforeGap].range[1])
+    if (brace?.value === "{")
+      beforeGap = findFirstIndex(
+        all,
+        (token) => token.range[0] >= brace.range[0],
+      )
+  }
   const afterBrace =
     beforeGap >= 0 ? separatorAfterBrace(source, all[beforeGap]) : undefined
   if (afterBrace === "breaks-line") return undefined

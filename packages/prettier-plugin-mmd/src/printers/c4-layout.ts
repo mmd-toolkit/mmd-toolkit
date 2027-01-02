@@ -37,7 +37,12 @@ import {
 } from "./kept-lines.ts"
 import { findC4Adjacency } from "./c4-commas.ts"
 import type { C4Call } from "./c4-commas.ts"
-import { c4BoundaryOpening, separatorAfterBrace } from "./c4-kept-lines.ts"
+import {
+  breaksLineOutsideDirectives,
+  c4BoundaryOpening,
+  findEndOfEmptyBlocks,
+  separatorAfterBrace,
+} from "./c4-kept-lines.ts"
 import type { Source } from "./source.ts"
 import {
   isAtLineEnd,
@@ -300,17 +305,11 @@ function c4BoundaryHeadBlocks(
   statement: C4BoundaryStatement,
   opening: Token,
 ): C4AccDescrBlockStatement[] {
+  const end = findEndOfEmptyBlocks(source, opening)
   const blocks: C4AccDescrBlockStatement[] = []
-  let end = opening.range[1]
   for (const child of statement.body) {
-    if (
-      child.type !== "C4AccDescrBlockStatement" ||
-      child.value !== null ||
-      breaksLineOutsideDirectives(source, end, child.range[0])
-    )
-      break
+    if (child.type !== "C4AccDescrBlockStatement" || child.range[1] > end) break
     blocks.push(child)
-    end = child.range[1]
   }
   return blocks
 }
@@ -615,25 +614,6 @@ export function layoutC4Call(
   return statement.type === "C4BoundaryStatement" && opening?.value === "{"
     ? alignBlockOpeningLine(source, layout, opening.range[0])
     : layout
-}
-
-/**
- * Whether a line ends between `from` and `to` outside the directives there. A
- * line break inside a directive stays with the directive, so the whitespace
- * beside it is that of a gap on one line (docs/c4.md, Directives).
- */
-function breaksLineOutsideDirectives(
-  source: Source,
-  from: number,
-  to: number,
-): boolean {
-  let at = from
-  for (const item of findTriviaBetween(source, from, to)) {
-    if (item.type !== "Directive") continue
-    if (source.text.slice(at, item.range[0]).includes("\n")) return true
-    at = item.range[1]
-  }
-  return source.text.slice(at, to).includes("\n")
 }
 
 /** The layout keeps a whole empty block where it holds a semicolon. */

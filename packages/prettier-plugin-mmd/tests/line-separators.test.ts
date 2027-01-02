@@ -29276,6 +29276,41 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
     'C4Context\n  Boundary(b, "B")\n  { %% a\n    %% b\n    System(a, "A")\n  }\n',
   ],
   [
+    "c4: ls-comment-after-two-line-block-before-block-line",
+    'C4Context\nBoundary(x,"X") { accDescr {\n} \u2028%% c\naccDescr {}\nPerson(a,"A")\n}\n',
+    'C4Context\n  Boundary(x, "X") { accDescr {} %% c\n    accDescr {}\n    Person(a, "A")\n  }\n',
+  ],
+  [
+    "c4: ls-directive-over-lines-block-before-block-line",
+    'C4Context\nBoundary(x,"X") { %%{a:\n1}%% accDescr {} \u2028%% c\naccDescr {}\nPerson(a,"A")\n}\n',
+    'C4Context\n  Boundary(x, "X") { %%{a:\n1}%% accDescr {} %% c\n    accDescr {}\n    Person(a, "A")\n  }\n',
+  ],
+  [
+    "c4: ls-directive-over-lines-before-block-line",
+    'C4Context\nBoundary(x,"X") { %%{a:\n1}%%\u2028%% c\naccDescr {}\nPerson(a,"A")\n}\n',
+    'C4Context\n  Boundary(x, "X") { %%{a:\n1}%% %% c\n    accDescr {}\n    Person(a, "A")\n  }\n',
+  ],
+  [
+    "c4: ls-comment-after-two-line-block",
+    'C4Context\nBoundary(x,"X")\n{ accDescr {\n}\u2028%% c\nPerson(a,"A")\n}\n',
+    'C4Context\n  Boundary(x, "X") { accDescr {}\n    %% c\n    Person(a, "A")\n  }\n',
+  ],
+  [
+    "c4: ls-comment-after-two-blocks-over-lines",
+    'C4Context\nBoundary(x,"X")\n{ accDescr {\n} accDescr {}\u2028%% c\nPerson(a,"A")\n}\n',
+    'C4Context\n  Boundary(x, "X") { accDescr {} accDescr {}\n    %% c\n    Person(a, "A")\n  }\n',
+  ],
+  [
+    "c4: ls-empty-line-after-block-after-brace",
+    'C4Context\nBoundary(x,"X") { accDescr {}\u2028%% c\n\nPerson(a,"A")\n}\n',
+    'C4Context\n  Boundary(x, "X") { accDescr {}\n    %% c\n\n    Person(a, "A")\n  }\n',
+  ],
+  [
+    "c4: ls-spaces-line-after-block-after-brace",
+    'C4Context\nBoundary(x,"X") { accDescr {}\u2028%% c\n \nPerson(a,"A")\n}\n',
+    'C4Context\n  Boundary(x, "X") { accDescr {}\n    %% c\n\n    Person(a, "A")\n  }\n',
+  ],
+  [
     "c4: ls-empty-block-after-brace",
     'C4Context\nBoundary(b,"B")\n{\u2028accDescr {}\nSystem(a,"A")\n}\n',
     'C4Context\n  Boundary(b, "B") { accDescr {}\n    System(a, "A")\n  }\n',
