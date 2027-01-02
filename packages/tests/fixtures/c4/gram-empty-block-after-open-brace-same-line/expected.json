@@ -1,0 +1,11 @@
+{
+  "source": {
+    "kind": "authored",
+    "note": "A call follows an empty description block on the line of the call and `{`."
+  },
+  "accepted": false,
+  "error": {
+    "name": "Error",
+    "message": "Parse error on line 2:\n...,\"X\") { accDescr {} Person(a,\"A\")}\n-----------------------^\nExpecting 'NEWLINE', got 'PERSON'"
+  }
+}

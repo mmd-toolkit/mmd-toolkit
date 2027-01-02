@@ -37,7 +37,12 @@ import {
 } from "./kept-lines.ts"
 import { findC4Adjacency } from "./c4-commas.ts"
 import type { C4Call } from "./c4-commas.ts"
-import { c4BoundaryOpening, separatorAfterBrace } from "./c4-kept-lines.ts"
+import {
+  breaksLineOutsideDirectives,
+  c4BoundaryOpening,
+  findEndOfEmptyBlocks,
+  separatorAfterBrace,
+} from "./c4-kept-lines.ts"
 import type { Source } from "./source.ts"
 import {
   isAtLineEnd,
@@ -262,6 +267,53 @@ function compactEmptyInterior(
   }
 }
 
+/**
+ * The head of a boundary up to its `{`, with the empty description blocks that
+ * follow the `{` on its line, where the head ends, and how many statements of
+ * the body those blocks are. As the header keeps its empty blocks, they stay
+ * on the line of the `{`: after the `{` of a call mermaid.js needs a line break,
+ * and it rejects a line that holds only such a block (docs/c4.md, Boundary
+ * bodies).
+ */
+export function layoutC4BoundaryHead(
+  source: Source,
+  statement: C4BoundaryStatement,
+): {
+  readonly layout: AtomLayout
+  readonly end: number
+  readonly blocks: number
+} {
+  const { opening } = c4BoundaryBraces(source, statement)
+  const head = layoutC4Call(source, statement, opening.range[1])
+  const blocks = c4BoundaryHeadBlocks(source, statement, opening)
+  const end = blocks.at(-1)?.range[1] ?? opening.range[1]
+  if (blocks.length === 0) return { layout: head, end, blocks: 0 }
+  const tail = collectAtoms(source, opening.range[1], end, [], [])
+  return {
+    layout: indentC4BeforeBody(source, blocks, {
+      ...head,
+      atoms: [...head.atoms, ...tail],
+    }),
+    end,
+    blocks: blocks.length,
+  }
+}
+
+/** The empty description blocks that follow the `{` of a boundary on its line. */
+function c4BoundaryHeadBlocks(
+  source: Source,
+  statement: C4BoundaryStatement,
+  opening: Token,
+): C4AccDescrBlockStatement[] {
+  const end = findEndOfEmptyBlocks(source, opening)
+  const blocks: C4AccDescrBlockStatement[] = []
+  for (const child of statement.body) {
+    if (child.type !== "C4AccDescrBlockStatement" || child.range[1] > end) break
+    blocks.push(child)
+  }
+  return blocks
+}
+
 /** The boundary braces, outside arguments and beforeBody blocks. */
 export function c4BoundaryBraces(
   source: Source,
@@ -352,9 +404,13 @@ export function layoutC4Call(
   let keptFrom: number | undefined
   if (statement.type === "C4BoundaryStatement" && opening?.value === "{") {
     // Joining even the first empty block on this line would take the brace
-    // and its comment up to the call's line (docs/c4.md, Comments).
+    // and its comment up to the call's line (docs/c4.md, Comments). The empty
+    // blocks after the `{` stand between the two without ending its line.
+    const headEnd =
+      c4BoundaryHeadBlocks(source, statement, opening).at(-1)?.range[1] ??
+      opening.range[1]
     if (
-      isFollowedByCommentOnItsLine(source, opening.range[1]) &&
+      isFollowedByCommentOnItsLine(source, headEnd) &&
       separatorAfterBrace(source, opening) !== "breaks-line"
     )
       keptFrom = findKeptBraceLineStart(
@@ -559,25 +615,6 @@ export function layoutC4Call(
   return statement.type === "C4BoundaryStatement" && opening?.value === "{"
     ? alignBlockOpeningLine(source, layout, opening.range[0])
     : layout
-}
-
-/**
- * Whether a line ends between `from` and `to` outside the directives there. A
- * line break inside a directive stays with the directive, so the whitespace
- * beside it is that of a gap on one line (docs/c4.md, Directives).
- */
-function breaksLineOutsideDirectives(
-  source: Source,
-  from: number,
-  to: number,
-): boolean {
-  let at = from
-  for (const item of findTriviaBetween(source, from, to)) {
-    if (item.type !== "Directive") continue
-    if (source.text.slice(at, item.range[0]).includes("\n")) return true
-    at = item.range[1]
-  }
-  return source.text.slice(at, to).includes("\n")
 }
 
 /** The layout keeps a whole empty block where it holds a semicolon. */

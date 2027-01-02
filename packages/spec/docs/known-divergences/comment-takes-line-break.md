@@ -156,7 +156,8 @@ c4/div-bare-percent-after-line-separator] [fixture:
 c4/div-bare-percent-after-paragraph-separator] [fixture:
 c4/div-bare-percent-after-call-and-empty-block] [fixture:
 c4/div-comment-then-comment-only-line] [fixture:
-c4/div-comment-then-directive-and-comment-only-line]
+c4/div-comment-then-directive-and-comment-only-line] [fixture:
+c4/div-comment-behind-empty-block-after-open-brace]
 
 mermaid.js takes consecutive following line feeds and rejects these inputs when
 the required separator disappears, including with an empty line after the

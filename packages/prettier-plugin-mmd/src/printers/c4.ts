@@ -42,6 +42,7 @@ import {
   layoutC4Header,
   groupC4Units,
   keepsC4NullBlock,
+  layoutC4BoundaryHead,
 } from "./c4-layout.ts"
 import type { C4Unit } from "./c4-layout.ts"
 import { findCommentEndEdits, findLayoutEnd } from "./layout.ts"
@@ -52,10 +53,11 @@ import {
   isCommentLine,
   findFirstIndex,
   findStructuralToken,
+  findStructuralTokenEndingBefore,
   findTokenAt,
   findTokensBetween,
-  isLineSeparator,
   findTriviaAt,
+  isLineSeparator,
   findTriviaBetween,
   isWhitespace,
 } from "./source.ts"
@@ -230,8 +232,31 @@ export function breakC4DescriptionLines(
       breaks.push(offset)
     }
   }
-  if (breaks.length === 0) return undefined
+  // Where the next unit after a `{` is an empty block on a later line, the
+  // comment stays on the line of the `{`, as it does without the character
+  // before it (docs/c4.md, Boundary bodies).
+  const spaces: number[] = []
+  for (const { comment } of regions) {
+    const brace = findStructuralTokenEndingBefore(source, comment.range[0])
+    if (
+      brace === undefined ||
+      c4SeparatorBeforeComment(source, comment.range[0], indents) !==
+        "takes-space"
+    ) {
+      continue
+    }
+    for (let offset = brace.range[1]; offset < comment.range[0]; offset++) {
+      const trivia = findTriviaAt(source, offset)
+      // A character inside a directive is text of the directive, and the
+      // comments after the first one stay on their lines.
+      if (trivia?.type === "Comment") break
+      if (trivia === undefined && isLineSeparator(source.text[offset]))
+        spaces.push(offset)
+    }
+  }
+  if (breaks.length === 0 && spaces.length === 0) return undefined
   const characters = source.text.split("")
+  for (const offset of spaces) characters[offset] = " "
   for (const offset of breaks) {
     for (const position of findBlanksAfterKeptComment(source, offset))
       characters[position] = ""
@@ -386,11 +411,8 @@ function printStatements(
           source,
           classified.statement,
         )
-        const headerLayout = layoutC4Call(
-          source,
-          classified.statement,
-          opening.range[1],
-        )
+        const head = layoutC4BoundaryHead(source, classified.statement)
+        const headerLayout = head.layout
         const block = printStatements(
           source,
           options,
@@ -399,10 +421,10 @@ function printStatements(
             keepsOpeningLine:
               headerLayout.joinedBefore?.has(opening.range[0]) !== true,
           },
-          classified.statement.body,
+          classified.statement.body.slice(head.blocks),
           depth + 1,
           {
-            start: opening.range[1],
+            start: head.end,
             end: closing.range[0],
             isTopLevel: false,
           },

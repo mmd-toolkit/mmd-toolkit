@@ -162,6 +162,7 @@ C4 では、この仕様は mermaid.js と同じく、
 [fixture: c4/div-bare-percent-after-call-and-empty-block]
 [fixture: c4/div-comment-then-comment-only-line]
 [fixture: c4/div-comment-then-directive-and-comment-only-line]
+[fixture: c4/div-comment-behind-empty-block-after-open-brace]
 
 mermaid.js は後続の連続する LF を取り、必須の区切りを失うこれらの入力を拒否し、
 コメントの後に空行がある場合も同じです。

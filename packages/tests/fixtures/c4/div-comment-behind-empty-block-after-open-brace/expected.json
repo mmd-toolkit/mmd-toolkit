@@ -1,0 +1,12 @@
+{
+  "source": {
+    "kind": "authored",
+    "note": "A comment behind an empty description block takes the only line feed after `{`."
+  },
+  "knownDivergence": "comment-takes-line-break",
+  "accepted": false,
+  "error": {
+    "name": "Error",
+    "message": "Parse error on line 2:\n... { accDescr {} %% xPerson(a,\"A\")}\n----------------------^\nExpecting 'NEWLINE', got 'PERSON'"
+  }
+}
