@@ -44,7 +44,10 @@ import {
   lineStartOf,
   splitsClosing,
 } from "./kept-lines.ts"
+import type { MovedDescriptions } from "./accessibility-lines.ts"
 import {
+  findDirectionTextEnd,
+  findMovedDirections,
   holdsDirection,
   holdsDirectionOnlyWhenJoined,
   sharesLinesWithSemicolonOrPercents,
@@ -68,11 +71,7 @@ import {
   skipRemoved,
   textRead,
 } from "./source.ts"
-import {
-  expectToken,
-  putsBracesOnOwnLines,
-  toAsciiLowerCase,
-} from "./layout.ts"
+import { expectToken, toAsciiLowerCase } from "./layout.ts"
 
 /** The lines that hold a `;`, of each source, found once per source. */
 const semicolonLinesBySource = new WeakMap<Source, ReadonlySet<number>>()
@@ -705,25 +704,51 @@ function erKeptLinesWith(
   source: Source,
   percentLines: Iterable<number>,
 ): KeptLines {
-  const accessibilityStarts = new Set(
-    findAccessibilityStarts(diagramOf(source).body),
-  )
-  const lines: KeptLines = {
-    joined: new Set([...findErJoinedLines(source), ...percentLines]),
-    verbatim: findErVerbatimLines(source),
-    ownIndentation: new Set(
-      findAccessibilityLines(
-        source,
-        diagramOf(source).body,
-        sharesLinesWithSemicolonOrPercents,
-      ).filter((lineStart) => {
-        // A line that starts with another statement is indented as any line:
-        // an `accTitle` after it is not at the start of the line either way.
-        const first = findStructuralToken(source, lineStart)
-        return first !== undefined && accessibilityStarts.has(first.range[0])
-      }),
-    ),
+  const { body } = diagramOf(source)
+  const accessibilityStarts = new Set(findAccessibilityStarts(body))
+  const joined = [...findErSemicolonLines(source), ...percentLines]
+  const verbatim = findErVerbatimLines(source)
+
+  /** The kept lines where the blocks of `moved` take their text down. */
+  function keptWith(moved: MovedDescriptions): KeptLines {
+    const accessibilityLines = findAccessibilityLines(
+      source,
+      body,
+      sharesLinesWithSemicolonOrPercents,
+      moved,
+    )
+    return {
+      joined: new Set([...joined, ...accessibilityLines]),
+      verbatim,
+      ownIndentation: new Set(
+        accessibilityLines.filter((lineStart) => {
+          // A line that starts with another statement is indented as any line:
+          // an `accTitle` after it is not at the start of the line either way.
+          const first = findStructuralToken(source, lineStart)
+          return first !== undefined && accessibilityStarts.has(first.range[0])
+        }),
+      ),
+    }
   }
+
+  const blocks = findNodes(
+    source.root,
+    (node) => node.type === "ErAccDescrBlockStatement",
+  )
+  const lines = keptWith(
+    findMovedDirections(source, blocks, (moved) => {
+      const kept = keptWith(moved)
+      const completed = completeKeptLines(source, kept)
+      return {
+        verbatim: completed.verbatim,
+        written: findErWrittenStretches(
+          source,
+          completed,
+          erStretchRules(source, kept),
+        ),
+      }
+    }),
+  )
   return {
     ...lines,
     closingsAfterMoved: findClosingsAfterMoved(
@@ -770,18 +795,6 @@ function findClosingsAfterMoved(
       moved.add(start)
   }
   return moved
-}
-
-/** The joined lines, without those of the direction statements. */
-function findErJoinedLines(source: Source): ReadonlySet<number> {
-  return new Set([
-    ...findErSemicolonLines(source),
-    ...findAccessibilityLines(
-      source,
-      diagramOf(source).body,
-      sharesLinesWithSemicolonOrPercents,
-    ),
-  ])
 }
 
 /** The lines of an ER diagram that are printed as written. */
@@ -1603,18 +1616,18 @@ function findAccessibilityLines(
   source: Source,
   statements: readonly ErStatement[],
   sharesLines: typeof sharesLinesWithSemicolonOrPercents,
+  moved: MovedDescriptions,
 ): number[] {
   const lines: number[] = []
   for (const statement of statements) {
     if (statement.type === "ErSubgraphStatement") {
       appendItems(
         lines,
-        findAccessibilityLines(source, statement.body, sharesLines),
+        findAccessibilityLines(source, statement.body, sharesLines, moved),
       )
     } else if (
       isAccessibilityStatement(statement) &&
-      !startsWithBraceAlone(source, statement) &&
-      holdsDirection(source, directionStatementOf(source, statement)) &&
+      holdsDirection(source, directionStatementOf(source, statement, moved)) &&
       // A statement that the printer brings to its `:` at the first column
       // of a line of its own needs no line kept as written.
       (!isDirectionBroughtToTheColon(source, statement) ||
@@ -1651,22 +1664,6 @@ function isAccessibilityStatement(statement: ErStatement): statement is Extract<
   )
 }
 
-/**
- * Whether the statement is a block whose braces go on lines of their own: its
- * first printed line is `accDescr {` alone, which holds no direction, and the
- * lines after it are text of the block.
- */
-function startsWithBraceAlone(source: Source, statement: ErStatement): boolean {
-  // An ER block that the parser accepts is closed.
-  return (
-    statement.type === "ErAccDescrBlockStatement" &&
-    // An ER `end` after the `}` of a description block stays on a line that
-    // holds a `;` (`keptClosingJoin`). The kept lines are being found here, so
-    // they are not asked for.
-    putsBracesOnOwnLines(source, { ...statement, closed: true }, () => false)
-  )
-}
-
 /** What `holdsDirection` reads of an `accTitle` or `accDescr` statement. */
 function directionStatementOf(
   source: Source,
@@ -1679,9 +1676,10 @@ function directionStatementOf(
         | "ErAccDescrBlockStatement"
     }
   >,
+  moved: MovedDescriptions = new Map(),
 ): Parameters<typeof holdsDirection>[1] {
   return {
-    range: [statement.range[0], lineEndOf(source, statement.range[1])],
+    range: [statement.range[0], findDirectionTextEnd(source, statement, moved)],
     text:
       statement.type === "ErAccDescrBlockStatement" ||
       holdsStatementAfter(source, statement.range[1])
@@ -1708,7 +1706,6 @@ export function isDirectionBroughtToTheColon(
 ): boolean {
   return (
     isAccessibilityStatement(statement) &&
-    !startsWithBraceAlone(source, statement) &&
     holdsDirectionOnlyWhenJoined(
       source,
       directionStatementOf(source, statement),

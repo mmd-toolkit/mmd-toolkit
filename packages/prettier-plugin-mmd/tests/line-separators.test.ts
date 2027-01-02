@@ -4115,6 +4115,36 @@ const erExamples: readonly (readonly [string, string, string])[] = [
     "erDiagram\n  subgraph s\n    A\n    \u2028%%{init: {}}%% end accTitle:\ndirection LR\n",
   ],
   [
+    "U+2028 after an ignored semicolon on the line of a direction beside the brace of a description block in an ER diagram",
+    "erDiagram\naccDescr { direction LR style:#a;\u2028x\n b }\n",
+    "erDiagram\naccDescr { direction LR style:#a;\u2028x\n b }\n",
+  ],
+  [
+    "U+2028 before a comment line after a direction beside the brace of a description block in an ER diagram",
+    "erDiagram\naccDescr { direction LR\u2028%% c\n b\n c }\n",
+    "erDiagram\naccDescr { direction LR\u2028%% c\n b\n c }\n",
+  ],
+  [
+    "U+2028 before a comment line that joins the closing brace to a description block with a direction beside its brace in an ER diagram",
+    "erDiagram\naccDescr { direction LR\n b\u2028%% c\n c }\n",
+    "erDiagram\naccDescr { direction LR\n b\u2028%% c\n c }\n",
+  ],
+  [
+    "U+2028 after an ignored semicolon on the line of a direction beside the brace of a description block in a requirement diagram",
+    "requirementDiagram\naccDescr { direction LR style:#a;\u2028x\n b }\n",
+    "requirementDiagram\naccDescr { direction LR style:#a;\u2028x\n b }\n",
+  ],
+  [
+    "U+2028 before a comment line after a direction beside the brace of a description block in a requirement diagram",
+    "requirementDiagram\naccDescr { direction LR\u2028%% c\n b\n c }\n",
+    "requirementDiagram\naccDescr { direction LR\u2028%% c\n b\n c }\n",
+  ],
+  [
+    "U+2028 before a comment line that joins the closing brace to a description block with a direction beside its brace in a requirement diagram",
+    "requirementDiagram\naccDescr { direction LR\n b\u2028%% c\n c }\n",
+    "requirementDiagram\naccDescr { direction LR\n b\u2028%% c\n c }\n",
+  ],
+  [
     "U+2028 between a directive and the colon of an accessibility title before a direction in an ER diagram",
     "erDiagram\nA\naccTitle%%{x}%%\u2028:\ndirection LR\n",
     "erDiagram\n  A\naccTitle%%{x}%%\u2028: direction LR\n",
