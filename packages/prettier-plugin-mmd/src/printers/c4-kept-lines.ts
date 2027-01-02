@@ -26,6 +26,7 @@ import {
   findTokensBetween,
   findTriviaAt,
   findTriviaBetween,
+  commentWithoutDirectives,
   isCommentLine,
   isInlineWhitespace,
   isLineSeparator,
@@ -307,9 +308,18 @@ export function separatorAfterBrace(
       isLineSeparator(source.text[position]) &&
       findTriviaAt(source, position) === undefined
     ) {
+      // After a `}`, a line of only `%%` below a comment line stands on a line
+      // of its own too, as the ordinary gap prints it.
       const standAlone = comments
         .slice(first, last)
-        .every((comment) => isCommentLine(source.text, source.root, comment))
+        .every(
+          (comment, index) =>
+            isCommentLine(source.text, source.root, comment) ||
+            (!opens &&
+              index > 0 &&
+              commentWithoutDirectives(source.text, source.root, comment) ===
+                "%%"),
+        )
       if (standAlone) return "breaks-line"
       return opens ? "keeps-gap" : undefined
     }
@@ -483,12 +493,12 @@ function isBraceOnLaterLine(
 
 /**
  * Whether the lines after the line of `start`, up to `keptEnd`, hold a comment
- * line and, beside comments and directives, whitespace alone. mermaid.js
- * removes a comment line whole with its indentation, so it is indented as any
- * comment line (docs/c4.md, Comments). It also removes the lines of whitespace
- * before a comment line with it, so one that follows the last comment before a
- * statement is whitespace that the statement needs, and the lines then do not
- * count (docs/c4.md, Trailing whitespace).
+ * line or a line of only `%%` and, beside comments and directives, whitespace
+ * alone. mermaid.js removes a comment line whole with its indentation, so it is
+ * indented as any comment line (docs/c4.md, Comments). It also removes the
+ * lines of whitespace before a comment line with it, so one that follows the
+ * last comment before a statement is whitespace that the statement needs, and
+ * the lines then do not count (docs/c4.md, Trailing whitespace).
  */
 function holdsCommentLines(
   source: Source,
@@ -525,14 +535,24 @@ function holdsCommentLines(
     }
     if (trivia.type === "Comment") {
       commented = true
-      spacesLine = false
+      // mermaid.js removes a comment line with the lines of whitespace before
+      // it, and keeps a line of only `%%`.
+      const removed = isCommentLine(source.text, source.root, trivia)
+      if (removed) spacesLine = false
+      comments ||=
+        removed ||
+        commentWithoutDirectives(source.text, source.root, trivia) === "%%"
     } else directed = true
-    comments ||=
-      trivia.type === "Comment" &&
-      isCommentLine(source.text, source.root, trivia)
     position = trivia.range[1]
   }
-  return comments && !(needsSpaces && spacesLine)
+  // The line break of the line of code separates the statements, unless a
+  // comment on that line takes it.
+  const takesLineBreak = findTriviaBetween(
+    source,
+    lineStartOf(source, start),
+    lineBreak,
+  ).some((item) => item.type === "Comment")
+  return comments && !(needsSpaces && takesLineBreak && spacesLine)
 }
 
 /**

@@ -28993,7 +28993,7 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
   [
     "c4: ls-comment-and-percent-only-after-description-semicolon",
     'C4Context\naccDescr { style:#x };\u2028%% c\n%%\nPerson(a,"A")\n',
-    'C4Context\n  accDescr { style:#x };\u2028%% c\n%%\n  Person(a, "A")\n',
+    'C4Context\n  accDescr: style:#x\n  %% c\n  %%\n  Person(a, "A")\n',
   ],
   [
     "c4: ls-inside-directive-after-description-semicolon",
@@ -29263,12 +29263,12 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
   [
     "c4: ls-percent-only-line-with-directive-after-description-closer",
     'C4Context\naccDescr { d }\u2028%% c\n%%%%{x}%%\nSystem(a,"A")\n',
-    'C4Context\n  accDescr { d }\u2028%% c\n%%%%{x}%%\n  System(a, "A")\n',
+    'C4Context\n  accDescr: d\n  %% c\n  %%%%{x}%%\n  System(a, "A")\n',
   ],
   [
     "c4: ls-percent-only-line-after-description-closer",
     'C4Context\naccDescr { d }\u2028%% c\n%%\nSystem(a,"A")\n',
-    'C4Context\n  accDescr { d }\u2028%% c\n%%\n  System(a, "A")\n',
+    'C4Context\n  accDescr: d\n  %% c\n  %%\n  System(a, "A")\n',
   ],
   [
     "c4: ls-comment-before-separator-after-boundary-opener",
