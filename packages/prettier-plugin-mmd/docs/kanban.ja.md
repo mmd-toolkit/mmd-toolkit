@@ -113,8 +113,11 @@ Prettier が YAML の `a:\n    b: 1` を `a:\n  b: 1` と印字する形です�
 ノードの前の空白文字は、タブ、U+00A0、U+3000、U+FEFF も含め、
 どれも字下げの 1 文字で（[空白文字](#空白文字)を参照）、
 印字はオプションの文字だけを書くので、どの行の字下げも 1 種類の文字になります。
+mindmap と同じく、2 つのディレクティブの間にそれだけで立つ空白は別です。
+詳しくは [ディレクティブ](./mindmap.ja.md#ディレクティブ) を参照してください。
 
 [fixture: indentation/tab-width-4] [fixture: indentation/use-tabs]
+[fixture: directives/touching-each-other-use-tabs-spaced]
 [test: kanban: tab-one-space] [test: kanban: indent-whitespace-kind]
 [test: kanban: ls-indent-one-space] [test: kanban: ps-indent-count]
 
@@ -608,8 +611,13 @@ icons-and-classes/word-runs-joined]
 また、ディレクティブで終わるクラスの行の末尾は、
 [行末の空白](#行末の空白)のとおりに印字します。
 `::: hot  %%{x}%%  ` は `::: hot %%{x}%%` と印字します。
-class の 2 つの語の間にディレクティブがあるときも、
-行末の空白とタブを落とします。
+ほかのクラスの行の末尾の空白とタブは、ディレクティブがどこにあっても、
+ディレクティブのない行と同じく落とします。
+`:::%%{x}%%hot  ` は `:::%%{x}%%hot` と印字します。
+ただし、行末の空白とタブの直前の文字がほかの空白文字で、
+その文字より前にディレクティブがあるクラスの行は、
+[行末の空白](#行末の空白)のとおりに書かれたままです。
+`:::%%{x}%%hot`、U+00A0、空白 2 つの行は変わりません。
 ディレクティブのあるアイコンの行と、コメントのあるアイコンの行やクラスの行でも、
 語の間の連なりは空白 1 つです。
 空白 2 つの `::icon(a  b) %% c` は `::icon(a b) %% c` と印字します。
@@ -619,16 +627,24 @@ U+00A0 や U+3000 を含む空白文字だけのクラスは、
 [規則 4](./printed-form.ja.md#4-どの決まりも形を決めない所)のとおり、
 空白 1 つにします。
 `:::` の後の空白と U+00A0 は、`:::` と空白 1 つに印字します。
+上のようにディレクティブがあって書かれたまま残る行は、
+クラスが空白文字だけでも書かれたままです。
+`%%{x}%%:::` と U+00A0 の行は変わりません。
 
 [fixture: icons-and-classes/class-padding-after-marker-dropped]
 [fixture: icons-and-classes/class-with-directive-kept]
 [fixture: icons-and-classes/class-directive-between-words-end-blanks-dropped]
+[fixture: icons-and-classes/class-directive-before-word-end-blanks-dropped]
+[fixture: icons-and-classes/blank-class-after-directive-one-space]
 [fixture: trailing-whitespace/decoration-directives-end]
 [test: kanban: class-of-spaces-and-a-no-break-space]
 [test: kanban: class-of-an-ideographic-space]
 [test: kanban: class-spaces-then-no-break-space]
 [test: kanban: class-padding-then-u2028]
 [test: kanban: class-padding-then-u2029]
+[test: kanban: class-directive-then-no-break-space-and-spaces]
+[test: kanban: class-directive-then-no-break-space-inside-the-class]
+[test: kanban: blank-class-after-directive-with-a-no-break-space]
 
 後のアイコンは Db で前のものを置き換えますが、
 印字は何も落とさないので両方を残します。
@@ -1478,6 +1494,8 @@ Db が保ち、図がその空白に依存する所では残します。
 `A[x]  %%{y}%%  ` は `A[x] %%{y}%%` と、
 `A[x] %%{y}%%  %%{z}%%  ` は `A[x] %%{y}%% %%{z}%%` と、
 クラスの行 `:::c  %%{y}%%  ` は `:::c %%{y}%%` と印字します。
+最後のディレクティブが形やアイコンの中にあるときも同じです。
+`A(%%{y}%%x)  ` は `A(%%{y}%%x)` と印字します。
 ディレクティブは、ブロックコメントと同じ種類の印です。
 Prettier は、行の中でほかのものの後に続くブロックコメントの前に、
 空白を 1 つ置き、
@@ -1488,17 +1506,21 @@ Prettier は、行の中でほかのものの後に続くブロックコメン�
 最後のディレクティブの後の空白とタブの除去を与えます。
 ディレクティブの後の、空白でもタブでもない空白文字（U+000B、U+000C、
 改行しない空白、U+1680、U+2000 から U+200A、U+2028、U+2029、U+202F、U+205F、
-U+3000、U+FEFF）か、最後のディレクティブの後に `%%` があると、これらの行は、
+U+3000、U+FEFF）があるか、クラスの行でない行で、
+最後のディレクティブの後に `%%` があると、これらの行は、
 ディレクティブの後の空白を含めて、書かれたまま残ります。
 `A[x] %%{y}%%`、U+3000、空白 2 つは、変えません。
 コメントの終わりの空白とタブだけは、ここでも除きます。
 `A[x] %%{y}%%`、空白 2 つ、`%% c`、空白 2 つは、最後の空白 2 つを除きます。
 クラスの行の `%% c` はコメントではなくクラスの一部です。
+クラスの行がそのような空白文字で残るのは、
+その文字の後ろに空白とタブしかないときだけです。
+`:::%%{y}%%c`、U+00A0、`d`、空白 2 つは、空白 2 つを落とします。
 クラスの最初の語の後では、
 その前の空白の連なりと各ディレクティブの前の連なりは 1 つの空白にし、
-行末の空白は残します。
+数える版がどれも同じボードを描くので、行末の空白とタブは落とします。
 `:::c`、空白 2 つ、`%%{y}%%`、空白 2 つ、`%% c`、空白 2 つは、
-`:::c %%{y}%% %% c` と空白 2 つを印字します。
+`:::c %%{y}%% %% c` と印字します。
 これらの行の最初のディレクティブの前にある、
 U+2028 と U+2029 を除くそのような文字は、
 [mindmap](./mindmap.ja.md#ディレクティブ) と同じく空白 1 つにして印字します。
@@ -1530,6 +1552,7 @@ mindmap がこの隙間を空白 1 つにするのは、その文字が空白に
 [test: kanban class line: U+2028 inside the directive of a column]
 [test: kanban icon line: U+2028 inside the directive of a card]
 [fixture: trailing-whitespace/directives-end-blanks-dropped]
+[fixture: trailing-whitespace/directive-inside-shape-end-blanks-dropped]
 [fixture: trailing-whitespace/directives-bare-id-kept]
 [fixture: trailing-whitespace/column-directive-spaces-kept]
 [fixture: trailing-whitespace/decoration-directives-end]
@@ -1589,6 +1612,7 @@ mindmap がこの隙間を空白 1 つにするのは、その文字が空白に
 [test: kanban card id: trailing spaces without a final line break]
 [test: kanban card id: trailing spaces under a deeply indented column]
 [test: kanban: closed-trailing-trim] [test: kanban: closed-whitespace-trim]
+[test: kanban: class-directive-then-no-break-space-inside-the-class]
 [fixture: trailing-whitespace/class-trailing-trim]
 [fixture: trailing-whitespace/column-icon-trailing-trim]
 [fixture: trailing-whitespace/column-class-trailing-trim]

@@ -3399,7 +3399,10 @@ wardley-beta
 pipeline の開始記号と子文にも可視 LF を保ちます。
 可視 EOL 後の形は本文の項目です。
 複数後続部分と YAML の境界を保ち、保護テキストの中に段を足しません。
-読み飛ばす構文が見出し行を保つときは、pipeline の開きもその行に保ちます。
+読み飛ばす構文は `;` のない行をまとめて保たないので（詳しくは
+[隠れた形の置き場所](./compatibility.ja.md#隠れた形の置き場所) を参照）、
+ヘッダーの行でそうした形の後にある文と pipeline の開きは、
+ヘッダーの下の行に移ります。
 
 [fixture: wardley/hidden-boundaries/meeting-inline-directive-directive]
 

@@ -2443,13 +2443,13 @@ railroad の文は後の改行を必要としないので、
 
 [fixture: railroad/hidden-boundaries/abnf-closing-padding]
 
-[fixture: railroad/hidden-boundaries/abnf-header-kept-statement]
+[fixture: railroad/hidden-boundaries/abnf-header-statement-hidden-suffix]
 
 [fixture: railroad/hidden-boundaries/abnf-moved-before-hidden]
 
 [fixture: railroad/hidden-boundaries/ebnf-closing-padding]
 
-[fixture: railroad/hidden-boundaries/ebnf-header-kept-statement]
+[fixture: railroad/hidden-boundaries/ebnf-header-statement-hidden-suffix]
 
 [fixture: railroad/hidden-boundaries/ebnf-moved-before-hidden]
 
@@ -2457,13 +2457,13 @@ railroad の文は後の改行を必要としないので、
 
 [fixture: railroad/hidden-boundaries/ir-closing-padding]
 
-[fixture: railroad/hidden-boundaries/ir-header-kept-statement]
+[fixture: railroad/hidden-boundaries/ir-header-statement-hidden-suffix]
 
 [fixture: railroad/hidden-boundaries/ir-moved-before-hidden]
 
 [fixture: railroad/hidden-boundaries/peg-closing-padding]
 
-[fixture: railroad/hidden-boundaries/peg-header-kept-statement]
+[fixture: railroad/hidden-boundaries/peg-header-statement-hidden-suffix]
 
 [fixture: railroad/hidden-boundaries/peg-moved-before-hidden]
 
@@ -3127,7 +3127,7 @@ railroad-beta
 
 [fixture: railroad/semicolons/peg-after-access-description]
 
-[fixture: railroad/semicolons/ir-kept-description-hidden]
+[fixture: railroad/semicolons/ir-description-hidden]
 
 [fixture: railroad/semicolons/ebnf-kept-description-hidden]
 
@@ -3433,11 +3433,13 @@ railroad-peg-beta
 `"railroad-beta\naccDescr{style} %%{!keep}%% b=terminal(\":\"\n)/*#*/;"`。
 
 出力
-([semicolons/ir-kept-description-hidden-output.mmd](../tests/fixtures/railroad/semicolons/ir-kept-description-hidden-output.mmd)):
+([semicolons/ir-description-hidden-output.mmd](../tests/fixtures/railroad/semicolons/ir-description-hidden-output.mmd)):
 
 ```mmd
 railroad-beta
-  accDescr { style } %%{!keep}%% b = terminal(":") /*#*/;
+  accDescr: style
+  %%{!keep}%%
+  b = terminal(":") /*#*/;
 ```
 
 入力（エスケープ表記）:

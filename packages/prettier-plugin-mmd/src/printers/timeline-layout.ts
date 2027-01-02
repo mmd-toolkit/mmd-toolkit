@@ -17,6 +17,7 @@ import { timelineKeywordWords } from "./keyword-spellings.ts"
 import {
   lineEndOf,
   findKeptBreaks,
+  keepsLineFeed,
   gapKeepsLineBreak,
   holdsJoiningRegion,
   spansKeptBreaks,
@@ -255,7 +256,12 @@ function layoutTimelineStatementUnits(
       : null
   const textEnd = tail?.semicolon ?? end
   const keptBreaks = findKeptBreaks(source, start, end)
-  const keepsLineBreaks = spansKeptBreaks(source, keptBreaks, start, textEnd)
+  const keepsLineBreaks =
+    spansKeptBreaks(source, keptBreaks, start, textEnd) &&
+    (statement.type !== "TimelineTitleStatement" ||
+      // Under a declared `white-space` such a title stays as written.
+      isReachedByWhiteSpace(source, ...statement.value.range) ||
+      keepsLineFeed(source, keptBreaks, start, textEnd))
   // The indentation of a continuation line becomes part of the value. A title
   // that no declared `white-space` reaches draws none of it.
   const titleStart =

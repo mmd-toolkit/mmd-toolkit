@@ -13,6 +13,7 @@ import {
   isCommentEnd,
 } from "./indentation-lines.ts"
 import type { LeadingDirectives } from "./indentation-lines.ts"
+import { isSpaceOrTab } from "./source.ts"
 import type { AtomLayout } from "./atoms.ts"
 import { findIndentationStart } from "./kept-lines.ts"
 import { expectToken, keptAsWritten, printWithEdits } from "./layout.ts"
@@ -307,26 +308,45 @@ function collectKanbanWordEdits(
 ): readonly TextEdit[] {
   if (node.type === "KanbanIconStatement")
     return collectIconWordEdits(source, node.icon.range)
-  if (node.type === "KanbanClassStatement")
-    return collectDecorationWordEdits(source, node.cssClass.range)
+  if (node.type === "KanbanClassStatement") {
+    // A class of spaces and tabs only is one space here too (see
+    // `layoutKanbanText`). With another character it stays as written, as that
+    // character does after a directive (docs/kanban.md, Trailing whitespace).
+    return [...source.text.slice(...node.cssClass.range)].every(isSpaceOrTab)
+      ? [{ range: node.cssClass.range, replacement: " " }]
+      : collectDecorationWordEdits(source, node.cssClass.range)
+  }
   return []
 }
 
 /**
  * Where the printed line ends: before the spaces and tabs at the end of a line
- * that holds a comment or that ends in a data block, and at the end of the line
- * otherwise. An id with no shape can go on after a comment that it holds, over a
- * U+2028, and the spaces at its end are drawn.
+ * that holds a comment or that ends in a shape, a data block, or an icon, and
+ * of a class line where they follow no other whitespace, since a class is a
+ * list of names; at the end of the line otherwise. An id with no shape can go
+ * on after a comment that it holds, over a U+2028, and the spaces at its end
+ * are drawn.
  */
 export function findPrintedEnd(source: Source, line: KanbanLine): number {
   const { node, range } = line
   const end = range[0] + trimBlanksEnd(source.text.slice(...range)).length
-  const endsWithDataBlock =
-    node.type === "KanbanNode" && node.data.at(-1)?.range[1] === end
+  const endsNode =
+    node.type === "KanbanIconStatement"
+      ? node.range[1] === end
+      : node.type === "KanbanNode" &&
+        (node.data.at(-1) ?? node.shape)?.range[1] === end
+  const endsClass =
+    node.type === "KanbanClassStatement" &&
+    !isWhitespace(source.text.charAt(end - 1)) &&
+    // Spaces and tabs right after `:::` are the whole name of the class.
+    !(
+      end === node.cssClass.range[0] &&
+      source.text.startsWith(":::", end - ":::".length)
+    )
   const last = findTriviaBetween(source, ...range).at(-1)
   const endsWithComment =
     last?.type === "Comment" && (last.range[1] >= end || !holdsBareId(node))
-  return endsWithDataBlock || endsWithComment ? end : range[1]
+  return endsNode || endsClass || endsWithComment ? end : range[1]
 }
 
 /** Whether a directive that starts in `[from, to)` is not closed. */
