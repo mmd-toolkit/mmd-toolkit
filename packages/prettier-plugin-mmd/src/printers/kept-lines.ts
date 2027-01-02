@@ -245,7 +245,7 @@ const semicolonRulesBySource = new WeakMap<Source, SemicolonRules>()
  * scan for each statement (diagrams/railroad.md, Native comments and Layout
  * and metadata; docs/railroad.md, Semicolons).
  */
-function semicolonRulesOf(source: Source): SemicolonRules {
+export function semicolonRulesOf(source: Source): SemicolonRules {
   const cached = semicolonRulesBySource.get(source)
   if (cached !== undefined) return cached
   const body = source.root.body

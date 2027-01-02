@@ -1744,7 +1744,22 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+2028 that ends a directive inside a percent brace, before the semicolons of two comments",
     "sequenceDiagram\nB->>A: y %%%{z:x\u2028%{\n; %% c %%{\n; %% e\nA->>B: x\n",
-    "sequenceDiagram\n  B ->> A: y %%%{z:x\u2028%{\n  ; %% c %%{\n  ; %% e\n  A ->> B: x\n",
+    "sequenceDiagram\n  B ->> A: y %%%{z:x\u2028%{\n  %% c %%{\n  ; %% e\n  A ->> B: x\n",
+  ],
+  [
+    "U+2028 before a comment that holds a percent brace and a line that holds a directive",
+    "sequenceDiagram\n;\u2028%% c %%{\n%%{z}%%\nA->>B: x\n",
+    "sequenceDiagram\n  %% c %%{\n  %%{z}%%\n  A ->> B: x\n",
+  ],
+  [
+    "U+2028 that ends a directive inside a percent brace, before a line of only a semicolon",
+    "sequenceDiagram\nB->>A: y %%%{z:x\u2028%{\n;\nA->>B: x\n",
+    "sequenceDiagram\n  B ->> A: y %%%{z:x\u2028%{\n  ;\n  A ->> B: x\n",
+  ],
+  [
+    "U+2028 that ends a directive that is not closed, before a semicolon and a comment that holds a percent brace",
+    "sequenceDiagram\n%%{z:x\u2028; %% c %%{\n%% d\n; %% e\nA->>B: x\n",
+    "sequenceDiagram\n  %%{z:x\u2028; %% c %%{\n  %% d\n  ; %% e\n  A ->> B: x\n",
   ],
 ]
 

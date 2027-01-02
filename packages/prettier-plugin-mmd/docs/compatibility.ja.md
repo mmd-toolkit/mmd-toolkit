@@ -22657,6 +22657,11 @@ mermaid.js 10.9.8 は、それらを除いたあとで `%%{` のディレクテ�
 そのディレクティブがテキストの残りを取り込むので単語が残らず、
 `accDescr {a %%{}` は `accDescr: a %%{` になります。
 
+閉じていないディレクティブを、mermaid.js が後ろの空白ごと取り除いた所にも、
+`%%{` ができます。
+`%%%{z:x`、U+2028、`%{` では、前の `%` と後の `%{` がつながります。
+これはテキストの `%%{` と同じに読むので、それを止める `;` は残ります。
+
 コメント行の `%%{` は、mermaid.js が行ごと取り除きます。
 そのため、後ろのディレクティブや別のコメント行が、`%%{` と単語を完全に分けます。
 そこから単語へつながるのは、空白と `;` だけです。
@@ -22670,22 +22675,31 @@ mermaid.js がディレクティブを読むテキストに残るので、
 それ自体を 1 つと数えます。
 `A->>B: a %%{;` と `%% c %%{` の行の後の `;` だけの行は、
 コメントの `%%{` を止めるので残します。
-行で前に `;` があるコメントは、ほかに空白とディレクティブしかなくても、
-コメント行ではありません。
-それが `%%` で始まり、後ろの閉じたディレクティブを除いて `%%{` で終わり、
-引用符の中を含めて次に単語が来るときは、その `;` を残します。
-`;` がなければコメントは独立した行になって mermaid.js が取り除くため、
-その `%%{` と前の `%%{` の読まれ方が変わります。
-単語の前に別の `;` があるときも残します。
-メッセージの前の `; %% c %%{` と `; %% e` の行では、2 つを一緒に省けますが、
-どちらも残します。
-省けるかどうかは、この 2 行だけでは決まりません。
-10.9.8 は、ディレクティブを 1 つ取り除くたびにテキストを読み直すので、
-2 行の前に新しく `%%{` ができることがあるからです。
-そのとき、`;` がないとメッセージが失われます。
-残した `;` は、描画を変えません。
-`; %% c %%{wrap}%%` のような、ほかのコメントの前の `;` は、
-前の `%%{` を止めるのに要るときを除いて省きます。
+
+`;` で文を区切る図種では、行で前に空白、`;`、
+閉じたディレクティブしかないコメントのうち、
+`%%` で始まって `%%{` では始まらないものは、
+`;` がある間はコメント行ではありません。
+それが、後ろの閉じたディレクティブを除いて `%%{` で終わるときは、
+`;` を省きます。
+コメントは独立した行になり、その `%%{` ごと取り除かれます。
+メッセージの前の `; %% c %%{` と `; %% e` の行は、
+`;` を 2 つとも省いて印字します。
+`%%{` の後にディレクティブかコメント行があり、そのあとに単語が来るときは、
+行の最初の `;` を 1 つ残します。
+メッセージの前の `; ; %% c %%{` と `%%{z}%%` の行は、
+`; %% c %%{` とその行になります。
+mermaid.js 10.9.8 は、ディレクティブを取り除いてからコメント行を取り除く組を、
+2 回通します。
+`;` があれば 2 回目にその `%%{` のディレクティブが読まれ、
+なければコメントはその前に取り除かれます。
+`%%{` と単語の間が空白だけのときは、
+`;` があってもなくても 1 回目にディレクティブが読まれるので、`;` を省きます。
+前の `%%{` は、この `;` を残す理由になりません。
+`A->>B: a %%{` の後の `; %% c %%{` と `; %% e` の行では、後ろの `;` だけが残り、
+それが前の `%%{` を止めます。
+ほかのコメントの前の `;` は、`; %% c %%{wrap}%%` のように、
+前の `%%{` を止めるのでなければ省きます。
 
 [fixture:
 sequence/multi-line-values/accdescr-block-percent-brace-before-the-brace-kept]
@@ -22766,12 +22780,12 @@ sequence/statements-one-per-line/semicolon-after-a-percent-brace-in-a-comment-li
 [fixture:
 sequence/statements-one-per-line/semicolon-after-a-percent-brace-in-a-comment-line-under-a-percent-brace-kept]
 [fixture:
-sequence/statements-one-per-line/semicolons-before-a-comment-that-holds-a-percent-brace-kept]
+sequence/statements-one-per-line/semicolons-before-a-comment-that-holds-a-percent-brace-dropped]
 [fixture:
-sequence/statements-one-per-line/semicolons-before-two-comments-the-first-ending-in-a-percent-brace-kept]
+sequence/statements-one-per-line/semicolons-before-two-comments-the-first-ending-in-a-percent-brace-dropped]
 [test: U+2028 that ends a directive inside a percent brace, before the semicolons of two comments]
 [fixture:
-sequence/statements-one-per-line/semicolon-before-a-directive-and-a-comment-that-holds-a-percent-brace-kept]
+sequence/statements-one-per-line/semicolon-before-a-directive-and-a-comment-that-holds-a-percent-brace-dropped]
 [fixture:
 sequence/statements-one-per-line/semicolon-before-a-comment-that-holds-a-closed-directive-dropped]
 [fixture:
@@ -22785,7 +22799,23 @@ sequence/statements-one-per-line/semicolon-before-a-comment-ending-in-a-percent-
 [fixture:
 sequence/statements-one-per-line/semicolon-before-another-comment-after-an-earlier-percent-brace-kept]
 [fixture:
-quadrant/quotes/point-name-after-a-directive-after-a-percent-brace-in-a-comment-after-a-semicolon-kept]
+sequence/statements-one-per-line/semicolon-before-a-comment-ending-in-a-percent-brace-before-a-comment-line-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-before-a-comment-ending-in-a-percent-brace-before-a-message-dropped]
+[fixture:
+sequence/statements-one-per-line/semicolons-before-two-comments-after-a-percent-brace-the-first-dropped]
+[fixture:
+sequence/statements-one-per-line/semicolon-before-a-comment-that-starts-and-ends-in-a-percent-brace-dropped]
+[fixture:
+sequence/statements-one-per-line/semicolons-before-a-comment-ending-in-a-percent-brace-before-a-directive-line-the-first-kept]
+[test:
+U+2028 before a comment that holds a percent brace and a line that holds a directive]
+[test:
+U+2028 that ends a directive inside a percent brace, before a line of only a semicolon]
+[test:
+U+2028 that ends a directive that is not closed, before a semicolon and a comment that holds a percent brace]
+[fixture:
+quadrant/quotes/point-name-after-a-directive-after-a-percent-brace-in-a-comment-after-a-semicolon-converted]
 [fixture:
 quadrant/quotes/point-name-after-a-percent-brace-and-a-semicolon-of-an-accessibility-line-kept]
 [fixture:

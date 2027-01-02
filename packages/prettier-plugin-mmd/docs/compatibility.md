@@ -22619,6 +22619,11 @@ elsewhere: `accDescr {a %%{}` as the last statement is printed
 `%%{x: {a`, whose directive takes the rest of the text, no word is left, and
 `accDescr {a %%{}` is printed `accDescr: a %%{`.
 
+A `%%{` also forms where mermaid.js takes out a directive that is not closed,
+with the whitespace after it: of `%%%{z:x`, a U+2028, and `%{`, the `%` before
+and the `%{` after meet. It is read as one of a text, and so a `;` that holds it
+back stays.
+
 The `%%{` of a comment line goes with the line, which mermaid.js removes, so a
 directive or another comment line after it parts it from the word for good: only
 whitespace and `;` can lead from it to one. In a quadrant chart,
@@ -22629,19 +22634,24 @@ and its `%%{` is read as one of a text.
 
 The `%%{` of a comment line is one of its own also where an earlier one passes
 over that line: after `A->>B: a %%{;` and the line `%% c %%{`, a line with only
-`;` stays, since that `;` holds the `%%{` of the comment back. A comment is no
-comment line where a `;` stands before it on its line, also with nothing but
-whitespace and directives besides. Where such a comment starts with `%%` and
-ends in a `%%{`, closed directives after it aside, and a word comes next, also
-one in quotes, the `;` stays. Without it the comment would have a line of its
-own, which mermaid.js removes, and its `%%{` and an earlier one would be read
-otherwise. It stays also where another `;` stands before the word, as in
-`; %% c %%{` and the line `; %% e` before a message, where both could go
-together. Whether they can go is not told by these lines alone: 10.9.8 reads the
-text again after each directive that it removes, so a `%%{` can come to stand
-before them. A `;` that is missing then loses the message, while one that stays
-changes no drawing. Before any other comment, as in `; %% c %%{wrap}%%`, the `;`
-is left out unless it holds an earlier `%%{` back.
+`;` stays, since that `;` holds the `%%{` of the comment back.
+
+In a diagram type where `;` separates statements, a comment that starts with
+`%%`, not with `%%{`, and has only whitespace, `;`, and closed directives before
+it on its line is no comment line while a `;` is there. Where it ends in a
+`%%{`, closed directives after it aside, the `;` is left out, so that the
+comment has a line of its own and goes with its `%%{`: `; %% c %%{` and the line
+`; %% e` before a message are printed without both `;`. One `;`, the first of
+the line, stays where a directive or a comment line and then a word follow the
+`%%{`: before a message, `; ; %% c %%{` and a line `%%{z}%%` are printed as
+`; %% c %%{` and that line. mermaid.js 10.9.8 removes the directives and then
+the comment lines, twice: with the `;`, the second time reads the directive of
+that `%%{`, and without it the comment is gone before then. Where only
+whitespace stands between the `%%{` and the word, the first time reads the
+directive with and without the `;`, which is left out. An earlier `%%{` does not
+keep it: after `A->>B: a %%{`, the lines `; %% c %%{` and `; %% e` keep only the
+second `;`, which holds that `%%{` back. Before any other comment, as in
+`; %% c %%{wrap}%%`, the `;` is left out unless it holds an earlier `%%{` back.
 
 [fixture:
 sequence/multi-line-values/accdescr-block-percent-brace-before-the-brace-kept]
@@ -22720,12 +22730,12 @@ sequence/statements-one-per-line/semicolon-after-a-percent-brace-in-a-comment-li
 [fixture:
 sequence/statements-one-per-line/semicolon-after-a-percent-brace-in-a-comment-line-under-a-percent-brace-kept]
 [fixture:
-sequence/statements-one-per-line/semicolons-before-a-comment-that-holds-a-percent-brace-kept]
+sequence/statements-one-per-line/semicolons-before-a-comment-that-holds-a-percent-brace-dropped]
 [fixture:
-sequence/statements-one-per-line/semicolons-before-two-comments-the-first-ending-in-a-percent-brace-kept]
+sequence/statements-one-per-line/semicolons-before-two-comments-the-first-ending-in-a-percent-brace-dropped]
 [test: U+2028 that ends a directive inside a percent brace, before the
 semicolons of two comments] [fixture:
-sequence/statements-one-per-line/semicolon-before-a-directive-and-a-comment-that-holds-a-percent-brace-kept]
+sequence/statements-one-per-line/semicolon-before-a-directive-and-a-comment-that-holds-a-percent-brace-dropped]
 [fixture:
 sequence/statements-one-per-line/semicolon-before-a-comment-that-holds-a-closed-directive-dropped]
 [fixture:
@@ -22739,7 +22749,20 @@ sequence/statements-one-per-line/semicolon-before-a-comment-ending-in-a-percent-
 [fixture:
 sequence/statements-one-per-line/semicolon-before-another-comment-after-an-earlier-percent-brace-kept]
 [fixture:
-quadrant/quotes/point-name-after-a-directive-after-a-percent-brace-in-a-comment-after-a-semicolon-kept]
+sequence/statements-one-per-line/semicolon-before-a-comment-ending-in-a-percent-brace-before-a-comment-line-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-before-a-comment-ending-in-a-percent-brace-before-a-message-dropped]
+[fixture:
+sequence/statements-one-per-line/semicolons-before-two-comments-after-a-percent-brace-the-first-dropped]
+[fixture:
+sequence/statements-one-per-line/semicolon-before-a-comment-that-starts-and-ends-in-a-percent-brace-dropped]
+[fixture:
+sequence/statements-one-per-line/semicolons-before-a-comment-ending-in-a-percent-brace-before-a-directive-line-the-first-kept]
+[test: U+2028 before a comment that holds a percent brace and a line that holds
+a directive] [test: U+2028 that ends a directive inside a percent brace, before
+a line of only a semicolon] [test: U+2028 that ends a directive that is not
+closed, before a semicolon and a comment that holds a percent brace] [fixture:
+quadrant/quotes/point-name-after-a-directive-after-a-percent-brace-in-a-comment-after-a-semicolon-converted]
 [fixture:
 quadrant/quotes/point-name-after-a-percent-brace-and-a-semicolon-of-an-accessibility-line-kept]
 [fixture:
