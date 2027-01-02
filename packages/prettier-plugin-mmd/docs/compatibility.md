@@ -16345,11 +16345,14 @@ An agentflow diagram is laid out differently only where the text sets
 `layout: dagre`. mermaid.js keeps the written word of a `direction` statement in
 the Db, so a `TD` printed `TB` changes the Db and not the drawing: the kind of
 exception for the direction of a statement. For the layout of dagre, mermaid.js
-tells `TB` from another word only where it chooses the direction of such an
-inner one
-([`extractor`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/rendering-util/layout-algorithms/dagre/mermaid-graphlib.js#L356-L361)),
-and dagre turns or mirrors a figure only for `LR`, `RL`, and `BT`. The layout of
-ELK maps both words to the same direction
+tells `TD` from `TB` only where it chooses the direction of such an inner one
+([`extractor`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/rendering-util/layout-algorithms/dagre/mermaid-graphlib.js#L356-L361)).
+dagre itself tells them apart only for the label of an edge that is not
+centered, and mermaid.js centers the label of every edge, in a flowchart
+([`labelpos`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/flowchart/flowDb.ts#L1376))
+and in an agentflow diagram
+([`labelpos`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/agentflow/agentflowDb.ts#L1871)).
+The layout of ELK maps both words to the same direction
 ([`dir2ElkDirection`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/rendering-util/layout-algorithms/elk/render.ts#L326-L328)),
 and a swimlane diagram gives each lane the direction of its header
 ([`prepareLayoutForSwimlanes`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/rendering-util/layout-algorithms/swimlanes/helpers.ts#L172-L176))

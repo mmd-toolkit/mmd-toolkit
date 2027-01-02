@@ -16485,10 +16485,15 @@ agentflow 図では、テキストが `layout: dagre` を設定するときに�
 mermaid.js は `direction` の文に書かれた語を Db に保つので、
 `TD` を `TB` と印字すると、Db は変わり、図は変わりません。
 これは文の方向についての例外の種類です。
-dagre の配置では、mermaid.js が `TB` をほかの語と区別するのは、
+dagre の配置では、mermaid.js が `TD` と `TB` を区別するのは、
 そのような内側のものの向きを選ぶ所だけです。
 （[`extractor`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/rendering-util/layout-algorithms/dagre/mermaid-graphlib.js#L356-L361)）。
-dagre が図の向きを変えたり反転したりするのは、`LR`、`RL`、`BT` のときだけです。
+dagre 自身が 2 つを区別するのは、中央に置かない辺のラベルだけで、
+mermaid.js はどの辺のラベルも中央に置きます。
+（フローチャートの
+[`labelpos`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/flowchart/flowDb.ts#L1376)、
+agentflow 図の
+[`labelpos`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/agentflow/agentflowDb.ts#L1871)）。
 ELK の配置は 2 つの語を同じ向きにします。
 （[`dir2ElkDirection`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/rendering-util/layout-algorithms/elk/render.ts#L326-L328)）。
 swimlane 図は各レーンにヘッダーの向きを与えます（詳しくは
