@@ -272,7 +272,11 @@ export class C4Grammar extends UnitGrammar<UnitName, Unit> {
     }
   }
 
-  /** Boundaries: the opening brace has one of the two specified line placements. */
+  /**
+   * Boundaries: the opening brace has one of the two specified line placements.
+   * Empty blocks may stand between it and the newline after it, as between the
+   * header keyword and its newline; those are statements of the body.
+   */
   private openBoundary(unit: Unit, keyword: C4BoundaryKeyword): OpenBoundary {
     const start = this.next
     const args = this.parseKeywordAndArguments(unit)
@@ -280,6 +284,7 @@ export class C4Grammar extends UnitGrammar<UnitName, Unit> {
     const newline = this.takeIf("newline")
     if (newline !== null) appendItems(beforeBody, this.parseEmptyBlocks())
     this.addItem("Punctuator", [this.take("{")])
+    const body: C4Statement[] = this.parseEmptyBlocks()
     if (newline === null) this.take("newline")
     else this.takeIf("newline")
     this.rejections.boundary(keyword, args)
@@ -288,7 +293,7 @@ export class C4Grammar extends UnitGrammar<UnitName, Unit> {
       keyword,
       arguments: args,
       beforeBody,
-      body: [],
+      body,
       previous: "first",
       newline: false,
     }
