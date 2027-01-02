@@ -160,25 +160,53 @@ mermaid.js が読まない文字 `(`、`)`、`/`、`\`、`<` は、
 版は、
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
+`(a-|\B: x` のようにそれらの版にない矢印のメッセージは、
+どちらの形も拒否されますが、どのメッセージも 1 つの形で印字するように、
+同じくつなげます。
 
 [fixture: statements-one-per-line/ignored-characters-kept-with-message]
 [fixture: statements-one-per-line/ignored-character-gap-before-message-kept]
 [fixture: statements-one-per-line/ignored-character-in-blocks-kept]
+[fixture: statements-one-per-line/ignored-character-kept-with-half-arrow-or-semicolon-message]
 [test: a U+2028 between a character that mermaid.js does not read and a sequence message]
 [test: a U+2029 between a character that mermaid.js does not read and a sequence message]
 
-`title` の文に、最初の `:` より前の `->`、`-x`、`-)` があるときも、
-その行に文字を残します。
-大文字と小文字は問わず、ディレクティブは除いて見ます。
-それらの版は、その行をメッセージと読むからです。
+後ろに続くのが同じブロックのメッセージでなくても、
+それらの版が文字から後ろをメッセージと読む行では、文字を行に残します。
+メッセージと読むのは、名前、矢印、活性化の記号（なくてもよい）、
+もう 1 つの名前、`:` の並びです。
+矢印は `->`、`-x`、`-)` のどれかを含み、大文字と小文字は問いません。
+名前は `,`、`+`、`>`、`;` を含みません。
+ディレクティブは除いて見ます。
+`(title a->>B: x` のような `title` の前、`(else a->>B: x` のような `else`、
+`and`、`option` の前、`(end C->>D: y` のような `end` の前、
+`(accDescr{}a->>B: x` のような説明ブロックの前がこれに当たります。
+それらの版は、キーワードの大文字と小文字、空白、ブロックの書き方を、
+名前やテキストの一部として読みます。
+そのため、`title` や説明ブロックが文字の後ろに続く行は、書かれたまま印字します。
+ほかの行では、文字からブロックのテキストの終わりまでか、
+`end` の後ろのメッセージの前までを書かれたまま印字し、残りは整形します。
+`(end C->>D: y` は `(end C ->> D: y` と印字します。
+どちらの行も `;` を残します。
+区分や `end` の行は、どの行もそうであるように最初の文の位置に置くので、
+前の文と同じ字下げになります。
+それらの版は、名前の前の空白を名前に含めません。
+`(else z` や `(title a,b->>C: x` のようにそう読まれない行は、
+この理由では残しません。
 
 [fixture: statements-one-per-line/ignored-character-kept-with-title-holding-arrow]
+[fixture: statements-one-per-line/ignored-character-before-section-keyword-kept]
+[fixture: statements-one-per-line/ignored-character-before-accessibility-block-kept]
+[fixture: statements-one-per-line/ignored-character-before-end-kept]
+[test: a U+2028 between a character that mermaid.js does not read and a section keyword]
+[test: a U+2029 between a character that mermaid.js does not read and a section keyword]
 
-ほかの文の前では、その文字を 1 行に分けます。
+それ以外では、行の文をほかの理由で残す場合を除き、その文字を 1 行に分けます。
 `>` と、`;`、改行、`>` のどれかでメッセージから隔てられた文字も同じです。
 それらの版は、この 3 つのどれかを含む名前を読まないからです。
 
 [fixture: statements-one-per-line/ignored-character-before-title-without-arrow-split]
+[fixture: statements-one-per-line/ignored-character-before-section-without-arrow-split]
 [fixture: statements-one-per-line/ignored-character-before-semicolon-or-greater-than-split]
 [fixture: statements-one-per-line/ignored-character-on-own-line-split]
 
@@ -1012,6 +1040,8 @@ Prettier は、`for (let i = 0 ;i < 3 ;i++) {}` の `;` の前を詰め、
 `DESTROY`、`LINK`、`LINKS`、`OVER`、`LEFT`、`RIGHT`、`AS`、`OF` と、
 ブロックの `ALT`、`ELSE`、`OPT`、`PAR`、`AND`、`CRITICAL`、`OPTION`、`BREAK`、
 `RECT`、`LOOP`、`END` は小文字で印字し、`NOTE` は `Note` と印字します。
+ただし、一部の版がメッセージと読む行は、
+キーワードの大文字と小文字を保ちます（[1 行に 1 文](#1-行に-1-文)）。
 
 [fixture: keyword-case/statements-one-form]
 [fixture: keyword-case/statements-one-form-2]

@@ -61241,6 +61241,16 @@ describe("the text after a character that mermaid.js does not read", () => {
       "sequenceDiagram\n(\u2029a->>B: x\n",
       "sequenceDiagram\n  (\u2029a ->> B: x\n",
     ],
+    [
+      "a U+2028 between a character that mermaid.js does not read and a section keyword",
+      "sequenceDiagram\nalt x\n(\u2028else a->>B: x\nend\n",
+      "sequenceDiagram\n  alt x\n    (\u2028else a->>B: x\n  end\n",
+    ],
+    [
+      "a U+2029 between a character that mermaid.js does not read and a section keyword",
+      "sequenceDiagram\nalt x\n(\u2029else a->>B: x\nend\n",
+      "sequenceDiagram\n  alt x\n    (\u2029else a->>B: x\n  end\n",
+    ],
   ])("keeps %s", async (_name, input, output) => {
     await expectKept(input, output)
   })

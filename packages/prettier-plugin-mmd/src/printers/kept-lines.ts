@@ -209,9 +209,10 @@ export interface KeptLines {
    */
   readonly splitClosings?: readonly number[]
   /**
-   * Where the gaps of graph lines that are printed as written end, so that
-   * the line is read the same. A closing at one of them gets no space before
-   * it.
+   * Where the gaps of a joined line that are printed as written end, so that
+   * the line is read the same: those of a graph, and those of a sequence
+   * diagram in what some versions read as the name of a participant. A closing
+   * at one of them gets no space before it.
    */
   readonly protectedGaps?: ReadonlySet<number>
   /**

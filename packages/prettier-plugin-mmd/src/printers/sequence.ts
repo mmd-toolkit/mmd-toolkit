@@ -7,6 +7,7 @@ import type {
   SequenceStatement,
   Token,
 } from "@mmd-toolkit/ast"
+import { utils } from "prettier/doc"
 import type { MermaidAst } from "../parser.ts"
 import { printedToken } from "./spelling.ts"
 import type { AtomLayout } from "./atoms.ts"
@@ -28,6 +29,7 @@ import {
   findSequenceKeptLines,
   findStatementsAfterIgnoredCharacters,
   printedEndAfterSemicolons,
+  standsOnLineReadAsMessage,
 } from "./sequence-kept-lines.ts"
 import type {
   SequenceBodyBlockStatement,
@@ -49,6 +51,8 @@ import {
 } from "./sequence-layout.ts"
 import type { Source } from "./source.ts"
 import { findTokenEndingBefore, findTokenStartingAt } from "./source.ts"
+
+const { replaceEndOfLine } = utils
 
 /**
  * Prints the body of a sequence diagram and the nodes below it, to the end
@@ -265,15 +269,20 @@ function openBlock(
     { statements, start: headerEnd, end: opening.end, isTopLevel: false },
     sequenceBlockRules(source, options, statements, depth + 1),
   )
+  // On a line that some versions read as a message, the keyword and the
+  // whitespace after it are part of that message (docs/sequence.md, Statements
+  // one per line).
   const header = openingLine(
-    printAtoms(
-      source,
-      layoutBlockHeader(source, opening.start, headerEnd, opening.text),
-      {
-        statement: indentationOf(options, depth),
-        continuation: indentationOf(options, depth + 1),
-      },
-    ).doc,
+    standsOnLineReadAsMessage(source, opening.start)
+      ? replaceEndOfLine(source.text.slice(opening.start, headerEnd))
+      : printAtoms(
+          source,
+          layoutBlockHeader(source, opening.start, headerEnd, opening.text),
+          {
+            statement: indentationOf(options, depth),
+            continuation: indentationOf(options, depth + 1),
+          },
+        ).doc,
     block,
     false,
   )
@@ -297,11 +306,14 @@ function sequenceBlockRules(
   depth: number,
 ): BlockRules<SequenceStatement> {
   const afterIgnored = findStatementsAfterIgnoredCharacters(source, statements)
+  const kept = findSequenceKeptLines(source)
   return {
     writtenGapBefore: (statement) => afterIgnored.has(statement),
     indentationAfterTitle: indentationOf(options, depth),
     lineEndStatementOf: (statement) => statement,
-    kept: findSequenceKeptLines(source),
+    kept,
+    keptInlineGapEnd: (start, end) =>
+      kept.protectedGaps?.has(end) === true ? end : start,
     printedEnd: (statement) => findSequencePrintedEnd(source, statement),
     // The whitespace character that stays after a `:` with no text is printed
     // as a space, also where another character is written.
