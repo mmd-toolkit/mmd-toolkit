@@ -59,6 +59,7 @@ import {
   findTokenStartingAt,
   findTokensBetween,
   findTriviaAt,
+  isWordCharacter,
   findTriviaBetween,
   isBracketPadding,
   isLineEndBlank,
@@ -1543,6 +1544,92 @@ function findDirectiveMarks(source: Source): readonly DirectiveMark[] {
     else if (lastThree === "}%%") marks.push({ offset, opens: false })
   }
   return marks
+}
+
+/** The ranges that `findOpeningRanges` gives, found once for a source. */
+const openingRangesBySource = new WeakMap<Source, readonly Range[]>()
+
+/**
+ * For each `%%{` of the text, the range from right after it to the first
+ * character that is not whitespace, a `;`, or part of a closed directive or of
+ * a comment: a printed line or mermaid.js 10.9.8 can leave each of those out,
+ * and a word that follows then stands where it makes a directive of the `%%{`.
+ * One inside such a range of an earlier `%%{` is none.
+ */
+function findOpeningRanges(source: Source): readonly Range[] {
+  let ranges = openingRangesBySource.get(source)
+  if (ranges === undefined) {
+    const found: Range[] = []
+    for (const { offset, opens } of findDirectiveMarks(source)) {
+      const from = offset + 1
+      if (opens && from > (found.at(-1)?.[1] ?? 0))
+        found.push([from, skipLeftOut(source, from)])
+    }
+    ranges = found
+    openingRangesBySource.set(source, ranges)
+  }
+  return ranges
+}
+
+/**
+ * The offset after the whitespace, `;`, closed directives, and comments that
+ * start at `offset`. A comment that ends in a `%%{` is not passed over.
+ */
+function skipLeftOut(source: Source, offset: number): number {
+  const { text } = source
+  let end = offset
+  while (end < text.length) {
+    const directive = findClosedDirectiveRangeStartingAt(source, end)
+    const trivia = findTriviaAt(source, end)
+    if (directive !== undefined) end = directive[1]
+    else if (
+      trivia?.type === "Comment" &&
+      trivia.range[0] === end &&
+      !text
+        .slice(...trivia.range)
+        .trimEnd()
+        .endsWith("%%{")
+    )
+      end = trivia.range[1]
+    else if (text[end] === ";" || text[end].trim() === "") end++
+    else break
+  }
+  return end
+}
+
+/** The range of `findOpeningRanges` that holds the end `end`, if there is one. */
+function findOpeningRange(source: Source, end: number): Range | undefined {
+  const ranges = findOpeningRanges(source)
+  const range = ranges[findFirstIndex(ranges, ([, to]) => to >= end)]
+  return range !== undefined && range[0] <= end ? range : undefined
+}
+
+/**
+ * Whether the text before `end` ends in a `%%{` that no directive has taken,
+ * which would make one of a word that only whitespace separates from it
+ * (common.md, Where a directive is), with nothing after the `%%{` but what
+ * `skipLeftOut` passes over.
+ */
+export function endsInDirectiveOpening(source: Source, end: number): boolean {
+  return findOpeningRange(source, end) !== undefined
+}
+
+/**
+ * Whether a `%%{` that ends the text before `end` would take what stands from
+ * `from` as a directive once only whitespace were between them: a word starts
+ * there, after what `skipLeftOut` passes over.
+ */
+export function wouldOpenDirective(
+  source: Source,
+  end: number,
+  from: number,
+): boolean {
+  const range = findOpeningRange(source, end)
+  if (range === undefined) return false
+  // Where `from` lies in the range, its end is the next character already, so
+  // a long run of `;` is not walked once for each of them.
+  const next = from <= range[1] ? range[1] : skipLeftOut(source, from)
+  return next < source.text.length && isWordCharacter(source.text[next])
 }
 
 /**

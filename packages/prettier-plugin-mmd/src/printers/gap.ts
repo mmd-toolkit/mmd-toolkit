@@ -58,6 +58,7 @@ import {
   collectValueNodes,
   toAsciiLowerCase,
   walk,
+  wouldOpenDirective,
 } from "./layout.ts"
 import type { GapRule } from "./atoms.ts"
 import type {
@@ -1245,8 +1246,9 @@ function isAfterKeptLineSeparator(
 /**
  * Whether the `;` at `offset`, which separates statements and stands in the gap
  * that starts at `gapStart`, stays with what stands before it wherever it is in
- * the gap: after a U+2028 or U+2029 of the gap, where it ends a style, or where
- * the name before it needs it.
+ * the gap: after a U+2028 or U+2029 of the gap, where it ends a style, where
+ * the name before it needs it, or where a `%%{` before it would take what
+ * follows as a directive (see `wouldOpenDirective`).
  */
 function staysWithPrevious(
   source: Source,
@@ -1256,7 +1258,8 @@ function staysWithPrevious(
   return (
     isAfterKeptLineSeparator(source, gapStart, offset) ||
     keepsStyleTerminator(source, offset) ||
-    keepsNameTerminator(source, offset)
+    keepsNameTerminator(source, offset) ||
+    wouldOpenDirective(source, offset, offset + 1)
   )
 }
 

@@ -803,6 +803,18 @@ quadrantChart
   my-point: [0.3, 0.6]
 ```
 
+A point name keeps its quotes where, without them, a `%%{` before it would take
+it as a part of a directive (see
+[A `%%{` that would open a directive](./compatibility.md#a--that-would-open-a-directive)):
+after `accDescr: a %%{`, the line `"P": [0.1, 0.2]` is printed as written. A `;`
+or a directive between a description block and the name changes nothing.
+
+[fixture: quotes/point-name-after-a-percent-brace-kept] [fixture:
+quotes/point-name-after-a-block-ending-in-a-percent-brace-kept] [fixture:
+quotes/point-name-after-a-block-ending-in-a-percent-brace-and-a-semicolon-kept]
+[fixture:
+quotes/point-name-after-a-block-ending-in-a-percent-brace-and-a-directive-kept]
+
 ### Titles and accessibility statements
 
 A `title` is printed as the keyword and its text, after one space, whatever
