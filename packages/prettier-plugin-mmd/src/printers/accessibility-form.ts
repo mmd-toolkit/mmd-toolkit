@@ -7,6 +7,7 @@ import {
   findSemicolonLines,
   holdsBoxTextAfterBlock,
   writtenReadingOf,
+  findEditsOfSplitBefore,
   findLinesWithOwnSemicolons,
   findSemicolonsToLeaveOutOnSplit,
   findLinesEndedBySemicolon,
@@ -335,8 +336,9 @@ function readBlockText(
 
   // Where a `;` separates statements, the form with the `:` drops one that ends
   // it, and a line that the dropped `;` keeps as one is split at a second
-  // formatting. So a block that stands after a statement on its line keeps its
-  // braces there. One that goes below the header of its line does not.
+  // formatting. So a block that stays after a statement on its line keeps its
+  // braces there. One that goes below the header of its line, or to a line of
+  // its own, does not.
   const startsItsLine =
     !diagramBodiesWithSeparatingSemicolons.has(source.root.body.type) ||
     movesFromRightAfterHeader(source, statement.range[0]) ||
@@ -344,7 +346,8 @@ function readBlockText(
       source,
       lineStartOf(source, statement.range[0]),
       statement.range[0],
-    ).every((token) => token.type === "Directive")
+    ).every((token) => token.type === "Directive") ||
+    findEditsOfSplitBefore(source, statement.range[0]) !== undefined
 
   /**
    * Whether a token is a `;` that the line rule ignores in the block read
@@ -1218,7 +1221,7 @@ export function descriptionFormOf(
       leavesSemicolonsOut,
     )
     if (following === undefined) return undefined
-    const edits = colonEdits(source, block)
+    let edits = colonEdits(source, block)
     if (joiningChanges && !keepsBreak) {
       edits.unshift(breakBefore(source, from))
     } else if (runsIntoTildeWord(source, start, from, block.value)) {
@@ -1226,8 +1229,21 @@ export function descriptionFormOf(
     }
     if (
       dropsSeparatorThatTheLineRuleReads(source, statement.range, start, edits)
-    )
-      return undefined
+    ) {
+      // On a line that is split, the rewrite, which is read again, takes the
+      // line break that parts the block from what precedes it.
+      const splitEdits = findEditsOfSplitBefore(source, from)
+      if (
+        !splitEdits ||
+        dropsSeparatorThatTheLineRuleReads(source, statement.range, from, edits)
+      )
+        return undefined
+      edits = [
+        ...splitEdits,
+        { range: [from, from], replacement: "\n" },
+        ...edits,
+      ]
+    }
     if (following === "trivia")
       return { edits, print: directive ? "rewrite" : "joined", semicolon }
     edits.push({ range: [following, following], replacement: "\n" })

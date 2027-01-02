@@ -457,11 +457,13 @@ function keepsSeparatorBetweenBraces(
   if (!includesLineSeparator(source.text.slice(from, to))) return false
   // Without a separator, the line rule reads what stands before it and after it
   // as one line, and can come to ignore another `;` of that line.
+  const line = lineStartOf(source, from)
   if (
     editsChangeIgnoredSemicolons(
       source,
-      lineStartOf(source, from),
+      line,
       findSeparatorRemovals(source, from, to),
+      statementBreaksOf(source, line),
     )
   )
     return true

@@ -36,6 +36,7 @@ import {
   findCommentAfter,
   findFormsKeepingLines,
   holdsJoiningRegion,
+  keepsOwnSemicolonIn,
   isFollowedByComment,
   printsSeparatorGapAsSpaces,
   gapKeepsLineBreak,
@@ -44,6 +45,7 @@ import {
   lineEndOf,
   lineStartOf,
   findKeptBreaks,
+  splitBreaksOf,
   staysOnOneLine,
   followsStructureOnItsLine,
   takesDirectivesOnOwnLine,
@@ -2385,7 +2387,30 @@ function isKept(
             kept.ownIndentation?.has(line) !== true &&
             keptForDirectiveSemicolons(source, line, offset)
           )) ||
-        kept.verbatim.has(line)) || joinsNextLine(source, offset)
+        kept.verbatim.has(line) ||
+        holdsSemicolonAfterSplit(source, line, offset)) ||
+    joinsNextLine(source, offset)
+  )
+}
+
+/**
+ * Whether the line that starts at `line` is split or loses the run of `;` that
+ * ends it (see `splitBreaksOf`), and the printed line that holds `offset` keeps
+ * a `;` of its own, so that its texts are printed as on that line written by
+ * itself.
+ */
+function holdsSemicolonAfterSplit(
+  source: Source,
+  line: number,
+  offset: number,
+): boolean {
+  const breaks = splitBreaksOf(source, line)
+  if (breaks === undefined) return false
+  const next = findFirstIndex(breaks, (at) => at > offset)
+  return keepsOwnSemicolonIn(
+    source,
+    next === 0 ? line : breaks[next - 1],
+    breaks[next] ?? lineEndOf(source, line),
   )
 }
 

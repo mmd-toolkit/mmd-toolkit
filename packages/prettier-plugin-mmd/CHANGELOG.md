@@ -14,6 +14,10 @@
   node `A`: 0.11.0 printed `TB`, which the dagre layout draws differently. Print
   `TB` where such a value in a `global` block, or in an earlier `flow`, takes the
   only node of the inner `flow` out of it.
+  
+  > **NOTE:**\
+  > Overturned in the next release: that `TD` is printed `TB` unless the text
+  > selects dagre.
 
 - [#832](https://github.com/mmd-toolkit/mmd-toolkit/pull/832) [`6078fc9`](https://github.com/mmd-toolkit/mmd-toolkit/commit/6078fc92b6a11d9425673b5accce4d7dc31a9611) Thanks [@ota-meshi](https://github.com/ota-meshi)! - Fix `agentflow-beta` output that mermaid.js rejects, where directives, a `;`,
   and a comment follow a `click` statement: the line `%%{init: {}}%%;%%{wrap x`

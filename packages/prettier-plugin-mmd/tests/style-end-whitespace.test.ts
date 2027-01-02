@@ -30,6 +30,11 @@ type Case = readonly [title: string, input: string, kept: string]
 /** The statements that keep a no-break space, U+3000, a vertical tab, and a byte order mark, and print the line as written. */
 const printsLineAsWritten: readonly Case[] = [
   [
+    "a classDef on a flowchart line with a `;` and a block with a directive",
+    'flowchart TD\nA[";"]; accDescr %%{x}%% {d} classDef c fill:red@\n',
+    'flowchart TD\n  A[";"]; accDescr %%{x}%% {d} classDef c fill:red@\n',
+  ],
+  [
     "the style of a class diagram",
     "classDiagram\nclass A\nstyle A fill:red@\n",
     "classDiagram\n  class A\n  style A fill:red@\n",
@@ -738,13 +743,13 @@ const closingsAfterKeptStyleLines: readonly Case[] = [
   ],
   [
     "such a `;` of a `global` in a `flow` printed as written",
-    'agentflow-beta TB\nflow Outer["Outer"]\nglobal accDescr {\n};classDef c fill:red\u000b\nend\nend;Z[style:#z;]\nflow S\naccDescr %%{x}%%{style:#x}accDescr {};end\nflow ";"\nend\n',
-    'agentflow-beta TB\n  flow Outer["Outer"]\nglobal accDescr {\n};classDef c fill:red\u000b\nend\nend;Z[style:#z;]\n  flow S\naccDescr %%{x}%%{style:#x}accDescr {};end\n  flow ";"\n  end\n',
+    'agentflow-beta TB\nflow Outer["Outer"]\nglobal accDescr {\n};classDef c fill:red\u000b\nend\nend;Z[style:#z;];Y[w;]\nflow S\naccDescr %%{x}%%{style:#x}accDescr {};end\nflow ";"\nend\n',
+    'agentflow-beta TB\n  flow Outer["Outer"]\nglobal accDescr {\n};classDef c fill:red\u000b\nend\nend;Z[style:#z;];Y[w;]\n  flow S\naccDescr %%{x}%%{style:#x}accDescr {};end\n  flow ";"\n  end\n',
   ],
   [
     "a subgraph that follows a stretch printed as written on its last line",
-    'flowchart TB\nsubgraph S\nA["style:#x"]-->click;; %%{init: {}}%% end;\nsubgraph P\nstyle A fill:red\u00a0\nB[";"];end;subgraph S\nA accDescr {\n};C[";"];end\nsubgraph ";"\nend\n',
-    'flowchart TB\n  subgraph S\n    A["style:#x"] --> click;; %%{init: {}}%% end;\n  subgraph P\nstyle A fill:red\u00a0\nB[";"];end;subgraph S\nA accDescr {\n};C[";"];end\n  subgraph ";"\n  end\n',
+    'flowchart TB\nsubgraph S\nA["style:#x"]-->click;; %%{init: {}}%% end;\nsubgraph P\nstyle A fill:red\u00a0\nA-->click;B[";"];end;subgraph S\nA accDescr {\n};A-->click;C[";"];end\nsubgraph ";"\nend\n',
+    'flowchart TB\n  subgraph S\n    A["style:#x"] --> click;; %%{init: {}}%% end;\n  subgraph P\nstyle A fill:red\u00a0\nA-->click;B[";"];end;subgraph S\nA accDescr {\n};A-->click;C[";"];end\n  subgraph ";"\n  end\n',
   ],
 ]
 
@@ -764,10 +769,10 @@ describe("a closing after a line kept for the end of a style", () => {
 
 it("a block whose move would give a member to another subgraph stays, with the closing that depends on it", async () => {
   const input =
-    'flowchart TB\nsubgraph S accDescr {};\nA accDescr {\n};B[";"]\nstyle A fill:red\u00a0\nC[";"];end\nsubgraph S\nD["style:#x"]-->click;; %%{init: {}}%% end;\nsubgraph ";"\nend\n'
+    'flowchart TB\nsubgraph S accDescr {};\nA accDescr {\n};A-->click;B[";"]\nstyle A fill:red\u00a0\nA-->click;C[";"];end\nsubgraph S\nD["style:#x"]-->click;; %%{init: {}}%% end;\nsubgraph ";"\nend\n'
   const formatted = await formatMermaid(input)
   expect(formatted).toBe(
-    'flowchart TB\n  subgraph S accDescr {};\n    A accDescr {\n    };B[";"]\n    style A fill:red\u00a0\n    C[";"];\n  end\n  subgraph S\n    D["style:#x"] --> click;; %%{init: {}}%% end;\n  subgraph ";"\n  end\n',
+    'flowchart TD\n  subgraph S accDescr {};\n    A accDescr {\n    };A --> click;B[";"]\n    style A fill:red\u00a0\n    A --> click;C[";"];\n  end\n  subgraph S\n    D["style:#x"] --> click;; %%{init: {}}%% end;\n  subgraph ";"\n  end\n',
   )
   expect(await formatMermaid(formatted)).toBe(formatted)
   const embedded = defaultEmbedded()

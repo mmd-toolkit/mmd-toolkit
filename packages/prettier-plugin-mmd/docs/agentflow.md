@@ -2758,24 +2758,26 @@ one part that ends with `end` or `global`. Where the line rule ignores a `;` of
 a comment on the line without them, that `;` keeps no statements together, and
 the line is printed as it is without it: `A-->B; connector style:end %%#x;` is
 printed as two statements on lines of their own, and in
-`connector style:x ;%%#x;` the `;` before the comment is dropped. A name that
-keeps its space keeps the line, as `connector style:x %%#x;` does, and so does a
-space between two `;`, as in `connector style:x; ;%%#x;`.
+`connector style:x ;%%#x;` the `;` before the comment is dropped. A line whose
+name keeps its space, as `A-->B; connector style:x %%#x;`, is split too, since
+the rule ignores the same `;` in its parts. So is one with a space between two
+`;`: of `A-->B; connector style:x; ;%%#x;` the two `;` before the comment are
+dropped.
 
 [fixture: semicolons/line-rule-comment-after-end-name-split] [fixture:
 semicolons/line-rule-comment-after-spaced-semicolon-split] [fixture:
-semicolons/line-rule-comment-after-spaced-name-kept] [fixture:
-semicolons/line-rule-comment-after-two-spaced-semicolons-kept]
+semicolons/line-rule-comment-after-spaced-name-split] [fixture:
+semicolons/line-rule-comment-after-two-spaced-semicolons-split]
 
 On a line whose statements stay together, a U+2028 or U+2029 follows the
 [flowchart rule](./flowchart.md#semicolons). Within a statement, it stays if the
 line holds `style` or `classDef`, `:`, `#`, and `;` in that order. Between two
 statements, beside a `;`, and before an `end` that stays on the line, it stays
 only where a space can change which `;` the line rule ignores: with a space for
-the U+2028 between `B["style"];` and `C[":#x;"]`, the rule would ignore the `;`
-in the label of `C`. In both, only the order of the four matters, since
-formatting can change the spacing, as when `B:[ #z];D` becomes `B:[#z];D`. The
-line ends before an `end` that moves to a line of its own. In a description
+the U+2028 in `A-->click;B["style"];`, U+2028, and `C[":#x;"]`, the rule would
+ignore the `;` in the label of `C`. In both, only the order of the four matters,
+since formatting can change the spacing, as when `B:[ #z];D` becomes `B:[#z];D`.
+The line ends before an `end` that moves to a line of its own. In a description
 block that is printed as `accDescr: text`, one in the whitespace beside a brace
 goes with that whitespace.
 
@@ -2894,16 +2896,26 @@ agentflow-beta TB
 
 Reuse [Statements one per line](./flowchart.md#statements-one-per-line) and
 [Semicolons](./flowchart.md#semicolons) for the same reasons: removing or moving
-a semicolon can change which one Mermaid ignores. A line with a semicolon inside
-a value or comment therefore keeps all its statements and semicolons together.
-The presence of whitespace between a colon and a later `#` is kept, since those
-characters select the ignored semicolon. Ordinary token gaps still format. A
-sole terminal ignored semicolon can drop when no other candidate remains.
+a semicolon can change which one Mermaid ignores. A line is therefore split at
+its separating `;` only where mermaid.js reads the split lines the same;
+otherwise it keeps all its statements and semicolons together, as
+`E[style:#x;];F[y;]` does. Each line of a split line is formatted as where it is
+written by itself: `A[x;]; C[y]` is printed `A[x;]` and `C["y"]`, the label on
+the line that still holds a `;` staying as written. As in a flowchart, a line is
+not split where an ignored `;` stands between two statements that would go to
+two lines, as in `A-->B;C[style:#x]; accDescr {}`. The presence of whitespace
+between a colon and a later `#` is kept, since those characters select the
+ignored semicolon. Ordinary token gaps still format. A sole terminal ignored
+semicolon can drop when no other candidate remains.
 [Flowchart](./flowchart.md#semicolons) and [swimlane](./flowchart.md#semicolons)
 diagrams drop this terminal ignored semicolon too;
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 this form.
 
+[fixture: kept-lines/split-part-directive-after-ignored-semicolon] [fixture:
+kept-lines/split-part-connector-title-semicolon] [fixture:
+kept-lines/split-lines-formatted-as-written-alone] [fixture:
+kept-lines/line-with-ignored-semicolon-before-a-description-block-kept]
 [fixture: kept-lines/line-rule-kept] [fixture: kept-lines/line-rule-colon-space]
 [fixture: kept-lines/line-rule-safe-terminal] [fixture:
 kept-lines/line-rule-shift-unsafe] [fixture: kept-lines/line-rule-two-passes]
@@ -3275,12 +3287,12 @@ the `;` stays after it, the printed text holds the `;` as a statement of the
 spacing that would add that member to a flow then adds nothing, so a line that
 would stay only for that member is split, as
 `accDescr %%{x}%%{style:#x}accDescr {};end` in a later `flow` is after a
-`global` that holds `accDescr {`, a line break, and `};A[style:#x;]`. A
-directive before the block of the header moves with it. Where the line of the
-header keeps its own `;`, as in `global accDescr {};A[style:#x;]`, or the
-`global` is printed as written with the flow around it, the header stays and the
-`;` is no statement. A later line is split in the same way where the block
-follows a statement of the `global`, as with `G accDescr {`, a line break, and
+`global` that holds `accDescr {`, a line break, and `};A-->click;B`. A directive
+before the block of the header moves with it. Where the line of the header keeps
+its own `;`, as in `global accDescr {};A-->click;B`, or the `global` is printed
+as written with the flow around it, the header stays and the `;` is no
+statement. A later line is split in the same way where the block follows a
+statement of the `global`, as with `G accDescr {`, a line break, and
 `};H-->click;` before `accDescr%%{init:{}}%%{style:#abc}accDescr{};end` in a
 `flow`: the block moves and the line is split.
 
@@ -3292,10 +3304,10 @@ semicolons/header-line-block-semicolon-on-kept-line] [test: such a `;` of a
 
 A later line that would stay only for a member is also split where a `;` after
 an empty description block of a `flow` already adds that member: the line of
-that `;` keeps its statements together, so the `;` is printed although only
-`end` and a comment follow it. In `flow F[T]accDescr {`, a line break, and
-`};end %% keep; x`, it gives `F` the member `;`, and the `end` of a later
-`flow F` moves although the line rule then ignores a `;` there.
+that `;` keeps its statements together, so the `;` is printed. In
+`flow F[T]accDescr {`, a line break, and `};A-->click;end %% keep; x`, it gives
+`F` the member `;`, and the `end` of a later `flow F` moves although the line
+rule then ignores a `;` there.
 
 [fixture: semicolons/end-moved-beside-block-semicolon-on-kept-line]
 
@@ -3607,14 +3619,14 @@ semicolons/before-directive-after-directive-kept]
 
 When the `end` of a `flow` or `global` moves to its own line, a `;` that stands
 alone at the top level after it is dropped there, as in
-[Semicolons](./flowchart.md#semicolons). `flow F[x;]; A --> B; end ;  %% c` is
-printed `flow F[x;]; A --> B;` and `end %% c`. A `;` that only closed directives
-follow is dropped too: `flow F[x;]; A --> B; end ; %%{x}%%` is printed
-`flow F[x;]; A --> B;` and `end %%{x}%%`. A `;` before a directive that is not
-closed stays, and so does one before a comment that holds a `;` of its own,
-since the line of the `end` then holds a `;` that the line keeps. A statement
-after the `;` keeps the `end` on the line, and the `;` with it. A `;` that the
-line rule ignores next to another `;` keeps the line as written where a
+[Semicolons](./flowchart.md#semicolons). `flow F[x;]; A-->click;B; end ;  %% c`
+is printed `flow F[x;]; A --> click;B;` and `end %% c`. A `;` that only closed
+directives follow is dropped too: `flow F[x;]; A-->click;B; end ; %%{x}%%` is
+printed `flow F[x;]; A --> click;B;` and `end %%{x}%%`. A `;` before a directive
+that is not closed stays, and so does one before a comment that holds a `;` of
+its own, since the line of the `end` then holds a `;` that the line keeps. A
+statement after the `;` keeps the `end` on the line, and the `;` with it. A `;`
+that the line rule ignores next to another `;` keeps the line as written where a
 statement or a directive follows, as in `flow F[style:#x;]; A --> B; end ;;C`
 (see [Semicolons](./flowchart.md#semicolons)). Where only `;`s and whitespace
 other than U+2028 and U+2029 follow to the end of the line, they are dropped
@@ -3777,7 +3789,7 @@ semicolons/moved-end-separator-before-directive]
 
 Where only the `end` of the `flow` around it follows the `end` of a `flow` on
 its line, the inner `end` goes to a line of its own, as the outer `end` does
-where nothing follows it: `flow F; flow G; A[x;] --> B; end end` is printed with
+where nothing follows it: `flow F; flow G; A-->click;B; end end` is printed with
 each `end` on a line of its own, one level apart, and so are three flows. The
 closing lines follow [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark):
 Prettier prints the closing braces of `if (a) { if (b) { x(); } }` on separate
@@ -3786,11 +3798,12 @@ them is a statement of the `flow` around it, so where a flow or a connector has
 the id `;` it is printed on a line of its own after the inner `end`, as on any
 line: `end ; end` is printed as `end`, `;`, and `end` on three lines. In any
 other diagram it is dropped, and the two `end` stand on two lines. An `end` that
-a statement follows on its line stays with that statement, and with a closing
-that stands between them: `end end ; C` stays as it is. A closing that stands
-after the statement goes to a line of its own where nothing follows it: in
-`flow F; flow G; A[x;] --> B; end; C; end` only the last `end` does. U+2028 and
-U+2029 between or after the `end` are whitespace, as Agentflow's `end` takes
+a statement follows on a line that keeps its statements together stays with that
+statement, and with a closing that stands between them: in
+`flow F; flow G; A-->click;B; end end ; C` the closings stay. A closing that
+stands after the statement goes to a line of its own where nothing follows it:
+in `flow F; flow G; A-->click;B; end; C; end` only the last `end` does. U+2028
+and U+2029 between or after the `end` are whitespace, as Agentflow's `end` takes
 only spaces and tabs and no line feed. The formatter drops them on a kept line
 as on any line.
 
@@ -4226,24 +4239,31 @@ use the count of Unicode characters.
 
 Reuse the `TD` of [Direction](./flowchart.md#direction) and the
 [Indentation](./flowchart.md#indentation) exception for the same reasons: the
-`TD` of a `direction` statement is printed `TB`, also at the top level. Where a
-`flow` that no link joins to the outside holds, at any depth, a `flow` that has
-no direction of its own, has a member, and that no link joins to the outside,
-the `TD` of the outer one stays in the statement that gives it its direction,
-the last `direction` statement of all the `flow`s with its id, since every
-version that counts lays the inner one out differently with `TD` than with `TB`
-there where the text sets `layout: dagre`; every other `TD` of the outer one is
-printed `TB`. A link joins a `flow` to the outside as
-[Direction](./flowchart.md#direction) says of a subgraph, and, as there, so does
-a link between the id of a `flow` and a node inside it. Unlike a subgraph there,
-a `flow` has no direction of its own only where no `flow` with its id has a
-`direction` statement, since mermaid.js takes the direction of a later one too.
+`TD` of a `direction` statement is printed `TB`, also at the top level, and so
+is every `TD` of a text that does not select dagre (the `layout` under
+`agentflow` where it has one, and the `layout` at the top level otherwise, is
+`dagre` or a name that mermaid.js does not register), since every version that
+counts draws the two the same there. A text of which the formatter may miss a
+setting (frontmatter that it cannot load, or a line that holds `%%}%%`) counts
+as one that selects dagre. Where the text selects dagre and a `flow` that no
+link joins to the outside holds, at any depth, a `flow` that has no direction of
+its own, has a member, and that no link joins to the outside, the `TD` of the
+outer one stays in the statement that gives it its direction, the last
+`direction` statement of all the `flow`s with its id, since every version that
+counts lays the inner one out differently with `TD` than with `TB` there; every
+other `TD` of the outer one is printed `TB`. A link joins a `flow` to the
+outside as [Direction](./flowchart.md#direction) says of a subgraph, and, as
+there, so does a link between the id of a `flow` and a node inside it. Unlike a
+subgraph there, a `flow` has no direction of its own only where no `flow` with
+its id has a `direction` statement, since mermaid.js takes the direction of a
+later one too.
 
 [fixture: direction/statement-td-holding-flow-linked-to-its-id] [fixture:
 direction/statement-td-holding-flow-with-a-later-direction] [fixture:
 direction/statement-td-before-another-in-the-outer-flow] [fixture:
 direction/statement-td-before-a-later-flow-with-the-outer-id] [fixture:
-direction/statement-td-in-a-later-flow-with-the-outer-id-kept]
+direction/statement-td-in-a-later-flow-with-the-outer-id-kept] [fixture:
+direction/statement-td-in-a-later-flow-with-the-outer-id-without-dagre]
 
 The members of a `flow` are those that the specification defines. The value of
 an `accTitle` or `accDescr` statement is among them: where the diagram has a
@@ -4255,7 +4275,11 @@ that names nothing in the figure adds nothing to it.
 direction/statement-td-holding-flow-with-description-member] [fixture:
 direction/statement-td-holding-flow-with-description-block-member] [fixture:
 direction/statement-td-holding-flow-with-title-naming-no-node] [fixture:
-direction/statement-td-member-released-by-global-title]
+direction/statement-td-member-released-by-global-title] [fixture:
+direction/statement-td-holding-flow-with-title-member-without-dagre] [fixture:
+direction/statement-td-holding-flow-with-description-member-without-dagre]
+[fixture:
+direction/statement-td-holding-flow-with-description-block-member-without-dagre]
 
 A `direction` statement that starts on the line of the `end` of a `flow` or a
 `global` block goes to a line of its own, for the reason that
@@ -4301,6 +4325,11 @@ direction/direction-lowercase-value] [fixture: direction/direction-title-column]
 [fixture: direction/direction-value-directive] [fixture:
 direction/direction-comment-mark-semicolon-trailing-whitespace-dropped]
 [fixture: direction/direction-comment-mark-semicolon-trailing-tab-dropped]
+[fixture: direction/direction-td-holding-flow-without-dagre] [fixture:
+direction/statement-td-kept-holding-flow-of-a-connector-without-dagre] [fixture:
+direction/direction-td-holding-flow-with-an-unloaded-frontmatter] [fixture:
+direction/direction-td-holding-flow-with-an-unloaded-frontmatter-and-spore-overlap]
+[fixture: direction/direction-td-holding-flow-with-a-removed-line]
 
 Keep the source columns of non-direction lines when indentation would make
 `direction` followed by whitespace and `TB`, `BT`, `RL`, `LR` or `TD` a
@@ -4472,7 +4501,7 @@ accessibility/title-directive-continuation] [corpus fixture:
 agentflow/db-accdescr-directive-next-line] [corpus fixture:
 agentflow/lex-directive-acctitle-next-line]
 
-Where another statement stands on a line that holds a non-separator `;`, the
+Where another statement stands on a line that keeps its statements together, the
 accessibility text and the whitespace beside `;` stay as written (see
 [Kept lines](#kept-lines)). An accessibility statement that stands alone on its
 line is printed as

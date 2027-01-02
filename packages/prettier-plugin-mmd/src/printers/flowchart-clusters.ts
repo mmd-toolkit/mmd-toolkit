@@ -17,6 +17,7 @@ import { hasSpaceAroundBlocks } from "./flowchart-kept-lines.ts"
 import { startsWithPercents } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import { asPlaceholders } from "./member-descriptions.ts"
+import { settingsSelectDagre } from "./settings.ts"
 import {
   findFirstIndex,
   findStructuralToken,
@@ -132,11 +133,33 @@ export function directionsKeptAsTD(source: Source): ReadonlySet<number> {
       .filter((statement) => startsWithPercents(source, statement))
       .map((statement) => statement.range[0]),
   )
+  // Only dagre draws an agentflow diagram otherwise with `TD`, and only a text
+  // that selects it draws so in every version of 12.x. A swimlane diagram, whose
+  // tree is that of a flowchart, has settings of its own.
+  const flowchartKey =
+    source.root.diagramType === "swimlane" ? "swimlane" : "flowchart"
+  const selectsDagre = settingsSelectDagre(
+    source,
+    body.type === "FlowchartDiagram" ? flowchartKey : "agentflow",
+  )
+  if (body.type === "AgentflowDiagram" && !selectsDagre) return found
   // 12.x reads a name after spaces as the id, and the other versions a
-  // generated one: keep what either reading needs.
-  for (const spacedNameId of ["generated", "name"] as const) {
+  // generated one. 12.x draws with dagre only where the text selects it.
+  const readings: readonly SpacedNameId[] = selectsDagre
+    ? ["generated", "name"]
+    : ["generated"]
+  const holdingThemselves = selectsDagre
+    ? () => new Set<string>()
+    : idsHoldingThemselves
+  for (const spacedNameId of readings) {
     const facts = factsOf(source, body, spacedNameId)
-    addDirectionsKeptAsTD(facts, body.type, percentLines, found)
+    addDirectionsKeptAsTD(
+      facts,
+      body.type,
+      percentLines,
+      holdingThemselves(facts.clusters),
+      found,
+    )
   }
   return found
 }
@@ -222,6 +245,7 @@ function addDirectionsKeptAsTD(
   facts: Facts,
   diagramType: (FlowchartDiagram | AgentflowDiagram)["type"],
   percentLines: ReadonlySet<number>,
+  exempt: ReadonlySet<string>,
   found: Set<number>,
 ): void {
   const clusters = figureClusters(facts)
@@ -253,6 +277,7 @@ function addDirectionsKeptAsTD(
         (item) =>
           item.members.length > 0 &&
           undirected.has(item.id) &&
+          !exempt.has(item.id) &&
           isUnlinked(item.id),
       )
       .map((item) => item.id),
