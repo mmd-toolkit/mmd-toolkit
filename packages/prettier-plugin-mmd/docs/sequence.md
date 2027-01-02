@@ -1484,11 +1484,11 @@ declare
 for the title, which draws the spaces and tabs at its start and at its end and
 the runs inside it: they stay as written then (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)),
-and `title    My   diagram  ` is printed `title    My   diagram`. The `accDescr`
-follows the form that a diagram with no such declaration gets, in every diagram,
-and the runs inside the `accTitle` stay as written: the browser shows it as a
-tooltip, and a run of spaces in it is part of the `accTitle` in the Db and, in
-every version that counts, in the SVG (see
+and `title    My   diagram  ` stays as written. The `accDescr` follows the form
+that a diagram with no such declaration gets, in every diagram, and the runs
+inside the `accTitle` stay as written: the browser shows it as a tooltip, and a
+run of spaces in it is part of the `accTitle` in the Db and, in every version
+that counts, in the SVG (see
 [Runs of whitespace in a text that are drawn the same](./compatibility.md#runs-of-whitespace-in-a-text-that-are-drawn-the-same)
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
