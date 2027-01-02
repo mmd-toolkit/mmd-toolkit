@@ -28671,6 +28671,16 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
     'C4Context\n  Person(a, "A")  %% c\n \t\n  Person(b, "B")\n',
   ],
   [
+    "c4: ls-line-after-comment-lines-kept",
+    'C4Context\nPerson(a,"A")  %% c\n%% d\n\u2028\nPerson(b,"B")\n',
+    'C4Context\n  Person(a, "A")  %% c\n%% d\n\u2028\n  Person(b, "B")\n',
+  ],
+  [
+    "c4: ls-in-unclosed-directive-comment-line-before-whitespace-line-kept",
+    'C4Context\nPerson(a,"A")  %% c\n%% d %%{x: {}\u2028%% e\n \nPerson(b,"B")\n',
+    'C4Context\n  Person(a, "A")  %% c\n%% d %%{x: {}\u2028%% e\n \n  Person(b, "B")\n',
+  ],
+  [
     "c4: comment-at-end-of-text-without-line-feed",
     'C4Context\nPerson(a,"A")  %% c',
     'C4Context\n  Person(a, "A") %% c\n',

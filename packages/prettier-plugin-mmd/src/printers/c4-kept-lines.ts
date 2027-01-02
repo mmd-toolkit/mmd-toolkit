@@ -435,39 +435,103 @@ export function c4KeptGapEnd(
     const standalone = tokens.every((token) => token.type === "Directive")
     return !standalone || !isCommentLine(source.text, source.root, comment)
   })
-  return takesBreak && !holdsCommentLines(source, start, keptEnd)
+  // The closing brace of a boundary is no statement, so no whitespace is needed
+  // before it, and none is needed after a `{` on a line below its call (see
+  // `isFollowedByCommentOnItsLine` of c4-layout.ts).
+  const next = findStructuralToken(source, end)
+  const needsSpaces =
+    next !== undefined &&
+    source.text[next.range[0]] !== "}" &&
+    !(beforeGap >= 0 && isBraceOnLaterLine(source, all, beforeGap))
+  return takesBreak &&
+    !holdsCommentLines(source, start, keptEnd, needsSpaces, indents)
     ? keptEnd
     : undefined
+}
+
+/**
+ * Whether the token at `index` is the `{` of a boundary below its call: a line
+ * feed follows the token before it, before any comment. mermaid.js removes the
+ * directives first.
+ */
+function isBraceOnLaterLine(
+  source: Source,
+  tokens: readonly Token[],
+  index: number,
+): boolean {
+  const diagram = source.root.body
+  const brace = tokens[index]
+  if (
+    diagram.type !== "C4Diagram" ||
+    brace.value !== "{" ||
+    !opensBoundary(source, diagram.body, brace)
+  )
+    return false
+  let before = index - 1
+  while (tokens[before].type === "Directive") before--
+  let position = tokens[before].range[1]
+  while (position < brace.range[0]) {
+    const directive = findClosedDirectiveRangeStartingAt(source, position)
+    if (directive !== undefined) position = directive[1]
+    else if (source.text[position] === "\n") return true
+    else if (isWhitespace(source.text[position])) position++
+    else return false
+  }
+  return false
 }
 
 /**
  * Whether the lines after the line of `start`, up to `keptEnd`, hold a comment
  * line and, beside comments and directives, whitespace alone. mermaid.js
  * removes a comment line whole with its indentation, so it is indented as any
- * comment line (docs/c4.md, Comments).
+ * comment line (docs/c4.md, Comments). It also removes the lines of whitespace
+ * before a comment line with it, so one that follows the last comment before a
+ * statement is whitespace that the statement needs, and the lines then do not
+ * count (docs/c4.md, Trailing whitespace).
  */
 function holdsCommentLines(
   source: Source,
   start: number,
   keptEnd: number,
+  needsSpaces: boolean,
+  indents: boolean,
 ): boolean {
   const lineBreak = source.text.indexOf("\n", start)
   if (lineBreak === -1 || lineBreak >= keptEnd) return false
   let position = lineBreak
   let comments = false
+  /** Whether a line of whitespace follows the last comment. */
+  let spacesLine = false
+  /** Whether the line holds whitespace, a comment, and a directive. */
+  let spaced = false
+  let commented = false
+  let directed = false
   while (position < keptEnd) {
     const trivia = findTriviaAt(source, position)
     if (trivia === undefined) {
-      if (!isWhitespace(source.text[position])) return false
+      const character = source.text[position]
+      if (!isWhitespace(character)) return false
       position++
+      if (character === "\n") {
+        // The indentation of a directive line is such whitespace too, which
+        // the ordinary gap writes only where the block indents its lines.
+        spacesLine ||= spaced && !commented && !(indents && directed)
+        spaced = false
+        commented = false
+        directed = false
+      } else spaced = true
       continue
     }
+    if (trivia.type === "Comment") {
+      commented = true
+      spacesLine = false
+    } else directed = true
     comments ||=
       trivia.type === "Comment" &&
       isCommentLine(source.text, source.root, trivia)
     position = trivia.range[1]
   }
-  return comments
+  return comments && !(needsSpaces && spacesLine)
 }
 
 /**
