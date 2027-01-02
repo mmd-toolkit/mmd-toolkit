@@ -8206,16 +8206,62 @@ function holdsLinePrintedAsWritten(
   source: Source,
   statement: PercentDirectionStatement,
 ): boolean {
-  const verbatim =
+  const kept =
     statement.type === "StateDirectionStatement"
-      ? findStateVerbatimLines(source)
-      : findLinesEndedBySemicolon(source)
-  const kept = completeKeptLines(source, {
+      ? completeVerbatimLines(source, findStateVerbatimLines(source))
+      : completeVerbatimLines(source, findLinesEndedBySemicolon(source))
+  return holdsVerbatimLine(source, kept, ...statement.range)
+}
+
+/**
+ * The kept lines of a diagram of which only `verbatim` are kept for its
+ * statements (see `completeKeptLines`).
+ */
+function completeVerbatimLines(
+  source: Source,
+  verbatim: ReadonlySet<number>,
+): KeptLines {
+  return completeKeptLines(source, {
     joined: new Set(),
     verbatim,
     ownIndentation: new Set(),
   })
-  return holdsVerbatimLine(source, kept, ...statement.range)
+}
+
+const verbatimCommentLinesBySource = new WeakMap<Source, ReadonlySet<number>>()
+
+/**
+ * The lines that the printers of the diagram types whose `;` separate
+ * statements print as written whatever their statements: those that a `;`
+ * decides the end of and those that hold a removed line feed.
+ */
+export function findVerbatimCommentLines(source: Source): ReadonlySet<number> {
+  let lines = verbatimCommentLinesBySource.get(source)
+  if (lines === undefined) {
+    lines = completeVerbatimLines(
+      source,
+      findLinesEndedBySemicolon(source),
+    ).verbatim
+    verbatimCommentLinesBySource.set(source, lines)
+  }
+  return lines
+}
+
+/**
+ * Whether the line of comments and directives whose printed run starts at
+ * `start` is printed as written, with the `;` of the run: a verbatim line with
+ * nothing before the run. A `;` that is left out before the run leaves the line
+ * to the rules of the gaps.
+ */
+export function printsCommentLineAsWritten(
+  source: Source,
+  verbatim: ReadonlySet<number>,
+  start: number,
+): boolean {
+  return (
+    verbatim.has(lineStartOf(source, start)) &&
+    findContentStart(source, start) === start
+  )
 }
 
 /**

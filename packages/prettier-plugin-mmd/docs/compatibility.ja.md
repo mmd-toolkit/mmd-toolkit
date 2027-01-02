@@ -22721,17 +22721,19 @@ mermaid.js 10.9.8 は、ディレクティブを取り除いてからコメン�
 それが前の `%%{` を止めます。
 ほかのコメントの前の `;` は、`; %% c %%{wrap}%%` のように、
 前の `%%{` を止めるのでなければ省きます。
-行の最初の `;` が閉じていないディレクティブの後にあって、間が空白だけのときは、
-その `;` は残り、`%%{` はテキストのものとして読みます。
-`%%{x y`、改行、`; %% c %%{` の `;` は印字します。
-U+2028 や U+2029 で終わるディレクティブの後の `;` も同じで、`; %%{x y`、U+2028、
-`; %% c %%{` の後ろの `;` は残ります。
-行の最初の `;` が残り、その後ろに閉じていないディレクティブがあるときは、
-そのディレクティブより後ろの `;` も残ります。
-その後ろは書かれたまま印字するためです。
+ディレクティブ、コメント、`;` だけの行がディレクティブで始まり、
+閉じていないディレクティブがその行で改行を取り込むか、`;` の直前にあるときは、
+行を書かれたまま印字します。
 この印字は
 [閉じていないディレクティブがつなぐ行](#閉じていないディレクティブがつなぐ行)
 にあります。
+このとき `;` は残り、コメントの末尾の `%%{` はテキストのものとして読みます。
+`%%{x y`、改行、`%%{z}%%; %% c %%{` は `;` を残します。
+1 行の `%%{x y %%{z}%%; %% c %%{` は、この行ではありません。
+U+2028 や U+2029 で終わるディレクティブの後の `;` も残ります。
+`; %%{x y`、U+2028、`; %% c %%{` の後ろの `;` がその例です。
+上で述べた残る `;` で始まる行も、同じ 2 つの理由で書かれたまま印字するので、
+ほかの `;` も残ります。
 `%%{z}%%` の行とメッセージの前の `; %%{x y`、改行、`; %% c %%{` は、
 `;` を 2 つとも残します。
 
@@ -22872,6 +22874,21 @@ sequence/statements-one-per-line/semicolons-around-a-directive-that-joins-a-line
 sequence/statements-one-per-line/semicolon-after-a-directive-that-is-not-closed-before-a-comment-kept]
 [fixture:
 sequence/statements-one-per-line/semicolons-around-a-comment-line-joined-by-a-directive-dropped]
+[fixture:
+sequence/statements-one-per-line/semicolon-after-a-line-joined-by-a-directive-before-a-comment-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-after-a-line-that-holds-an-empty-line-joined-by-a-directive-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-after-a-directive-that-is-not-closed-on-one-line-before-a-comment-kept]
+[fixture:
+sequence/statements-one-per-line/semicolons-after-a-closed-directive-on-one-line-before-a-comment-dropped]
+[fixture:
+sequence/statements-one-per-line/semicolons-around-a-directive-that-joins-a-line-before-a-comment-dropped]
+[fixture:
+quadrant/statements-one-per-line/semicolon-after-a-line-joined-by-a-directive-before-a-comment-kept]
+[fixture:
+xychart/statements-one-per-line/semicolon-after-a-line-joined-by-a-directive-before-a-comment-kept]
+[test: U+2028 taken by a directive that is not closed, on one line with a closed directive before a semicolon and a comment that holds a percent brace]
 [test: U+2028 taken by a directive that is not closed, between a semicolon and
 a comment that holds a percent brace]
 [test: U+2028 that ends a directive that is not closed, between the two

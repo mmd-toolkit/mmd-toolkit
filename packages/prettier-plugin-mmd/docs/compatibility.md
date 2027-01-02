@@ -22672,17 +22672,17 @@ word, the first time reads the directive with and without the `;`, which is left
 out. An earlier `%%{` does not keep it: after `A->>B: a %%{`, the lines
 `; %% c %%{` and `; %% e` keep only the second `;`, which holds that `%%{` back.
 Before any other comment, as in `; %% c %%{wrap}%%`, the `;` is left out unless
-it holds an earlier `%%{` back. Where the first `;` of the line follows a
-directive that is not closed, with only whitespace between them, that `;` stays,
-and the `%%{` is read as one of a text: in `%%{x y`, a line break, and
-`; %% c %%{`, it is printed. A `;` after a directive that ends in a U+2028 or a
-U+2029 stays too, as in `; %%{x y`, a U+2028, and `; %% c %%{`. Where the first
-`;` of a line stays and a directive that is not closed follows it there, a `;`
-after that directive stays too, since what stands after it is then printed as
-written (see
-[A line that a directive that is not closed joins](#a-line-that-a-directive-that-is-not-closed-joins)):
-before a line `%%{z}%%` and a message, `; %%{x y`, a line break, and
-`; %% c %%{` keep both.
+it holds an earlier `%%{` back. A line of only directives, comments, and `;`
+that starts with a directive is printed as written where a directive that is not
+closed takes a line break in it or stands right before one of its `;` (see
+[A line that a directive that is not closed joins](#a-line-that-a-directive-that-is-not-closed-joins)).
+There the `;` stay, and the `%%{` at the end of the comment is read as one of a
+text: `%%{x y`, a line break, and `%%{z}%%; %% c %%{` keep the `;`. On one line,
+`%%{x y %%{z}%%; %% c %%{` is no such line. A `;` after a directive that ends in
+a U+2028 or a U+2029 stays too, as in `; %%{x y`, a U+2028, and `; %% c %%{`. A
+line that starts with the `;` that stays as said above is printed as written for
+the same two reasons, so its other `;` stay too: before a line `%%{z}%%` and a
+message, `; %%{x y`, a line break, and `; %% c %%{` keep both.
 
 [fixture:
 sequence/multi-line-values/accdescr-block-percent-brace-before-the-brace-kept]
@@ -22816,7 +22816,23 @@ sequence/statements-one-per-line/semicolons-around-a-directive-that-joins-a-line
 sequence/statements-one-per-line/semicolon-after-a-directive-that-is-not-closed-before-a-comment-kept]
 [fixture:
 sequence/statements-one-per-line/semicolons-around-a-comment-line-joined-by-a-directive-dropped]
-[test: U+2028 taken by a directive that is not closed, between a semicolon and a
+[fixture:
+sequence/statements-one-per-line/semicolon-after-a-line-joined-by-a-directive-before-a-comment-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-after-a-line-that-holds-an-empty-line-joined-by-a-directive-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-after-a-directive-that-is-not-closed-on-one-line-before-a-comment-kept]
+[fixture:
+sequence/statements-one-per-line/semicolons-after-a-closed-directive-on-one-line-before-a-comment-dropped]
+[fixture:
+sequence/statements-one-per-line/semicolons-around-a-directive-that-joins-a-line-before-a-comment-dropped]
+[fixture:
+quadrant/statements-one-per-line/semicolon-after-a-line-joined-by-a-directive-before-a-comment-kept]
+[fixture:
+xychart/statements-one-per-line/semicolon-after-a-line-joined-by-a-directive-before-a-comment-kept]
+[test: U+2028 taken by a directive that is not closed, on one line with a closed
+directive before a semicolon and a comment that holds a percent brace] [test:
+U+2028 taken by a directive that is not closed, between a semicolon and a
 comment that holds a percent brace] [test: U+2028 that ends a directive that is
 not closed, between the two semicolons before a comment that holds a percent
 brace] [fixture:

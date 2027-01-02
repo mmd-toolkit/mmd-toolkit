@@ -43,6 +43,8 @@ import {
   holdsJoiningRegion,
   isIgnoredByLineRule,
   partsFromStatementsBefore,
+  findVerbatimCommentLines,
+  printsCommentLineAsWritten,
 } from "./kept-lines.ts"
 import { appendItems } from "./collections.ts"
 import { isHeldByColonForm } from "./accessibility-form.ts"
@@ -1795,9 +1797,9 @@ function findCommentSemicolons(source: Source): CommentSemicolons {
  * also one that is not closed with the whitespace it takes, so nothing of one
  * is text of the line or starts a line. Those before a U+2028 or U+2029, which
  * starts a line for that removal, are none of them. The comment has none either
- * where one of them stays whatever it says: the first `;` of the line after a
- * directive that is not closed, and one after a directive that ends in a U+2028
- * or U+2029 (gap.ts, `isAfterKeptLineSeparator`).
+ * where the printer keeps one of them whatever it says: where it prints the
+ * line as written (`printsCommentLineAsWritten`), and after a directive that
+ * ends in a U+2028 or U+2029 (gap.ts, `isAfterKeptLineSeparator`).
  */
 function semicolonsBeforeComment(
   source: Source,
@@ -1815,11 +1817,13 @@ function semicolonsBeforeComment(
   const semicolons: number[] = []
   let separated = false
   let position = start
+  // The start of the first directive of the line, or else of the comment.
+  let firstItem = start
   while (position > lineStart) {
     // The range of a directive that is not closed holds the whitespace that it
     // takes.
     const trivia = findTriviaAt(source, position - 1)
-    if (trivia?.type === "Directive") position = trivia.range[0]
+    if (trivia?.type === "Directive") position = firstItem = trivia.range[0]
     else if (text[position - 1] === ";") {
       position--
       if (!separated) semicolons.push(position)
@@ -1828,23 +1832,17 @@ function semicolonsBeforeComment(
       separated ||= isLineSeparator(text[position])
     } else return []
   }
-  const first = semicolons.at(-1)
-  return (first !== undefined && followsUnclosedDirective(source, first)) ||
+  if (semicolons.length === 0) return semicolons
+  return printsCommentLineAsWritten(
+    source,
+    findVerbatimCommentLines(source),
+    firstItem,
+  ) ||
     // A U+2028 or U+2029 outside a directive ends the walk above, so no gap
     // has to start before one.
     semicolons.some((at) => isAfterKeptLineSeparator(source, 0, at))
     ? []
     : semicolons
-}
-
-/** Whether `offset` follows a directive that is not closed, blanks aside. */
-function followsUnclosedDirective(source: Source, offset: number): boolean {
-  for (let at = offset - 1; at >= 0; at--) {
-    const trivia = findTriviaAt(source, at)
-    if (trivia?.type === "Directive") return !trivia.closed
-    if (source.text[at].trim() !== "") break
-  }
-  return false
 }
 
 /**
