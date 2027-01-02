@@ -4224,8 +4224,8 @@ function findLinesPrintedByDescriptionBlocks(
       .filter((lineFeed) => findJoiningRegionsAt(source, lineFeed).length > 0)
       .map((lineFeed) => lineStartOf(source, lineFeed)),
   )
-  // A block takes the lines between its ends, so they are searched: there can be
-  // as many blocks as lines.
+  // A block takes the lines between its ends, so they are searched: there can
+  // be as many blocks as lines.
   const inOrder = joinedLines.toSorted((a, b) => a - b)
   for (const block of findDescriptionBlocks(source.root)) {
     const [start, end] = block.range

@@ -450,7 +450,11 @@ function layoutEvents(
 ): AtomLayout {
   const start = statement.range[0]
   const continued = findContinuedEvents(source, statement)
-  const indentations: readonly Range[] = [...continued]
+  // From the start of each event that is continued on a later line to its text.
+  const beforeTexts = Array.from(continued, ([from, textStart]): Range => [
+    from,
+    textStart,
+  ])
   const atoms = collectAtoms(
     source,
     start,
@@ -466,10 +470,9 @@ function layoutEvents(
     // A directive that starts such a text leaves the indentation before it as
     // a token of the value, which the printed line has of its own.
     (atom) => {
-      const indentation = findCoveringRange(indentations, atom.start)
+      const beforeText = findCoveringRange(beforeTexts, atom.start)
       return (
-        indentation === undefined ||
-        !isIndentation(source, atom, indentation[0])
+        beforeText === undefined || !isIndentation(source, atom, beforeText[0])
       )
     },
   )

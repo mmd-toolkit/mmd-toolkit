@@ -1336,8 +1336,11 @@ function findAttributeLinesWithTildes(
       // line with another shares it with a neighbor.
       if (lineStarts[index - 1] !== line && lineStarts[index + 1] !== line)
         continue
-      const first = findFirstIndex(tildes, (at) => at >= attribute.range[0])
-      const second = tildes.at(first + 1)
+      const firstIndex = findFirstIndex(
+        tildes,
+        (at) => at >= attribute.range[0],
+      )
+      const second = tildes.at(firstIndex + 1)
       if (
         second !== undefined &&
         second < lineEndOf(source, attribute.range[0]) &&
