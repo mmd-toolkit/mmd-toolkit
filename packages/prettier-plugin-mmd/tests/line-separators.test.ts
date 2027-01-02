@@ -29456,6 +29456,186 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
     'C4Context\n  accDescr: d\n  %%{!\n%%{init: {}}%%\n  Person(b, "B")\n',
   ],
   [
+    "c4: ls-directive-after-block-ignored-semicolon",
+    'C4Context\naccDescr { style:#x };\u2028%%{init: {}}%%\nPerson(b,"B")\n',
+    'C4Context\n  accDescr: style:#x %%{init: {}}%%\n  Person(b, "B")\n',
+  ],
+  [
+    "c4: ls-directive-after-call-ignored-semicolon",
+    'C4Context\nPerson(a,"style:#x");\u2028%%{init: {}}%%\nPerson(b,"B")\n',
+    'C4Context\n  Person(a, "style:#x"); %%{init: {}}%%\n  Person(b, "B")\n',
+  ],
+  [
+    "c4: ps-directive-after-call-ignored-semicolon",
+    'C4Context\nPerson(a,"style:#x");\u2029%%{init: {}}%%\nPerson(b,"B")\n',
+    'C4Context\n  Person(a, "style:#x"); %%{init: {}}%%\n  Person(b, "B")\n',
+  ],
+  [
+    "c4: ls-line-feed-after-call-ignored-semicolon",
+    'C4Context\nPerson(a,"style:#x");\u2028\nPerson(b,"B")\n',
+    'C4Context\n  Person(a, "style:#x");\n  Person(b, "B")\n',
+  ],
+  [
+    "c4: ls-directive-at-end-after-call-ignored-semicolon",
+    'C4Context\nPerson(a,"style:#x");\u2028%%{init: {}}%%',
+    'C4Context\n  Person(a, "style:#x"); %%{init: {}}%%\n',
+  ],
+  [
+    "c4: ls-comment-at-end-after-call-ignored-semicolon",
+    'C4Context\nPerson(a,"style:#x");\u2028%% c\n',
+    'C4Context\n  Person(a, "style:#x");\n  %% c\n',
+  ],
+  [
+    "c4: ls-comment-at-end-after-multiline-call-ignored-semicolon",
+    'C4Context\nPerson(\na,"style:#x");\u2028%% c\n',
+    'C4Context\n  Person(\na, "style:#x");\n  %% c\n',
+  ],
+  [
+    "c4: ls-closing-brace-after-call-ignored-semicolon",
+    'C4Context\nSystem_Boundary(b,"B"){\nPerson(a,"style:#x");\u2028}\n',
+    'C4Context\n  System_Boundary(b,"B"){\nPerson(a,"style:#x");\u2028}\n',
+  ],
+  [
+    "c4: ls-directive-and-closing-brace-after-call-ignored-semicolon",
+    'C4Context\nSystem_Boundary(b,"B"){\nPerson(a,"style:#x");\u2028%%{init: {}}%%}\n',
+    'C4Context\n  System_Boundary(b,"B"){\nPerson(a,"style:#x");\u2028%%{init: {}}%%}\n',
+  ],
+  [
+    "c4: directive-ls-closing-brace-after-call-ignored-semicolon",
+    'C4Context\nSystem_Boundary(b,"B"){\nPerson(a,"style:#x");%%{init: {}}%%\u2028}\n',
+    'C4Context\n  System_Boundary(b,"B"){\nPerson(a,"style:#x");%%{init: {}}%%\u2028}\n',
+  ],
+  [
+    "c4: ls-after-comment-ignored-semicolon",
+    'C4Context\nPerson(a,"A")\n%% style:#x;\u2028\nPerson(b,"B")\n',
+    'C4Context\n  Person(a, "A")\n  %% style:#x;\u2028\n  Person(b, "B")\n',
+  ],
+  [
+    "c4: ls-after-comment-text-after-ignored-semicolon",
+    'C4Context\nPerson(a,"A")\n%% style:#x; c\u2028\n%% d\nPerson(b,"B")\n',
+    'C4Context\n  Person(a, "A")\n  %% style:#x; c\u2028\n%% d\nPerson(b,"B")\n',
+  ],
+  [
+    "c4: ls-inside-call-after-ignored-semicolon",
+    'C4Context\nPerson(a,"style:#x";\u2028\n,"d")\nPerson(b,"B")\n',
+    'C4Context\n  Person(a,"style:#x";\u2028\n    ,"d")\n  Person(b, "B")\n',
+  ],
+  [
+    "c4: ls-directive-ls-comment-and-indented-directive-after-call",
+    'C4Context\nPerson(a,"A")\u2028%%{init: {}}%%\u2028%% c\n  %%{wrap}%%\nPerson(b,"B")\n',
+    'C4Context\n  Person(a, "A")\n  %%{init: {}}%%\n  %% c\n  %%{wrap}%%\n  Person(b, "B")\n',
+  ],
+  [
+    "c4: ls-directive-two-ls-comment-and-indented-directive-after-call",
+    'C4Context\nPerson(a,"A")\u2028%%{init: {}}%%\u2028\u2028%% c\n  %%{wrap}%%\nPerson(b,"B")\n',
+    'C4Context\n  Person(a, "A")\n  %%{init: {}}%%\n  %% c\n  %%{wrap}%%\n  Person(b, "B")\n',
+  ],
+  [
+    "c4: ls-directive-ls-comment-and-indented-directive-after-acc-title",
+    'C4Context\naccTitle: T\u2028%%{init: {}}%%\u2028%% c\n  %%{wrap}%%\nPerson(b,"B")\n',
+    'C4Context\n  accTitle: T\n  %%{init: {}}%%\n  %% c\n  %%{wrap}%%\n  Person(b, "B")\n',
+  ],
+  [
+    "c4: ls-directive-line-and-comment-and-indented-directive-after-call",
+    'C4Context\nPerson(a,"A")\u2028%%{init: {}}%%\n%% c\n  %%{wrap}%%\nPerson(b,"B")\n',
+    'C4Context\n  Person(a, "A") %%{init: {}}%%\n  %% c\n  %%{wrap}%%\n  Person(b, "B")\n',
+  ],
+  [
+    "c4: ls-directive-line-and-comment-and-directive-without-indentation-after-call",
+    'C4Context\nPerson(a,"A")\u2028%%{init: {}}%%\n%% c\n%%{wrap}%%\nPerson(b,"B")\n',
+    'C4Context\n  Person(a, "A") %%{init: {}}%%\n  %% c\n  %%{wrap}%%\n  Person(b, "B")\n',
+  ],
+  [
+    "c4: ls-comment-and-directive-ls-comment-and-indented-directive-after-call",
+    'C4Context\nPerson(a,"A")\u2028%% b\n%%{init: {}}%%\u2028%% c\n  %%{wrap}%%\nPerson(b,"B")\n',
+    'C4Context\n  Person(a, "A")\n  %% b\n  %%{init: {}}%%\n  %% c\n  %%{wrap}%%\n  Person(b, "B")\n',
+  ],
+  [
+    "c4: two-ls-closing-brace-after-call-ignored-semicolon",
+    'C4Context\nSystem_Boundary(b,"B"){\nPerson(a,"style:#x");\u2028\u2028}\n',
+    'C4Context\n  System_Boundary(b,"B"){\nPerson(a,"style:#x");\u2028\u2028}\n',
+  ],
+  [
+    "c4: ls-directive-after-multiline-block-ignored-semicolon",
+    'C4Context\naccDescr {\nstyle:#x };\u2028%%{init: {}}%%\nPerson(b,"B")\n',
+    'C4Context\n  accDescr: style:#x %%{init: {}}%%\n  Person(b, "B")\n',
+  ],
+  [
+    "c4: ls-line-feed-after-multiline-block-ignored-semicolon",
+    'C4Context\naccDescr {\nstyle:#x };\u2028\nPerson(b,"B")\n',
+    'C4Context\n  accDescr: style:#x\n  Person(b, "B")\n',
+  ],
+  [
+    "c4: ls-at-end-after-multiline-block-ignored-semicolon",
+    "C4Context\naccDescr {\nstyle:#x };\u2028",
+    "C4Context\n  accDescr: style:#x\n",
+  ],
+  [
+    "c4: ls-after-multiline-block-in-boundary-ignored-semicolon",
+    'C4Context\nSystem_Boundary(b,"B"){\nPerson(a,"A")\naccDescr {\nstyle:#x };\u2028\n}\n',
+    'C4Context\n  System_Boundary(b, "B") {\n    Person(a, "A")\n    accDescr: style:#x\n  }\n',
+  ],
+  [
+    "c4: ls-bare-percent-comment-and-indented-directive-after-call",
+    'C4Context\nPerson(a,"A")\u2028%%\u2028\n  %%{init: {}}%%\nPerson(b,"B")\n',
+    'C4Context\n  Person(a, "A")\n  %%\u2028\n  %%{init: {}}%%\n  Person(b, "B")\n',
+  ],
+  [
+    "c4: ps-bare-percent-comment-and-indented-directive-after-call",
+    'C4Context\nPerson(a,"A")\u2029%%\u2029\n  %%{init: {}}%%\nPerson(b,"B")\n',
+    'C4Context\n  Person(a, "A")\n  %%\u2029\n  %%{init: {}}%%\n  Person(b, "B")\n',
+  ],
+  [
+    "c4: ls-comment-ending-in-ls-and-indented-directive-after-call",
+    'C4Context\nPerson(a,"A")\u2028%% c\u2028\n  %%{init: {}}%%\nPerson(b,"B")\n',
+    'C4Context\n  Person(a, "A")\n  %% c\u2028\n  %%{init: {}}%%\n  Person(b, "B")\n',
+  ],
+  [
+    "c4: ls-comment-and-indented-directive-after-call",
+    'C4Context\nPerson(a,"A")\u2028%% c\n  %%{init: {}}%%\nPerson(b,"B")\n',
+    'C4Context\n  Person(a, "A")\n  %% c\n  %%{init: {}}%%\n  Person(b, "B")\n',
+  ],
+  [
+    "c4: ls-inline-percent-and-indented-directive-after-call",
+    'C4Context\nPerson(a,"A")\u2028%%\n  %%{init: {}}%%\nPerson(b,"B")\n',
+    'C4Context\n  Person(a, "A") %%\n  %%{init: {}}%%\n  Person(b, "B")\n',
+  ],
+  [
+    "c4: ls-bare-percent-comment-and-directive-after-call",
+    'C4Context\nPerson(a,"A")\u2028%%\u2028\n%%{init: {}}%%\nPerson(b,"B")\n',
+    'C4Context\n  Person(a,"A")\u2028%%\u2028\n%%{init: {}}%%\n  Person(b, "B")\n',
+  ],
+  [
+    "c4: ls-bare-percent-comment-and-indented-directive-after-closing-brace",
+    'C4Context\nSystem_Boundary(x,"X"){\nPerson(a,"A")\n}\u2028%%\u2028\n  %%{init: {}}%%\nPerson(b,"B")\n',
+    'C4Context\n  System_Boundary(x, "X") {\n    Person(a, "A")\n  }\n  %%\u2028\n  %%{init: {}}%%\n  Person(b, "B")\n',
+  ],
+  [
+    "c4: ls-bare-percent-comment-and-indented-directive-after-header",
+    'C4Context\n%%\u2028\n  %%{init: {}}%%\nPerson(b,"B")\n',
+    'C4Context\n  %%\u2028\n  %%{init: {}}%%\n  Person(b, "B")\n',
+  ],
+  [
+    "c4: ls-bare-percent-comment-and-indented-directive-before-closing-brace",
+    'C4Context\nSystem_Boundary(x,"X"){\nPerson(a,"A")\u2028%%\u2028\n  %%{init: {}}%%\n}\n',
+    'C4Context\n  System_Boundary(x, "X") {\n    Person(a, "A")\n    %%\u2028\n    %%{init: {}}%%\n  }\n',
+  ],
+  [
+    "c4: ls-bare-percent-comment-and-indented-directive-at-end-after-call",
+    'C4Context\nPerson(a,"A")\u2028%%\u2028\n  %%{init: {}}%%\n',
+    'C4Context\n  Person(a, "A")\n  %%\u2028\n  %%{init: {}}%%\n',
+  ],
+  [
+    "c4: ls-comment-and-indented-directive-before-prefixed-call",
+    'C4Context\nPerson(a,"A")\u2028%% c\n  %%{init: {}}%%\n%%{init: {}}%% Person(b,"B")\n',
+    'C4Context\n  Person(a, "A")\n  %% c\n  %%{init: {}}%%\n  %%{init: {}}%% Person(b, "B")\n',
+  ],
+  [
+    "c4: ls-comment-and-indented-directive-after-ignored-semicolon",
+    'C4Context\nPerson(a,"style:#x");\u2028%% c\n  %%{init: {}}%%\nPerson(b,"B")\n',
+    'C4Context\n  Person(a, "style:#x");\n  %% c\n  %%{init: {}}%%\n  Person(b, "B")\n',
+  ],
+  [
     "c4: ls-percent-only-at-end-of-text",
     'C4Context\nSystem(a,"A")\u2028%%\n',
     'C4Context\n  System(a, "A")\n  %%\n',

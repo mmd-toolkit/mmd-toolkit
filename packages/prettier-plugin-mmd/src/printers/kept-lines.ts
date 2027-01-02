@@ -48,6 +48,7 @@ import {
   readPrintedRunAfter,
   statementStretchesOf,
 } from "./data-blocks.ts"
+import { endsC4StatementLine } from "./c4-kept-lines.ts"
 import {
   erStatementLines,
   isErLineKept,
@@ -1565,7 +1566,9 @@ function findLinesWithSeparatorAfterIgnoredSemicolon(
         findHeadingSuffixAfter(source, offset) === undefined
       ) &&
       !(
-        (trimmedLines.has(line) || endsCommonStatement(source, offset)) &&
+        (trimmedLines.has(line) ||
+          endsC4StatementLine(source, end) ||
+          endsCommonStatement(source, offset)) &&
         holdsSeparatorsOnlyAtItsEnd(source, offset + 1, end)
       )
     ) {
@@ -1835,11 +1838,12 @@ function holdsSeparatorsOnlyAtItsEnd(
  * the line keeps them together.
  *
  * `trimmedLines` are the lines whose printer leaves out the whitespace at the
- * end of the line, a U+2028 or U+2029 included, as the printer of a C4 and of a
- * use case `accTitle:` or `accDescr:` does: a U+2028 or U+2029 that stands, with
- * whitespace and directives, at the end of the line after the `;` is no
+ * end of the line, a U+2028 or U+2029 included, as the printer of a use case
+ * `accTitle:` or `accDescr:` does. A U+2028 or U+2029 that stands, with
+ * whitespace and directives, at the end of such a line after the `;` is no
  * character that keeps the line, since the line without it is read as the line
- * up to it (docs/compatibility.md, Lines that hold a `;`).
+ * up to it (docs/compatibility.md, Lines that hold a `;`). Nor is it on a line
+ * of a C4 that ends inside no call and no text (see `endsC4StatementLine`).
  *
  * On an `unjoined` line the printer replaces the separator with a line break,
  * or keeps the gap that holds it as written, so the `;` still ends the same

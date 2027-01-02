@@ -21284,7 +21284,9 @@ C4 図と use case 図が、`;` の後ろの U+2028 か U+2029 の代わりに�
 [test: c4: ls-comment-after-acc-title-with-ignored-semicolon-and-no-break-space]
 [test: c4:
 ls-comment-after-acc-descr-with-runs-and-ignored-semicolon] [test: c4:
-ls-directive-and-comment-after-acc-title-with-ignored-semicolon] [test: c4:
+ls-directive-and-comment-after-acc-title-with-ignored-semicolon]
+[test: c4: ls-comment-at-end-after-call-ignored-semicolon]
+[test: c4: ls-comment-at-end-after-multiline-call-ignored-semicolon] [test: c4:
 ls-comment-and-call-after-acc-title-with-ignored-semicolon] [test: usecase:
 U+2028, a comment that ends in a semicolon, and an empty line after an accDescr
 line whose text holds an ignored semicolon] [test: usecase: spaces, U+2028, a
@@ -21540,8 +21542,34 @@ pie 図のタイトル `a   b %%{x}%% c style:#x  ;  %%{y}%%` は
 `;` がないときに行末のその文字を印字しない行は、ここでも印字しません。
 pie 図のタイトル `a   b style:#x  ;` と U+2028 は `title a b style:#x`
 と印字します。
+C4 図では、文の終わりとその `;` の後にあるその文字は、
+行のその後に空白とディレクティブしかなければ印字せず、
+ディレクティブの前では代わりに空白 1 つを印字します。
+`Person(a,"style:#x");` と U+2028 は `Person(a, "style:#x");` と印字します。
+
+[test: c4: ls-directive-after-block-ignored-semicolon]
+[test: c4: ls-directive-after-call-ignored-semicolon]
+[test: c4: ps-directive-after-call-ignored-semicolon]
+[test: c4: ls-line-feed-after-call-ignored-semicolon]
+[test: c4: ls-directive-at-end-after-call-ignored-semicolon]
+[test: c4: ls-directive-after-multiline-block-ignored-semicolon]
+[test: c4: ls-line-feed-after-multiline-block-ignored-semicolon]
+[test: c4: ls-at-end-after-multiline-block-ignored-semicolon]
+[test: c4: ls-after-multiline-block-in-boundary-ignored-semicolon]
+
 timeline 図と Gantt 図の `title` はその文字を残し、行は書かれたままです。
 ほかにも、`;` がないときにその文字を残す行は、書かれたままです。
+C4 図で、呼び出しの途中で終わる行もそうです。
+`Person(a,"style:#x";`、U+2028、次の行の `,"d")` がその例です。
+
+[test: c4: ls-inside-call-after-ignored-semicolon]
+[test: c4: ls-closing-brace-after-call-ignored-semicolon]
+[test: c4: ls-directive-and-closing-brace-after-call-ignored-semicolon]
+[test: c4: directive-ls-closing-brace-after-call-ignored-semicolon]
+[test: c4: two-ls-closing-brace-after-call-ignored-semicolon]
+[test: c4: ls-after-comment-ignored-semicolon]
+[test: c4: ls-after-comment-text-after-ignored-semicolon]
+
 `;` と U+2028 の間の U+200B はテキストの文字で、空白ではないので、
 `;` はテキストを終わらせず、`;` と U+200B は前の空白とともに残ります。
 C4 図の `accDescr: a   b style:#x  ;` と U+200B と U+2028 は
