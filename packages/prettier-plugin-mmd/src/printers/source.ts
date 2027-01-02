@@ -1840,6 +1840,20 @@ export function findTokenEndingBefore(
 }
 
 /**
+ * Returns the last token that ends at or before `offset` and is no directive,
+ * or `undefined`.
+ */
+export function findTokenBeforeDirectives(
+  source: Source,
+  offset: number,
+): Token | undefined {
+  let before = findTokenEndingBefore(source, offset)
+  while (before?.type === "Directive")
+    before = findTokenEndingBefore(source, before.range[0])
+  return before
+}
+
+/**
  * Returns the first token that starts at or after `offset` and may belong to
  * the structure of a node, or `undefined`.
  *
@@ -1914,6 +1928,26 @@ export function findTokensBetween(
     (token) => token.range[0] >= end,
   )
   return source.root.tokens.slice(first, afterLast)
+}
+
+/**
+ * Returns the first token that starts in `[start, end)` and that `accepts`
+ * accepts, or `undefined`. It reads no token after that one: a line can hold
+ * thousands of statements, each of which asks what follows it on the line.
+ */
+export function findFirstTokenBetween(
+  source: Source,
+  start: number,
+  end: number,
+  accepts: (token: Token) => boolean,
+): Token | undefined {
+  const { tokens } = source.root
+  let index = findFirstIndex(tokens, (token) => token.range[0] >= start)
+  while (index < tokens.length && tokens[index].range[0] < end) {
+    if (accepts(tokens[index])) return tokens[index]
+    index++
+  }
+  return undefined
 }
 
 /**

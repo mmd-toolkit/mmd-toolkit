@@ -64,6 +64,8 @@ import {
   findDirectiveRangesBetween,
   findDirectiveEndingAt,
   findFirstIndex,
+  findFirstTokenBetween,
+  findTokenBeforeDirectives,
   findTokensBetween,
   isHeldByComment,
   findTriviaBetween,
@@ -268,7 +270,10 @@ export function readDescriptionBlock(
  * would be removed with the comment line.
  */
 function precedesSeparatorOfCommentLine(source: Source, end: number): boolean {
-  const next = findTokensBetween(source, end, lineEndOf(source, end)).find(
+  const next = findFirstTokenBetween(
+    source,
+    end,
+    lineEndOf(source, end),
     (token) => token.type !== "Directive",
   )
   return (
@@ -291,7 +296,10 @@ const findDescriptionBlocks = readOnce((diagram) =>
 /** The ignored `;` immediately after the block, past any directives. */
 function ignoredAfterBlock(source: Source, end: number): number | undefined {
   if (source.ignoredSemicolons.size === 0) return undefined
-  const next = findTokensBetween(source, end, lineEndOf(source, end)).find(
+  const next = findFirstTokenBetween(
+    source,
+    end,
+    lineEndOf(source, end),
     (token) => token.type !== "Directive",
   )
   return next?.type === "IgnoredSemicolon" ? next.range[0] : undefined
@@ -336,14 +344,12 @@ function readBlockText(
   // it, and a line that the dropped `;` keeps as one is split at a second
   // formatting. So a block that stands after a statement on its line keeps its
   // braces there. One that goes below the header of its line does not.
+  const before = findTokenBeforeDirectives(source, statement.range[0])
   const startsItsLine =
     !diagramBodiesWithSeparatingSemicolons.has(source.root.body.type) ||
     movesFromRightAfterHeader(source, statement.range[0]) ||
-    findTokensBetween(
-      source,
-      lineStartOf(source, statement.range[0]),
-      statement.range[0],
-    ).every((token) => token.type === "Directive")
+    before === undefined ||
+    before.range[0] < lineStartOf(source, statement.range[0])
 
   /**
    * Whether a token is a `;` that the line rule ignores in the block read
@@ -887,17 +893,22 @@ function printedColonEdits(
  */
 function holdsKeptSemicolonAfter(source: Source, end: number): boolean {
   const lineEnd = lineEndOf(source, end)
-  const following = findTokensBetween(source, end, lineEnd).find(
+  const following = findFirstTokenBetween(
+    source,
+    end,
+    lineEnd,
     (token) => token.value !== ";" && token.type !== "Directive",
   )
   const limit = following?.range[0] ?? lineEnd
+  // A statement after the `;` is asked for first, as what comes next in the
+  // condition reads the rest of the line.
   return findTokensBetween(source, end, limit).some(
     (token) =>
       token.value === ";" &&
       !source.ignoredSemicolons.has(token.range[0]) &&
+      findStatementAfter(source, token.range[1]) === undefined &&
       !isDroppedBeforeDirectives(source, token.range[0]) &&
       findTriviaBetween(source, token.range[1], lineEnd).length > 0 &&
-      findStatementAfter(source, token.range[1]) === undefined &&
       !isEmptyStatementInBlock(source, token.range),
   )
 }
