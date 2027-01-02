@@ -16426,7 +16426,7 @@ describe("a link label beside whitespace", () => {
     [
       "U+2028 in a label of a statement before, on the same lines, in a swimlane",
       'swimlane-beta TB\nA-- "`a\nstyle\u2028x`" -->B;C["q:"]-- "`#x`" -->D["#y;"]\n',
-      'swimlane-beta TB\n  A -->|"`a\nstyle\u2028x`"| B;C["q:"] -->|"`#x`"| D["#y;"]\n',
+      'swimlane-beta TB\n  A -->|"`a\nstyle\u2028x`"| B\n  C["q:"] -->|"`#x`"| D["#y;"]\n',
     ],
     [
       "U+2028 in a comment after a link label, in an agentflow diagram",

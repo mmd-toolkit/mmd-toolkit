@@ -2631,9 +2631,8 @@ mermaid.js の読み方のいくつかがそれに左右されるため、
   数える版の一部で違う図になります。
   requirement 図で、同じ行のブロックの `}` の後にある `accDescr {`、U+2028、
   `"direction LR"}` は、空白にすると、数える版の一部で拒まれます。
-  空白にすると、行の規則が無視する `;` のために 1 行のまま残る `A; accDescr {`、
-  U+2028、`style:#x} direction LR;;C` は、flowchart と agentflow の図で、
-  数えるすべての版で違う図になります。
+  空白にすると、flowchart の `accDescr {`、U+2028、`"D;"} direction LR` と、
+  `"D;"}` を `D;}` にした agentflow 図は、数えるすべての版で違う図になります。
   flowchart は、そのようなテキストを含み、方向の文でない行を、
   丸ごと書かれたまま残します（[字下げ](./flowchart.ja.md#字下げ)）。
   語の前の隙間は、C4、class、ER、flowchart、requirement の図では、
