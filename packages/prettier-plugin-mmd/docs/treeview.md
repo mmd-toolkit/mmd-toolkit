@@ -3206,19 +3206,25 @@ the classes, the icon, and the `##` of the description, is placed as under
 separation on each side, except between directives moved to a new directive-only
 line as described in [Statements one per line](#statements-one-per-line).
 Standalone directives use column one, except those that [Comments](#comments)
-indents. For a leading indentation unit, keep following gaps while they fit,
-shorten excess from the last gap, then supply the remaining indentation before
-the first directive. This preserves the assigned indent without duplicating
-earlier carried runs. Multiline interiors, value-owned forms and unfinished EOF
-directives remain written.
+indents. For a leading indentation unit, one character of that indentation
+stands after each closed directive, also where the directive touched what
+follows it, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives
+one space beside a block comment; a directive that touches whitespace other than
+a space or a tab, which begins the name, keeps touching it. These characters are
+shortened from the last gap backwards where the indentation does not hold them,
+and the remaining indentation stands before the first directive. This preserves
+the assigned indent without duplicating earlier carried runs. Multiline
+interiors, value-owned forms and unfinished EOF directives remain written.
 
 [fixture: treeview/directives/name-directive-touching-text-kept] [fixture:
 treeview/directives/name-directive-then-space-text-kept] [fixture:
-treeview/directives/name-space-then-directive-touching-text-kept]
+treeview/directives/name-space-then-directive-touching-text-kept] [fixture:
+treeview/directives/directive-leading-semicolon-name]
 
-With useTabs, the retained gaps and the supplied indentation of a leading
-indentation unit are all printed as tabs: each character of that unit counts
-once whatever its kind (see [Tabs](#tabs)).
+With useTabs, the supplied indentation of a leading indentation unit is printed
+as tabs, and the one whitespace character after a directive is a space, as
+beside a comment. Each character of that unit counts once whatever its kind (see
+[Tabs](#tabs)), so the level is the same.
 
 [fixture: treeview/directives/directive-leading-use-tabs] [fixture:
 treeview/directives/before-unprefixed-box-root]
@@ -3286,6 +3292,59 @@ treeview/directives/before-unprefixed-box-root]
 [corpus fixture: treeview/directive-title-middle]
 
 [corpus fixture: treeview/directive-icon-parts-parts]
+
+From the second row on of a treeView drawn with box characters, no space is
+added after a directive that starts a row: `%%{init: {}}%%└── "b"` stays
+touching, since a space there indents the row, and mermaid.js draws another
+figure. A first row without a branch prefix, as `%%{init: {}}%%root`, stays
+touching too: mermaid.js rejects a space before it. Before the prefix of the
+first row, one space stands, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives beside a
+directive that starts a line, where the drawing is read the same with it. The
+first branch column that is not zero is the width that every column is divided
+by (see the specification,
+[Columns and prefix indentation](../../spec/docs/diagrams/treeview.md#columns-and-prefix-indentation)),
+so where no earlier line holds such a column, the space makes the column of the
+first row that width. Columns that the former width rounds to one level, as 4
+and 5 with a width of 4, are then two levels, so that a row can move under
+another, and a line of a value that holds a branch can take another indentation.
+In such a drawing the row stays as written. Directives that touch each other
+stay touching (see
+[Directives that touch each other](./compatibility.md#directives-that-touch-each-other)).
+In a row that is kept as written, a run between two of them becomes one space
+where the row takes the space; in a drawing whose branches the printer draws,
+the directives before the first row touch each other, and only the space before
+the prefix is added. Whitespace that rule 1 gives no form, as a no-break space,
+stays as written, and so does a directive that a comment precedes on its line.
+
+[fixture: treeview/directives/at-the-start-of-a-box-row-kept] [fixture:
+treeview/directives/before-unprefixed-box-root] [fixture:
+treeview/directives/at-the-start-of-the-first-box-row-spaced] [fixture:
+treeview/directives/at-the-start-of-the-first-box-row-run-collapsed] [fixture:
+treeview/directives/at-the-start-of-the-first-box-row-pair-touching] [fixture:
+treeview/directives/at-the-start-of-the-first-box-row-pair-runs-collapsed]
+[fixture:
+treeview/directives/at-the-start-of-the-first-box-row-after-other-lines]
+[fixture: treeview/directives/at-the-start-of-the-first-box-row-multiline]
+[fixture: treeview/directives/at-the-start-of-an-indented-first-box-row]
+[fixture:
+treeview/directives/at-the-start-of-the-first-box-row-uneven-columns-kept]
+[fixture: treeview/directives/at-the-start-of-the-first-box-row-uneven-run-kept]
+[fixture:
+treeview/directives/at-the-start-of-the-first-box-row-before-a-value-line-kept]
+[fixture: treeview/directives/at-the-start-of-a-redrawn-first-box-row-spaced]
+[fixture: treeview/directives/at-the-start-of-a-redrawn-first-box-row-pair]
+[fixture:
+treeview/directives/at-the-start-of-a-redrawn-first-box-row-before-a-value-line]
+[fixture:
+treeview/directives/at-the-start-of-the-first-box-row-before-a-shallower-unprefixed-row-kept]
+[fixture:
+treeview/directives/at-the-start-of-the-first-box-row-before-a-deeper-unprefixed-row]
+[fixture:
+treeview/directives/at-the-start-of-the-first-box-row-after-a-value-with-a-branch]
+[test: a no-break space after a directive at the start of the first row of a box
+drawing] [test: a directive after a comment on the line of the first row of a
+box drawing]
 
 Input (escaped): `"treeView-beta\nA%%{init: {}}%%B\n"`.
 

@@ -3256,7 +3256,13 @@ mermaid.js はディレクティブを除き、両側のテキストをつなげ
 に従って新しく作るディレクティブだけの行へ移すディレクティブの間は例外です。
 独立したディレクティブは第 1 列です。
 ただし、[Comments](#comments) が字下げするものは除きます。
-行頭の字下げ単位では、後ろの隙間を収まるだけ残し、超過を最後の隙間から短くし、
+行頭の字下げ単位では、閉じたディレクティブの後ろに、
+後ろのものに接していたときも、字下げの 1 文字を置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+ブロックコメントの横に空白 1 つを与えるのと同じです。
+スペースでもタブでもない空白は名前の始まりなので、
+それに接するディレクティブは接したままです。
+字下げに収まらないときは、最後の隙間から順に短くし、
 残りの字下げを最初のディレクティブの前に置きます。
 前の行の連なりを重ねず、割り当て済みの字下げを保つためです。
 複数行の内部、値の中の形と EOF の未完のディレクティブは原文のままです。
@@ -3264,10 +3270,12 @@ mermaid.js はディレクティブを除き、両側のテキストをつなげ
 [fixture: treeview/directives/name-directive-touching-text-kept]
 [fixture: treeview/directives/name-directive-then-space-text-kept]
 [fixture: treeview/directives/name-space-then-directive-touching-text-kept]
+[fixture: treeview/directives/directive-leading-semicolon-name]
 
-`useTabs` のときは、
-行頭の字下げ単位の保つ隙間も補う字下げもすべてタブで印字します。
-その単位の各文字は種類を問わず一つと数えるためです（[タブ](#tabs) を参照）。
+`useTabs` のときは、行頭の字下げ単位の補う字下げをタブで印字し、
+ディレクティブの後ろの空白 1 文字は、コメントの横と同じく空白にします。
+その単位の各文字は種類を問わず一つと数えるので（[タブ](#tabs) を参照）、
+深さは変わりません。
 
 [fixture: treeview/directives/directive-leading-use-tabs]
 [fixture: treeview/directives/before-unprefixed-box-root]
@@ -3335,6 +3343,58 @@ mermaid.js はディレクティブを除き、両側のテキストをつなげ
 [corpus fixture: treeview/directive-title-middle]
 
 [corpus fixture: treeview/directive-icon-parts-parts]
+
+罫線で描く treeView 図の 2 行目以降では、
+行の始まりのディレクティブの後ろに空白を足しません。
+`%%{init: {}}%%└── "b"` は接したままです。
+そこに空白を置くと行が字下げされ、mermaid.js は別の図を描きます。
+`%%{init: {}}%%root` のように枝の記号がない 1 行目も接したままです。
+その前の空白を mermaid.js は拒否します。
+枝の記号がある 1 行目の前には、図の読みが変わらない所で、
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+行を始めるディレクティブの横に与えるとおり、空白 1 つを置きます。
+0 でない最初の枝の列は、すべての列を割る段の幅です。
+仕様の
+[列と prefix の字下げ](../../spec/docs/diagrams/treeview.ja.md#列と-prefix-の字下げ)
+を参照してください。
+そのため、それより前にそうした列の行がなければ、
+空白を置くと 1 行目の列が段の幅になります。
+幅 4 の 4 列目と 5 列目のように、元の幅で同じ段に丸まっていた列は、
+別の段になります。
+それで行が別の行の下に移ることがあり、
+値の中の枝のある行は字下げが変わることがあります。
+そのような図では、行を書かれたまま残します。
+接したディレクティブ同士は接したままです。
+詳しくは
+[互いに接するディレクティブ](./compatibility.ja.md#互いに接するディレクティブ)
+を参照してください。
+書かれたまま残す行に空白を置くときは、
+2 つの間の空白の連なりも空白 1 つにします。
+枝を描き直す図では、1 行目の前のディレクティブは接して並び、
+足すのは枝の記号の前の空白だけです。
+ノーブレークスペースのように規則 1 が形を与えない空白は、書かれたままです。
+同じ行でディレクティブの前にコメントがある場合も、書かれたままです。
+
+[fixture: treeview/directives/at-the-start-of-a-box-row-kept]
+[fixture: treeview/directives/before-unprefixed-box-root]
+[fixture: treeview/directives/at-the-start-of-the-first-box-row-spaced]
+[fixture: treeview/directives/at-the-start-of-the-first-box-row-run-collapsed]
+[fixture: treeview/directives/at-the-start-of-the-first-box-row-pair-touching]
+[fixture: treeview/directives/at-the-start-of-the-first-box-row-pair-runs-collapsed]
+[fixture: treeview/directives/at-the-start-of-the-first-box-row-after-other-lines]
+[fixture: treeview/directives/at-the-start-of-the-first-box-row-multiline]
+[fixture: treeview/directives/at-the-start-of-an-indented-first-box-row]
+[fixture: treeview/directives/at-the-start-of-the-first-box-row-uneven-columns-kept]
+[fixture: treeview/directives/at-the-start-of-the-first-box-row-uneven-run-kept]
+[fixture: treeview/directives/at-the-start-of-the-first-box-row-before-a-value-line-kept]
+[fixture: treeview/directives/at-the-start-of-a-redrawn-first-box-row-spaced]
+[fixture: treeview/directives/at-the-start-of-a-redrawn-first-box-row-pair]
+[fixture: treeview/directives/at-the-start-of-a-redrawn-first-box-row-before-a-value-line]
+[fixture: treeview/directives/at-the-start-of-the-first-box-row-before-a-shallower-unprefixed-row-kept]
+[fixture: treeview/directives/at-the-start-of-the-first-box-row-before-a-deeper-unprefixed-row]
+[fixture: treeview/directives/at-the-start-of-the-first-box-row-after-a-value-with-a-branch]
+[test: a no-break space after a directive at the start of the first row of a box drawing]
+[test: a directive after a comment on the line of the first row of a box drawing]
 
 入力（エスケープ表記）: `"treeView-beta\nA%%{init: {}}%%B\n"`
 

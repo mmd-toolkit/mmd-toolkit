@@ -17,7 +17,10 @@ import {
   rangesAroundDirectiveCommentLines,
 } from "./gap.ts"
 import { expectToken, layoutKeywordHeader } from "./layout.ts"
-import { placeLeadingDirectives } from "./indentation-lines.ts"
+import {
+  indentationOfKeptLine,
+  placeLeadingDirectives,
+} from "./indentation-lines.ts"
 import { printAsWritten, significantIndentationOf } from "./lines.ts"
 import type { Source } from "./source.ts"
 import { findTokenStartingAt, findTriviaBetween } from "./source.ts"
@@ -284,6 +287,7 @@ export function printTreemap(
       writtenReplacements: (line) =>
         line === movedLine && line.leading !== null
           ? findFittedDirectiveGaps(
+              source,
               line.leading,
               significantIndentationOf(
                 options,
@@ -312,7 +316,8 @@ export function printTreemap(
       keepsInlineDirectivesWithPrevious: treemapDirectivesWithPrevious,
       keepsTrailingWhitespaceInKeptTrivia: true,
       writtenIndentationOf: (line) => placements.get(line)!.indentation,
-      keptIndentationOf: (line) => placements.get(line)!.indentation,
+      keptIndentationOf: (line, asWritten) =>
+        indentationOfKeptLine(placements.get(line)!, asWritten),
     },
   )
   const keywordLine = printAtoms(source, layoutKeywordHeader(source, keyword), {

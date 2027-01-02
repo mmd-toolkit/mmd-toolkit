@@ -41,6 +41,7 @@ import {
   findTriviaAt,
   findTokensBetween,
   findTriviaBetween,
+  textRead,
   isClosedDirective,
   isHiddenForm,
   isSpaceOrTab,
@@ -530,11 +531,13 @@ export function createFlatHiddenDiagramPrinter<
      * become a part of what is printed for the form, so that they move with it
      * to a line they share. Where none does, they stay behind the text that
      * they follow, and a form that stands apart from one keeps one space.
-     * `statements` is in the order of the text.
+     * `statements` is in the order of the text. Returns the forms that touch a
+     * directive now printed with them, each with the offset where it starts.
      */
     function placeDirectivesBesideForms(
       statements: Map<Node, AtomLayout>,
-    ): void {
+    ): ReadonlyMap<Node, number> {
+      const touched = new Map<Node, number>()
       const entries = [...statements]
       for (const [index, [item, layout]] of entries.entries()) {
         if (forms.byStart.get(item.range[0]) !== item) continue
@@ -578,7 +581,40 @@ export function createFlatHiddenDiagramPrinter<
           const touches = atoms[at - 1].end === atoms[at].start
           rules.set(atoms[at].start, touches ? "none" : "space")
         }
+        if (before.at(-1)?.end === layout.atoms[0].start)
+          touched.set(item, layout.atoms[0].start)
         statements.set(item, { ...layout, atoms, rules })
+      }
+      return touched
+    }
+
+    /**
+     * Where a form that a directive touches starts a printed line with it, one
+     * space stands between them. The two stay on a line behind other things,
+     * and touching, where they stand beside another form, keep a written gap,
+     * or follow text on a line that is kept together (docs/compatibility.md,
+     * Where a hidden form stands).
+     */
+    function spaceDirectivesThatStartLines(
+      statements: Map<Node, AtomLayout>,
+      touched: ReadonlyMap<Node, number>,
+      formsBeforeWrittenGaps: ReadonlySet<Node>,
+    ): void {
+      for (const [item, formStart] of touched) {
+        const layout = statements.get(item)!
+        const { start } = layout.atoms[0]
+        const line = lineStartOf(source, start)
+        if (
+          followsBesideForm(item, start) ||
+          formsBeforeWrittenGaps.has(item) ||
+          ((kept.joined.has(line) || kept.verbatim.has(line)) &&
+            textRead(source, line, start).trim() !== "")
+        )
+          continue
+        statements.set(item, {
+          ...layout,
+          rules: new Map(layout.rules).set(formStart, "space"),
+        })
       }
     }
 
@@ -839,13 +875,16 @@ export function createFlatHiddenDiagramPrinter<
           })
         }
       }
-      if (!keepsHiddenFormLines(source)) placeDirectivesBesideForms(statements)
+      const touched = keepsHiddenFormLines(source)
+        ? new Map<Node, number>()
+        : placeDirectivesBesideForms(statements)
       for (const [item, layout] of statements)
         statements.set(item, withSemicolonsEndingLine(layout))
       const formsBeforeWrittenGaps = findFormsBeforeWrittenGaps(
         [...statements],
         bodyStatements,
       )
+      spaceDirectivesThatStartLines(statements, touched, formsBeforeWrittenGaps)
       for (const [item, layout] of nested)
         nested.set(item, {
           ...layout,

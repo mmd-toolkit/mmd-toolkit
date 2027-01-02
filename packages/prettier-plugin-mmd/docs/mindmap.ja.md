@@ -89,7 +89,8 @@ level は変わりません。
 幅を保つ段では文字数も変えません。
 `useTabs` では、そのような n 文字の段は n 個のタブになります。
 これで、1 行の字下げが、オプションの指定する 1 種類の文字になります。
-2 つのディレクティブの間にそれだけで立つ空白は別です。
+行の始めの閉じたディレクティブの後ろの空白と、
+2 つのディレクティブの間にそれだけで立つ空白は別で、`useTabs` でも空白です。
 詳しくは [ディレクティブ](#ディレクティブ) を参照してください。
 
 [fixture: indentation/use-tabs] [fixture: indentation/characters-replaced]
@@ -258,6 +259,8 @@ mermaid.js は拒否するためです。
 [test: mindmap: an unclosed directive in a joined root with no node below it]
 [test: mindmap: a joined root that starts with a `;`, with no node below it]
 [test: mindmap: two directives that touch on the header line before U+2028, a comment line, and a root with a node below it]
+[test: mindmap: a directive after two spaces on the header line before U+2028, a comment line, and a root with a node below it]
+[test: mindmap: a directive after one space on the header line before U+2028, a comment line, and a root with a node below it]
 
 根のテキストの後ろの `%%` は、コメントではなくテキストの一部です。
 
@@ -1199,8 +1202,15 @@ mermaid.js はディレクティブをテキストより先に取り除くので
 [test: mindmap: U+2028 after the free-text argument of a directive that is not closed, before two lines]
 [test: mindmap: U+2029 after the free-text argument of a directive that is not closed, before two lines]
 
-ディレクティブで始まる行は、ディレクティブの後ろの空白（下記）を除いて、
-そのディレクティブから書かれたまま印字し、ディレクティブの前の空白は、
+ディレクティブで始まる行では、テキストの前の閉じたディレクティブの後ろに、
+後ろのものに接していたときも、空白 1 つを置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+ブロックコメントの横に与える空白と同じです。
+行はテキストから書かれたまま印字し、最初のディレクティブの前の空白は、
+その段の幅に必要な字下げの文字数になるよう印字が決めます。
+ディレクティブの後ろの空白がその幅より多いときは、木の全体を深く置きます。
+アイコンとクラスの行の字下げは Db に入らないので、
+そのときのその行は行頭から始め、ノードは動かしません。
 その段の幅に必要な字下げの文字数になるよう印字が決めます。
 ディレクティブの後ろの空白がその幅より広いときは、木の全体を深く置きます。
 アイコンとクラスの行の字下げは Db に入らないので、
@@ -1210,18 +1220,17 @@ mermaid.js はディレクティブをテキストより先に取り除くので
 [fixture: directives/before-a-node-after-spaces]
 [fixture: directives/before-the-root]
 [fixture: directives/icon-line-after-a-directive-shifts-no-node]
+[fixture: directives/before-a-node-that-starts-with-a-semicolon]
+[test: mindmap: an icon line after more directives than its node has indentation]
 
 mermaid.js はディレクティブを除いて行を読むので、テキストの前にある、
 ディレクティブの後ろの空白も字下げです。
-その各文字は、オプションの字下げ文字で書きます。
 [空白の文字](#空白の文字)がノードの前の空白について述べるとおりで、
 カンバンの[ディレクティブ](./kanban.ja.md#ディレクティブ)とも同じです。
-`%%{x}%%`、NBSP（U+00A0）、`A  b` は `%%{x}%% A  b` と印字し、
-`useTabs` では `%%{x}%%` の後ろの空白をタブで書きます。
-2 つのディレクティブの間の空白がその 1 文字だけのときは、
-`useTabs` でも空白 1 つにします。
-[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
-2 つのコメントの間に空白 1 つを与えるのと同じです。
+閉じたディレクティブの後ろの空白 1 つは、そこにどの空白文字が書かれていても、
+その字下げの 1 文字です。
+`%%{x}%%`、NBSP（U+00A0）、`A  b` は、
+`useTabs` でも `%%{x}%% A  b` と印字します。
 
 [fixture: directives/whitespace-after-as-indentation-use-tabs]
 [test: a tab after a directive at the start of the text of a mindmap node]
@@ -1236,8 +1245,7 @@ mermaid.js はディレクティブを除いて行を読むので、テキスト
 [test: the other whitespace characters that are like a no-break space after a directive at the start of the text of a mindmap node]
 
 ヘッダーの行でディレクティブの後ろに書かれた根も、同じように印字します。
-根は自分の行に移り ([ヘッダーの行の根](#ヘッダーの行の根) を参照)、
-ディレクティブから後ろを同じように印字します。
+根は自分の行に移ります ([ヘッダーの行の根](#ヘッダーの行の根) を参照)。
 
 [fixture: directives/root-on-header-line-spaced] [fixture:
 directives/root-on-header-line-touching] [fixture:

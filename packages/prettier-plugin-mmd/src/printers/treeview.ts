@@ -22,9 +22,15 @@ import {
   lineStartOf,
   withJoinedLines,
 } from "./kept-lines.ts"
-import { expectToken, findLayoutEnd, layoutKeywordHeader } from "./layout.ts"
+import {
+  expectToken,
+  findLayoutEnd,
+  layoutKeywordHeader,
+  printWithEdits,
+} from "./layout.ts"
 import {
   type LeadingDirectives,
+  indentationOfKeptLine,
   placeLeadingDirectives,
 } from "./indentation-lines.ts"
 import { printAsWritten, significantIndentationOf } from "./lines.ts"
@@ -249,6 +255,17 @@ function beforeLineBreakDirectives(
   }
 }
 
+/**
+ * The directives that start a row that is drawn, with one space before its
+ * branch (docs/treeview.md, Directives).
+ */
+function printBeforeBranch(source: Source, directives: readonly Range[]): Doc {
+  return [
+    ...directives.map((range) => printAsWritten(source, range[0], range[1])),
+    " ",
+  ]
+}
+
 /** Prints the authored forest from its mode's column and safety plan. */
 export function printTreeview(
   path: AstPath<MermaidAst>,
@@ -271,19 +288,27 @@ export function printTreeview(
     semicolonFollowers,
     plan,
   } = readTreeviewLayout(source, diagram)
-  if (
-    plan?.kind === "written" ||
-    (!boxMode && (protectedRows || holdsHiddenCommentLine))
-  )
+  if (plan?.kind === "written")
+    return printWithEdits(
+      source,
+      [diagram.range[0], source.text.length],
+      plan.edits,
+    )
+  if (!boxMode && (protectedRows || holdsHiddenCommentLine))
     return printAsWritten(source, diagram.range[0], source.text.length)
   const drawing = plan?.kind === "drawn" ? plan : undefined
   // Whether the statements of the printed text stand at column one, as those
   // of a box diagram do.
   const atColumnOne = boxMode && drawing?.indented !== true
   const lines = drawing?.lines ?? originalLines
+  const firstRow = lines.find(({ item }) => item.type === "TreeviewNode")
   const placements = new Map<
     TreeviewLine,
-    { readonly indentation: string; readonly head: Doc }
+    {
+      readonly indentation: string
+      readonly head: Doc
+      readonly keptIndentation?: string
+    }
   >(
     lines.map((line, index) => {
       const previous = lines[index - 1]
@@ -304,7 +329,9 @@ export function printTreeview(
           {
             indentation: "",
             head: [
-              placeLeadingDirectives(source, leading, 0, " ").head,
+              line === firstRow && drawing?.spacesFirstRow
+                ? printBeforeBranch(source, leading.directives)
+                : placeLeadingDirectives(source, leading, 0, " ").head,
               breaks ? builders.literalline : "",
             ],
           },
@@ -440,7 +467,8 @@ export function printTreeview(
       keepsDirectiveLinesUnindented: false,
       keepsTrailingWhitespaceInKeptTrivia: true,
       writtenIndentationOf: (line) => placements.get(line)!.indentation,
-      keptIndentationOf: (line) => placements.get(line)!.indentation,
+      keptIndentationOf: (line, asWritten) =>
+        indentationOfKeptLine(placements.get(line)!, asWritten),
     },
   )
   return printDiagramBlock(

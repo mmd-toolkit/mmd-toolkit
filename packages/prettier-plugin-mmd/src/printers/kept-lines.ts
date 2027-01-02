@@ -8998,7 +8998,7 @@ export function joinsDescriptionIntoDirectionLine(
   const read = textRead(source, block.range[0], from)
   const brace = read.indexOf("{")
   if (brace !== -1 && holdsLineTerminator(read.slice(0, brace))) return false
-  if (printsBlockAtFirstColumn(source, block.range[0], false)) return false
+  if (printsAtFirstColumn(source, block.range[0], false)) return false
   const [, end] = findPrintedLine(source, block, to)
   return startsDirectionSegment(source, to, end)
 }
@@ -9510,13 +9510,14 @@ const diagramTypesKeepingFirstColumn: ReadonlySet<string> = new Set([
 ])
 
 /**
- * Whether the line of the description block at `start` is printed at the first
- * column, where the lexer tries the rules of `accDescr` before a direction
- * line: it is written there, and it is a kept line with an indentation of its
- * own, or the block is written with the `:` before the text is read
- * (`isRewritten`, see `rewriteDirectiveBlocks`), which makes its line one.
+ * Whether the line of the title or the description at `start` is printed at the
+ * first column, where the lexer tries the rules of `accTitle` and `accDescr`
+ * before a direction line: it is written there, and it is a kept line with an
+ * indentation of its own, or a description block is written with the `:` before
+ * the text is read (`isRewritten`, see `rewriteDirectiveBlocks`), which makes
+ * its line one.
  */
-export function printsBlockAtFirstColumn(
+export function printsAtFirstColumn(
   source: Source,
   start: number,
   isRewritten: boolean,

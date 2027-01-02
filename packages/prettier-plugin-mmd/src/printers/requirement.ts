@@ -29,7 +29,7 @@ import {
 import { keepsLineTerminator } from "./accessibility-form.ts"
 import {
   holdsLineTerminator,
-  printsBlockAtFirstColumn,
+  printsAtFirstColumn,
   withDirectionBreaks,
 } from "./kept-lines.ts"
 import type {
@@ -270,7 +270,7 @@ function statementBlockRules(
         last?.type === "RequirementAccDescrBlockStatement" &&
         statement.type === "RequirementDirectionStatement" &&
         (runsOverLines(source, last) ||
-          printsBlockAtFirstColumn(source, last.range[0], false) ||
+          printsAtFirstColumn(source, last.range[0], false) ||
           before.every(isEmptyBlock))
       )
     },

@@ -106,6 +106,7 @@ one per line](#statements-one-per-line) を参照）。
 [fixture: treemap/header/unclosed-closed-and-unclosed-directives-before-a-moved-section]
 [fixture: treemap/header/unclosed-directive-before-a-section-moved-with-tab-indentation]
 [fixture: treemap/header/closed-then-unclosed-directive-before-a-section-moved-with-tab-indentation]
+[fixture: treemap/header/closed-then-unclosed-directive-with-semicolons-before-a-moved-verbatim-section]
 [fixture: treemap/header/unclosed-directive-before-a-section-and-an-accessibility-line]
 [fixture: treemap/header/section-moved-with-its-children]
 [fixture: treemap/header/section-moved-with-a-one-column-step]
@@ -2343,8 +2344,12 @@ treemap
 独立ディレクティブは、[スタイルの隙間](#style-gaps) を除き第 1 列に置きます。
 除去後に余分な字下げの連なりを残さないためです。
 行頭の単位の中では、ディレクティブ前後の空白とタブを合計します。
-共有の先頭の隙間配置を使い、後側の隙間が目標幅に収まる間は保ちます。
-余れば最後の隙間から縮め、残りを最初のディレクティブ前に置きます。
+閉じたディレクティブの後ろには、後ろのものに接していたときも、
+字下げの 1 文字を置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+ブロックコメントの横に空白 1 つを与えるのと同じです。
+字下げにこれらの文字が収まらないときは、最後の隙間から順に縮め、
+残りを最初のディレクティブの前に置きます。
 前の行から渡る単位は、代わりに一度だけ次行へ移します。
 class キーワードと名前の必須空白を保ち、ディレクティブで代用しません。
 mermaid.js は、
@@ -2386,10 +2391,13 @@ mermaid.js は、
 [fixture: treemap/directives/unclosed-directive-after-a-block-with-two-lines-of-text]
 [fixture: treemap/directives/closed-directive-after-an-unclosed-one-after-a-block]
 
-`useTabs` のときは、保つ隙間も補う字下げもすべてタブで印字します。
+`useTabs` のときは、補う字下げをタブで印字し、
+ディレクティブの後ろの空白 1 文字は、コメントの横と同じく空白にします。
 ディレクティブの前後の空白は一つの字下げ単位で、
-その各文字は種類を問わず一つと数えるためです（[タブ](#tabs) を参照）。
+その各文字は種類を問わず一つと数えるので（[タブ](#tabs) を参照）、
+深さは変わりません。
 
+[fixture: treemap/header/directive-before-a-moved-verbatim-section-use-tabs]
 [fixture: treemap/directives/leading-use-tabs]
 [fixture: treemap/directives/leading]
 

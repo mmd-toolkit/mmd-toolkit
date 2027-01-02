@@ -24,7 +24,7 @@ import {
   findLineFeedAfterDirective,
   printsSeparatorGapAsSpaces,
   joinsTextWithDirectionValue,
-  printsBlockAtFirstColumn,
+  printsAtFirstColumn,
   holdsLineTerminator,
   editsChangeIgnoredSemicolons,
   compareEdits,
@@ -460,7 +460,7 @@ function readBlockText(
       statement.range[1],
       (offset) => isEmptyStatementInBlock(source, [offset, offset + 1]),
     ) &&
-      !printsBlockAtFirstColumn(
+      !printsAtFirstColumn(
         source,
         statement.range[0],
         beforeBrace.length > 0 || beforeText.length > 0,

@@ -1,5 +1,5 @@
 import type { Doc } from "prettier"
-import { keepsDirectivesTouching } from "./gap.ts"
+import { isFormlessWhitespace, keepsDirectivesTouching } from "./gap.ts"
 import { lineEndOf, lineStartOf } from "./kept-lines.ts"
 import { printAsWritten } from "./lines.ts"
 import type { Range } from "@mmd-toolkit/ast"
@@ -137,6 +137,45 @@ export function findLeadingDirectives(
   return { directives, gaps, textStart }
 }
 
+/**
+ * The gaps of leading directives as they are printed before they are fitted:
+ * one space after each closed directive, which the indentation before the first
+ * one gives up, as far as it holds them (rule 1 of docs/printed-form.md). A
+ * directive that touches whitespace that the rule gives no form keeps touching
+ * it, and so do the directives that `keepsDirectivesTouching` names. With
+ * `followsHeader`, the directives stand after the header on its line, and every
+ * gap stays as written: the rule is about the start of a line, and mermaid.js
+ * counts all the whitespace there in the indentation of the root.
+ */
+export function spacedDirectiveGaps(
+  source: Source,
+  { directives, gaps }: LeadingDirectives,
+  followsHeader = false,
+): number[] {
+  if (followsHeader) return [...gaps]
+  return gaps.map((gap, index) => {
+    const [start, end] = directives[index]
+    if (findClosedDirectiveRangeStartingAt(source, start) === undefined)
+      return gap
+    // A gap is printed with the characters of the indentation, whatever it
+    // holds, so only a directive that touches keeps what it touches.
+    return gap === 0 &&
+      (isFormlessWhitespace(source.text.charAt(end)) ||
+        keepsDirectivesTouching(source, end))
+      ? 0
+      : 1
+  })
+}
+
+/**
+ * The text of a gap of `width` characters after a leading directive: a space
+ * where it is one character, also with `useTabs`, as after a comment, else
+ * characters of the indentation.
+ */
+export function directiveGapText(width: number, character: string): string {
+  return width === 1 ? " " : character.repeat(width)
+}
+
 /** The gaps of leading directives, shortened from the last one until they fit. */
 export function fitDirectiveGaps(
   gaps: readonly number[],
@@ -153,45 +192,56 @@ export function fitDirectiveGaps(
 }
 
 /**
+ * The indentation of a line of a kept stretch. A line that is printed as
+ * written keeps its gaps, so the indentation before its directives is the one
+ * that counts them as written.
+ */
+export function indentationOfKeptLine(
+  placed: {
+    readonly indentation: string
+    readonly keptIndentation?: string
+  },
+  asWritten: boolean,
+): string {
+  return (asWritten ? placed.keptIndentation : undefined) ?? placed.indentation
+}
+
+/**
  * Keeps leading directive gaps while they fit, shortening from the last gap,
  * then supplies the remaining indentation before the first directive
  * (docs/kanban.md, Directives; docs/ishikawa.md, Inline directives).
+ * `followsHeader` says that the line is that of the header (see
+ * `spacedDirectiveGaps`).
  */
 export function placeLeadingDirectives(
   source: Source,
   leading: LeadingDirectives,
   column: number,
   character: string,
+  followsHeader = false,
 ): {
   readonly indentation: string
   readonly head: Doc
   readonly column: string
+  /** The indentation of a line that is kept, whose gaps stay as written. */
+  readonly keptIndentation: string
 } {
-  // Directives that touch each other take one space, which the indentation
-  // before the first one gives up (docs/compatibility.md, Directives that touch
-  // each other). One that is not closed would take the added space, and a
-  // second format would add another.
-  const spaced = leading.gaps.map((gap, index) =>
-    index < leading.gaps.length - 1 &&
-    gap === 0 &&
-    findClosedDirectiveRangeStartingAt(source, leading.directives[index][0]) !==
-      undefined &&
-    !keepsDirectivesTouching(source, leading.directives[index + 1][0])
-      ? 1
-      : gap,
+  const gaps = fitDirectiveGaps(
+    spacedDirectiveGaps(source, leading, followsHeader),
+    column,
   )
-  const gaps = fitDirectiveGaps(spaced, column)
-  const written = gaps.reduce((sum, gap) => sum + gap, 0)
+
+  /** The indentation that is left before the first directive. */
+  function before(printed: readonly number[]): string {
+    return character.repeat(column - printed.reduce((sum, gap) => sum + gap, 0))
+  }
+
   return {
-    indentation: character.repeat(column - written),
-    // One whitespace character between two directives is a space, also with
-    // `useTabs`, as between two comments. The space that is added is such a one,
-    // which a second format reads as written.
+    indentation: before(gaps),
+    keptIndentation: before(fitDirectiveGaps(leading.gaps, column)),
     head: leading.directives.map((range, index) => [
       printAsWritten(source, range[0], range[1]),
-      index < gaps.length - 1 && gaps[index] === 1
-        ? " "
-        : character.repeat(gaps[index]),
+      directiveGapText(gaps[index], character),
     ]),
     column: character.repeat(column),
   }

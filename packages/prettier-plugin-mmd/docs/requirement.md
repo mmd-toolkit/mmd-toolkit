@@ -2221,6 +2221,13 @@ lines.
 [fixture: accessibility-statements/first-column-kept] [fixture:
 accessibility-statements/first-column-description-kept]
 
+A directive that starts such a line at the first column stays touching the
+statement, and two directives that touch stay touching each other, since a space
+before the statement indents its line.
+
+[fixture:
+accessibility-statements/direction-text-after-directives-at-line-start-kept]
+
 A text written on a later line is brought to the `:`, so `accTitle:`, a line
 break, and `direction LR` are printed `accTitle: direction LR` at the first
 column, also where `accTitle:` was written after an indentation: indenting
@@ -2999,7 +3006,9 @@ text, so both forms are read the same (see
 `text: "x%%{init: {}}%%y"` is printed `text: x%%{init: {}}%%y`. A directive at
 an end of the text then stands between two units, so it has a space after other
 text on the line, except after `:::`, and before a unit that follows the text,
-except before `,` and `:::`: `requirement "%%{x}%%r%%{y}%%" {` is printed
+except before `,` and `:::`. At the start of a line too, it has a space before
+the unit that follows it: `"%%{x}%%a" - contains -> c` is printed
+`%%{x}%% a - contains -> c`. `requirement "%%{x}%%r%%{y}%%" {` is printed
 `requirement %%{x}%% r %%{y}%% {`, and `id: "1%%{x}%%"` at the end of its line
 is printed `id: 1 %%{x}%%`. Directives that touch one another at such an end are
 printed as without the quotes: with one space between them where the first of

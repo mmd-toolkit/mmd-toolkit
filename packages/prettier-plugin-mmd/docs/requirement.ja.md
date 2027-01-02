@@ -2305,6 +2305,12 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 [fixture: accessibility-statements/first-column-kept]
 [fixture: accessibility-statements/first-column-description-kept]
 
+そのような行を 1 列目で始めるディレクティブは、文に接したままにし、
+互いに接した 2 つのディレクティブも接したままにします。
+文の前の空白は、その行の字下げになるためです。
+
+[fixture: accessibility-statements/direction-text-after-directives-at-line-start-kept]
+
 後の行に書かれたテキストは `:` の後ろに寄せるので、`accTitle:`、改行、
 `direction LR` は、`accTitle:` が字下げの後に書かれていた場合も、
 1 桁目の `accTitle: direction LR` として印字します。
@@ -3099,6 +3105,8 @@ mermaid.js は文字列を読む前にディレクティブを除くので、
 文字列の端のディレクティブは、引用符を外すと 2 つの単位の間に立ちます。
 そのため、同じ行の前に文字があれば後ろに空白を置きます (`:::` の後は除きます)。
 後ろに単位が続けば前に空白を置きます (`,` と `:::` の前は除きます)。
+行の先頭でも、後ろの単位との間に空白を置き、
+`"%%{x}%%a" - contains -> c` は `%%{x}%% a - contains -> c` と印字します。
 `requirement "%%{x}%%r%%{y}%%" {` は `requirement %%{x}%% r %%{y}%% {`
 と印字し、行末の `id: "1%%{x}%%"` は `id: 1 %%{x}%%` と印字します。
 そのような端で接するディレクティブは、引用符のないテキストと同じに印字します。

@@ -4509,6 +4509,12 @@ title or the description of the figure at the first column, and
 direction/zero-title-indented] [fixture: direction/zero-description-indented]
 [fixture: direction/zero-style-direction]
 
+A directive that starts such a line at the first column stays touching the
+statement, and two directives that touch stay touching each other, since a space
+before the statement indents its line.
+
+[fixture: direction/direction-text-after-directives-at-line-start-kept]
+
 CR normalization, accepted NBSP/U+2028/U+2029 in exterior gaps, internal Unicode
 value characters and Unicode whitespace beside a kept `;` follow the same
 flowchart rule, for the same reasons. Prettier prints a key colon touching its

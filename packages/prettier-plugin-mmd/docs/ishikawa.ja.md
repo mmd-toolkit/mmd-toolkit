@@ -136,6 +136,8 @@ Prettier が YAML の入れ子の対応の行を印字する形です。
 空白の 1 段は `Math.max(1, tabWidth)` 文字です。
 `tabWidth: 0` でも 1 文字以上にします。
 `useTabs` では 1 段にタブを 1 つ使います。
+そのときも、行の始めのディレクティブの後ろの空白 1 文字は、
+コメントの横と同じく空白です。
 段の幅を 0 にすると、
 対象にするどの版でも図が変わります（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
@@ -429,7 +431,10 @@ Prettier は `root:\n # c\n child: 1\n # tail\n` のコメントと子の行を�
 
 [fixture: ishikawa/standalone-directives/directives-align]
 
-見出しの前に接するディレクティブは接したままにします。
+見出しに接してその前に立つディレクティブの後ろには、
+行の先頭について
+[ディレクティブ](./flowchart.ja.md#ディレクティブ)が述べるとおり、
+空白 1 つを置きます。
 
 [fixture: ishikawa/standalone-directives/directive-before-header-glued]
 
@@ -492,8 +497,9 @@ Prettier にない種類の隙間を、ほかの図がその隙間に印字す�
 根の本文に接するディレクティブは、根と一緒に見出しの下の行へ移します。
 これは、ディレクティブがないときに根を下へ移すのと、同じ形です。
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)が、この形を与えます。
-節点の字下げを保つ図（[字下げ](#indentation)）では、
-根とディレクティブは見出しの行に残します。
+節点の字下げを保つ図（[字下げ](#indentation)）では、根は見出しの行に残します。
+その行の根の前と、各ディレクティブの後ろの空白の文字数は、書かれたままです。
+mermaid.js が、そのすべてを根の字下げに数えるためです。
 
 [fixture: ishikawa/standalone-directives/directive-header-touch-root]
 [fixture: ishikawa/standalone-directives/header-directive-touching-root]
@@ -501,6 +507,11 @@ Prettier にない種類の隙間を、ほかの図がその隙間に印字す�
 [fixture: ishikawa/standalone-directives/header-touching-directive-then-directive-touching-root]
 [fixture: ishikawa/standalone-directives/header-root-touching-directive-kept]
 [fixture: ishikawa/standalone-directives/header-directive-touching-root-irregular-kept]
+[fixture: ishikawa/standalone-directives/header-two-separated-directives-touching-root-irregular-kept]
+[fixture: ishikawa/standalone-directives/header-two-touching-directives-touching-root-irregular-kept]
+[fixture: ishikawa/standalone-directives/header-three-directives-touching-root-irregular-kept]
+[fixture: ishikawa/standalone-directives/header-two-directives-before-root-irregular-kept]
+[fixture: ishikawa/standalone-directives/header-two-separated-directives-touching-root-irregular-use-tabs-kept]
 
 同じ行に根がなければ、ディレクティブとコメントは見出しとの接続を保ちます。
 仕様の `div-` 入力も同じです。
@@ -516,7 +527,7 @@ Prettier にない種類の隙間を、ほかの図がその隙間に印字す�
 リテラルではなく、ディレクティブの行のコメントです。
 コメントの中の連なりは書かれたまま残ります。
 
-テキストのないディレクティブの行と、ヘッダーの行では、
+テキストのないディレクティブの行と、根が残らないヘッダーの行では、
 2 つのディレクティブの間と、最後のディレクティブとコメントの間の空白文字は、
 何であっても空白 1 つにして印字します（空白、タブ、改行しない空白、U+3000、
 U+2028、U+2029、そのほかの仕様の空白文字）。
@@ -564,7 +575,7 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 ([standalone-directives/directive-before-header-glued-output.mmd](../tests/fixtures/ishikawa/standalone-directives/directive-before-header-glued-output.mmd)):
 
 ```mmd
-%%{init: {}}%%ishikawa
+%%{init: {}}%% ishikawa
   R
 ```
 
@@ -677,15 +688,20 @@ U+2028 か U+2029 が切るディレクティブの前の空白は、
 
 先頭のディレクティブの隙間は、節点の深さによる字下げに数えます。
 ディレクティブの文字自体と、取り除かれる共通コメント領域は数えません。
-隙間は収まる間は保ち、超える分は最後の隙間から順に短くします。
-残りを最初のディレクティブの前に、設定の文字で補います。
+閉じたディレクティブの後ろには、後ろのものに接していたときも、
+字下げの 1 文字を置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+ブロックコメントの横に空白 1 つを与えるのと同じです。
+字下げにこれらの文字が収まらないときは、最後の隙間から順に短くします。
+残りは最初のディレクティブの前に、設定の文字で置きます。
 複数行の内容と継続列は保ちます。
-書かれた字下げを保つ図（[字下げ](#indentation)）では、
-代わりに書かれた文字数を保ちます。
+書かれたまま印字する行（[字下げ](#indentation)）は隙間を保ち、
+最初のディレクティブの前の字下げは、書かれた隙間を数えます。
 
 [fixture: ishikawa/inline-directives/directive-leading]
 [fixture: ishikawa/inline-directives/directive-leading-wide]
 [fixture: ishikawa/inline-directives/directive-two-leading]
+[fixture: ishikawa/inline-directives/directive-leading-semicolon-text]
 [fixture: ishikawa/inline-directives/directive-multiline-join]
 [test: ishikawa: ls-comment-leading-directives]
 [test: ishikawa: ps-comment-leading-directive-kept-zero]

@@ -124,8 +124,9 @@ ishikawa/root-indentation/root-zero-alternative] [fixture:
 ishikawa/root-on-header-line/header-root-kept]
 
 Spaces use `Math.max(1, tabWidth)` characters per step, including `tabWidth: 0`;
-`useTabs` uses one tab per step. Using a zero-width indentation step changes the
-drawing in every version that counts (see
+`useTabs` uses one tab per step; the one whitespace character after a directive
+that starts a line is a space also then, as beside a comment. Using a zero-width
+indentation step changes the drawing in every version that counts (see
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture: ishikawa/indentation/indent-four] [fixture:
@@ -406,7 +407,8 @@ Swapping two `init` directives that set the same option changes the drawing.
 
 [fixture: ishikawa/standalone-directives/directives-align]
 
-A directive glued before the header stays glued.
+A directive that touches the header after it has one space after it, as
+[Directives](./flowchart.md#directives) gives at the start of a line.
 
 [fixture: ishikawa/standalone-directives/directive-before-header-glued]
 
@@ -469,7 +471,9 @@ A directive touching root text moves with the root to the line below the header,
 as the root moves below it without a directive
 ([rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)).
 Where the nodes keep their indentation ([Indentation](#indentation)), the root
-and the directive stay on the line of the header.
+stays on the line of the header, and the number of whitespace characters before
+it and after each directive on that line stays as written, since mermaid.js
+counts all of them in the indentation of the root.
 
 [fixture: ishikawa/standalone-directives/directive-header-touch-root] [fixture:
 ishikawa/standalone-directives/header-directive-touching-root] [fixture:
@@ -478,6 +482,16 @@ ishikawa/standalone-directives/header-touching-directive-then-directive-touching
 [fixture: ishikawa/standalone-directives/header-root-touching-directive-kept]
 [fixture:
 ishikawa/standalone-directives/header-directive-touching-root-irregular-kept]
+[fixture:
+ishikawa/standalone-directives/header-two-separated-directives-touching-root-irregular-kept]
+[fixture:
+ishikawa/standalone-directives/header-two-touching-directives-touching-root-irregular-kept]
+[fixture:
+ishikawa/standalone-directives/header-three-directives-touching-root-irregular-kept]
+[fixture:
+ishikawa/standalone-directives/header-two-directives-before-root-irregular-kept]
+[fixture:
+ishikawa/standalone-directives/header-two-separated-directives-touching-root-irregular-use-tabs-kept]
 
 Without a same-line root, directives and comments keep their header attachment,
 including specified `div-` inputs.
@@ -494,16 +508,16 @@ A comment that follows a directive on its line with no text between them
 (`%%{x}%% %% c  d`) is a comment on a line of a directive, not a literal: the
 run inside the comment stays as written.
 
-On a line of directives with no text, and on the header line, a gap of
-whitespace between two directives, or between the last directive and a comment,
-is printed as one space, whatever the whitespace is (spaces, tabs, a no-break
-space, U+3000, U+2028, U+2029, and the other whitespace of the specification):
-`%%{x}%%  %% c  d` is printed `%%{x}%% %% c  d`, and so are `%%{x}%%`, a U+3000,
-and `%% c  d`, and `%%{x}%%  %%{y}%%` is printed `%%{x}%% %%{y}%%`.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space for
-spaces and tabs before a comment that stands after something on its line, as
-Prettier prints `x = 1;   // c` as `x = 1; // c`. Two directives that touch have
-one space between them too (see
+On a line of directives with no text, and on a header line on which no root
+stays, a gap of whitespace between two directives, or between the last directive
+and a comment, is printed as one space, whatever the whitespace is (spaces,
+tabs, a no-break space, U+3000, U+2028, U+2029, and the other whitespace of the
+specification): `%%{x}%%  %% c  d` is printed `%%{x}%% %% c  d`, and so are
+`%%{x}%%`, a U+3000, and `%% c  d`, and `%%{x}%%  %%{y}%%` is printed
+`%%{x}%% %%{y}%%`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives one space for spaces and tabs before a comment that stands after something
+on its line, as Prettier prints `x = 1;   // c` as `x = 1; // c`. Two directives
+that touch have one space between them too (see
 [Directives that touch each other](./compatibility.md#directives-that-touch-each-other)).
 A comment that touches a directive has one space before it too. The one
 exception is the header line: where a gap holds a U+2028 or a U+2029 and a
@@ -544,7 +558,7 @@ Output
 ([standalone-directives/directive-before-header-glued-output.mmd](../tests/fixtures/ishikawa/standalone-directives/directive-before-header-glued-output.mmd)):
 
 ```mmd
-%%{init: {}}%%ishikawa
+%%{init: {}}%% ishikawa
   R
 ```
 
@@ -652,16 +666,21 @@ ishikawa/inline-directives/white-space-theme-css-directive-leading-runs-kept]
 ishikawa/inline-directives/white-space-theme-css-directive-end-runs-kept]
 
 Leading directive gaps instead count toward the node's chosen depth indentation,
-excluding directive characters and removed common comment regions: retain the
-gaps while they fit, shorten from the last gap backwards when necessary, and
-supply the remainder before the first directive using configured characters.
-This keeps multiline contents and continuation columns. Where the written
-indentation is kept ([Indentation](#indentation)), the gaps keep the number of
-characters written instead.
+excluding directive characters and removed common comment regions. One character
+of that indentation stands after each closed directive, also where the directive
+touched what follows it, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+beside a block comment. Where the indentation does not hold these characters,
+they are shortened from the last gap backwards. The remainder stands before the
+first directive, in configured characters. This keeps multiline contents and
+continuation columns. A line that is printed as written
+([Indentation](#indentation)) keeps its gaps, and the indentation before its
+first directive counts them as written.
 
 [fixture: ishikawa/inline-directives/directive-leading] [fixture:
 ishikawa/inline-directives/directive-leading-wide] [fixture:
 ishikawa/inline-directives/directive-two-leading] [fixture:
+ishikawa/inline-directives/directive-leading-semicolon-text] [fixture:
 ishikawa/inline-directives/directive-multiline-join] [test: ishikawa:
 ls-comment-leading-directives] [test: ishikawa:
 ps-comment-leading-directive-kept-zero] [test: ishikawa:

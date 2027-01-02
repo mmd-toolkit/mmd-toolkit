@@ -3350,6 +3350,8 @@ Prettier もブロックの文をそう印字します。
 字下げを書かれたまま残します。
 1 列目の `accTitle: direction LR` はタイトルで、
 字下げの後では方向の行になるからです。
+そのため、そのような行を 1 列目で始めるディレクティブは文に接したままにし、
+互いに接した 2 つのディレクティブも接したままにします。
 ほかの文で始まる行は、どの行とも同じように字下げします。
 後ろの `accTitle` や `accDescr` は、どちらでも行の先頭にはないからです。
 `;` は行全体と一緒に読まれます。
@@ -3362,6 +3364,7 @@ Prettier もブロックの文をそう印字します。
 [fixture: accessibility-statements/direction-text-after-unclosed-directive]
 [fixture:
 accessibility-statements/direction-text-after-directive-at-line-start-kept]
+[fixture: accessibility-statements/direction-text-after-touching-directives-at-line-start-kept]
 [fixture: accessibility-statements/direction-text-with-semicolon-after-a-statement-kept]
 [fixture: accessibility-statements/direction-text-after-closed-directive-on-the-line]
 [fixture: accessibility-statements/direction-text-of-accdescr-after-directive]

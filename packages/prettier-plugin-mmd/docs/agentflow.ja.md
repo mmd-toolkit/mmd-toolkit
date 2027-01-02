@@ -4807,6 +4807,12 @@ flowchartと異なり、コロンの後のコメントらしい行も値の文�
 [fixture: direction/zero-description-indented]
 [fixture: direction/zero-style-direction]
 
+そのような行を 1 列目で始めるディレクティブは、文に接したままにし、
+互いに接した 2 つのディレクティブも接したままにします。
+文の前の空白は、その行の字下げになるためです。
+
+[fixture: direction/direction-text-after-directives-at-line-start-kept]
+
 CRの正規化と、外側の隙間で受理するNBSP・U+2028・U+2029、
 値内部のUnicodeの文字と保持する`;`の脇のUnicode空白も、
 flowchartと同じ理由で同じ規則を使います。

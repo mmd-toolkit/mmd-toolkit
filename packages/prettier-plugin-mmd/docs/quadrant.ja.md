@@ -760,9 +760,12 @@ mermaid.js は、テキストを読む前にディレクティブを取り除く
 `"x%%{init: {}}%%y"` は `x%%{init: {}}%%y` と印字します。
 テキストの末尾のディレクティブは、文字列の中と同じく名前に付けたまま印字します。
 `"A%%{init: {}}%%"` は `A%%{init: {}}%%` と印字します。
+テキストの先頭のディレクティブは点の行の先頭に立つので、後ろに空白 1 つを置き、
+`"%%{init: {}}%%A"` は `%%{init: {}}%% A` と印字します。
 
 [fixture: quotes/point-with-a-closed-directive]
 [fixture: quotes/point-with-a-directive-at-its-end]
+[fixture: quotes/point-with-a-directive-at-its-start]
 
 点、軸、象限のそのようなテキストの端で接するディレクティブは、
 引用符のないテキストと同じに印字します。

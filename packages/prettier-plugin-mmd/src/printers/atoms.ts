@@ -29,8 +29,8 @@ import {
   lineBreakBetween,
   printAsWritten,
   printTextGap,
+  spaceAfterLeading,
   withLeading,
-  withLineStart,
   withTrailing,
 } from "./lines.ts"
 import type { Source } from "./source.ts"
@@ -851,8 +851,13 @@ export function printAtoms(
               limit,
             ) ?? [builders.literalline])
           : undefined
-        if (!followsDirective && leading !== null)
-          current = [withLineStart(leading, "")]
+        if (!followsDirective && leading !== null) {
+          const standing = leading.standingApart()
+          current = [
+            standing.doc,
+            spaceAfterLeading(standing, atom.atFirstColumn === true),
+          ]
+        }
       } else {
         const inline = inlineAtomGap(source, layout, previous, atom, gap)
         if (inline !== null) {

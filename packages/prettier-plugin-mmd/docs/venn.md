@@ -1484,15 +1484,22 @@ placed in their gaps as under [Directives](./flowchart.md#directives), those of
 a color function included. In a function that stays as written, in capitals
 (`RGB(`) or over lines, a directive stays as written with the function (see
 [Colors](#colors)). A leading directive retains the positive versus zero logical
-indentation of implicit versus explicit text, choosing exterior indentation
-before the first directive while keeping its internal gap relations. Directives
-inside a label keep their boundaries; a directive that ends a line, closed or
-not, takes the space of
+indentation of implicit versus explicit text. One space stands after each closed
+directive, also where it touched what follows it, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives beside a block
+comment, except on a line that holds a `;` that stays, whose gap after the
+directive stays as written (see
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)), and before an
+explicit text on a line with no indentation, since mermaid.js would read the
+indented line as an implicit text; the indentation before the first directive is
+chosen accordingly. Directives inside a label keep their boundaries; a directive
+that ends a line, closed or not, takes the space of
 [Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line);
 no embedded data is reformatted. Swapping two inline `init` directives that set
 the same option changes the drawing.
 
-[fixture: venn/directives/unclosed-after-doubled-semicolon] [fixture:
+[fixture: venn/directives/kept-leading-intermediate-marker] [fixture:
+venn/directives/unclosed-after-doubled-semicolon] [fixture:
 venn/directives/color-function-gaps] [fixture:
 venn/style-properties/color-function-directive-with-parenthesis] [fixture:
 venn/directives/function-as-written-directive-kept] [fixture:

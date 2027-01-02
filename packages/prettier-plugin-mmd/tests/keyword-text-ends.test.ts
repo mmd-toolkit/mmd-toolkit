@@ -3499,15 +3499,15 @@ const directiveHoldingRows: readonly (readonly (string | null)[])[] = [
     "without",
     "without",
     "rejected",
-    "written",
-    "written",
-    "written",
     "without",
     "without",
     "without",
     "without",
-    "written",
-    "written",
+    "without",
+    "without",
+    "without",
+    "without",
+    "without",
   ],
   [
     "written",
@@ -4308,7 +4308,7 @@ const directiveHoldingKinds: readonly (readonly [
       "%%{x}%% T   : 5: Me",
       "T  %%{x}%%  %% c   : 5: Me",
       "T  %%{x}%%%% c : 5: Me",
-      "%%{x}%%T   : 5: Me",
+      "%%{x}%% T   : 5: Me",
     ],
   ],
   [
@@ -4742,15 +4742,15 @@ const directiveHoldingKinds: readonly (readonly [
     false,
     "ishikawa\n  R\n    {line}\n",
     "ishikawa\n  R\n    {line}\n",
-    "ishikawa\n  R\n  {line}\n",
+    "ishikawa\n  R\n   {line}\n",
     "",
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%%  T",
+      "%%{x}%% T",
       "T %%{x}%% %% c",
       "T %%{x}%%%% c",
-      "%%{x}%%T",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -4759,15 +4759,15 @@ const directiveHoldingKinds: readonly (readonly [
     false,
     "treeView-beta\nR\n  {line}\n",
     "treeView-beta\n  R\n    {line}\n",
-    "treeView-beta\n  R\n  {line}\n",
+    "treeView-beta\n  R\n   {line}\n",
     "",
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%%  T",
+      "%%{x}%% T",
       "T  %%{x}%%  %% c",
       "T  %%{x}%%%% c",
-      "%%{x}%%T",
+      "%%{x}%% T",
     ],
   ],
   [
@@ -4776,7 +4776,7 @@ const directiveHoldingKinds: readonly (readonly [
     false,
     "mindmap\n  root\n    {line}\n",
     "mindmap\n  root\n    {line}\n",
-    "mindmap\n  root\n    {line}\n",
+    "mindmap\n  root\n     {line}\n",
     "",
     [
       "T  %%{x}%%",
@@ -4793,15 +4793,15 @@ const directiveHoldingKinds: readonly (readonly [
     false,
     "kanban\n  S\n    {line}\n",
     "kanban\n  S\n    {line}\n",
-    "kanban\n  S\n  {line}\n",
+    "kanban\n  S\n   {line}\n",
     "",
     [
       "T %%{x}%%",
       "T %%{x}%%",
-      "%%{x}%%  T  ",
+      "%%{x}%% T  ",
       "T  %%{x}%%  %% c  ",
       "T  %%{x}%%%% c",
-      "%%{x}%%T  ",
+      "%%{x}%% T  ",
     ],
   ],
   [
@@ -4917,6 +4917,10 @@ async function expectDirectiveHoldingKind(
   ]: (typeof directiveHoldingKinds)[number],
   statement: readonly [string, string],
 ): Promise<void> {
+  // In a diagram whose indentation counts, the space that a touching directive
+  // takes before its text comes out of the indentation before it.
+  const outputWhereTouching =
+    output === outputAtTheStart ? output : output.replace(" {line}", "{line}")
   for (const [
     index,
     [form, directive, plainIndex],
@@ -4940,10 +4944,13 @@ async function expectDirectiveHoldingKind(
         printed = withoutSpacesAndTabsAtTheEnd(written.replace("T  ", "T "))
       await expectKept(
         input.replace("{line}", written) + statement[0],
-        (plainIndex === 2 ? outputAtTheStart : output).replace(
-          "{line}",
-          withSpaceBeforeComment(name, printed),
-        ) + statement[1],
+        (plainIndex === 2
+          ? outputAtTheStart
+          : plainIndex === 5
+            ? outputWhereTouching
+            : output
+        ).replace("{line}", withSpaceBeforeComment(name, printed)) +
+          statement[1],
       )
     }
   }

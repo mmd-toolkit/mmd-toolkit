@@ -214,9 +214,14 @@ function directiveTextWithoutQuotes(
     !followsLeadingPercents(source, trailingStart) &&
     (comment === undefined || comment.crossesLineBreak)
 
+  // Where the directives start the printed line, the text after them takes the
+  // space of rule 1 as well (docs/printed-form.md).
+  const spacedFromText =
+    leadingEnd > from && (spaceBefore || (before === "" && leadingEnd < to))
+
   return [
     atEnd(from, leadingEnd, spacedLeading),
-    spaceBefore && leadingEnd > from ? " " : "",
+    spacedFromText ? " " : "",
     source.text.slice(leadingEnd, trailingStart),
     (followed && trailingStart < to) || endsLine ? " " : "",
     atEnd(trailingStart, to, spacedTrailing),

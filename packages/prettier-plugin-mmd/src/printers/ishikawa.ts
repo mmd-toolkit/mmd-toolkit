@@ -13,7 +13,11 @@ import {
   ishikawaLines,
   layoutIshikawaLine,
 } from "./ishikawa-layout.ts"
-import { findNodeLineEnd, placeLeadingDirectives } from "./indentation-lines.ts"
+import {
+  findNodeLineEnd,
+  indentationOfKeptLine,
+  placeLeadingDirectives,
+} from "./indentation-lines.ts"
 import { expectToken, layoutKeywordHeader } from "./layout.ts"
 import { indentationOf, significantIndentationOf } from "./lines.ts"
 import type { Source } from "./source.ts"
@@ -116,6 +120,9 @@ export function printIshikawa(
                   ? line.column - (line.joinsSeparator ? 1 : 0)
                   : width,
                 character,
+                keepsWrittenIndentation &&
+                  lineStartOf(source, line.range[0]) ===
+                    lineStartOf(source, keyword.range[0]),
               ),
               column,
             },
@@ -189,7 +196,8 @@ export function printIshikawa(
     extraIndentationOf: (line) =>
       placement(line).column.slice(indentationOf(options, 1).length),
     writtenIndentationOf: (line) => placement(line).indentation,
-    keptIndentationOf: (line) => placement(line).indentation,
+    keptIndentationOf: (line, asWritten) =>
+      indentationOfKeptLine(placement(line), asWritten),
     // Only actual diagram-comment endings cut kept stretches, never value
     // LS/PS.
     diagramLineEnd: (offset) =>

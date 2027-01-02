@@ -567,12 +567,20 @@ mermaid.js に拒否されるからです。
 引用符が残る欄の後ろでは、接したままにします。
 値の後ろのほかの指令は、前に空白が書かれているかを残します。
 空白があれば空白 1 つを置き、接していれば接したままにします。
-記録の始まりの指令は、記録との間に空白が書かれているかを残します。
-接していれば接したまま、空白があれば空白 1 つにします。
+記録の始まりの指令は、接しているときも、記録との間に空白 1 つを置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+ブロックコメントの横に空白 1 つを与えるのと同じです。
+`%%{init: {}}%%a,b,1` は `%%{init: {}}%% a,b,1` と印字します。
+引用符が外れる欄の `%%{init: {}}%%"a",b,1` も同じです。
+引用符が残る欄の前では接したままにします。
+そこに空白を置くと mermaid.js が拒否するためです（詳しくは
+[文字や引用符で決まる sankey の行](./compatibility.ja.md#文字や引用符で決まる-sankey-の行)）。
 
 [fixture: directives/after-the-value] [fixture:
 directives/line-end-quoted-field-touching-kept]
 [fixture: directives/at-the-start-of-a-record]
+[fixture: directives/at-the-start-of-a-record-that-loses-its-quotes]
+[fixture: commas/directive-before-quoted-record-kept]
 
 コンマの隣の指令は、
 [ディレクティブ](./flowchart.ja.md#ディレクティブ)のとおりに置きます。

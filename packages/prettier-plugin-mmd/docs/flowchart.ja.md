@@ -5214,6 +5214,13 @@ flowchartはコロンの後のコメントを読み飛ばして後の値を読�
 [fixture: accessibility-lines/next-line-direction-kept]
 [fixture: accessibility-lines/direction-text-after-comment-kept]
 
+そのような行を 1 列目で始めるディレクティブは、文に接したままにし、
+互いに接した 2 つのディレクティブも接したままにします。
+文の前の空白は、その行の字下げになるためです。
+
+[fixture: accessibility-lines/direction-text-after-directives-at-line-start-kept]
+[fixture: accessibility-lines/swimlane-direction-text-after-directives-at-line-start-kept]
+
 通常の行には`tabWidth: 0`での最小幅と`useTabs`を含む設定の字下げを使い、
 これらの設定でも保持の例外を保ちます。
 `accTitle: direction LR` は字下げしません。
@@ -6229,8 +6236,8 @@ mermaid.js は単独行の `}` の前のタブを受理しますが、
 その行の字下げは、文が始まる行の先頭に書かれた空白です。
 同じ行で文の前にあるディレクティブは文と一緒に残し、
 その行は先頭から書かれたまま印字します。
-ただし、ディレクティブと文の間の空白の連なりは、
-[ディレクティブ](#ディレクティブ)のとおり空白 1 つにします。
+ただし、ディレクティブと文の間には、
+[ディレクティブ](#ディレクティブ)のとおり空白 1 つを置きます。
 `C; A@{ … }` の `A@{ … }` のように、同じ行のほかの文に続く文は、
 独立した行に置き、その行は元の行の先頭に書かれた字下げで始めます。
 文を 1 行ずつ印字するのは、
@@ -7037,9 +7044,13 @@ mermaid.js が空白を拒否する所と、空白を読み込んで違う絵を
 [fixture: directives/line-end-before-ignored-semicolon-spaced] [fixture:
 directives/line-end-before-ignored-semicolon-swimlane-spaced]
 
-印字する行の初めのディレクティブは、
-後ろの単位との隙間に空白があるかないかを保ち、空白の連続は空白 1 つにします。
-前には単位がなく、隙間に固有の規則は要らないからです。
+印字する行の初めのディレクティブは、後ろの単位に接しているときも、
+その前に空白を 1 つ置きます。
+`%%{x}%%E --> F` は `%%{x}%% E --> F` と印字します。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)がこの空白を与えます。
+Prettier は、行を始めるブロックコメントと、
+後ろに立つものの間に空白を 1 つ印字するからです（`/*c*/x = 1;` は `/*c*/ x = 1;`
+と印字されます）。
 空白とタブの連続は、行のどちらの端でも空白 1 つにします。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、
 行の中の何かの後ろのコメントの前に空白を 1 つ置き（`x = a;   /*c*/` は

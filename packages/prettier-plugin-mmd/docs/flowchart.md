@@ -5097,6 +5097,15 @@ joined text (see
 accessibility-lines/next-line-direction-kept] [fixture:
 accessibility-lines/direction-text-after-comment-kept]
 
+A directive that starts such a line at the first column stays touching the
+statement, and two directives that touch stay touching each other, since a space
+before the statement indents its line.
+
+[fixture:
+accessibility-lines/direction-text-after-directives-at-line-start-kept]
+[fixture:
+accessibility-lines/swimlane-direction-text-after-directives-at-line-start-kept]
+
 Configured indentation, including its minimum at `tabWidth: 0` and `useTabs`,
 applies to ordinary lines; those options also retain these exceptions.
 `accTitle: direction LR` stays unindented, since every version of mermaid.js
@@ -6057,11 +6066,11 @@ data-blocks/use-tabs-folded-empty-lines-kept]
 The indentation of that line is the whitespace written at the start of the line
 where the statement starts. A directive that stands before the statement on its
 line goes with it, and the line is printed as it was written from its start,
-except that the run of whitespace between the directive and the statement
-becomes one space, as under [Directives](#directives). A statement that follows
-others on its line, as `A@{ … }` does in `C; A@{ … }`, goes on a line of its
-own, since the printer puts each statement on a line of its own (a form decided
-under [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form), see
+except that one space stands between the directive and the statement, as under
+[Directives](#directives). A statement that follows others on its line, as
+`A@{ … }` does in `C; A@{ … }`, goes on a line of its own, since the printer
+puts each statement on a line of its own (a form decided under
+[rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form), see
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)), and
 that line starts with the indentation written at the start of the source line,
 since the statement stays where the author put it, as above; the statements
@@ -6808,12 +6817,14 @@ own, `end%%{x}%%;` is printed `end %%{x}%%`.
 [fixture: directives/line-end-before-ignored-semicolon-spaced] [fixture:
 directives/line-end-before-ignored-semicolon-swimlane-spaced]
 
-A directive at the start of a printed line keeps whether its gap with the unit
-after it holds whitespace, a run becoming one space: no unit stands before it,
-and the gap needs no rule of its own. A run of spaces and tabs becomes one
-space, at either end of a line, as
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one space
-before a comment after something on its line (`x = a;   /*c*/` is printed
+A directive at the start of a printed line has one space before the unit after
+it, also where it touches that unit: `%%{x}%%E --> F` is printed
+`%%{x}%% E --> F`. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+gives the space, as Prettier prints one space between a block comment that
+starts a line and what stands after it (`/*c*/x = 1;` is printed
+`/*c*/ x = 1;`). A run of spaces and tabs becomes one space, at either end of a
+line, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one
+space before a comment after something on its line (`x = a;   /*c*/` is printed
 `x = a; /*c*/`), and one between two block comments (`x = a   /*c*/   /*d*/` is
 printed `x = a; /*c*/ /*d*/`), so the unit beside a directive can be another
 directive: `A   %%{x}%%   %%{y}%%` is printed `A %%{x}%% %%{y}%%`, and so is

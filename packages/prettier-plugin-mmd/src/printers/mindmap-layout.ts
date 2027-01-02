@@ -37,6 +37,7 @@ import {
 } from "./padded-text.ts"
 import type { Source } from "./source.ts"
 import {
+  findClosedDirectiveRangeStartingAt,
   findTokenStartingAt,
   findTriviaBetween,
   isSpaceOrTab,
@@ -453,39 +454,61 @@ export function findLeadingDirectiveRun(
     line.range[0],
   )
   if (directives.length === 0 || directives[0][0] !== content) return null
+  // A root that stays on the line of the header does not start that line.
+  const startsLine =
+    startsPrintedLine ||
+    findNodeLineTextStart(source, line.range[0]) >= keyword.range[1]
   let whitespaceAfter = 0
+  let writtenAfter = 0
+  const replacements: { range: Range; text: string }[] = []
+  const kept: { offset: number; separatesDirectives: boolean }[] = []
+  const last = directives.length - 1
   for (const [index, directive] of directives.entries()) {
     const gapEnd = directive[1] + gaps[index]
     for (let offset = directive[1]; offset < gapEnd; offset++) {
       if (!isWhitespace(source.text[offset])) return null
     }
-    whitespaceAfter += gaps[index]
+    // One space stands after each closed directive of a line that starts with
+    // one (rule 1 of docs/printed-form.md); between two that touch, where
+    // `takesSpaceBetweenDirectives`.
+    const next = directives[index + 1]
+    const spaced =
+      findClosedDirectiveRangeStartingAt(source, directive[0]) !== undefined &&
+      ((startsLine && (gaps[index] > 0 || next === undefined)) ||
+        (next !== undefined &&
+          takesSpaceBetweenDirectives(source, next[0], startsPrintedLine)))
+    if (spaced) {
+      if (source.text.slice(directive[1], gapEnd) !== " ")
+        replacements.push({ range: [directive[1], gapEnd], text: " " })
+    } else {
+      const separatesDirectives = index < last && gaps[index] === 1
+      for (let offset = directive[1]; offset < gapEnd; offset++) {
+        kept.push({ offset, separatesDirectives })
+      }
+    }
+    whitespaceAfter += spaced ? 1 : gaps[index]
+    writtenAfter += gaps[index]
   }
-  const replacements = directives
-    .filter((directive) =>
-      takesSpaceBetweenDirectives(source, directive[0], startsPrintedLine),
-    )
-    .map(([start]) => ({ range: [start, start] as Range, text: " " }))
-  // Each space takes the column of one before the text, where one is there.
-  const added = replacements.length
-  const last = directives.length - 1
-  // Only what is read as indentation: a directive that is not closed takes the
-  // whitespace after it, and `gaps` counts none there.
-  const taken = Math.min(added, gaps[last])
-  const after = directives[last][1]
-  if (taken > 0) replacements.push({ range: [after, after + taken], text: "" })
-  const indentationCharacters = directives.flatMap((directive, index) => {
-    const separatesDirectives = index < last && gaps[index] === 1
-    const from = index === last ? taken : 0
-    return Array.from({ length: gaps[index] - from }, (_, position) => ({
-      offset: directive[1] + from + position,
-      separatesDirectives,
-    }))
-  })
+  let indentationCharacters = kept
+  // A line that the directives do not start keeps what stands before them, so
+  // each added space takes the column of one before the text, where one is
+  // there. Only what is read as indentation is taken: a directive that is not
+  // closed takes the whitespace after it, and `gaps` counts none there.
+  if (!startsLine) {
+    const taken = Math.min(replacements.length, gaps[last])
+    const after = directives[last][1]
+    if (taken > 0) {
+      replacements.push({ range: [after, after + taken], text: "" })
+      indentationCharacters = kept.filter(
+        ({ offset }) => offset < after || offset >= after + taken,
+      )
+    }
+    whitespaceAfter -= taken
+  }
   return {
     start: content,
-    whitespaceAfter: whitespaceAfter + added - taken,
-    widening: added - taken,
+    whitespaceAfter,
+    widening: whitespaceAfter - writtenAfter,
     replacements,
     indentationCharacters,
   }

@@ -94,6 +94,8 @@ treemap/header/unclosed-directive-before-a-section-moved-with-tab-indentation]
 [fixture:
 treemap/header/closed-then-unclosed-directive-before-a-section-moved-with-tab-indentation]
 [fixture:
+treemap/header/closed-then-unclosed-directive-with-semicolons-before-a-moved-verbatim-section]
+[fixture:
 treemap/header/unclosed-directive-before-a-section-and-an-accessibility-line]
 [fixture: treemap/header/section-moved-with-its-children] [fixture:
 treemap/header/section-moved-with-a-one-column-step] [fixture:
@@ -2170,15 +2172,17 @@ Keep Root directive text, order and component/value ownership (swapping two
 `init` directives that set the same option changes the drawing); standalone
 directives start at column one so removal leaves no extra indentation run,
 except in [Style gaps](#style-gaps). For directives inside a row-leading unit,
-count spaces/tabs on both sides. Use shared leading-gap placement: retain
-following gaps while they fit, shorten excess from the last gap, then supply the
-remaining configured indentation before the first directive. Earlier-line
-carried units move once instead. Keep necessary class keyword/name whitespace
-and never use a directive as its substitute. Mermaid.js requires whitespace
-between `classDef` and its class name after the directives are removed. A
-directive supplies no separating whitespace, so removing both gaps around it
-would leave the rejected form `classDefzz`; at least one whitespace character
-stays.
+count spaces/tabs on both sides. One character of that indentation stands after
+each closed directive, also where the directive touched what follows it, as
+[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+beside a block comment. These characters are shortened from the last gap
+backwards where the indentation does not hold them, and the remaining configured
+indentation stands before the first directive. Earlier-line carried units move
+once instead. Keep necessary class keyword/name whitespace and never use a
+directive as its substitute. Mermaid.js requires whitespace between `classDef`
+and its class name after the directives are removed. A directive supplies no
+separating whitespace, so removing both gaps around it would leave the rejected
+form `classDefzz`; at least one whitespace character stays.
 
 A directive that is not closed takes the whitespace after its argument, line
 breaks included, so the next row goes on its line (see
@@ -2212,12 +2216,15 @@ treemap/directives/unclosed-directive-after-a-block-with-two-lines-of-text]
 [fixture:
 treemap/directives/closed-directive-after-an-unclosed-one-after-a-block]
 
-With useTabs, the retained gaps and the supplied indentation are all printed as
-tabs: the whitespace on both sides of the directive is one indentation unit, in
-which each character counts once whatever its kind (see [Tabs](#tabs)).
+With useTabs, the supplied indentation is printed as tabs, and the one
+whitespace character after a directive is a space, as beside a comment. The
+whitespace on both sides of the directive is one indentation unit, in which each
+character counts once whatever its kind (see [Tabs](#tabs)), so the level is the
+same.
 
 [fixture: treemap/directives/leading-use-tabs] [fixture:
-treemap/directives/leading]
+treemap/directives/leading] [fixture:
+treemap/header/directive-before-a-moved-verbatim-section-use-tabs]
 
 [fixture: treemap/directives/shortened]
 

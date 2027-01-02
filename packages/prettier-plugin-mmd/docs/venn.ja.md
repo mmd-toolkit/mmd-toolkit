@@ -1625,7 +1625,15 @@ venn-beta
 ディレクティブも関数といっしょに書かれたまま残します。
 先頭のディレクティブは暗黙と明示の text を分ける、
 論理的な字下げの正とゼロを保ちます。
-内部の隙間の関係を保ち、最初のディレクティブの前の字下げを決めます。
+閉じたディレクティブの後ろには、後ろのものに接していたときも、
+空白 1 つを置きます。
+[規則 1](./printed-form.ja.md#1-記号の横の空白)が、
+ブロックコメントの横に与える空白と同じです。
+ただし、残る `;` を持つ行では、ディレクティブの後ろの隙間は書かれたままです。
+そのような行は、[`;` を持つ行](./compatibility.ja.md#-を持つ行)で述べます。
+また、字下げのない行の明示の text の前は除きます。
+字下げされた行は、mermaid.js が暗黙の text と読むためです。
+最初のディレクティブの前の字下げは、これに合わせて決めます。
 ラベルの中のディレクティブの境界は保ちます。
 行を終えるディレクティブは、閉じていてもいなくても、
 [行の終わりのディレクティブ](./compatibility.ja.md#行の終わりのディレクティブ)
@@ -1634,6 +1642,7 @@ venn-beta
 同じ設定を指定する行内の 2 つの `init` ディレクティブを入れ替えると、
 図が変わります。
 
+[fixture: venn/directives/kept-leading-intermediate-marker]
 [fixture: venn/directives/unclosed-after-doubled-semicolon]
 [fixture: venn/directives/color-function-gaps]
 [fixture: venn/directives/function-as-written-directive-kept]

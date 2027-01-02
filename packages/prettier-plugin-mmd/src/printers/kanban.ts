@@ -16,6 +16,7 @@ import { expectToken, layoutKeywordHeader } from "./layout.ts"
 import { significantIndentationOf } from "./lines.ts"
 import {
   findCommentEndInLine,
+  indentationOfKeptLine,
   placeLeadingDirectives,
 } from "./indentation-lines.ts"
 import { findTouchingCommentSpaces } from "./kept-comment-space.ts"
@@ -110,6 +111,8 @@ interface Placement {
   readonly head: Doc
   /** The indentation that a comment above the line is aligned with. */
   readonly column: string
+  /** The indentation of a kept line that starts with directives. */
+  readonly keptIndentation?: string
 }
 
 /**
@@ -187,7 +190,8 @@ function lineBlockRules(
     extraIndentationOf: (line) => placementOf(line).column,
     writtenIndentationOf: (line) =>
       line.leading === null ? undefined : placementOf(line).indentation,
-    keptIndentationOf: (line) => placementOf(line).indentation,
+    keptIndentationOf: (line, asWritten) =>
+      indentationOfKeptLine(placementOf(line), asWritten),
     diagramLineEnd: (offset) => findCommentEndInLine(source, offset),
     keptInlineGapEnd: (offset) =>
       findCommentEndInLine(source, offset) ?? offset,
