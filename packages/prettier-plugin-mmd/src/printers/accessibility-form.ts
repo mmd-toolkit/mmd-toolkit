@@ -12,9 +12,6 @@ import {
   findLinesEndedBySemicolon,
   holdsOwnSemicolonIn,
   isIgnoredByLineRule,
-  findIgnoredByLineRule,
-  isLeftOutSemicolon,
-  canIgnoreSemicolonBefore,
   isNextToSemicolon,
   nodesAt,
   holdsJoiningRegion,
@@ -83,7 +80,12 @@ import {
   findKeptTailStart,
   isReadAsAccValueByOlderVersions,
 } from "./acc-value-join.ts"
-import { type TextEdit, spansLinesThatCannotJoin } from "./layout.ts"
+import {
+  type TextEdit,
+  keepsBlockLineEndSemicolon,
+  spansLinesThatCannotJoin,
+  wouldOpenDirective,
+} from "./layout.ts"
 import { printedToken } from "./spelling.ts"
 import { staysOnTimelineHeaderLine } from "./timeline-header-line.ts"
 import { treeviewBoxCharacters } from "./treeview-characters.ts"
@@ -218,7 +220,10 @@ interface DescriptionBlockParts {
  * the block as the value of the empty `accTitle:` or `accDescr:` before it
  * (docs/compatibility.md, Accessibility lines that the oldest version reads to
  * the end), and where what follows the block starts with a U+2028 or a U+2029
- * that a comment line follows (see `precedesSeparatorOfCommentLine`). The
+ * that a comment line follows (see `precedesSeparatorOfCommentLine`), and
+ * where a `%%{` that ends the text would open a directive (see
+ * `wouldOpenDirective`), or a `;` that stays for one ends a line of the block
+ * (see `keepsBlockLineEndSemicolon`). The
  * characters in the `omitted` ranges are not printed (the drawing of a box in a
  * treeView), and count as whitespace.
  *
@@ -249,6 +254,15 @@ export function readDescriptionBlock(
     return undefined
   }
   const block = readBlockText(source, statement, omitted)
+  // On one line with the `:`, a `%%{` that ends the text would take the next
+  // line as a directive, and a `;` that stays for a `%%{` would end the line,
+  // where the next formatting would leave it out.
+  if (
+    block !== undefined &&
+    (wouldOpenDirective(source, block.close.range[0], statement.range[1]) ||
+      keepsBlockLineEndSemicolon(source, statement.range))
+  )
+    return undefined
   // The form with the `:` takes away all that stands between the keyword and
   // the text in one piece, so a `~` word ends there or nowhere, also where each
   // of the two gaps beside the `{` alone holds what ends it. After the text it
@@ -788,18 +802,6 @@ function printColonForm(source: Source, block: DescriptionBlockParts): string {
 }
 
 /**
- * Whether the line rule, reading `range` without what follows it, ignores a
- * `;` there that it reads as written: the one before an ignored `;` that ends
- * the text of a block, once that `;` is dropped (docs/flowchart.md,
- * Semicolons).
- */
-function ignoresReadSemicolonWithout(source: Source, range: Range): boolean {
-  return findIgnoredByLineRule(source, range).some(
-    (semicolon) => !source.ignoredSemicolons.has(semicolon),
-  )
-}
-
-/**
  * The printed colon form, as edits of the gaps so that the line rule still
  * sees each directive and semicolon at its source offset. A treemap can keep
  * its body as written, so its rewritten blocks need this spacing even when
@@ -829,36 +831,13 @@ function printedColonEdits(
     appendItems(edits, leadingBlankEdits(source, textStart, " "))
   }
   // A text that a `;` that the line rule ignores ends is printed as that of a
-  // line is (see `blockSemicolonEndedTextEdits`), and the `;` is left out where
-  // a line leaves it out: where a `;` separates statements, a line drops the
-  // one that ends it (docs/flowchart.md, Semicolons), and every diagram type
-  // drops the one that `isLeftOutSemicolon` names.
+  // line is (see `blockSemicolonEndedTextEdits`).
   const ending = blockSemicolonEndedTextEdits(
     source,
     block.value[0],
     block.value[0],
     block.value[1],
   )
-  const last = block.value[1] - 1
-  const lineStart = block.keyword.range[0]
-  // As on a line, a `;` that a comment follows stays.
-  const end = block.close.range[1]
-  const isCommented = findTriviaBetween(
-    source,
-    end,
-    findStatementAfter(source, end) ?? lineEndOf(source, end),
-  ).some((item) => item.type !== "Directive")
-  const leavesOutSemicolon =
-    !isCommented &&
-    source.ignoredSemicolons.has(last) &&
-    ((diagramBodiesWithSeparatingSemicolons.has(source.root.body.type) &&
-      block.afterText.length === 0 &&
-      !isNextToSemicolon(source, last) &&
-      !ignoresReadSemicolonWithout(source, [lineStart, last]) &&
-      !canIgnoreSemicolonBefore(source, lineStart, last)) ||
-      isLeftOutSemicolon(source, lineStart, last, lineStart))
-  if (leavesOutSemicolon)
-    ending.push({ range: [last, last + 1], replacement: "" })
   appendItems(
     edits,
     ending.toSorted((first, second) => first.range[0] - second.range[0]),
@@ -870,8 +849,7 @@ function printedColonEdits(
   for (const [index, token] of block.afterText.entries()) {
     const space =
       isWhitespace(source.text[token.range[0] - 1]) ||
-      (index === 0 &&
-        takesSpaceAfterRewrittenText(source, token, leavesOutSemicolon))
+      (index === 0 && takesSpaceAfterRewrittenText(source, token))
     edits.push({ range: [from, token.range[0]], replacement: space ? " " : "" })
     from = token.range[1]
   }

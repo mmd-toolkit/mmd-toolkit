@@ -81,9 +81,10 @@ import {
 import type { TextEdit } from "./layout.ts"
 import {
   childrenOf,
-  toAsciiLowerCase,
   spansLinesThatCannotJoin,
+  toAsciiLowerCase,
   walk,
+  wouldOpenDirective,
 } from "./layout.ts"
 import {
   findQuadrantKeptLines,
@@ -994,8 +995,11 @@ function visitOwnSemicolons(
       visitSemicolonsIn(token.range[0], token.range[1])
     } else if (
       !rules.grammatical.has(token.range[0]) &&
-      ((rules.kind === "text" &&
-        !isDroppedSemicolon(source, token.range[0], reading)) ||
+      // Also a `;` that separates statements: without it, or with a line break
+      // in its place, the line would end with the `%%{`.
+      (wouldOpenDirective(source, token.range[0], token.range[1]) ||
+        (rules.kind === "text" &&
+          !isDroppedSemicolon(source, token.range[0], reading)) ||
         (source.ignoredSemicolons.has(token.range[0]) &&
           (rules.kind === "required" || !isLast(token.range[0]))))
     ) {
@@ -1950,6 +1954,7 @@ export function findLinesWithIgnoredSemicolonNextToSemicolon(
     if (
       isNextToSemicolon(source, offset) &&
       !endsCommonStatement(source, offset) &&
+      !standsInBlockOverLines(source, offset) &&
       !endsGraphLine(source, offset) &&
       // The whole run goes before the directives that end the line.
       !precedesOnlyHiddenText(source, offset) &&
@@ -1958,6 +1963,69 @@ export function findLinesWithIgnoredSemicolonNextToSemicolon(
     )
       lines.add(lineStartOf(source, offset))
   return lines
+}
+
+/**
+ * Whether `offset` lies in an `accDescr` block whose braces stand on different
+ * lines.
+ */
+function standsInBlockOverLines(source: Source, offset: number): boolean {
+  const block = findDescriptionBlockAt(source, offset)
+  return block !== undefined && spansBraceLines(source, block)
+}
+
+/** The `accDescr` block that holds `offset`. */
+export function findDescriptionBlockAt(
+  source: Source,
+  offset: number,
+): Node | undefined {
+  const blocks = accDescrBlocksOf(source)
+  const block = blocks[findFirstIndex(blocks, ({ range }) => range[1] > offset)]
+  return block !== undefined && block.range[0] <= offset ? block : undefined
+}
+
+/**
+ * Whether the braces of the `accDescr` block stand on different lines, a line
+ * break inside a directive being none (see `spansLines`).
+ */
+export function spansBraceLines(source: Source, block: Node): boolean {
+  const { open, close } = findDescriptionBlockBraces(source, block)
+  return (
+    open !== undefined &&
+    spansLines(source, open.range[1], close?.range[1] ?? block.range[1])
+  )
+}
+
+const blockBraces = new WeakMap<
+  Node,
+  { readonly open?: Token; readonly close?: Token }
+>()
+
+/**
+ * The `{` and the `}` of an `accDescr` block, found once per block. The range
+ * of a block can go on past its `}`, over a hidden yaml block.
+ */
+export function findDescriptionBlockBraces(
+  source: Source,
+  block: Node,
+): { readonly open?: Token; readonly close?: Token } {
+  let braces = blockBraces.get(block)
+  if (braces === undefined) {
+    const tokens = findTokensBetween(source, ...block.range).filter(
+      (token) => token.type !== "Directive",
+    )
+    const at = tokens.findIndex(
+      (token) => source.text.slice(...token.range) === "{",
+    )
+    braces = {
+      open: tokens[at],
+      close: tokens
+        .slice(at + 1)
+        .find((token) => source.text.slice(...token.range) === "}"),
+    }
+    blockBraces.set(block, braces)
+  }
+  return braces
 }
 
 /**
@@ -2891,7 +2959,8 @@ export function isDroppedSemicolon(
     followsComment(source, offset) ||
     followsLineSeparator(source, offset) ||
     separatesDirectionFromValue(source, offset) ||
-    keepsStyleTerminatorBeforeComment(source, offset)
+    keepsStyleTerminatorBeforeComment(source, offset) ||
+    wouldOpenDirective(source, offset, offset + 1)
   ) {
     return false
   }
@@ -3100,8 +3169,7 @@ const textLineSemicolonsBySource = new WeakMap<Source, ReadonlySet<number>>()
  * it within the statement. The rule is read from the text, since the tree holds
  * such a `;` in a comment where a `#` starts one before it and whitespace
  * follows it. A description block on one line is printed as such a line, so the
- * `;` that ends its text is decided here too, or by the printer of the block
- * with `isLeftOutSemicolon`.
+ * `;` that ends its text is decided here too.
  */
 export function findTextLineSemicolons(source: Source): ReadonlySet<number> {
   let found = textLineSemicolonsBySource.get(source)
@@ -3180,10 +3248,9 @@ function holdsStatementBefore(source: Source, offset: number): boolean {
 /**
  * Whether the `;` at `offset`, which ends the statement that starts at
  * `statementStart` on the line that starts at `lineStart`, is not printed (see
- * `findTextLineSemicolons`). The printer of a description block asks it of the
- * `;` that ends its text, where the block is printed as such a line.
+ * `findTextLineSemicolons`).
  */
-export function isLeftOutSemicolon(
+function isLeftOutSemicolon(
   source: Source,
   statementStart: number,
   offset: number,
@@ -6454,7 +6521,7 @@ const findFirstIgnorableSemicolon = readOnceEach(
  * of `offset` only. The line is read once, since it can hold many statements
  * that ask.
  */
-export function canIgnoreSemicolonBefore(
+function canIgnoreSemicolonBefore(
   source: Source,
   start: number,
   offset: number,

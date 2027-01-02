@@ -2406,36 +2406,26 @@ U+2028 か U+2029 の後のコメント行が前の行につなげる本文の�
 テキストの先頭や末尾のものを落とす場合は、
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が述べます。
-行の規則が無視する `;` の前の空白とタブは、
+行の規則が無視する `;` の前の空白とタブは、`;` が残るところでは、
 テキストのほかの連なりと同じに印字します。
-ただし、テキストの末尾については、後で述べる例外があります。
-コロンの形で印字しないブロックでは、テキストの末尾に例外があります。
+`;` を落とすところは
+[説明ブロックの行末の `;`](./compatibility.ja.md#説明ブロックの行末の-)
+が述べます。
 コロンの形になるブロックは、
 [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック)で定めます。
-独立した行の `}` まで空白しか続かないところでは、
-U+2028 や U+2029 を横の空白とともに落とします。
-行の規則が無視する `;` の前の空白は、そこでは空白 1 つにします。
-ただし、ブロックの中でその `;` の行より前の行に、テキスト、コメント、
+コロンの形で印字しないブロックでは、テキストの末尾で、
+独立した行の `}` まで空白しか続かないところの U+2028 や U+2029
+を横の空白とともに落とします。
+本文の終わりの 2 つの `;` の前の空白は、
+ブロックの中でその `;` の行より前の行に、テキスト、コメント、
 ディレクティブのどれかがあるときは、書かれたまま残します。
 `{` の直後に空白を挟まず続けて書いたディレクティブは、ここでは数えません。
-そういう行が前になければ、`;` の行で `;` の後が空白と `;` だけで、
+そういう行が前になければ、`;` の行の後に何もないところと、
 その後の行がコメント行、ディレクティブ行、空行だけで、
-その最後がコメントのある行で、`}` がそのすぐ次の行の先頭にあるところでも、
+その最後がコメントのある行で、`}` がそのすぐ次の行の先頭にあるところでは、
 空白 1 つにします。
 最後のコメント行と `}` の間にディレクティブ行か空行があるときは、
 書かれたまま残します。
-その `;` が `{` の行にあるときは、同じ行でその後に U+2028 か U+2029 があるか、
-空白とディレクティブだけを挟んで前にもう 1 つの `;` があれば、
-ブロックを書かれたまま残します。
-その `;` の行の `}` まで空白とディレクティブしか続かないところでは、
-`;` の前の空白を印字しません。
-ただし、`;` の後に U+2028 か U+2029 があるときは除きます。
-`;` とその後のディレクティブの間に空白とタブ以外の空白文字があるときと、
-`{` の行で、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
-ブロックを書かれたまま残します。
-ブロックを書かれたまま残さず、`}` の前の空白に U+2028 も U+2029 もないとき、
-`}` の前には、ソースで `}` の前に空白があれば空白を 1 つ入れ、
-なければ入れません。
 整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
 テキストの行末の、空白、タブ、
 フォームフィードでない空白文字（たとえば no-break space）を、
@@ -2464,11 +2454,11 @@ U+2028 や U+2029 を横の空白とともに落とします。
 [test: accessibility blocks: usecase line-separator-after-the-opening-brace]
 [test: accessibility blocks: usecase whitespace-before-line-separators-kept]
 [test: accessibility blocks: usecase whitespace-at-the-end-of-the-text]
-[test: accessibility blocks: usecase ignored-semicolon-on-the-brace-line-then-U+2028-kept]
-[test: accessibility blocks: usecase no-break-space-between-an-ignored-semicolon-and-a-directive-converted]
+[test: accessibility blocks: usecase ignored-semicolon-on-the-brace-line-then-U+2028-dropped]
+[test: accessibility blocks: usecase no-break-space-between-an-ignored-semicolon-and-a-directive-dropped]
 [test: accessibility blocks: usecase ignored-semicolon-after-another-before-the-brace-on-the-brace-line-converted]
 [test: accessibility blocks: usecase U+2029-after-an-ignored-semicolon-before-the-brace]
-[test: accessibility blocks: usecase spaces-after-a-U+2028-before-the-brace-kept]
+[test: accessibility blocks: usecase spaces-after-a-U+2028-before-the-brace-dropped]
 [test: accessibility blocks: usecase line joined by a comment line keeps its spaces]
 [test: accessibility blocks: usecase line joined by a comment line before the brace]
 

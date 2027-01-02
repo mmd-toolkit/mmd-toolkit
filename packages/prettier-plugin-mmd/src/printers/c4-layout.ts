@@ -19,6 +19,7 @@ import {
   keptAsWritten,
   breakBeforeClosingAfterDirectives,
   holdsUnbrokenJoiningRegion,
+  descriptionBraceRules,
   layoutCompactEmptyDescriptionBlock,
   protectSemicolonPrefixes,
   replaceInAtoms,
@@ -47,7 +48,6 @@ import {
   findTriviaBetween,
   hasTriviaBesidesTrailingDirectives,
   findClosedDirectiveRangeStartingAt,
-  isLineSeparator,
   isSpaceOrTab,
   isWhitespace,
   textRead,
@@ -178,17 +178,26 @@ export function layoutC4Header(source: Source, diagram: C4Diagram): AtomLayout {
     "the C4 header",
   )
   const end = diagram.beforeBody.at(-1)?.range[1] ?? keyword.range[1]
-  const layout: AtomLayout =
-    findTriviaBetween(source, start, end).length > 0
-      ? keptAsWritten(start, end)
-      : {
-          atoms: collectAtoms(source, start, end, [], []),
-          rules: new Map(),
-          outdented: new Set(),
-          lineBreaks: "joined",
-        }
-  // A header where a comment joins lines is kept whole, unless the comment
-  // goes to a line of its own. In a boundary the same comment is a gap and the
+  const braced = diagram.beforeBody.flatMap(
+    (block) => findBracedDirectives(source, block) ?? [],
+  )
+  const keeps = findTriviaBetween(source, start, end).some(
+    (item) =>
+      !braced.some(
+        ({ from, to }) => from <= item.range[0] && item.range[1] <= to,
+      ),
+  )
+  const layout: AtomLayout = keeps
+    ? keptAsWritten(start, end)
+    : {
+        atoms: collectAtoms(source, start, end, [], []),
+        rules: new Map(),
+        outdented: new Set(),
+        lineBreaks: "joined",
+      }
+  // A header that holds a comment, or a directive outside the braces of a
+  // block without text, is kept whole. So is one where a comment joins lines,
+  // unless the comment goes to a line of its own. In a boundary the same comment is a gap and the
   // closing brace has its own indentation.
   return indentC4BeforeBody(
     source,
@@ -241,15 +250,23 @@ function indentC4BeforeBody(
 }
 
 /**
- * The layout with nothing between the braces of a null block whose interior is
- * only whitespace, as `layoutCompactEmptyDescriptionBlock` prints it elsewhere;
- * null where the block holds text or trivia, or cannot join its lines.
+ * The layout with no space inside the braces of a null block, as they are
+ * printed elsewhere: with nothing between them where its interior is only
+ * whitespace (`layoutCompactEmptyDescriptionBlock`), and with its directives
+ * alone where it holds them (`descriptionBraceRules`); null where the block
+ * holds text or a comment, or cannot join its lines.
  */
 function compactEmptyInterior(
   source: Source,
   block: C4AccDescrBlockStatement,
   layout: AtomLayout,
 ): AtomLayout | null {
+  const directives = findBracedDirectives(source, block)
+  if (directives !== null)
+    return {
+      ...layout,
+      rules: new Map([...layout.rules, ...directives.rules]),
+    }
   const compact = layoutCompactEmptyDescriptionBlock(source, ...block.range)
   if (block.value !== null || compact === null) return null
   return {
@@ -260,6 +277,36 @@ function compactEmptyInterior(
       ...(compact.joinedBefore ?? []),
     ]),
   }
+}
+
+/**
+ * The interior and the brace rules of a null block whose braces hold directives
+ * and no other comment or directive, where those rules leave no space inside
+ * the braces; null elsewhere.
+ */
+function findBracedDirectives(
+  source: Source,
+  block: C4AccDescrBlockStatement,
+): {
+  readonly from: number
+  readonly to: number
+  readonly rules: ReadonlyMap<number, GapRule>
+} | null {
+  if (block.value !== null || keepsC4NullBlock(source, block)) return null
+  const brace = expectToken(
+    findTokensBetween(source, ...block.range).find(
+      (token) => token.value === "{",
+    ),
+    "the description opener",
+  )
+  const from = brace.range[1]
+  const to = block.range[1]
+  const inside = findTriviaBetween(source, from, to)
+  if (!inside.every((item) => item.type === "Directive")) return null
+  const rules = descriptionBraceRules(source, block.range[0])
+  return [...rules.values()].includes("braced-directives")
+    ? { from, to, rules }
+    : null
 }
 
 /** The boundary braces, outside arguments and beforeBody blocks. */
@@ -681,22 +728,6 @@ function splitC4EmptyEntryTokens(
 export function layoutC4Text(source: Source, statement: C4Text): AtomLayout {
   const [start, end] = statement.range
   if (statement.type === "C4AccDescrBlockStatement") {
-    // A block over several lines that holds a `;` stays as written (fixture
-    // c4/description-blocks/multiline-semicolon-text); one on a line is
-    // formatted like the block of any other diagram type, with its `;` where
-    // the line rule reads it (docs/compatibility.md, A description block on one
-    // line). A line break inside a directive is none of the lines of the block,
-    // since mermaid.js removes the directive before it reads the lines.
-    if (
-      source.text.slice(start, end).includes(";") &&
-      [...textRead(source, start, end)].some(
-        (character) =>
-          character === "\n" ||
-          character === "\r" ||
-          isLineSeparator(character),
-      )
-    )
-      return keptAsWritten(start, end)
     // Ordinary block spacing and closing-brace alignment follow the sibling
     // diagrams. The shared layout aligns body lines and the closer while
     // preserving interior edge contacts (diagrams/c4.md, Title

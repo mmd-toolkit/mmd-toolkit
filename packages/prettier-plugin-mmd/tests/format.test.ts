@@ -160,6 +160,18 @@ describe("written separator boundaries", () => {
       false,
     ],
     [
+      "a `;` that the line rule reads as text after one that a block leaves out",
+      "xychart\ntitle style; accDescr {a:#x;y;z}\n",
+      "xychart\ntitle style; accDescr {a:#xyz}\n",
+      false,
+    ],
+    [
+      "a title quoted once a block leaves out its `;`",
+      "xychart\ntitle style; accDescr {a:#x;\nb}\n",
+      'xychart\n  title "style"\n  accDescr {\n    a:#x\n    b\n  }\n',
+      true,
+    ],
+    [
       "entry changed by a split data block",
       "flowchart LR\nA@{ shape: rect, pos: t }\n",
       "flowchart LR\n  A@{\n    shape: rect\n    pos: b\n  }\n",

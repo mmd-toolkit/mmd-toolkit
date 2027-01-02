@@ -355,9 +355,12 @@ function isAtLineEnd(text: string, offset: number): boolean {
  * a `;`), in a mindmap the `;` that the line rule ignores between the text of
  * a node and its shape (docs/mindmap.md, Node text), in an ER diagram the `;`
  * that it ignores between the braces of an empty attribute block (docs/er.md,
- * Attribute blocks), and in a treeView the `;` that it ignores after a
- * directive between two nodes (docs/treeview.md, Statements one per line).
- * Every other `;`, including grammatical punctuation and text, stays.
+ * Attribute blocks), in a treeView the `;` that it ignores after a directive
+ * between two nodes (docs/treeview.md, Statements one per line), and in every
+ * diagram the `;` that the line rule ignores at the end of a line of a
+ * description block (docs/compatibility.md, A `;` at the end of a line of a
+ * description block). Every other `;`, including grammatical punctuation and
+ * text, stays.
  */
 function droppableSemicolonsOf(text: string, root: Root): ReadonlySet<number> {
   const offsets = new Set(ignoredSemicolonsOnBlockLines(text, root))
@@ -400,6 +403,12 @@ function droppableSemicolonsOf(text: string, root: Root): ReadonlySet<number> {
     if (text[range[1] - 1] === ";") offsets.add(range[1] - 1)
   })
 
+  /** The directive that starts at `start`. */
+  function directiveStartingAt(start: number): Range | undefined {
+    return root.directives.find((candidate) => candidate.range[0] === start)
+      ?.range
+  }
+
   /** The directive that ends at `end`. */
   function directiveEndingAt(end: number): Range | undefined {
     return root.directives.find((candidate) => candidate.range[1] === end)
@@ -430,8 +439,34 @@ function droppableSemicolonsOf(text: string, root: Root): ReadonlySet<number> {
     }
     if (ends.has(position) || closesBlock(token.range[0]))
       offsets.add(token.range[0])
+    const block = descriptionLineEndedBy(token.range[0])
+    if (block === undefined) continue
+    offsets.add(token.range[0])
+    // Of two `;` around the `}`, the one that stays can be written as either.
+    if (text[block[1]] === ";") offsets.add(block[1])
   }
   return offsets
+
+  /**
+   * The `accDescr` block in which the `;` at `offset` has only whitespace and
+   * directives before the end of its line or the `}`.
+   */
+  function descriptionLineEndedBy(offset: number): Range | undefined {
+    const block = accessibilityNodesOf(root).find(
+      ({ range }) => range[0] <= offset && offset < range[1],
+    )?.range
+    if (block === undefined || !text.slice(block[0], offset).includes("{"))
+      return undefined
+    let position = offset + 1
+    for (;;) {
+      const directive = directiveStartingAt(position)
+      if (directive !== undefined) position = directive[1]
+      else if (text[position] !== "\n" && text[position]?.trim() === "")
+        position++
+      else break
+    }
+    return text[position] === "\n" || text[position] === "}" ? block : undefined
+  }
 
   /**
    * Whether the `;` at `offset` is the only one of its line, follows a
@@ -590,11 +625,15 @@ function convertedAccessibilityBlocksOf(
     if (braces.length === 2) {
       openings.add(braces[0].range[0])
       closings.add(braces[1].range[0])
-      const last = before.tokens.findLast(
+      const inside = before.tokens.filter(
         (token) =>
           token.type !== "Directive" &&
           token.value.trim() !== "" &&
           token.range[1] <= braces[1].range[0],
+      )
+      // The `;` that end the text, one for `style` and one for `classDef`.
+      const end = inside.findLastIndex(
+        (token) => token.type !== "IgnoredSemicolon",
       )
       // Where a comment follows the `}` on its line, the `;` stays.
       const isCommented = before.comments.some(
@@ -602,8 +641,8 @@ function convertedAccessibilityBlocksOf(
           range[0] >= braces[1].range[1] &&
           loc.start.line === braces[1].loc.end.line,
       )
-      if (!isCommented && last?.type === "IgnoredSemicolon")
-        semicolons.add(last.range[0])
+      if (isCommented) continue
+      for (const { range } of inside.slice(end + 1)) semicolons.add(range[0])
     }
   }
   return { openings, closings, semicolons }
@@ -736,22 +775,60 @@ export function writtenTextKeptUpToSeparators(
   })
   const beforeRoot = parse(written)
   const afterRoot = parse(printed)
-  const source = createSource(
-    written,
-    beforeRoot,
-    diagramTextRules[beforeRoot.body.type]?.keepsCommentLines,
+  // The formatter reads the text without the `;` that its description blocks
+  // leave out, so the spellings of that text count too, at their offsets in the
+  // written text (docs/compatibility.md, A `;` at the end of a line of a
+  // description block). Which `;` and `,` may be dropped is read from the
+  // written text alone.
+  const blocks = accessibilityNodesOf(beforeRoot)
+  const droppable = droppableSemicolonsOf(written, beforeRoot)
+  const offsets = written.split("").map((_, offset) => offset)
+  const kept = offsets.filter(
+    (offset) =>
+      !droppable.has(offset) ||
+      !blocks.some(({ range }) => range[0] <= offset && offset < range[1]),
   )
-  // The printer selects one set of spellings for the entire diagram. A mix
-  // of the sets of two layouts does not count as keeping the written text.
-  return [source, { ...source, keepsOpenYaml: true }].some(
-    (layout) =>
-      matchesRespellings(layout, printed, afterRoot) ||
-      (respellingsOf(layout).movesOrRemovesQuotes &&
+  return [offsets, kept].some((positions) => {
+    const text = positions.map((offset) => written[offset]).join("")
+    const root = parse(text)
+    const source = createSource(
+      text,
+      root,
+      diagramTextRules[root.body.type]?.keepsCommentLines,
+    )
+    // The printer selects one set of spellings for the entire diagram. A mix
+    // of the sets of two layouts does not count as keeping the written text.
+    return [source, { ...source, keepsOpenYaml: true }]
+      .flatMap((layout) =>
+        respellingsOf(layout).movesOrRemovesQuotes
+          ? [layout, { ...layout, keepsWrittenQuotes: true }]
+          : [layout],
+      )
+      .some((layout) =>
         matchesRespellings(
-          { ...layout, keepsWrittenQuotes: true },
+          written,
+          beforeRoot,
+          respellingsAt(layout, positions),
           printed,
           afterRoot,
-        )),
+        ),
+      )
+  })
+}
+
+/**
+ * The spellings of the text of `layout`, whose character at an offset is the one
+ * at `positions[offset]` of the written text, at their offsets there.
+ */
+function respellingsAt(
+  layout: Source,
+  positions: readonly number[],
+): ReturnType<typeof findRespellings> {
+  return new Map(
+    [...findRespellings(layout)].map(([offset, respelling]) => [
+      positions[offset],
+      { ...respelling, end: positions[respelling.end - 1] + 1 },
+    ]),
   )
 }
 
@@ -772,12 +849,12 @@ function droppableListCommasOf(
 
 /** Compare the written text with one layout's spellings applied. */
 function matchesRespellings(
-  source: Source,
+  before: string,
+  beforeRoot: Root,
+  spellings: ReturnType<typeof findRespellings>,
   after: string,
   afterRoot: Root,
 ): boolean {
-  const { text: before, root: beforeRoot } = source
-  const spellings = findRespellings(source)
   const accessibility = convertedAccessibilityBlocksOf(beforeRoot, afterRoot)
   const printedFormatted = printedFormattedRespellings(beforeRoot, afterRoot)
   const commented = directionsPrintedAsComments(

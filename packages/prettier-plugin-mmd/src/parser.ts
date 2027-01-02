@@ -15,6 +15,7 @@ import {
   trimLineEndsAfterTitleSemicolons,
   trimSemicolonsAfterEmptyStyles,
 } from "./printers/graph-kept-lines.ts"
+import { removeLeftOutBlockSemicolons } from "./printers/layout.ts"
 import {
   breakRailroadCallLines,
   simplifyRailroadRules,
@@ -110,21 +111,42 @@ export function readPrintedOpenYaml(text: string): string | undefined {
   }
 }
 
+/**
+ * The document without the `;` that its description blocks leave out: what
+ * follows reads the text as it is without them (docs/compatibility.md, A `;`
+ * at the end of a line of a description block). Without one, another can be
+ * left out, so the text is read again until none is.
+ */
+function withoutLeftOutSemicolons(
+  document: FormattedDocument,
+): FormattedDocument {
+  let current = document
+  for (;;) {
+    const next = readAgain(
+      current,
+      removeLeftOutBlockSemicolons(current.source),
+    )
+    if (next === current) return current
+    current = next
+  }
+}
+
 /** Reads the text again where a layout needs it written in another way. */
 function prepareDocument(
   written: FormattedDocument,
   options: ParserOptions<MermaidAst> | undefined,
 ): FormattedDocument {
-  const text = written.source.text
+  const readable = withoutLeftOutSemicolons(written)
+  const text = readable.source.text
   // Whitespace at the ends of the lines that a directive takes after a word is
   // left out before the text is printed. mermaid.js reads both texts the same,
   // so an error in reading the shorter one is a fault of the plugin and is
   // thrown.
-  const trimmed = trimLineEndsAfterWordArguments(text, written.root.directives)
+  const trimmed = trimLineEndsAfterWordArguments(text, readable.root.directives)
   const argumentsTrimmed =
     trimmed === undefined
-      ? written
-      : parseText(trimmed, false, written.source.keepsOpenYaml)
+      ? readable
+      : parseText(trimmed, false, readable.source.keepsOpenYaml)
   // The same holds for the blanks after a directive that ends a title or
   // accessibility line.
   const shortened = trimLineEndsAfterDirectives(

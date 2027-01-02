@@ -82,6 +82,7 @@ import {
   findSeparatorBeforeLastComment,
   findValueLineEnd,
   gapKeepsLineBreak,
+  spansBraceLines,
 } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import {
@@ -665,7 +666,9 @@ export function layoutDescriptionBlockEndingInSemicolon(
     value,
     closed: statement.closed ?? true,
   })
-  if (value === null || closer === null)
+  // Over several lines, the block is laid out as any block (see
+  // `trimBeforeBlockSemicolons`).
+  if (value === null || closer === null || spansBraceLines(source, statement))
     return layoutDescriptionBlock(source, statement, end, valueTypes, options)
   // The whitespace before the `}` that is no line break is trimmed from the
   // text by mermaid.js, so it ends no part of it; a line break stops the text,

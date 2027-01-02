@@ -785,31 +785,19 @@ line of its own (see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
-the text are, with the exceptions at the end of the text below. At the end of
-the text of a block that is not printed with the colon there are exceptions (see
+the text are where the `;` stays;
+[A `;` at the end of a line of a description block](./compatibility.md#a--at-the-end-of-a-line-of-a-description-block)
+says where it is left out. At the end of the text of a block that is not printed
+with the colon, where only whitespace follows up to a `}` on a line of its own,
+a U+2028 or a U+2029 is dropped with the whitespace beside it (see
 [A description block on one line](./compatibility.md#a-description-block-on-one-line)).
-Where only whitespace follows up to a `}` on a line of its own, a U+2028 or a
-U+2029 is dropped with the whitespace beside it, and the whitespace before a `;`
-that the line rule ignores is printed as one space. Where such a `;` stands on
-the line that holds both `accDescr` and the `{`, the block stays as written if a
-U+2028 or a U+2029 follows it on that line, or if another `;`, with only
-whitespace and directives between them, stands before it. Where only whitespace
-and directives follow such a `;` up to a `}` on its line, the whitespace before
-the `;` is not printed. The block stays as written, though, after another `;`
-with only whitespace and directives between them, and where a U+2028 or a U+2029
-follows the `;`, or a whitespace character other than a space or a tab stands
-between the `;` and a directive after it. The block also stays as written where
-the line of the `}` holds a `;` that the line rule ignores after another `;`
-with only whitespace and directives between them. Where the block does not stay
-as written and no U+2028 or U+2029 stands in the whitespace before the `}`, one
-space stands before the `}` where whitespace stood before it, and none where
-none did. A block description's line breaks form part of its value in
-mermaid.js. The spaces and tabs at the end of the last line of text are dropped
-where the closer stands on a line of its own and printed as one space where the
-closer follows on that same line. Directives and shared removed comment regions
-keep their complete source. A directive that touches both braces of an empty
-block stays touching them. That is the form that rule 1 gives a comment alone in
-braces, as Prettier prints `x = { /*c*/ };` as `x = {/*c*/};` (see
+A block description's line breaks form part of its value in mermaid.js. The
+spaces and tabs at the end of the last line of text are dropped where the closer
+stands on a line of its own and printed as one space where the closer follows on
+that same line. Directives and shared removed comment regions keep their
+complete source. A directive that touches both braces of an empty block stays
+touching them. That is the form that rule 1 gives a comment alone in braces, as
+Prettier prints `x = { /*c*/ };` as `x = {/*c*/};` (see
 [The whitespace beside a mark](./printed-form.md#1-the-whitespace-beside-a-mark)).
 The interior of a directive stays as written under
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark): Prettier prints the
@@ -1443,13 +1431,18 @@ description-blocks/touching-items-before-empty-block]
 
 In `complex "style:"accDescr{# d; x}` a space before `accDescr` would change the
 description from `# d x` to `# d; x`. A `;` before `%%` in the block can enter
-the description too. In `complex "style:#a classDef:"accDescr{# x;};` the
-`style` rule would still ignore the last `;`, but the `classDef` rule would let
-the first one enter the description.
+the description too.
 
 [fixture: description-blocks/ignored-semicolon-inside-text] [fixture:
-description-blocks/ignored-semicolon-before-percent] [fixture:
-description-blocks/ignored-semicolons-inside-and-after]
+description-blocks/ignored-semicolon-before-percent]
+
+In `complex "style:#a classDef:"accDescr{# x;};` the `;` inside the block stands
+right before the `}`, so the block is printed as `accDescr: # x;`, with a space
+before it, as
+[A `;` at the end of a line of a description block](./compatibility.md#a--at-the-end-of-a-line-of-a-description-block)
+says.
+
+[fixture: description-blocks/ignored-semicolons-inside-and-after]
 
 Even without a block, separating `"style:""#x;"` would change the second label.
 Where the `;` stands between items or after the next domain's item, breaking the

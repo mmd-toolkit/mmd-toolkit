@@ -13,6 +13,8 @@ import { findErTildeBreaks, separatorEndsTildeWord } from "./er-kept-lines.ts"
 import { findTimelineHeaderLineStatements } from "./timeline-header-line.ts"
 import {
   keepsLineTogether,
+  findDescriptionBlockBraces,
+  findDescriptionBlockAt,
   findLinesEndedBySemicolon,
   findSemicolonLines,
   isDroppedSemicolon,
@@ -31,12 +33,13 @@ import {
   gapKeepsLineBreak,
   editsChangeIgnoredSemicolons,
   findLinesWithOwnSemicolons,
-  holdsIgnoredSemicolon,
   printsClosingOnOwnLine,
   findBreaksBelowHeader,
   statementBreaksOf,
   holdsOwnSemicolonIn,
+  holdsIgnoredSemicolon,
   holdsJoiningRegion,
+  isIgnoredByLineRule,
   partsFromStatementsBefore,
 } from "./kept-lines.ts"
 import { appendItems } from "./collections.ts"
@@ -45,6 +48,7 @@ import { holdsKeptMemberText } from "./member-descriptions.ts"
 import type { Source, Trivia } from "./source.ts"
 import {
   findClosedDirectiveRangeStartingAt,
+  isInlineWhitespace,
   isLineSeparator,
   findCoveringRange,
   findDirectiveRangeAt,
@@ -55,6 +59,7 @@ import {
   findTokenStartingAt,
   findTokensBetween,
   findTriviaAt,
+  isWordCharacter,
   findTriviaBetween,
   isBracketPadding,
   isLineEndBlank,
@@ -942,7 +947,7 @@ export function formatDescriptionBlock(
     dropOpeningLineWhitespace(
       source,
       block,
-      spaceBeforeLineEndDirectives(
+      editBlockLineEnds(
         source,
         block,
         indentDescriptionLines(
@@ -1293,13 +1298,12 @@ export function breakBeforeClosingAfterDirectives(
  * block). A directive that touches the text stays touching it, and the lines
  * that keep their columns stay as written.
  */
-function spaceBeforeLineEndDirectives(
+function editBlockLineEnds(
   source: Source,
   block: AccDescrBlock,
   layout: AtomLayout,
   keepsColumns: boolean,
 ): AtomLayout {
-  if (keepsColumns) return layout
   const keyword = expectToken(
     findTokenStartingAt(source, block.range[0]),
     "the description keyword",
@@ -1310,12 +1314,399 @@ function spaceBeforeLineEndDirectives(
   )
   const bodyEnd = findAccDescrBlockClosing(source, block) ?? block.range[1]
   // A block on one line is laid out as a whole (docs/compatibility.md, A
-  // description block on one line).
+  // description block on one line), so only the blanks before a `;` are edited
+  // here.
   const openingLineEnd = source.text.indexOf("\n", opening.range[1])
-  if (openingLineEnd === -1 || openingLineEnd >= bodyEnd) return layout
+  const onOneLine = openingLineEnd === -1 || openingLineEnd >= bodyEnd
+  const { atoms, rules, edits, omitted } = trimBeforeBlockSemicolons(
+    source,
+    layout,
+    [opening.range[1], bodyEnd],
+  )
+  // The box reading of treeview keeps the columns of its lines.
+  if (!onOneLine && !keepsColumns) {
+    appendItems(
+      edits,
+      findLineEndDirectiveEdits(source, opening.range[1], bodyEnd),
+    )
+  }
+  replaceInAtoms(source, atoms, edits)
+  return {
+    ...layout,
+    atoms,
+    rules,
+    omittedRanges: [...(layout.omittedRanges ?? []), ...omitted].sort(
+      (a, b) => a[0] - b[0],
+    ),
+  }
+}
+
+/**
+ * Leaves out the blanks before each `;` that ends a line of the block after the
+ * `{`, or its text before the `}`, and stays: `isLeftOutBlockSemicolon` says
+ * which do. The other `;` there are taken out before the
+ * layouts (`removeLeftOutBlockSemicolons`; docs/compatibility.md, A `;` at the
+ * end of a line of a description block). What a gap holds of the blanks is
+ * omitted there, and what an atom holds is edited in it. A `;` that no atom
+ * holds is printed as one of its own, against what stands before it, so that
+ * `protectSemicolonPrefixes` does not add the text before it again as written.
+ */
+function trimBeforeBlockSemicolons(
+  source: Source,
+  layout: AtomLayout,
+  [start, end]: Range,
+): {
+  atoms: Atom[]
+  rules: Map<number, GapRule>
+  edits: TextEdit[]
+  omitted: Range[]
+} {
+  let atoms = [...layout.atoms]
+  const rules = new Map(layout.rules)
+  const edits: TextEdit[] = []
+  const omitted: Range[] = []
+  for (const offset of source.ignoredSemicolons) {
+    if (offset < start || offset >= end || !endsBlockLine(source, offset))
+      continue
+    const from = findBlanksLeftOutBefore(source, offset, end)
+    if (from < offset) {
+      atoms = atoms.filter((atom) => atom.start < from || atom.end > offset)
+      for (const atom of atoms) {
+        const range: Range = [
+          Math.max(from, atom.start),
+          Math.min(offset, atom.end),
+        ]
+        if (range[0] < range[1]) edits.push({ range, replacement: "" })
+      }
+      omitted.push([from, offset])
+    }
+    const next = findFirstIndex(atoms, (atom) => atom.end > offset)
+    if (next === atoms.length || atoms[next].start > offset) {
+      atoms.splice(next, 0, { start: offset, end: offset + 1 })
+      rules.set(offset, "none")
+    }
+  }
+  return { atoms, rules, edits, omitted }
+}
+
+/**
+ * Where the whitespace starts that is left out before the `;` at `offset`,
+ * which ends its line, in the block whose text ends at `bodyEnd`. Whitespace
+ * that stays at the end of a line and follows the `;` keeps what stands before
+ * it, and at the end of the text all of it is left out.
+ */
+function findBlanksLeftOutBefore(
+  source: Source,
+  offset: number,
+  bodyEnd: number,
+): number {
+  const endsText = source.text.slice(offset + 1, bodyEnd).trim() === ""
+  let after = offset + 1
+  while (isLineEndBlank(source, source.text[after])) after++
+  if (!endsText && isInlineWhitespace(source.text[after])) return offset
+  let from = offset
+  while (
+    endsText
+      ? isInlineWhitespace(source.text[from - 1])
+      : isLineEndBlank(source, source.text[from - 1])
+  )
+    from--
+  return from
+}
+
+/**
+ * The offset of the first character after the `;` at `offset` that is neither
+ * whitespace within the line, nor part of a closed directive, nor a later `;`
+ * that the line rule ignores and that can be left out on its own, which is left
+ * out with this one. Whitespace that stays at the end of a line counts too:
+ * without the `;`, it ends the line there.
+ */
+function findLineEndAfterSemicolon(source: Source, offset: number): number {
+  let after = offset + 1
+  for (;;) {
+    while (isInlineWhitespace(source.text[after])) after++
+    const directive = findClosedDirectiveRangeStartingAt(source, after)
+    if (directive !== undefined) after = directive[1]
+    else if (isAloneIgnoredSemicolon(source, after)) after++
+    else return after
+  }
+}
+
+/**
+ * The text without the `;` that the description blocks leave out
+ * (`isLeftOutBlockSemicolon`), or undefined where there is none.
+ */
+export function removeLeftOutBlockSemicolons(
+  source: Source,
+): string | undefined {
+  const marks = findDirectiveMarks(source)
+  let text = ""
+  let at = 0
+  for (const offset of source.ignoredSemicolons) {
+    if (!isLeftOutBlockSemicolon(source, marks, offset)) continue
+    text += source.text.slice(at, offset)
+    at = offset + 1
+  }
+  return at === 0 ? undefined : text + source.text.slice(at)
+}
+
+/**
+ * Whether a `;` that the line rule ignores ends a line of the block, or its
+ * text, once `removeLeftOutBlockSemicolons` has run: it stays for a directive
+ * that could take its place. On one line with the `:` it would end that line,
+ * and the next formatting would leave it out there. An event modeling diagram
+ * keeps every `;`.
+ */
+export function keepsBlockLineEndSemicolon(
+  source: Source,
+  [start, end]: readonly [number, number],
+): boolean {
+  if (source.root.body.type === "EventmodelingDiagram") return false
+  for (let offset = start; offset < end; offset++)
+    if (
+      isAloneIgnoredSemicolon(source, offset) &&
+      endsBlockLine(source, offset)
+    )
+      return true
+  return false
+}
+
+/** Whether the block stands before the body of a C4 diagram or boundary. */
+function standsBeforeBody(source: Source, block: Node): boolean {
+  return (
+    source.root.body.type === "C4Diagram" &&
+    nodesAt(source, block.range[0]).some(
+      (node) =>
+        (node.type === "C4Diagram" || node.type === "C4BoundaryStatement") &&
+        node.beforeBody.some(({ range }) => range[0] === block.range[0]),
+    )
+  )
+}
+
+/**
+ * Whether the `;` at `offset` is left out of a description block: the line rule
+ * ignores it, would ignore no other `;` of its line without it, and it stands
+ * before the `{`, or ends its line or the text before the `}`. It stays where
+ * a directive could take the place it leaves (`holdsBackDirective`). One after
+ * the `}` is no part of the block. A block in a C4 header, or between a boundary
+ * call and its body, stays as written (docs/c4.md, Description blocks), and an
+ * event modeling diagram keeps every `;` (docs/eventmodeling.md, Semicolons).
+ */
+function isLeftOutBlockSemicolon(
+  source: Source,
+  marks: readonly DirectiveMark[],
+  offset: number,
+): boolean {
+  if (
+    source.root.body.type === "EventmodelingDiagram" ||
+    !isAloneIgnoredSemicolon(source, offset)
+  )
+    return false
+  const block = findDescriptionBlockAt(source, offset)
+  if (
+    block === undefined ||
+    standsBeforeBody(source, block) ||
+    holdsBackDirective(marks, block.range[0], offset)
+  )
+    return false
+  const { open, close } = findDescriptionBlockBraces(source, block)
+  if (close !== undefined && offset > close.range[0]) return false
+  return (
+    (open !== undefined && offset < open.range[0]) ||
+    endsBlockLine(source, offset)
+  )
+}
+
+/** A `%%{`, which may start a directive, or a `}%%`, which closes one. */
+interface DirectiveMark {
+  /** The offset of its last character. */
+  offset: number
+  opens: boolean
+}
+
+/**
+ * Each `%%{` and `}%%` that is left of the text without its closed directives,
+ * in order: a `%%{` before one can become a directive once it is taken out
+ * (`%%{%%{z}%%` and a line break in mermaid.js 10.9.8).
+ */
+function findDirectiveMarks(source: Source): readonly DirectiveMark[] {
+  const { text } = source
+  const marks: DirectiveMark[] = []
+  let lastThree = ""
+  for (let offset = 0; offset < text.length; offset++) {
+    const directive = findClosedDirectiveRangeStartingAt(source, offset)
+    if (directive !== undefined) {
+      offset = directive[1] - 1
+      continue
+    }
+    lastThree = (lastThree + text[offset]).slice(-3)
+    if (lastThree === "%%{") marks.push({ offset, opens: true })
+    else if (lastThree === "}%%") marks.push({ offset, opens: false })
+  }
+  return marks
+}
+
+/** The ranges that `findOpeningRanges` gives, found once for a source. */
+const openingRangesBySource = new WeakMap<Source, readonly Range[]>()
+
+/**
+ * For each `%%{` of the text, the range from right after it to the first
+ * character that is not whitespace, a `;`, or part of a closed directive or of
+ * a comment: a printed line or mermaid.js 10.9.8 can leave each of those out,
+ * and a word that follows then stands where it makes a directive of the `%%{`.
+ * One inside such a range of an earlier `%%{` is none, and neither is one that
+ * a directive that is not closed holds as its text.
+ */
+function findOpeningRanges(source: Source): readonly Range[] {
+  let ranges = openingRangesBySource.get(source)
+  if (ranges === undefined) {
+    const found: Range[] = []
+    for (const { offset, opens } of findDirectiveMarks(source)) {
+      const from = offset + 1
+      if (
+        opens &&
+        from > (found.at(-1)?.[1] ?? 0) &&
+        !isInUnclosedDirective(source, offset)
+      )
+        found.push([from, skipLeftOut(source, from)])
+    }
+    ranges = found
+    openingRangesBySource.set(source, ranges)
+  }
+  return ranges
+}
+
+/**
+ * Whether a directive that is not closed starts before the `%%{` that ends at
+ * `offset` and holds it. Closed ones leave no mark (`findDirectiveMarks`).
+ */
+function isInUnclosedDirective(source: Source, offset: number): boolean {
+  const { directives } = source.root
+  const start = offset - 2
+  const index = findFirstIndex(directives, ({ range }) => range[0] >= start)
+  const directive = directives[index - 1]
+  return (
+    directive !== undefined && !directive.closed && offset < directive.range[1]
+  )
+}
+
+/**
+ * The offset after the whitespace, `;`, closed directives, and comments that
+ * start at `offset`. A comment that ends in a `%%{` is not passed over.
+ */
+function skipLeftOut(source: Source, offset: number): number {
+  const { text } = source
+  let end = offset
+  while (end < text.length) {
+    const directive = findClosedDirectiveRangeStartingAt(source, end)
+    const trivia = findTriviaAt(source, end)
+    if (directive !== undefined) end = directive[1]
+    else if (
+      trivia?.type === "Comment" &&
+      trivia.range[0] === end &&
+      !text
+        .slice(...trivia.range)
+        .trimEnd()
+        .endsWith("%%{")
+    )
+      end = trivia.range[1]
+    else if (text[end] === ";" || text[end].trim() === "") end++
+    else break
+  }
+  return end
+}
+
+/** The range of `findOpeningRanges` that holds the end `end`, if there is one. */
+function findOpeningRange(source: Source, end: number): Range | undefined {
+  const ranges = findOpeningRanges(source)
+  const range = ranges[findFirstIndex(ranges, ([, to]) => to >= end)]
+  return range !== undefined && range[0] <= end ? range : undefined
+}
+
+/**
+ * Whether a `%%{` that ends the text before `end` would take what stands from
+ * `from` as a directive once only whitespace were between them (common.md,
+ * Where a directive is): a word starts there, and neither before it nor before
+ * `end` is anything but what `skipLeftOut` passes over.
+ */
+export function wouldOpenDirective(
+  source: Source,
+  end: number,
+  from: number,
+): boolean {
+  const range = findOpeningRange(source, end)
+  if (range === undefined) return false
+  // Where `from` lies in the range, its end is the next character already, so
+  // a long run of `;` is not walked once for each of them.
+  const next = from <= range[1] ? range[1] : skipLeftOut(source, from)
+  return next < source.text.length && isWordCharacter(source.text[next])
+}
+
+/**
+ * Whether a directive could take the place of the `;` at `offset`: a `%%{`
+ * between `from` and the `;` has no `}%%` before it, closed directives left
+ * out. Without the `;`, a directive could go on over what follows, also the
+ * next line where the block is printed on one, or the `%%{` could become one
+ * where the `;` kept a name from it (common.md, Where a directive is).
+ */
+function holdsBackDirective(
+  marks: readonly DirectiveMark[],
+  from: number,
+  offset: number,
+): boolean {
+  // The nearest mark decides: a `}%%` closes each `%%{` before it.
+  const last = marks[findFirstIndex(marks, (mark) => mark.offset >= offset) - 1]
+  return last !== undefined && last.opens && last.offset >= from
+}
+
+/**
+ * Whether the `;` at `offset` ends its line, or the text before the `}`, with
+ * only blanks and closed directives after it. The whitespace before the `}`, a
+ * U+2028 or a U+2029 included, is no part of the text, and so neither is a
+ * closed directive among it.
+ */
+function endsBlockLine(source: Source, offset: number): boolean {
+  let after = findLineEndAfterSemicolon(source, offset)
+  if (source.text[after] === "\n") return true
+  for (;;) {
+    while (after < source.text.length && source.text[after].trim() === "")
+      after++
+    const directive = findClosedDirectiveRangeStartingAt(source, after)
+    if (directive === undefined) return source.text[after] === "}"
+    after = directive[1]
+  }
+}
+
+/**
+ * Whether the line rule ignores the `;` at `offset` and would ignore no other
+ * `;` of its line without it: it takes the last one that stands after what it
+ * looks for, so the nearest `;` before decides. It reads no further than a
+ * U+2028 or a U+2029, so one before such a character does not count.
+ */
+function isAloneIgnoredSemicolon(source: Source, offset: number): boolean {
+  if (!source.ignoredSemicolons.has(offset)) return false
+  const start = lineStartOf(source, offset)
+  for (let earlier = offset - 1; earlier >= start; earlier--) {
+    const character = textRead(source, earlier, earlier + 1)
+    if (isLineSeparator(character)) break
+    if (character === ";")
+      return !isIgnoredByLineRule(source, earlier, start, earlier + 1)
+  }
+  return true
+}
+
+/**
+ * The runs of blanks before a closed directive that only directives or the `}`
+ * follow on its line, each as one space.
+ */
+function findLineEndDirectiveEdits(
+  source: Source,
+  start: number,
+  bodyEnd: number,
+): TextEdit[] {
   // `dropOpeningLineWhitespace` sets the gaps of the comments and directives
   // that follow the `{`.
-  let textStart = opening.range[1]
+  let textStart = start
   for (;;) {
     let position = textStart
     while (isSpaceOrTab(source.text[position])) position++
@@ -1347,21 +1738,13 @@ function spaceBeforeLineEndDirectives(
         lineStartOf(source, offset),
         lineEndOf(source, offset),
         ({ comment }) =>
-          textRead(source, opening.range[1], comment.range[0]).trim() !== "",
+          textRead(source, start, comment.range[0]).trim() !== "",
       )
     )
       continue
     edits.push({ range: [from, offset], replacement: " " })
   }
-  const inAtoms = edits.filter((edit) =>
-    layout.atoms.some(
-      (atom) => atom.start <= edit.range[0] && edit.range[1] <= atom.end,
-    ),
-  )
-  if (inAtoms.length === 0) return layout
-  const atoms = [...layout.atoms]
-  replaceInAtoms(source, atoms, inAtoms)
-  return { ...layout, atoms }
+  return edits
 }
 
 /**
@@ -1549,7 +1932,7 @@ interface ItemsForOwnLine {
  * with neither text nor a comment can be printed on one line, and the header
  * line of a timeline draws the lines.
  */
-function findItemsForOwnLine(
+export function findItemsForOwnLine(
   source: Source,
   block: AccDescrBlock,
   from: number,

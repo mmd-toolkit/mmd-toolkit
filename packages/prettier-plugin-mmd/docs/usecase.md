@@ -2243,36 +2243,25 @@ follows up to a `}` on a line of its own (see
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
 tabs before a `;` that the line rule ignores are printed as the other runs of
-the text are, with the exceptions at the end of the text below. At the end of
-the text of a block that is not printed with the colon there are exceptions (see
+the text are where the `;` stays;
+[A `;` at the end of a line of a description block](./compatibility.md#a--at-the-end-of-a-line-of-a-description-block)
+says where it is left out. At the end of the text of a block that is not printed
+with the colon, where only whitespace follows up to a `}` on a line of its own,
+a U+2028 or a U+2029 is dropped with the whitespace beside it (see
 [A description block on one line](./compatibility.md#a-description-block-on-one-line)).
-Where only whitespace follows up to a `}` on a line of its own, a U+2028 or a
-U+2029 is dropped with the whitespace beside it. The whitespace before a `;`
-that the line rule ignores is printed as one space there, unless a line of the
-block before that of the `;` holds text, a comment, or a directive, where it
-stays as written. Directives written right after the `{`, with no whitespace
-between them, are not counted there. With no such line before it, it is one
-space too where only whitespace and `;` follow the `;` on its line, only comment
-lines, directive lines, and empty lines follow that line, the last of them holds
-a comment, and the `}` stands at the start of the line right after it. A
-directive line or an empty line between the last comment line and the `}` keeps
-it as written. Where such a `;` stands on the line of the `{`, the block stays
-as written if a U+2028 or a U+2029 follows it on that line, or if another `;`,
-with only whitespace and directives between them, stands before it. Where only
-whitespace and directives follow such a `;` up to a `}` on its line, the
-whitespace before the `;` is not printed, except where a U+2028 or a U+2029
-follows the `;`. The block stays as written where a whitespace character other
-than a space or a tab stands between the `;` and a directive after it, and where
-another `;`, with only whitespace and directives between them, stands before it
-on the line of the `{`. Where the block does not stay as written and no U+2028
-or U+2029 stands in the whitespace before the `}`, one space stands before the
-`}` where whitespace stood before it, and none where none did. The formatter
-keeps a whitespace character other than a space, a tab, or a form feed at the
-end of a line of text, such as a no-break space, as written where the block
-keeps its braces and something other than whitespace follows it before the `}`.
-Elsewhere it prints it as it prints spaces and tabs there. At the end of a line
-of text other than the last, a no-break space and a U+3000 change the accessible
-text, so they stay as written.
+Before two `;` that end the text, the whitespace is printed as one space where
+no line of the block before theirs holds text, a comment, or a directive, and
+either nothing follows their line, or only comment lines, directive lines, and
+empty lines follow it, the last of them holds a comment, and the `}` stands at
+the start of the line right after it. Directives written right after the `{`,
+with no whitespace between them, are not counted there. A directive line or an
+empty line between the last comment line and the `}` keeps the whitespace as
+written. The formatter keeps a whitespace character other than a space, a tab,
+or a form feed at the end of a line of text, such as a no-break space, as
+written where the block keeps its braces and something other than whitespace
+follows it before the `}`. Elsewhere it prints it as it prints spaces and tabs
+there. At the end of a line of text other than the last, a no-break space and a
+U+3000 change the accessible text, so they stay as written.
 
 [test: accessibility blocks: usecase runs before an ignored semicolon that text
 follows] [test: accessibility blocks: usecase runs before an ignored semicolon
@@ -2297,14 +2286,14 @@ accessibility blocks: usecase line-separator-after-the-opening-brace] [test:
 accessibility blocks: usecase whitespace-before-line-separators-kept] [test:
 accessibility blocks: usecase whitespace-at-the-end-of-the-text] [test:
 accessibility blocks: usecase
-ignored-semicolon-on-the-brace-line-then-U+2028-kept] [test: accessibility
+ignored-semicolon-on-the-brace-line-then-U+2028-dropped] [test: accessibility
 blocks: usecase
-no-break-space-between-an-ignored-semicolon-and-a-directive-converted] [test:
+no-break-space-between-an-ignored-semicolon-and-a-directive-dropped] [test:
 accessibility blocks: usecase
 ignored-semicolon-after-another-before-the-brace-on-the-brace-line-converted]
 [test: accessibility blocks: usecase
 U+2029-after-an-ignored-semicolon-before-the-brace] [test: accessibility blocks:
-usecase spaces-after-a-U+2028-before-the-brace-kept] [test: accessibility
+usecase spaces-after-a-U+2028-before-the-brace-dropped] [test: accessibility
 blocks: usecase line joined by a comment line keeps its spaces] [test:
 accessibility blocks: usecase line joined by a comment line before the brace]
 

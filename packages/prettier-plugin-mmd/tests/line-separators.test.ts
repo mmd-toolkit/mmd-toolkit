@@ -3090,7 +3090,7 @@ const flowchartExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+2028 after a `;` before a description block with an ignored `;` and a direction line, in a flowchart",
     "flowchart TB\nsubgraph S\nB-->click;\u2028accDescr {style:#x;} direction TB\nend\n",
-    "flowchart TD\n  subgraph S\nB --> click;\u2028accDescr {style:#x;} direction TB\n  end\n",
+    "flowchart TD\n  subgraph S\nB --> click;\u2028accDescr { style:#x } direction TB\n  end\n",
   ],
   [
     "U+2028 in a direction statement of a subgraph before a value that is tried first, in a flowchart",
@@ -10427,6 +10427,11 @@ const quadrantLineSeparatorExamples: readonly (readonly [
     "quadrantChart\n  quadrant-1 A\n",
   ],
   [
+    "U+2028 after a directive that is not closed and holds another opening, before a name in quotes",
+    'quadrantChart\n%%{z %%{\u2028"P": [0.1, 0.2]\n',
+    "quadrantChart\n  %%{z %%{\u2028P: [0.1, 0.2]\n",
+  ],
+  [
     "U+00A0 after the strings of an axis",
     'quadrantChart\nx-axis "a"\u00a0 --> "b"\u00a0\n',
     "quadrantChart\n  x-axis a --> b\n",
@@ -15185,8 +15190,8 @@ const markGapKeptExamples: readonly (readonly [string, string, string])[] = [
   ],
   [
     "U+2028 before the closing brace of a flowchart description block that keeps its braces",
-    "flowchart LR\naccDescr {a\nb style:#x;\u2028};\nA\n",
-    "flowchart LR\n  accDescr {a\nb style:#x;\u2028};\n  A\n",
+    "flowchart LR\naccDescr {a\nb style:#x; ;\u2028};\nA\n",
+    "flowchart LR\n  accDescr {a\nb style:#x; ;\u2028};\n  A\n",
   ],
   [
     "U+2029 before the text of a flowchart description block that keeps its braces",
@@ -15195,8 +15200,8 @@ const markGapKeptExamples: readonly (readonly [string, string, string])[] = [
   ],
   [
     "U+2029 before the closing brace of a flowchart description block that keeps its braces",
-    "flowchart LR\naccDescr {a\nb style:#x;\u2029};\nA\n",
-    "flowchart LR\n  accDescr {a\nb style:#x;\u2029};\n  A\n",
+    "flowchart LR\naccDescr {a\nb style:#x; ;\u2029};\nA\n",
+    "flowchart LR\n  accDescr {a\nb style:#x; ;\u2029};\n  A\n",
   ],
   [
     "U+2028 before the label of an agentflow shape",
@@ -15763,18 +15768,18 @@ const betweenStatementsExamples: readonly (readonly [
   ],
   [
     "gantt: U+2028 between statements of a line printed as written",
-    "gantt\naccDescr {style:#x;}\u2028section s\n",
-    "gantt\n  accDescr {style:#x;}\u2028section s\n",
+    "gantt\naccDescr {style:#x;;}\u2028section s\n",
+    "gantt\n  accDescr {style:#x;;}\u2028section s\n",
   ],
   [
     "journey: U+2028 between statements of a line printed as written",
-    "journey\naccDescr {style:#x;}\u2028section s\n",
-    "journey\n  accDescr {style:#x;}\u2028section s\n",
+    "journey\naccDescr {style:#x;;}\u2028section s\n",
+    "journey\n  accDescr {style:#x;;}\u2028section s\n",
   ],
   [
     "timeline: U+2028 between statements of a line printed as written",
-    "timeline\naccDescr {style:#x;}\u2028section s\n",
-    "timeline\n  accDescr {style:#x;}\u2028section s\n",
+    "timeline\naccDescr {style:#x;;}\u2028section s\n",
+    "timeline\n  accDescr {style:#x;;}\u2028section s\n",
   ],
   [
     "timeline: U+2028 between statements on the line of a header with a direction",
@@ -56181,6 +56186,11 @@ describe("description blocks that hold directives after the opening brace", () =
       "info\n  accDescr {\n    %% c\n    x\n  }\n",
     ],
     [
+      "railroad: U+2028 before a comment after a block whose ignored `;` is left out",
+      "railroad-beta\naccDescr {style:#x;} accDescr {\u2028%% c\na\n}\n",
+      "railroad-beta\n  accDescr: style:#x\n  accDescr {\n    %% c\n    a\n  }\n",
+    ],
+    [
       "treemap: U+2028 before a comment after the brace of a description block",
       'treemap-beta\naccDescr {\u2028%% c\nx\n}\n"a": 1\n',
       'treemap\naccDescr {\n  %% c\n  x\n}\n  "a": 1\n',
@@ -56198,7 +56208,7 @@ describe("description blocks that hold directives after the opening brace", () =
     [
       "railroad: U+2028 before a comment after the brace of a description block on a line with an ignored semicolon",
       "railroad-beta\naccDescr {style:#;} accDescr {\u2028%% c\ntext\n}\n",
-      "railroad-beta\n  accDescr {style:#;} accDescr {\u2028%% c\ntext\n}\n",
+      "railroad-beta\n  accDescr: style:#\n  accDescr {\n    %% c\n    text\n  }\n",
     ],
     [
       "pie: U+2029 before a comment after the brace of a description block",
@@ -58738,24 +58748,29 @@ it("does not count a quote in a comment line after U+2028", async () => {
 describe("a line separator after the `{` of a flowchart description block", () => {
   it.each([
     [
-      "flowchart: prints U+2028 after the `{` as a space on a line with an ignored `;`",
+      "flowchart: leaves out U+2028 after the `{` with the `;` that ends its line",
       "flowchart LR\naccDescr {\u2028  a style:#x  ;\nc}\n",
-      "flowchart LR\n  accDescr {\n    a style:#x  ;\n    c\n  }\n",
+      "flowchart LR\n  accDescr {\n    a style:#x\n    c\n  }\n",
     ],
     [
-      "swimlane: prints U+2028 after the `{` as a space on a line with an ignored `;`",
+      "swimlane: leaves out U+2028 after the `{` with the `;` that ends its line",
       "swimlane-beta LR\naccDescr {\u2028  a style:#x  ;\nc}\n",
-      "swimlane-beta LR\n  accDescr {\n    a style:#x  ;\n    c\n  }\n",
+      "swimlane-beta LR\n  accDescr {\n    a style:#x\n    c\n  }\n",
     ],
     [
-      "flowchart: prints U+2029 after the `{` as a space on a line with an ignored `;`",
+      "flowchart: leaves out U+2029 after the `{` with the `;` that ends its line",
       "flowchart LR\naccDescr {\u2029  a style:#x  ;\nc}\n",
-      "flowchart LR\n  accDescr {\n    a style:#x  ;\n    c\n  }\n",
+      "flowchart LR\n  accDescr {\n    a style:#x\n    c\n  }\n",
     ],
     [
-      "flowchart: prints U+2028 after the `{` as a space with a space after the ignored `;`",
+      "flowchart: leaves out U+2028 after the `{` with a space after the `;` that ends its line",
       "flowchart LR\naccDescr {\u2028  a style:#x  ; \nc}\n",
-      "flowchart LR\n  accDescr {\n    a style:#x  ;\n    c\n  }\n",
+      "flowchart LR\n  accDescr {\n    a style:#x\n    c\n  }\n",
+    ],
+    [
+      "flowchart: keeps U+2028 after the `{` on a line that keeps its statements and an ignored `;`",
+      "flowchart LR\nB-->C;accDescr {\u2028  a style:#x  ; b\nc}\n",
+      "flowchart LR\n  B --> C;accDescr {\u2028  a style:#x  ; b\n    c}\n",
     ],
     [
       "flowchart: prints U+2028 after the `{` as a space without an ignored `;`",
@@ -58781,6 +58796,223 @@ describe("a line separator after the `{` of a flowchart description block", () =
       "flowchart: reads the line of the `{` only up to an `end` that moves",
       "flowchart TD\nsubgraph S\nA[x;];\u2028 accDescr {\u2029 style:#x} accDescr {b} end;\n",
       "flowchart TD\n  subgraph S\n    A[x;]; accDescr { style:#x} accDescr: b\n  end\n",
+    ],
+  ])("%s", async (_title, input, output) => {
+    await expectKept(input, output)
+  })
+})
+
+describe("a line separator or a no-break space beside an opening-line directive of an event modeling description", () => {
+  it.each([
+    [
+      "eventmodeling: moves a description directive after U+2028 to its own line",
+      "\u2028",
+    ],
+    [
+      "eventmodeling: moves a description directive after U+2029 to its own line",
+      "\u2029",
+    ],
+    [
+      "eventmodeling: moves a description directive after a no-break space",
+      "\u00a0",
+    ],
+    ["eventmodeling: moves a description directive after a form feed", "\f"],
+  ])("%s", async (_title, character) => {
+    await expectKept(
+      `eventmodeling accDescr {${character} %%{x}%%\ny\n}\ntf 01 ui A\n`,
+      `eventmodeling accDescr {${character}\n  %%{x}%%\n  y\n}\ntf 01 ui A\n`,
+    )
+  })
+
+  it.each([
+    [
+      "eventmodeling: keeps a description directive that U+2028 follows on the line of the `{`",
+      "%%{x}%%\u2028",
+    ],
+    [
+      "eventmodeling: keeps a description directive that U+2029 follows on the line of the `{`",
+      "%%{x}%%\u2029",
+    ],
+    [
+      "eventmodeling: keeps a description directive that a no-break space follows on the line of the `{`",
+      "%%{x}%%\u00a0",
+    ],
+    [
+      "eventmodeling: keeps description directives that a no-break space separates on the line of the `{`",
+      "%%{x}%%\u00a0%%{y}%%",
+    ],
+  ])("%s", async (_title, line) => {
+    await expectKept(
+      `eventmodeling accDescr {${line}\ny\n}\ntf 01 ui A\n`,
+      `eventmodeling accDescr {${line}\n  y\n}\ntf 01 ui A\n`,
+    )
+  })
+})
+
+describe("a separator after an ignored `;` of a description block", () => {
+  it.each([
+    [
+      "block semicolon: U+2028 before the closing line is left out with the `;`",
+      "\u2028  \n",
+      "style:#x\n",
+    ],
+    [
+      "block semicolon: U+2029 before the closing line is left out with the `;`",
+      "\u2029\n",
+      "style:#x\n",
+    ],
+    [
+      "block semicolon: U+2028 before a line of text keeps the `;`",
+      "\u2028\nz\n",
+      "style:#x;\u2028\n    z\n",
+    ],
+    [
+      "block semicolon: U+2028 before a directive and text keeps the `;`",
+      "\u2028%%{x}%% z\n",
+      "style:#x;\u2028%%{x}%% z\n",
+    ],
+    [
+      "block semicolon: U+2028 before a directive and the `}` is left out",
+      "\u2028%%{x}%%\n",
+      "style:#x %%{x}%%\n",
+    ],
+    [
+      "block semicolon: U+2029 before a line of text keeps the `;`",
+      "\u2029\nz\n",
+      "style:#x;\u2029\n    z\n",
+    ],
+    [
+      "block semicolon: U+2029 before a directive and text keeps the `;`",
+      "\u2029%%{x}%% z\n",
+      "style:#x;\u2029%%{x}%% z\n",
+    ],
+    [
+      "block semicolon: U+2029 before a directive and the `}` is left out",
+      "\u2029%%{x}%%\n",
+      "style:#x %%{x}%%\n",
+    ],
+  ])("%s", async (_title, after, printed) => {
+    await expectKept(
+      `flowchart LR\naccDescr {\ny\nstyle:#x;${after}}\n`,
+      `flowchart LR\n  accDescr {\n    y\n    ${printed}  }\n`,
+    )
+  })
+
+  it.each([
+    [
+      "block semicolon: U+2028 before a directive and the `}` is left out, swimlane",
+      "swimlane-beta\naccDescr {\ny\nstyle:#x;\u2028%%{x}%%\n}\n",
+      "swimlane-beta\n  accDescr {\n    y\n    style:#x %%{x}%%\n  }\n",
+    ],
+    [
+      "block semicolon: U+2029 before a directive and the `}` is left out, swimlane",
+      "swimlane-beta\naccDescr {\ny\nstyle:#x;\u2029%%{x}%%\n}\n",
+      "swimlane-beta\n  accDescr {\n    y\n    style:#x %%{x}%%\n  }\n",
+    ],
+    [
+      "block semicolon: U+2028 before a directive and the `}` is left out, agentflow",
+      "agentflow-beta LR\naccDescr {\ny\nstyle:#x;\u2028%%{x}%%\n}\n",
+      "agentflow-beta LR\n  accDescr {\n    y\n    style:#x %%{x}%%\n  }\n",
+    ],
+    [
+      "block semicolon: U+2029 before a directive and the `}` is left out, agentflow",
+      "agentflow-beta LR\naccDescr {\ny\nstyle:#x;\u2029%%{x}%%\n}\n",
+      "agentflow-beta LR\n  accDescr {\n    y\n    style:#x %%{x}%%\n  }\n",
+    ],
+    [
+      "block semicolon: U+2028 before two directive lines and the `}` is left out, flowchart",
+      "flowchart LR\naccDescr {\nstyle:#x;\u2028%%{x}%%\n%%{y}%%\n}\n",
+      "flowchart LR\n  accDescr: style:#x %%{x}%% %%{y}%%\n",
+    ],
+    [
+      "block semicolon: U+2029 before two directive lines and the `}` is left out, flowchart",
+      "flowchart LR\naccDescr {\nstyle:#x;\u2029%%{x}%%\n%%{y}%%\n}\n",
+      "flowchart LR\n  accDescr: style:#x %%{x}%% %%{y}%%\n",
+    ],
+    [
+      "block semicolon: U+2028 before two directive lines and the `}` is left out, agentflow",
+      "agentflow-beta LR\naccDescr {\nstyle:#x;\u2028%%{x}%%\n%%{y}%%\n}\n",
+      "agentflow-beta LR\n  accDescr: style:#x %%{x}%% %%{y}%%\n",
+    ],
+    [
+      "block semicolon: U+2029 before two directive lines and the `}` is left out, agentflow",
+      "agentflow-beta LR\naccDescr {\nstyle:#x;\u2029%%{x}%%\n%%{y}%%\n}\n",
+      "agentflow-beta LR\n  accDescr: style:#x %%{x}%% %%{y}%%\n",
+    ],
+    [
+      "block semicolon: U+2028 before two directive lines and the `}` is left out, pie",
+      "pie\naccDescr {\nstyle:#x;\u2028%%{x}%%\n%%{y}%%\n}\n",
+      "pie\n  accDescr: style:#x %%{x}%% %%{y}%%\n",
+    ],
+    [
+      "block semicolon: U+2029 before two directive lines and the `}` is left out, pie",
+      "pie\naccDescr {\nstyle:#x;\u2029%%{x}%%\n%%{y}%%\n}\n",
+      "pie\n  accDescr: style:#x %%{x}%% %%{y}%%\n",
+    ],
+    [
+      "block semicolon: U+2028 before two directive lines and the `}` is left out, sequence",
+      "sequenceDiagram\naccDescr {\nstyle:#x;\u2028%%{x}%%\n%%{y}%%\n}\n",
+      "sequenceDiagram\n  accDescr: style:#x %%{x}%% %%{y}%%\n",
+    ],
+    [
+      "block semicolon: U+2029 before two directive lines and the `}` is left out, sequence",
+      "sequenceDiagram\naccDescr {\nstyle:#x;\u2029%%{x}%%\n%%{y}%%\n}\n",
+      "sequenceDiagram\n  accDescr: style:#x %%{x}%% %%{y}%%\n",
+    ],
+    [
+      "block semicolon: U+2028 before a directive and the `}` on one line is left out, flowchart",
+      "flowchart LR\naccDescr {style:#x;\u2028%%{x}%%}\n",
+      "flowchart LR\n  accDescr: style:#x %%{x}%%\n",
+    ],
+    [
+      "block semicolon: U+2028 before a directive and the `}` on one line is left out, agentflow",
+      "agentflow-beta LR\naccDescr {style:#x;\u2028%%{x}%%}\n",
+      "agentflow-beta LR\n  accDescr: style:#x %%{x}%%\n",
+    ],
+    [
+      "block semicolon: U+2028 before a directive and the `}` on one line is left out, pie",
+      "pie\naccDescr {style:#x;\u2028%%{x}%%}\n",
+      "pie\n  accDescr: style:#x %%{x}%%\n",
+    ],
+    [
+      "block semicolon: U+2028 before a directive and the `}` on one line is left out, sequence",
+      "sequenceDiagram\naccDescr {style:#x;\u2028%%{x}%%}\n",
+      "sequenceDiagram\n  accDescr: style:#x %%{x}%%\n",
+    ],
+    [
+      "block semicolon: U+2028, a line break, a directive, and the `}` leave the `;` out",
+      "pie\naccDescr {\nstyle:#x;\u2028\n%%{x}%%\n}\n",
+      "pie\n  accDescr: style:#x %%{x}%%\n",
+    ],
+    [
+      "block semicolon: U+2028 before an unclosed directive keeps the `;`",
+      "pie\naccDescr {style:#x;\u2028%%{x y\n}\n",
+      "pie\n  accDescr {style:#x;\u2028%%{x y\n}\n",
+    ],
+    [
+      "block semicolon: U+2028 before a comment keeps the `;`",
+      'pie\naccDescr {\ny\nstyle:#x;\u2028%% c\n}\n"a": 1\n',
+      'pie\n  accDescr {\ny\nstyle:#x;\u2028%% c\n}\n  "a": 1\n',
+    ],
+    [
+      "block semicolon: U+2029 before a comment keeps the `;`",
+      'pie\naccDescr {\ny\nstyle:#x;\u2029%% c\n}\n"a": 1\n',
+      'pie\n  accDescr {\ny\nstyle:#x;\u2029%% c\n}\n  "a": 1\n',
+    ],
+    [
+      "block semicolon: left out after a U+2028 on a line where an earlier one stays",
+      'pie\naccDescr {\nstyle:#x;\u2028style:#y;\nnext\n}\n"a": 1\n',
+      'pie\n  accDescr {\n    style:#x;\u2028style:#y\n    next\n  }\n  "a": 1\n',
+    ],
+    [
+      "block semicolon: left out of a line of the `}` that stays as written",
+      'pie\naccDescr {\nstyle:#x;\u2028style:#y;}\n"a": 1\n',
+      'pie\n  accDescr {\nstyle:#x;\u2028style:#y}\n  "a": 1\n',
+    ],
+    [
+      "block semicolon: the `}` that touches the `;` touches the text",
+      'pie\naccDescr {\nb;\u2028style:#y;}\n"a": 1\n',
+      'pie\n  accDescr {\n    b;\u2028style:#y}\n  "a": 1\n',
     ],
   ])("%s", async (_title, input, output) => {
     await expectKept(input, output)
@@ -60008,7 +60240,7 @@ describe("a line separator on an agentflow line with semicolons", () => {
     [
       "agentflow: drops U+2028 after the `{` of a block whose first line has an ignored `;`",
       "agentflow-beta TB\naccDescr {\u2028  a style:#x  ;\nc}\n",
-      "agentflow-beta TB\n  accDescr {\n    a style:#x  ;\n    c\n  }\n",
+      "agentflow-beta TB\n  accDescr {\n    a style:#x\n    c\n  }\n",
     ],
     [
       "agentflow: keeps U+2028 when the written line has an ignored `;`",
@@ -61086,17 +61318,17 @@ const c4BlocksBeforeASeparator: readonly (readonly [string, string, string])[] =
     [
       "c4: a U+2028 between such a block and an empty block at the end",
       "C4Context\naccDescr {a style:#x;}\u2028accDescr {}\n",
-      "C4Context\n  accDescr {a style:#x;}\u2028accDescr {}\n",
+      "C4Context\n  accDescr { a style:#x } accDescr {}\n",
     ],
     [
       "c4: a U+2028 after a comment after such a block",
       'C4Context\naccDescr {a style:#x;} %% c\u2028Person(a, "b")\n',
-      'C4Context\n  accDescr {a style:#x;} %% c\u2028Person(a, "b")\n',
+      'C4Context\n  accDescr { a style:#x } %% c\u2028Person(a, "b")\n',
     ],
     [
       "c4: a U+2028 inside a directive after such a block",
       'C4Context\naccDescr {a style:#x;} %%{x\u2028}%%Person(a, "b")\n',
-      'C4Context\n  accDescr {a style:#x;} %%{x\u2028}%%Person(a, "b")\n',
+      'C4Context\n  accDescr { a style:#x } %%{x\u2028}%%Person(a, "b")\n',
     ],
     [
       "c4: a U+2028 after a directive that holds a line break",
@@ -61106,7 +61338,7 @@ const c4BlocksBeforeASeparator: readonly (readonly [string, string, string])[] =
     [
       "c4: a U+2029 after such a block over lines",
       'C4Context\naccDescr {\na style:#x;\nb\n}\u2029Person(a, "b")\n',
-      'C4Context\n  accDescr {\na style:#x;\nb\n}\n  Person(a, "b")\n',
+      'C4Context\n  accDescr {\n    a style:#x\n    b\n  }\n  Person(a, "b")\n',
     ],
   ]
 

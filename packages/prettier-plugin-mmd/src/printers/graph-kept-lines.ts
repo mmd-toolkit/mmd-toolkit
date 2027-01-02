@@ -1225,7 +1225,7 @@ function readsWordBefore(
 }
 
 /** The description block whose `}` is `token`. */
-function findDescriptionBlockClosedBy(
+export function findDescriptionBlockClosedBy(
   source: Source,
   token: Token,
 ): Node | undefined {

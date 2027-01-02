@@ -306,21 +306,22 @@ id が `;` の subgraph がある図の話です。
   行の規則の行が終わる次の U+2028 か U+2029 まで）の、
   [行の規則](../../spec/docs/common.ja.md#style-行と-classdef-行)が無視する
   `;`。
-  規則は 1 行ずつ読むので、行を分けると、無視する `;` か、
-  もう一度整形したときの形が変わります。
+  規則は 1 行ずつ読むので、行を分けると、無視する `;` が変わります。
   `end accDescr {style:#x;}; x direction TB` を分けると、
   ブロックの後の `;` ではなく説明の中の `;` が失われます。
   `end accDescr {style:#x;} x direction TB;` を分けると、
   説明の中の `;` も失われます。
-  `end accDescr {style:#x;} x direction TB` を分けた形は、
-  2 回目の整形で変わります。
+  説明ブロックが落とす `;`
+  （[説明ブロックの行末の `;`](./compatibility.ja.md#説明ブロックの行末の-)
+  を参照）はここに含まれず、
+  `end accDescr {style:#x;} x direction TB` は分けます。
 
 [fixture: statements-one-per-line/end-after-direction-text-block-kept]
 [fixture: statements-one-per-line/end-before-direction-text-block-kept]
 [fixture: statements-one-per-line/end-before-direction-text-block-and-semicolon-kept]
 [fixture: statements-one-per-line/end-after-ignored-semicolon-kept]
 [fixture: statements-one-per-line/end-before-ignored-semicolon-kept]
-[fixture: statements-one-per-line/end-before-ignored-semicolon-without-a-separator-kept]
+[fixture: statements-one-per-line/end-before-left-out-semicolon-split]
 [fixture: statements-one-per-line/end-before-ignored-semicolon-after-direction-kept]
 [fixture: statements-one-per-line/swimlane-end-before-ignored-semicolon-after-direction-kept]
 [test: U+2028 before an ignored `;` after a direction statement on the line of an `end`]
@@ -429,6 +430,9 @@ mermaid.js が取り除くコメント行を除いた行を読みます。
 `B` を別の行に移すと、`x` の後の `;` がラベルに入ります。
 Markdown 文字列、辺のテキスト、subgraph の題や名前、
 説明ブロックの文章でも同じです。
+ただし、ブロックが落とす `;` は別です。
+詳しくは [説明ブロックの行末の `;`](./compatibility.ja.md#説明ブロックの行末の-)
+を参照してください。
 `B-->C;A["style:#x;` の次の行に `y"]` が続くときは、
 ラベル自身の文字で規則が `;` を無視するので、行を分けます。
 
@@ -440,12 +444,6 @@ Markdown 文字列、辺のテキスト、subgraph の題や名前、
 [fixture: statements-one-per-line/ignored-semicolon-in-subgraph-name]
 [fixture: statements-one-per-line/description-block-with-an-ignored-semicolon-in-its-text-kept]
 [fixture: statements-one-per-line/description-block-after-one-printed-with-a-colon-for-a-directive-split]
-[fixture:
-statements-one-per-line/description-block-after-another-with-an-ignored-semicolon-kept]
-[fixture:
-statements-one-per-line/description-block-with-an-ignored-semicolon-before-its-closing-brace-kept]
-[fixture:
-statements-one-per-line/description-block-after-a-directive-in-a-block-over-lines-kept]
 [fixture: statements-one-per-line/ignored-semicolon-in-string-with-own-trigger-split]
 
 文をまとめたまま残す行は、行末の `;` も残します。
@@ -2601,10 +2599,11 @@ swimlane では `A -->|a| B`
 空白に替えると規則が `;` を無視するようになります。
 別の行に移る `end` とその後は、その行に含めません。
 
-[test: flowchart: prints U+2028 after the `{` as a space on a line with an ignored `;`]
-[test: swimlane: prints U+2028 after the `{` as a space on a line with an ignored `;`]
-[test: flowchart: prints U+2029 after the `{` as a space on a line with an ignored `;`]
-[test: flowchart: prints U+2028 after the `{` as a space with a space after the ignored `;`]
+[test: flowchart: keeps U+2028 after the `{` on a line that keeps its statements and an ignored `;`]
+[test: flowchart: leaves out U+2028 after the `{` with the `;` that ends its line]
+[test: swimlane: leaves out U+2028 after the `{` with the `;` that ends its line]
+[test: flowchart: leaves out U+2029 after the `{` with the `;` that ends its line]
+[test: flowchart: leaves out U+2028 after the `{` with a space after the `;` that ends its line]
 [test: flowchart: prints U+2028 after the `{` as a space without an ignored `;`]
 [test: flowchart: keeps U+2028 after the `{` on a line that a space would change]
 [test: flowchart: keeps U+2028 after the `{` on a line that is not split]
@@ -5372,26 +5371,16 @@ U+2028 と U+2029 はテキストの行を終わらせないので、本文の�
 テキストの先頭や末尾のものを落とす場合は、
 [説明ブロックの行末の空白](./compatibility.ja.md#説明ブロックの行末の空白)
 が述べます。
-行の規則が無視する `;` の前の空白とタブは、
+行の規則が無視する `;` の前の空白とタブは、`;` が残るところでは、
 テキストのほかの連なりと同じに印字します。
-ただし、テキストの末尾については、後で述べる例外があります。
-コロンの形で印字しないブロックでは、テキストの末尾に例外があります。
+`;` を落とすところは
+[説明ブロックの行末の `;`](./compatibility.ja.md#説明ブロックの行末の-)
+が述べます。
+コロンの形で印字しないブロックでは、テキストの末尾で、
+独立した行の `}` まで空白しか続かないところの U+2028 や U+2029 を、
+横の空白とともに落とします。
 コロンの形になるブロックは、
 [1 行の説明ブロック](./compatibility.ja.md#1-行の説明ブロック)で定めます。
-独立した行の `}` まで空白しか続かないところでは、
-U+2028 や U+2029 を横の空白とともに落とし、行の規則が無視する `;` の前の空白は、
-空白 1 つにします。
-その `;` が `accDescr` と `{` のある行にあるときは、
-同じ行でその後に U+2028 か U+2029 があるか、
-空白とディレクティブだけを挟んで前にもう 1 つの `;` があれば、
-ブロックを書かれたまま残します。
-その `;` の行の `}` まで U+2028 と U+2029 以外の空白しか続かないところでは、
-`;` の前の空白を印字しません。
-その空白の間にディレクティブがあっても、`{` の行にテキストがあれば同じです。
-ただし、空白とディレクティブだけを挟んで前にもう 1 つの `;` があるときは、
-ブロックを書かれたまま残します。
-ブロックを書かれたまま残さず、`;` の後にディレクティブもないところで、
-`;` のどちらかの側に空白があれば、`}` の前に空白 1 つを置きます。
 整形器は、ブロックが波括弧を残し、`}` の前に空白以外のものが続くところでは、
 テキストの行末の、空白、タブ、
 フォームフィードでない空白文字（たとえば no-break space）を、

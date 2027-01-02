@@ -32,6 +32,7 @@ import {
   collectAtoms,
   collectValueNodes,
   expectToken,
+  findItemsForOwnLine,
   keptAsWritten,
   layoutKeywordHeader,
   keepsLinesForLineRule,
@@ -52,6 +53,7 @@ import {
   findTokenStartingAt,
   findTokensBetween,
   findTriviaBetween,
+  isCssWhitespace,
   isSpaceOrTab,
   isWhitespace,
   findDirectiveRangeStartingAt,
@@ -185,8 +187,7 @@ function layoutCommonStatement(
   if (statement.type === "EventmodelingAccDescrBlockStatement") {
     const text = formatDescriptionBlock(
       source,
-      start,
-      end,
+      statement,
       indentationOf(options, 1),
     )
     if (text !== source.text.slice(start, end))
@@ -279,16 +280,37 @@ function holdsLineRuleTrigger(text: string): boolean {
  * of whitespace is replaced only by another run, never written or dropped:
  * mermaid.js reads the keyword and the braces into the description, which a
  * browser reads with each run as one space (docs/eventmodeling.md,
- * Description blocks).
+ * Description blocks). Directives that nothing else follows on the line of the
+ * `{` go on a line of their own: a line break and the indentation take the
+ * place of the spaces and tabs before them, and of no other character.
  */
 function formatDescriptionBlock(
   source: Source,
-  start: number,
-  end: number,
+  statement: EventmodelingAccDescrBlockStatement,
   indent: string,
 ): string {
   const { text } = source
+  const [start, end] = statement.range
   const open = openingBraceOf(source, start, end)
+  // The specification reads such a block only with its `}`.
+  const block = { range: statement.range, value: statement.value, closed: true }
+  const moved = findItemsForOwnLine(source, block, open + 1)
+  // Where the line break goes that puts the directives on a line of their own:
+  // before the spaces and tabs that end what stands between the `{` and them.
+  // The rest of it stays on the line of the `{`, since the description holds it.
+  // Where a character stands among or after them that a browser does not read
+  // as whitespace, they stay: the description holds it, and mermaid.js drops it
+  // where a line break comes before it.
+  let breakAt =
+    moved !== undefined &&
+    [...textRead(source, moved.start, moved.lineFeed)].every(
+      (character) => isCssWhitespace(character) || character === "\r",
+    )
+      ? moved.start
+      : undefined
+  if (breakAt !== undefined) {
+    while (isSpaceOrTab(text[breakAt - 1])) breakAt--
+  }
 
   // Between the keyword and the brace, a directive keeps the whole of it as
   // written, and so does a diagram that the line rule can read.
@@ -299,6 +321,12 @@ function formatDescriptionBlock(
       keepsDescriptionHeads(source, body))
   let result = keepsHead ? text.slice(start, open) : ""
   for (let position = keepsHead ? open : start; position < end;) {
+    if (moved !== undefined && position === breakAt) {
+      result += `\n${indent}`
+      position = moved.start
+      breakAt = undefined
+      continue
+    }
     const directive = findDirectiveRangeAt(source, position)
     if (directive !== undefined) {
       result += text.slice(position, directive[1])
