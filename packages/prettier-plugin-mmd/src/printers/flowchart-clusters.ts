@@ -12,7 +12,7 @@ import type {
   FlowchartVertexGroup,
   Node,
 } from "@mmd-toolkit/ast"
-import { appendItems, findNodes, readOnceEach } from "./collections.ts"
+import { appendItems, findNodes } from "./collections.ts"
 import { hasSpaceAroundBlocks } from "./flowchart-kept-lines.ts"
 import { startsWithPercents } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
@@ -629,14 +629,20 @@ function hasOwnSemicolon(
   )
 }
 
-/**
- * Whether a subgraph or a flow has the id `;`. Found once per source: every
- * subgraph asks, and the answer reads all of them.
- */
-const hasSemicolonCluster = readOnceEach(
-  (source: Source, diagram: FlowchartDiagram | AgentflowDiagram) =>
-    factsOf(source, diagram, "name").clusters.some(({ id }) => id === ";"),
-)
+const hasBlockNamedSemicolonBySource = new WeakMap<Source, boolean>()
+
+/** Whether a subgraph or a flow has the id `;`, found once per source. */
+function hasBlockNamedSemicolon(
+  source: Source,
+  diagram: FlowchartDiagram | AgentflowDiagram,
+): boolean {
+  const cached = hasBlockNamedSemicolonBySource.get(source)
+  if (cached !== undefined) return cached
+  const { clusters } = factsOf(source, diagram, "name")
+  const isNamed = clusters.some(({ id }) => id === ";")
+  hasBlockNamedSemicolonBySource.set(source, isNamed)
+  return isNamed
+}
 
 /**
  * Whether the `;` of an empty statement in a block can show in the figure.
@@ -649,8 +655,10 @@ export function drawsSemicolonMembers(source: Source): boolean {
   const { body } = source.root
   if (body.type !== "FlowchartDiagram" && body.type !== "AgentflowDiagram")
     return true
-  const { vertices } = factsOf(source, body, "name")
-  return vertices.has(";") || hasSemicolonCluster(source, body)
+  return (
+    factsOf(source, body, "name").vertices.has(";") ||
+    hasBlockNamedSemicolon(source, body)
+  )
 }
 
 /**
@@ -663,7 +671,7 @@ function drawsSemicolonByStatement(source: Source): boolean {
   return (
     body.type === "FlowchartDiagram" &&
     diagramType !== "swimlane" &&
-    hasSemicolonCluster(source, body)
+    hasBlockNamedSemicolon(source, body)
   )
 }
 
