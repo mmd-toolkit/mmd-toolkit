@@ -997,7 +997,7 @@ a single item.
 
 [fixture: radar/source-order/duplicate-zero-resolution] [fixture:
 usecase/multiline-values-and-order/repeated-order] [fixture:
-state/whitespace-between-tokens/direction-line-text-kept] [fixture:
+state/whitespace-between-tokens/direction-line-text-collapsed] [fixture:
 wardley/component-spacing/keyword-evolve] [fixture:
 journey/empty-description-blocks/touching-kept] [fixture:
 xychart/quotes/empty-strings-where-the-grammar-takes-them]
@@ -1064,7 +1064,8 @@ as part of an HTML attribute (see
 - Each statement stands on a line of its own: statements written on one line and
   separated by `;` are split into lines.
 - A `;` that ends a statement is dropped, and so is a `;` that stands alone at
-  the top level.
+  the top level, or in a subgraph or a flow where mermaid.js draws nothing for
+  it.
 - A line is not wrapped, whatever Prettier's `printWidth` option says.
 - In a Gantt chart, every day name of `weekday`, `weekend`, `includes`, and
   `excludes` is printed in lower case. Rule 3 gives this form for `monday` and
@@ -1198,8 +1199,22 @@ as part of an HTML attribute (see
     that the rule ignores on the line of its `{`, and one whose `}` is followed
     on its line, before any statement that goes to a line of its own, by such a
     `;` that stays there or that comes after another `;` before the `}` (see
-    [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-));
+    [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)). Where the
+    statements before the keyword can leave its line, they do not count: no `;`
+    keeps that line together, and the rule ignores the same `;` from the keyword
+    on without them;
 
+    [fixture: flowchart/statements-one-per-line/description-block-after-a-node]
+    [fixture:
+    flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-of-its-own-before-keyword]
+    [fixture:
+    sequence/multi-line-values/accdescr-block-braces-kept-semicolon-ignored-only-after-a-statement]
+    [fixture:
+    agentflow/multiline-statements-and-values/accdescr-block-split-after-a-statement]
+    [fixture:
+    sequence/multi-line-values/accdescr-block-braces-kept-semicolon-inside-the-description]
+    [fixture:
+    quadrant/multi-line-values/accdescr-block-braces-kept-blank-after-semicolon-in-the-description]
     [fixture:
     flowchart/multi-line-values/accdescr-block-braces-kept-semicolon-before-keyword]
     [fixture:
@@ -1426,6 +1441,8 @@ are:
   [Notes](./state.md#notes);
 - the case of the position `RIGHT OF` of a note of a state diagram, which is
   printed `right of`, defined in [Keyword case](./state.md#keyword-case);
+- the length of an arrow of an agentflow and a use case diagram, defined in
+  [The length of an arrow](./compatibility.md#the-length-of-an-arrow);
 - the whitespace around the colon of a key and the `,` of styles, the runs of
   spaces and tabs between the words of a style, which become one space, and the
   whitespace at the end of a style, defined in
@@ -1465,6 +1482,10 @@ are:
   its subgraph or flow, or to one of an earlier subgraph or flow or of the
   `global` body, defined in
   [Description blocks inside a subgraph or a flow](./compatibility.md#description-blocks-inside-a-subgraph-or-a-flow);
+- the `;` that a subgraph or a flow of a flowchart, a swimlane diagram, or an
+  agentflow diagram lists as a member, which is left out where no subgraph,
+  flow, or connector has the id `;`, defined in
+  [Semicolons inside a subgraph or a flow](./compatibility.md#semicolons-inside-a-subgraph-or-a-flow);
 - the runs of spaces and tabs inside the texts that mermaid.js draws without
   them: titles, accessibility descriptions, and the labels of the diagram types
   that draw them as SVG text, and the descriptions of a state of a state diagram

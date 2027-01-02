@@ -19,6 +19,7 @@ import {
 import {
   findEndBeforeSeparatorOfLastComment,
   findKeptBreaks,
+  keepsLineFeed,
   gapKeepsLineBreak,
   holdsJoiningRegion,
   isIgnoredByLineRule,
@@ -240,10 +241,11 @@ export function findBlankRemainder(
     rest = skipBlanksAndDirectives(source, rest + 1)
   }
   const isSpacesAndTabs = [...written].every(isSpaceOrTab)
-  // Spaces and tabs that a directive separates from the colon stay as written.
-  if (end === start && isSpacesAndTabs) return null
-  const first = isSpacesAndTabs ? written.slice(0, 1) : " "
-  const printed = isSpacesAndTabs
+  // Spaces and tabs that a directive separates from the colon are printed as the
+  // one space before that directive.
+  const staysAsWritten = isSpacesAndTabs && end > start
+  const first = staysAsWritten ? written.slice(0, 1) : " "
+  const printed = staysAsWritten
     ? { start, end: start + 1 }
     : { start, end, doc: first }
   if (isAtLineEnd(source, end)) return printed
@@ -301,7 +303,12 @@ export function layoutJourneyStatement(
     return layoutDescriptionBlock(source, statement, end, journeyValueNodeTypes)
   }
   const keptBreaks = findKeptBreaks(source, start, end)
-  const keepsLineBreaks = spansKeptBreaks(source, keptBreaks, start, end)
+  const keepsLineBreaks =
+    spansKeptBreaks(source, keptBreaks, start, end) &&
+    (statement.type !== "JourneyTitleStatement" ||
+      // Under a declared `white-space` such a title stays as written.
+      isReachedByWhiteSpace(source, ...statement.value.range) ||
+      keepsLineFeed(source, keptBreaks, start, end))
   // The indentation of a continuation line becomes part of the value. A
   // section compares its name, and a title that a declared `white-space`
   // reaches draws its blanks, so both keep theirs (docs/journey.md, Multi-line

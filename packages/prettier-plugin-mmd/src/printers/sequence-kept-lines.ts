@@ -211,8 +211,11 @@ function endsWithUnitThatReadsNoWhitespace(
 }
 
 /**
- * Whether one or more directives, and then a `;`, come right after `offset`
- * in the tokens.
+ * Whether one or more directives, and then a `;` that more than directives
+ * follows, come right after `offset` in the tokens. Where nothing but
+ * directives and comments follows the `;` to the end of the text, the
+ * statement is read the same without it (docs/sequence.md, Statements one per
+ * line).
  */
 function isFollowedByDirectiveAndSemicolon(
   source: Source,
@@ -222,5 +225,9 @@ function isFollowedByDirectiveAndSemicolon(
   const first = findFirstIndex(tokens, (token) => token.range[0] >= offset)
   let after = first
   while (tokens[after]?.type === "Directive") after++
-  return after > first && tokens[after]?.value === ";"
+  return (
+    after > first &&
+    tokens[after]?.value === ";" &&
+    tokens.slice(after + 1).some((token) => token.type !== "Directive")
+  )
 }

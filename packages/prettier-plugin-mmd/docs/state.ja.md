@@ -1811,11 +1811,14 @@ stateDiagram-v2
   B --> C : approved
 ```
 
-`;` を含む行では、class 図と同じく、
+残る `;` を含む行では、class 図と同じく、
 `:` の後に空白が書かれているかどうかを保ちます（[ラベル](./class.ja.md#ラベル)
 を参照）。
 mermaid.js の行単位の規則は、`:` の直後から `#` までのテキストを読むからです。
 複合状態の本体の中でも同じで、そこの `A :%% c;` は `A:%% c;` と印字します。
+規則が行末で無視する `;` は削除し、`:` はほかと同じに空けます。
+`mystyle --> B :#z;` は `mystyle --> B : #z`
+と印字します（[`;` を含む行](./compatibility.ja.md#-を含む行)を参照）。
 
 [fixture: descriptions-and-labels/semicolon-line-kept]
 [fixture: descriptions-and-labels/semicolon-line-space-after-colon-kept]
@@ -1826,7 +1829,7 @@ mermaid.js の行単位の規則は、`:` の直後から `#` までのテキス
 
 ```mmd
 stateDiagram-v2
-styleA :#f00;
+styleA :#f00;%%{x}%%
 ```
 
 出力
@@ -1834,7 +1837,7 @@ styleA :#f00;
 
 ```mmd
 stateDiagram-v2
-  styleA:#f00;
+  styleA:#f00;%%{x}%%
 ```
 
 ### ノート
@@ -4227,7 +4230,8 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
 - 空白でキーワードになる id に接した矢印と `:`。
 
 - U+2028 か U+2029 を含む行。
-  ただし、空白とタブと同じに印字する隙間、`{}` に詰める空の説明ブロックの中、
+  ただし、方向の行の mermaid.js が読まないテキストの中の空白とタブの連なり、
+  空白とタブと同じに印字する隙間、`{}` に詰める空の説明ブロックの中、
   テキストを持つ閉じた `accDescr` のブロックの、
   `{` の前と波かっこの中は除きます。
   詳しくは[行区切り文字](#行区切り文字)を参照してください。
@@ -4241,11 +4245,6 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
   [fixture: statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]
 
 - 注釈を含む隙間の最初の改行の前の空白。
-
-- 方向の行の、`direction` の前と値の後のテキスト。
-
-  [corpus fixture: state/lex-direction-line-same-line-transition]
-  [fixture: whitespace-between-tokens/direction-line-text-kept]
 
 [同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)
 の表で挙げていないキーワードは、大文字小文字を保ちます。
