@@ -1438,7 +1438,7 @@ function findLineEndAfterSemicolon(source: Source, offset: number): number {
 export function removeLeftOutBlockSemicolons(
   source: Source,
 ): string | undefined {
-  const marks = findDirectiveMarks(source.text)
+  const marks = findDirectiveMarks(source)
   let text = ""
   let at = 0
   for (const offset of source.ignoredSemicolons) {
@@ -1447,6 +1447,27 @@ export function removeLeftOutBlockSemicolons(
     at = offset + 1
   }
   return at === 0 ? undefined : text + source.text.slice(at)
+}
+
+/**
+ * Whether a `;` that the line rule ignores ends a line of the block, or its
+ * text, once `removeLeftOutBlockSemicolons` has run: it stays for a directive
+ * that could take its place. On one line with the `:` it would end that line,
+ * and the next formatting would leave it out there. An event modeling diagram
+ * keeps every `;`.
+ */
+export function keepsBlockLineEndSemicolon(
+  source: Source,
+  [start, end]: readonly [number, number],
+): boolean {
+  if (source.root.body.type === "EventmodelingDiagram") return false
+  for (let offset = start; offset < end; offset++)
+    if (
+      isAloneIgnoredSemicolon(source, offset) &&
+      endsBlockLine(source, offset)
+    )
+      return true
+  return false
 }
 
 /** Whether the block stands before the body of a C4 diagram or boundary. */
@@ -1484,7 +1505,7 @@ function isLeftOutBlockSemicolon(
   if (
     block === undefined ||
     standsBeforeBody(source, block) ||
-    holdsBackDirective(source, marks, block.range[0], offset)
+    holdsBackDirective(marks, block.range[0], offset)
   )
     return false
   const { open, close } = findDescriptionBlockBraces(source, block)
@@ -1497,45 +1518,48 @@ function isLeftOutBlockSemicolon(
 
 /** A `%%{`, which may start a directive, or a `}%%`, which closes one. */
 interface DirectiveMark {
+  /** The offset of its last character. */
   offset: number
   opens: boolean
 }
 
-/** Each `%%{` and `}%%` of the text, in order. */
-function findDirectiveMarks(text: string): readonly DirectiveMark[] {
+/**
+ * Each `%%{` and `}%%` that is left of the text without its closed directives,
+ * in order: a `%%{` before one can become a directive once it is taken out
+ * (`%%{%%{z}%%` and a line break in mermaid.js 10.9.8).
+ */
+function findDirectiveMarks(source: Source): readonly DirectiveMark[] {
+  const { text } = source
   const marks: DirectiveMark[] = []
+  let lastThree = ""
   for (let offset = 0; offset < text.length; offset++) {
-    if (text.startsWith("%%{", offset)) marks.push({ offset, opens: true })
-    else if (text.startsWith("}%%", offset))
-      marks.push({ offset, opens: false })
+    const directive = findClosedDirectiveRangeStartingAt(source, offset)
+    if (directive !== undefined) {
+      offset = directive[1] - 1
+      continue
+    }
+    lastThree = (lastThree + text[offset]).slice(-3)
+    if (lastThree === "%%{") marks.push({ offset, opens: true })
+    else if (lastThree === "}%%") marks.push({ offset, opens: false })
   }
   return marks
 }
 
 /**
  * Whether a directive could take the place of the `;` at `offset`: a `%%{`
- * between `from` and the `;` has no `}%%` before it, and whitespace, line
- * breaks included, or a `}%%` follows the `;` and the other `;` that the line
- * rule ignores beside it. Without the `;`, a directive could go on over them,
- * or the `%%{` could become one where the `;` kept a name from it (common.md,
- * Where a directive is).
+ * between `from` and the `;` has no `}%%` before it, closed directives left
+ * out. Without the `;`, a directive could go on over what follows, also the
+ * next line where the block is printed on one, or the `%%{` could become one
+ * where the `;` kept a name from it (common.md, Where a directive is).
  */
 function holdsBackDirective(
-  source: Source,
   marks: readonly DirectiveMark[],
   from: number,
   offset: number,
 ): boolean {
-  const { ignoredSemicolons, text } = source
   // The nearest mark decides: a `}%%` closes each `%%{` before it.
   const last = marks[findFirstIndex(marks, (mark) => mark.offset >= offset) - 1]
-  if (last === undefined || !last.opens || last.offset < from) return false
-  let next = offset + 1
-  while (ignoredSemicolons.has(next)) next++
-  return (
-    (next < text.length && isWhitespace(text[next])) ||
-    text.startsWith("}%%", next)
-  )
+  return last !== undefined && last.opens && last.offset >= from
 }
 
 /**
