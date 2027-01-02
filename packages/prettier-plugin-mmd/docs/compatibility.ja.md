@@ -20833,6 +20833,17 @@ mermaid.js は、`style`、続いて空白をはさまずに `#` が後に続く
 規則が読む範囲の終わりになります。
 ステレオタイプの余白や、空白として印字する隙間のように落ちるものは、
 終わりになりません。
+行を空白 1 つか何も挟まずにつなぐ、と文書が述べる所で、
+何も挟まない形を調べるのは、2 つの語が 1 語にならない場合だけです。
+整形は別の行の `sty` と `le` の間に空白を置くので、`style` にはなりません。
+コメントの横、文字列やラベルの中、`~` の語の後のように残る改行は、
+読む範囲を分けます。
+
+[test: er: words before U+2028 that only a space parts are joined]
+[test: xychart: words around U+2028 and a line break are joined]
+[fixture: er/multi-line-statements/type-and-name-joined]
+[fixture: er/multi-line-statements/break-after-a-tilde-word-kept]
+[fixture: flowchart/multi-line-statements/break-inside-a-label]
 
 [test: requirement: U+2028 inside the text of an accDescr block stays]
 [test: er: U+2028 inside the text of an accDescr block stays]
@@ -20853,6 +20864,18 @@ mermaid.js は、`style`、続いて空白をはさまずに `#` が後に続く
 [test: usecase: U+2028 that stays before the closer of a stereotype keeps the lines]
 [test: er: U+2028 that the line rule keeps between two statements keeps the lines]
 [test: er: U+2028 that ends a `~` word before a joined block keeps the lines]
+[test: sequence: a `;` after `->>+` and a U+2028 leaves the line break joined]
+[test: xychart: a line break inside a string before U+2028 leaves the next one joined]
+[test: block: a line break inside a string before U+2028 leaves the next one joined]
+[test: flowchart: a line break inside a string before U+2028 leaves the next one joined]
+[test: agentflow: a line break inside a string before U+2028 leaves the next one joined]
+[test: xychart: the line breaks beside a comment leave the ones after it joined]
+[test: xychart: U+2028 before a line break between a title and its labels keeps the lines]
+[test: er: U+2028 before a line break inside an attribute keeps the lines]
+[test: sequence: U+2028 before a line break after an arrow keeps the lines]
+[test: block: U+2028 before a line break between a node and a link keeps the lines]
+[test: state: U+2028 before a line break before a transition arrow keeps the lines]
+[test: gantt: U+2028 before a line break after href keeps the lines]
 [test: class: U+2028 before the dot of a name leaves the line break of call arguments]
 [test: class: U+2028 before a backquoted name leaves the line break of call arguments]
 [test: class: U+2028 between a dot and a name that keeps its backquotes leaves the line break of call arguments]

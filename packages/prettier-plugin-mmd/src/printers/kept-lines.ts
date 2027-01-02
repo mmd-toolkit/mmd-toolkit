@@ -27,7 +27,7 @@ import {
   endsWithSpaceTakingKeyword,
   keepsNameTerminator,
 } from "./agentflow-layout.ts"
-import { keepsLineBreakBefore, type AtomLayout } from "./atoms.ts"
+import { keepsLineBreakBefore, type Atom, type AtomLayout } from "./atoms.ts"
 import { findBlockKeptLines } from "./block-kept-lines.ts"
 import { findContentStart, holdsVerbatimLine } from "./blocks.ts"
 import { c4StatementLines } from "./c4-kept-lines.ts"
@@ -6653,6 +6653,7 @@ function readStatementLines(
   source: Source,
   start: number,
   end: number,
+  spaced: ReadonlySet<number> = new Set(),
 ): StatementLine[] {
   const keptTogether = findSemicolonLines(source)
   const omitted = omittedEbnfColonsOf(source)
@@ -6671,7 +6672,9 @@ function readStatementLines(
         : lineEnd
     lines.push({
       breakBefore: lineStart === firstLine ? null : lineStart - 1,
-      segments: readSegments(source, from, to, { omitted }),
+      segments: readSegments(source, from, to, { omitted }).map((segment) =>
+        addSpaces(segment, spaced),
+      ),
     })
     lineStart = lineEnd + 1
   }
@@ -6757,14 +6760,17 @@ export function joiningChangesIgnoredSemicolon(
  * The ways in which the decision about joining lines reads them: what stands
  * between two of them once joined, and the segments of a line as the line rule
  * then reads them. They are joined with nothing and with one space, whichever a
- * layout prints between them. A flowchart, a swimlane, or an agentflow diagram
- * is also read with no whitespace, as one segment: the printer adds and removes
- * whitespace there, so what the rule could ignore however the text is spaced is
- * what it ignores then (docs/flowchart.md, Multi-line statements). The last way
- * holds every match of the others.
+ * layout prints between them, but for one space where two words meet (see
+ * `jointBetween`), which the last way below leaves out. A flowchart, a swimlane,
+ * or an agentflow diagram is also read with no whitespace, as one segment: the
+ * printer adds and removes whitespace there, so what the rule could ignore
+ * however the text is spaced is what it ignores then (docs/flowchart.md,
+ * Multi-line statements). The last way holds every match of the others.
  */
 function readingsOfJoinedLines(source: Source): readonly {
   readonly joint: "" | " "
+  /** Whether two words that meet at a joint are read as one. */
+  readonly mergesWords?: boolean
   readonly read: (
     segments: readonly ReadableSegment[],
   ) => readonly ReadableSegment[]
@@ -6784,7 +6790,11 @@ function readingsOfJoinedLines(source: Source): readonly {
   return type === "FlowchartDiagram" || type === "AgentflowDiagram"
     ? [
         ...readings,
-        { joint: "", read: (segments) => [withoutWhitespace(segments)] },
+        {
+          joint: "",
+          mergesWords: true,
+          read: (segments) => [withoutWhitespace(segments)],
+        },
       ]
     : readings
 }
@@ -7058,8 +7068,18 @@ export function findBreaksBesideTrivia(
  * - The line break before the `{` of a body of a state diagram stays where a
  *   comment touches the `{` (see `isBraceReadWithComment`).
  *
- * These are the line breaks of `findKeptBreaks` without those that a `~` word
- * of an ER diagram keeps, which are decided after these.
+ * The joined lines are read as they are printed: a U+2028 or U+2029 that the
+ * printer leaves out (`printedSeparatorReader`), as one beside a joined line
+ * break, ends no segment of them, and they hold the spaces that the printer
+ * adds before the offsets of `spaced`. `stayingBreaks` are those that another
+ * reason keeps (see `findKeptBreaks`): lines on two sides of one, of a line
+ * break inside a token, or of one beside a comment are never read as one line.
+ * They are among the line breaks returned.
+ *
+ * `keepsLineBreakOf`, which the kept lines ask, leaves `stayingBreaks` out: the
+ * breaks that a `~` word of an ER diagram keeps are found from the kept lines,
+ * and the other ones of `findKeptBreaks` are in flowcharts and agentflow
+ * diagrams, which it is not asked for.
  */
 function findKeptBreaksWithoutTildeWords(
   source: Source,
@@ -7067,10 +7087,33 @@ function findKeptBreaksWithoutTildeWords(
   end: number,
   printsColonsSpaced = false,
   dropsEmptyLinesBefore?: ReadonlySet<number>,
+  spaced?: ReadonlySet<number>,
+  stayingBreaks: readonly number[] = [],
+  printed?: readonly Atom[],
 ): Set<number> {
   if (!spansLines(source, start, end)) return new Set()
+  // The breaks that stay whatever the `;` say are found first: lines on two
+  // sides of one are never read as one line.
   const kept = findBreaksBesideTrivia(source, start, end, dropsEmptyLinesBefore)
-  const lines = readStatementLines(source, start, end)
+  for (const at of stayingBreaks) kept.add(at)
+  const lines = readStatementLines(source, start, end, spaced)
+  const last = lines.at(-1)!.breakBefore
+  if (
+    last !== null &&
+    (findLinesEndedBySemicolon(source).has(lineStartOf(source, end - 1)) ||
+      isBraceReadWithComment(source, end - 1))
+  )
+    kept.add(last)
+  // A line break inside a token stays in the printed text too, unless the
+  // printer writes something in its place, so no line is read across it.
+  const separating = new Set(kept)
+  for (const { breakBefore } of lines.slice(1)) {
+    if (
+      isInsideToken(source, breakBefore!) &&
+      (printed === undefined || isPrintedAsWritten(printed, breakBefore!))
+    )
+      separating.add(breakBefore!)
+  }
   const readings = readingsOfJoinedLines(source)
   // The line rule reads the printed line: with a space after every `:`, it
   // ignores no `;` of the joined line, so lines that hold none it ignores now
@@ -7084,21 +7127,64 @@ function findKeptBreaksWithoutTildeWords(
     styleRuleStretch(joined, joined.lastIndexOf(";")) === undefined ||
     (printsColonsSpaced &&
       lines.every((line) => ignoredSemicolonsIn(line.segments).length === 0))
+  // Asked once for each, in source order, as the reader requires.
+  const printsSeparator = printedSeparatorReader(source)
+  const leftOut = new Set<number>()
+  for (const line of ignoresNoneWhenJoined ? [] : lines)
+    for (const { separator } of line.segments)
+      if (separator !== undefined && !printsSeparator(separator))
+        leftOut.add(separator)
+
+  /**
+   * The segments of a line in one way of reading. A U+2028 or U+2029 that stays
+   * ends what a way reads as one, but for the reading with no whitespace, which
+   * asks what the rule could ignore however the text is spaced (see
+   * `readingsOfJoinedLines`).
+   */
+  function readLine(
+    { read, mergesWords }: (typeof readings)[number],
+    segments: readonly ReadableSegment[],
+  ): GrowingSegment[] {
+    if (mergesWords === true) return copySegments(read(segments))
+    const result: ReadableSegment[] = []
+    let from = 0
+    for (const [index, { separator }] of segments.entries()) {
+      const stays = separator !== undefined && !leftOut.has(separator)
+      if (!stays && index < segments.length - 1) continue
+      appendItems(result, read(segments.slice(from, index + 1)))
+      from = index + 1
+    }
+    return copySegments(result)
+  }
+
   // The lines joined so far, read in each way. They grow in place, so that a
   // statement of many lines is not copied once for each.
-  let merged = readings.map(({ read }) => copySegments(read(lines[0].segments)))
+  let merged = readings.map((reading) => readLine(reading, lines[0].segments))
   let mergedAlone = ignoredSemicolonsIn(lines[0].segments)
   for (const line of ignoresNoneWhenJoined ? [] : lines.slice(1)) {
-    for (const [index, { joint, read }] of readings.entries())
-      appendLine(merged[index], read(line.segments), joint)
+    if (separating.has(line.breakBefore!)) {
+      merged = readings.map((reading) => readLine(reading, line.segments))
+      mergedAlone = ignoredSemicolonsIn(line.segments)
+      continue
+    }
+    for (const [index, reading] of readings.entries()) {
+      appendLine(
+        merged[index],
+        readLine(reading, line.segments),
+        reading.joint,
+        reading.mergesWords,
+      )
+    }
     // A line without a `;` cannot change which `;` are ignored: the last `;`
     // of the joined line, and what stands before it, are those of the lines
     // before. So the joined lines are not read again for it.
     if (!line.segments.some((segment) => segment.text.includes(";"))) continue
     const alone = ignoredSemicolonsIn(line.segments)
     const expected = [...mergedAlone, ...alone]
-    const joins = merged.every((segments) => {
-      const ignored = ignoredSemicolonsIn(segments)
+    const joins = merged.every((segments, jointIndex) => {
+      const ignored = ignoredSemicolonsIn(
+        joinAcross(segments, leftOut, readings[jointIndex].joint),
+      )
       return (
         ignored.length === expected.length &&
         ignored.every((offset, index) => offset === expected[index])
@@ -7108,16 +7194,9 @@ function findKeptBreaksWithoutTildeWords(
       mergedAlone = expected
     } else {
       kept.add(line.breakBefore!)
-      merged = readings.map(({ read }) => copySegments(read(line.segments)))
+      merged = readings.map((reading) => readLine(reading, line.segments))
       mergedAlone = alone
     }
-  }
-  if (
-    findLinesEndedBySemicolon(source).has(lineStartOf(source, end - 1)) ||
-    isBraceReadWithComment(source, end - 1)
-  ) {
-    const last = lines.at(-1)!.breakBefore
-    if (last !== null) kept.add(last)
   }
   return kept
 }
@@ -7136,17 +7215,32 @@ export function findKeptBreaks(
   end: number,
   printsColonsSpaced = false,
   dropsEmptyLinesBefore?: ReadonlySet<number>,
+  spaced?: ReadonlySet<number>,
+  printed?: readonly Atom[],
 ): ReadonlySet<number> {
-  const kept = findKeptBreaksWithoutTildeWords(
+  return findKeptBreaksWithoutTildeWords(
     source,
     start,
     end,
     printsColonsSpaced,
     dropsEmptyLinesBefore,
+    spaced,
+    [
+      ...findErTildeBreaks(source, start, end),
+      ...findDirectionTextBreaks(source, start, end),
+    ],
+    printed,
   )
-  for (const at of findErTildeBreaks(source, start, end)) kept.add(at)
-  for (const at of findDirectionTextBreaks(source, start, end)) kept.add(at)
-  return kept
+}
+
+/** Whether one of `atoms` prints the character at `offset` as written. */
+function isPrintedAsWritten(atoms: readonly Atom[], offset: number): boolean {
+  const atom = atoms[findFirstIndex(atoms, ({ end }) => end > offset)]
+  return (
+    atom !== undefined &&
+    atom.start <= offset &&
+    !atom.edits?.some(({ range }) => range[0] <= offset && offset < range[1])
+  )
 }
 
 /**
@@ -7559,26 +7653,47 @@ export function gapKeepsLineBreak(
 /** A segment that `appendLine` adds the text of later lines to. */
 interface GrowingSegment extends ReadableSegment {
   text: string
+  separator?: number
   readonly offsets: number[]
 }
 
 /** The segments of a line, copied so that later lines can be added to them. */
 function copySegments(segments: readonly ReadableSegment[]): GrowingSegment[] {
-  return segments.map(({ text, offsets }) => ({
+  return segments.map(({ text, offsets, separator }) => ({
     text,
     offsets: offsets.slice(),
+    separator,
   }))
 }
 
 /**
+ * What joins two texts that meet at a line break or at a left-out U+2028 or
+ * U+2029: `joint`, but a space where they meet in two characters of a word,
+ * since the printer never writes two words as one.
+ */
+function jointBetween(
+  before: string,
+  after: string,
+  joint: "" | " ",
+): "" | " " {
+  return joint === "" &&
+    isWordCharacter(before.at(-1)) &&
+    isWordCharacter(after[0])
+    ? " "
+    : joint
+}
+
+/**
  * Adds a line to `lines`: the last segment of `lines` and the first segment of
- * the line are joined by `joint`; an offset of -1 stands for the characters of
- * the joint, which the source does not hold.
+ * the line are joined by `joint` (see `jointBetween`); an offset of -1 stands
+ * for the characters of the joint, which the source does not hold. With
+ * `mergesWords`, the joint is `joint` also between two words.
  */
 function appendLine(
   lines: GrowingSegment[],
   line: readonly ReadableSegment[],
   joint: "" | " ",
+  mergesWords = false,
 ): void {
   const last = lines.at(-1)
   const next = line.at(0)
@@ -7586,10 +7701,34 @@ function appendLine(
     appendItems(lines, copySegments(line))
     return
   }
-  last.text += joint + next.text
-  if (joint === " ") last.offsets.push(-1)
+  const between = mergesWords
+    ? joint
+    : jointBetween(last.text, next.text, joint)
+  last.text += between + next.text
+  last.separator = next.separator
+  if (between === " ") last.offsets.push(-1)
   appendItems(last.offsets, next.offsets)
   appendItems(lines, copySegments(line.slice(1)))
+}
+
+/** The segments with those joined that only a separator of `leftOut` parts. */
+function joinAcross(
+  segments: readonly ReadableSegment[],
+  leftOut: ReadonlySet<number>,
+  joint: "" | " ",
+): readonly ReadableSegment[] {
+  if (leftOut.size === 0) return segments
+  const joined: ReadableSegment[] = []
+  let parts: ReadableSegment[] = []
+  for (const segment of segments) {
+    parts.push(segment)
+    const { separator } = segment
+    if (separator !== undefined && leftOut.has(separator)) continue
+    joined.push({ ...joinSegments(parts, joint), separator })
+    parts = []
+  }
+  if (parts.length > 0) joined.push(joinSegments(parts, joint))
+  return joined
 }
 
 /**
@@ -7709,7 +7848,7 @@ function addSpaces(
     text += segment.text[index]
     offsets.push(offset)
   }
-  return { text, offsets }
+  return { text, offsets, separator: segment.separator }
 }
 
 /**
@@ -7723,8 +7862,9 @@ function joinSegments(
   let text = ""
   const offsets: number[] = []
   for (const [index, segment] of segments.entries()) {
-    if (index > 0 && joint !== "") {
-      text += joint
+    const between = index === 0 ? "" : jointBetween(text, segment.text, joint)
+    if (between !== "") {
+      text += between
       offsets.push(-1)
     }
     text += segment.text

@@ -3153,7 +3153,8 @@ to 3 give a line break there no form, and
 [the statement reads better on one line](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
 
 [fixture: multi-line-statements/joined] [fixture:
-multi-line-statements/more-lines-joined]
+multi-line-statements/more-lines-joined] [fixture:
+multi-line-statements/space-after-a-colon]
 
 Each line break of a statement is decided on its own. A line break next to a
 comment or a directive stays, except a line break after a directive that ends a

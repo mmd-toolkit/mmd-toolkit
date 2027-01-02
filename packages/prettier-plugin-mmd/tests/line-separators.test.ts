@@ -61641,6 +61641,71 @@ describe("a U+2028 outside a string on the line that a join would make", () => {
       "treemap\n  classDef style\u2028/* c */fill:#x;\n",
     ],
     [
+      "xychart: U+2028 before a line break between a title and its labels keeps the lines",
+      'xychart-beta\nx-axis "style"\u2028\n[":#x;"]\nline [1]\n',
+      'xychart-beta\n  x-axis "style"\u2028\n    [":#x;"]\n  line [1]\n',
+    ],
+    [
+      "sequence: a `;` after `->>+` and a U+2028 leaves the line break joined",
+      "sequenceDiagram\nstyle->>+\u2028\nB:#x;\n",
+      "sequenceDiagram\n  style ->> +B: #x;\n",
+    ],
+    [
+      "xychart: a line break inside a string before U+2028 leaves the next one joined",
+      'xychart-beta\nx-axis "style\nq"\u2028\n[":#x;"]\nline [1]\n',
+      'xychart-beta\n  x-axis "style\nq" [":#x;"]\n  line [1]\n',
+    ],
+    [
+      "block: a line break inside a string before U+2028 leaves the next one joined",
+      'block-beta\nA["style\nX"]\u2028\n-->B[":#x;"]\n',
+      'block-beta\n  A["style\nX"] --> B[":#x;"]\n',
+    ],
+    [
+      "flowchart: a line break inside a string before U+2028 leaves the next one joined",
+      'flowchart TD\nA["style\nX"]-->\u2028\nB[":#x;"]\n',
+      'flowchart TD\n  A["style\nX"] --> B[":#x;"]\n',
+    ],
+    [
+      "agentflow: a line break inside a string before U+2028 leaves the next one joined",
+      'agentflow-beta TD\nA["style\nX"]-->\u2028\nB[":#x;"]\n',
+      'agentflow-beta TB\n  A["style\nX"] --> B[":#x;"]\n',
+    ],
+    [
+      "xychart: the line breaks beside a comment leave the ones after it joined",
+      'xychart-beta\nx-axis "style" \n%% c\n[":#x",\u2028\n"b;"]\nline [1]\n',
+      'xychart-beta\n  x-axis "style" \n    %% c\n    [":#x", "b;"]\n  line [1]\n',
+    ],
+    [
+      "er: words before U+2028 that only a space parts are joined",
+      'erDiagram\nA {\nsty\nle \u2028":#q;"\n}\n',
+      'erDiagram\n  A {\n    sty le ":#q;"\n  }\n',
+    ],
+    [
+      "xychart: words around U+2028 and a line break are joined",
+      'xychart-beta\nx-axis sty\u2028\nle [":#x;"]\nline [1]\n',
+      'xychart-beta\n  x-axis sty le [":#x;"]\n  line [1]\n',
+    ],
+    [
+      "er: U+2028 before a line break inside an attribute keeps the lines",
+      'erDiagram\nA {\nstyle \u2028\nx ":#q;"\n}\n',
+      'erDiagram\n  A {\n    style \u2028\n      x ":#q;"\n  }\n',
+    ],
+    [
+      "sequence: U+2028 before a line break after an arrow keeps the lines",
+      "sequenceDiagram\nstyle->>+\u2028\nB::#x;\n",
+      "sequenceDiagram\n  style ->> +\u2028\n    B: :#x;\n",
+    ],
+    [
+      "block: U+2028 before a line break between a node and a link keeps the lines",
+      'block-beta\nA["style"]\u2028\n-->B[":#x;"]\n',
+      'block-beta\n  A["style"]\u2028\n    --> B[":#x;"]\n',
+    ],
+    [
+      "state: U+2028 before a line break before a transition arrow keeps the lines",
+      "stateDiagram-v2\nmystyle \u2028\n--> B: :#x;\n",
+      "stateDiagram-v2\n  mystyle \u2028\n    --> B : :#x;\n",
+    ],
+    [
       "class: U+2028 before the dot of a name leaves the line break of call arguments",
       'classDiagram\nclick mystyle\u2028.X call cb(\n":#x;")\n',
       'classDiagram\n  click mystyle.X call cb(\n":#x;")\n',
@@ -61658,4 +61723,15 @@ describe("a U+2028 outside a string on the line that a join would make", () => {
   ])("%s", async (_name, input, expected) => {
     await expectKept(input, expected)
   })
+})
+
+it("gantt: U+2028 before a line break after href keeps the lines", async () => {
+  const output =
+    'gantt\n  Task : style, 2026-01-01, 1d\n  click style href\u2028\n    ":#x;"\n'
+  expect(
+    await format(
+      'gantt\nTask: style, 2026-01-01, 1d\nclick style href\u2028\n":#x;"\n',
+    ),
+  ).toBe(output)
+  expect(await format(output)).toBe(output)
 })

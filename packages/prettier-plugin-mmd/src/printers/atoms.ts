@@ -195,6 +195,8 @@ export interface AtomLayout {
    * which of its lines can join (see `findKeptBreaks`).
    */
   readonly printsColonsSpaced?: boolean
+  /** The offsets before which the printer prints a space (`findKeptBreaks`). */
+  readonly printedSpaces?: ReadonlySet<number>
   /** Gaps that retain every blank line while their items and tokens align. */
   readonly keptBreaksBefore?: ReadonlySet<number>
   /**
@@ -318,6 +320,8 @@ function findLayoutKeptBreaks(
         layout.atoms.at(-1)!.end,
         layout.printsColonsSpaced,
         layout.statementEndingGapsBefore,
+        layout.printedSpaces,
+        layout.atoms,
       )
     : new Set()
 }

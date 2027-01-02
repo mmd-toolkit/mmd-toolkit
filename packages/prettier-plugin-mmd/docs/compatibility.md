@@ -20654,7 +20654,18 @@ sequence/comments/hash-after-colon-touching-comment-kept]
 Where the formatter asks whether lines can be joined, it reads the joined line
 as it prints it: a U+2028 or U+2029 that stays, as inside a string or a text,
 ends what the rule reads, and one that is left out, as in the padding of a
-stereotype or in a gap that is printed as a space, does not.
+stereotype or in a gap that is printed as a space, does not. Where a document
+says that lines are joined with one space or with nothing, nothing is tried only
+where it does not make one word of two: the formatter writes a space between
+`sty` and `le` of two lines, so they never make `style`. A line break that
+stays, as beside a comment, inside a string or a label, or after a `~` word,
+parts what is read.
+
+[test: er: words before U+2028 that only a space parts are joined] [test:
+xychart: words around U+2028 and a line break are joined] [fixture:
+er/multi-line-statements/type-and-name-joined] [fixture:
+er/multi-line-statements/break-after-a-tilde-word-kept] [fixture:
+flowchart/multi-line-statements/break-inside-a-label]
 
 [test: requirement: U+2028 inside the text of an accDescr block stays] [test:
 er: U+2028 inside the text of an accDescr block stays] [test: gantt: U+2028
@@ -20675,11 +20686,23 @@ both words ignore a semicolon] [test: eventmodeling: U+2028 in a gap of one line
 stays where other lines are joined] [test: usecase: U+2028 that stays before the
 closer of a stereotype keeps the lines] [test: er: U+2028 that the line rule
 keeps between two statements keeps the lines] [test: er: U+2028 that ends a `~`
-word before a joined block keeps the lines] [test: class: U+2028 before the dot
-of a name leaves the line break of call arguments] [test: class: U+2028 before a
-backquoted name leaves the line break of call arguments] [test: class: U+2028
-between a dot and a name that keeps its backquotes leaves the line break of call
-arguments]
+word before a joined block keeps the lines] [test: sequence: a `;` after `->>+`
+and a U+2028 leaves the line break joined] [test: xychart: a line break inside a
+string before U+2028 leaves the next one joined] [test: block: a line break
+inside a string before U+2028 leaves the next one joined] [test: flowchart: a
+line break inside a string before U+2028 leaves the next one joined] [test:
+agentflow: a line break inside a string before U+2028 leaves the next one
+joined] [test: xychart: the line breaks beside a comment leave the ones after it
+joined] [test: xychart: U+2028 before a line break between a title and its
+labels keeps the lines] [test: er: U+2028 before a line break inside an
+attribute keeps the lines] [test: sequence: U+2028 before a line break after an
+arrow keeps the lines] [test: block: U+2028 before a line break between a node
+and a link keeps the lines] [test: state: U+2028 before a line break before a
+transition arrow keeps the lines] [test: gantt: U+2028 before a line break after
+href keeps the lines] [test: class: U+2028 before the dot of a name leaves the
+line break of call arguments] [test: class: U+2028 before a backquoted name
+leaves the line break of call arguments] [test: class: U+2028 between a dot and
+a name that keeps its backquotes leaves the line break of call arguments]
 
 Formatting therefore keeps two things of a line that the rule reads: whether
 whitespace stands between the `:` and the `#`, though not how much of it, and

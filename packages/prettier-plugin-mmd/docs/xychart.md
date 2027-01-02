@@ -1048,7 +1048,8 @@ multi-line-statements/range-over-lines-joined] [fixture:
 multi-line-statements/plot-over-lines-joined] [fixture:
 multi-line-statements/plot-keyword-and-values-joined] [fixture:
 multi-line-statements/text-over-several-line-breaks-joined] [fixture:
-multi-line-statements/next-statement-after-trailing-whitespace]
+multi-line-statements/next-statement-after-trailing-whitespace] [fixture:
+multi-line-statements/break-inside-a-string]
 
 Keep line breaks between structural parts with a comment, or a directive that
 starts a line, in their gaps, and join a line break after a directive that ends
