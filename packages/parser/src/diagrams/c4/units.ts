@@ -350,7 +350,11 @@ export class C4UnitLexer extends UnitLexer<Context, UnitName, Unit> {
     return true
   }
 
-  /** Comments: a unit-start %% comment ends before LF, keeping that separator. */
+  /**
+   * Comments: a unit-start %% comment ends before LF. After a unit on its
+   * line it keeps that separator; a comment that only whitespace precedes on
+   * its line separates nothing, so the line feeds after it make no `newline`.
+   */
   private readComment(at: DiagramCharacter): boolean {
     if (at.codePoint !== PERCENT_SIGN) return false
     const second = this.reader.after(at)
@@ -361,27 +365,38 @@ export class C4UnitLexer extends UnitLexer<Context, UnitName, Unit> {
       mark: "%%",
       valueStart: second.end,
     })
-    this.position = end
+    // Only a comment on a line of its own follows a `newline` unit directly:
+    // any other unit on its line would stand between them.
+    const onOwnLine = this.units.at(-1)?.name === "newline"
+    const afterLineFeeds = onOwnLine ? this.afterLastLineFeed(end) : null
+    this.position = afterLineFeeds === null ? end : afterLineFeeds.position
     return true
   }
 
   /** Whitespace: fold through the final LF of a run; skip any remainder separately. */
   private readWhitespace(at: DiagramCharacter): boolean {
     if (!isWhitespace(at.codePoint)) return false
-    let end: DiagramPosition = at
-    let afterLineFeed: DiagramPosition = at
-    let foundLineFeed = false
-    while (end !== null && isWhitespace(end.codePoint)) {
-      const next = this.reader.after(end)
-      if (end.codePoint === LINE_FEED) {
-        foundLineFeed = true
-        afterLineFeed = next
-      }
-      end = next
-    }
-    if (foundLineFeed) this.read("newline", at, afterLineFeed)
-    else this.position = end
+    const afterLineFeeds = this.afterLastLineFeed(at)
+    if (afterLineFeeds === null) this.position = skipWhitespace(this.reader, at)
+    else this.read("newline", at, afterLineFeeds.position)
     return true
+  }
+
+  /**
+   * The position after the last line feed of the run of whitespace that
+   * starts at `from`; null when the run holds no line feed.
+   */
+  private afterLastLineFeed(
+    from: DiagramPosition,
+  ): { readonly position: DiagramPosition } | null {
+    let found: { readonly position: DiagramPosition } | null = null
+    let next = from
+    while (next !== null && isWhitespace(next.codePoint)) {
+      const after = this.reader.after(next)
+      if (next.codePoint === LINE_FEED) found = { position: after }
+      next = after
+    }
+    return found
   }
 
   /** The top-level context, rule 6: an exact header not followed by a word character. */

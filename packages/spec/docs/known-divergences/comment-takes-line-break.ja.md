@@ -155,6 +155,7 @@ C4 では見出し、呼び出し、境界の後の図のコメントは、
 [fixture: c4/div-comment-between-joined-statements]
 [fixture: c4/div-boundary-comment-before-inline-body]
 [fixture: c4/div-boundary-comment-before-next-statement]
+[fixture: c4/div-bare-percent-after-line-separator]
 
 mermaid.js は後続の連続する LF を取り、必須の区切りを失うこれらの入力を拒否し、
 コメントの後に空行がある場合も同じです。
@@ -168,6 +169,11 @@ mermaid.js は後続の連続する LF を取り、必須の区切りを失う�
 
 [fixture: c4/header-header-comment-spaces-recovery]
 [fixture: c4/lex-comment-between-spaces-recovery]
+
+自分の行にある空の説明ブロックの後では、残る行終端子が二つ目の区切りになります。
+この仕様は入力を拒否し、その行終端子を取る mermaid.js は受理します。
+
+[fixture: c4/div-bare-percent-after-empty-block-own-line]
 
 ## 書き手にとっての結果
 
