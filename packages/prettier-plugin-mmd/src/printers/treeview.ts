@@ -156,26 +156,27 @@ function readTreeviewLayout(
     kept: { ...keptRules, ownIndentation: new Set() },
     joiningRegionsPrintedAsWritten: true,
   })
+  // How many items start or end on each line, counted once: each node asks
+  // whether its line holds another item, and a treeView can hold thousands.
+  const itemsOnLine = new Map<number, number>()
+  for (const item of items) {
+    const [start, end] = treeviewStatementRange(item)
+    for (const line of new Set([
+      lineStartOf(source, start),
+      lineStartOf(source, end - 1),
+    ]))
+      itemsOnLine.set(line, (itemsOnLine.get(line) ?? 0) + 1)
+  }
   const protectedRows =
     !singleRootLine &&
-    items.some(
-      (item) =>
-        item.type === "TreeviewNode" &&
-        items.some(
-          (other) =>
-            other !== item &&
-            (lineStartOf(source, treeviewStatementRange(other)[0]) ===
-              lineStartOf(source, treeviewStatementRange(item)[0]) ||
-              lineStartOf(source, treeviewStatementRange(other)[1] - 1) ===
-                lineStartOf(source, treeviewStatementRange(item)[0])) &&
-            (writtenLines.joined.has(
-              lineStartOf(source, treeviewStatementRange(item)[0]),
-            ) ||
-              writtenLines.verbatim.has(
-                lineStartOf(source, treeviewStatementRange(item)[0]),
-              )),
-        ),
-    )
+    nodes.some((node) => {
+      const line = lineStartOf(source, treeviewStatementRange(node)[0])
+      // The node itself is one of the items of its line.
+      return (
+        itemsOnLine.get(line)! > 1 &&
+        (writtenLines.joined.has(line) || writtenLines.verbatim.has(line))
+      )
+    })
   // A node that starts with whitespace and a comment, after another node on
   // its line, stays on its line (docs/treeview.md, Statements one per line).
   const holdsHiddenCommentLine = nodes.some((node) =>

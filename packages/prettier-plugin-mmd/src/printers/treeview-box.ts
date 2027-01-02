@@ -14,15 +14,17 @@ import {
   treeviewBranchCharacters,
 } from "./treeview-characters.ts"
 import { walk } from "./layout.ts"
-import { lineStartOf } from "./kept-lines.ts"
+import { holdsIgnoredSemicolon, lineStartOf } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import {
+  findCoveringRange,
   findFirstIndex,
   findStructuralToken,
   findTriviaBetween,
   isLineSeparator,
   isSpaceOrTab,
   isWhitespace,
+  mergeRanges,
   skipRemoved,
   textRead,
 } from "./source.ts"
@@ -106,6 +108,15 @@ function withoutBranchesFor(
 /** A source interval intersects another, without inventing token boundaries. */
 function overlaps(a: Range, b: Range): boolean {
   return a[0] < b[1] && b[0] < a[1]
+}
+
+/**
+ * Whether one of `ranges`, which are in source order and do not overlap, holds
+ * a character of `[start, end)`, a range that is not empty.
+ */
+function overlapsAny(ranges: readonly Range[], [start, end]: Range): boolean {
+  const next = findFirstIndex(ranges, (range) => range[1] > start)
+  return next < ranges.length && ranges[next][0] < end
 }
 
 /** Only tabs Mermaid reads within a value can change with a branch line. */
@@ -233,8 +244,18 @@ export function planTreeviewBox(
   })
   const reasons = new Set<string>()
   if (protectedRows) reasons.add("protected row boundary")
-  const trivia = [...source.root.directives, ...source.root.comments]
+  // Lines, prefixes, and annotations ask what stands at them, and a box can
+  // hold thousands of each, so these lists are searched rather than read from
+  // the start. `walk` lists the values and the prefixes in source order, none
+  // inside another. A directive can stand inside a comment, so the two are
+  // merged.
+  const triviaRanges = mergeRanges(
+    [...source.root.directives, ...source.root.comments].map(
+      (item) => item.range,
+    ),
+  )
   const prefixes = forms.filter((form) => form.type === "TreeviewBranchPrefix")
+  const prefixRanges = prefixes.map((prefix) => prefix.range)
   const decorations = forms.filter(
     (form) => form.type === "TreeviewIgnoredText",
   )
@@ -242,9 +263,11 @@ export function planTreeviewBox(
     const physicalLine = physicalByPrefix.get(prefix.range[0])
     const content =
       findStructuralToken(source, prefix.range[1])?.range[0] ?? prefix.range[1]
+    const { comments } = source.root
     const comment =
-      source.root.comments.find((item) => item.range[0] >= prefix.range[1])
-        ?.range[0] ?? Infinity
+      comments[
+        findFirstIndex(comments, (item) => item.range[0] >= prefix.range[1])
+      ]?.range[0] ?? Infinity
     // The logical prefix includes its separator up to the first component.
     // Source directives in that separator must not lose their contact gaps.
     const through = Math.max(
@@ -253,10 +276,8 @@ export function planTreeviewBox(
     )
     const range: Range = [lineStartOf(source, prefix.range[0]), through]
     if (
-      trivia.some((item) => overlaps(range, item.range)) ||
-      [...source.ignoredSemicolons].some(
-        (at) => range[0] <= at && at < range[1],
-      )
+      overlapsAny(triviaRanges, range) ||
+      holdsIgnoredSemicolon(source, ...range)
     )
       reasons.add("shared trivia or selected semicolon in prefix")
     if (
@@ -275,10 +296,7 @@ export function planTreeviewBox(
   }
   for (const decoration of decorations) {
     const line = physicalLineAt(decoration.range[0])
-    if (
-      line !== undefined &&
-      trivia.some((item) => overlaps(line.range, item.range))
-    )
+    if (line !== undefined && overlapsAny(triviaRanges, line.range))
       reasons.add("shared trivia on decoration line")
   }
   const joinedAnnotations = new Set<number>()
@@ -302,13 +320,11 @@ export function planTreeviewBox(
         const gap: Range = [previousEnd, marker.range[0]]
         if (description) reasons.add("prefixed annotation after description")
         if (
-          trivia.some((item) => overlaps(gap, item.range)) ||
+          overlapsAny(triviaRanges, gap) ||
           source.joiningRegions.some((region) =>
             overlaps(gap, [region.start, region.end]),
           ) ||
-          [...source.ignoredSemicolons].some(
-            (at) => gap[0] <= at && at < gap[1],
-          )
+          holdsIgnoredSemicolon(source, ...gap)
         )
           reasons.add("trivia between a node and its prefixed annotation")
         if (
@@ -392,9 +408,13 @@ export function planTreeviewBox(
       reasons.add(
         "adding a branch changes where a line separator ends the line",
       )
+    // Only the values that reach into the rest of the line are read.
+    const onLine = values.slice(
+      findFirstIndex(values, (value) => value.range[1] > node.name.range[0]),
+      findFirstIndex(values, (value) => value.range[0] >= original.range[1]),
+    )
     if (
-      original !== undefined &&
-      values.some((value) => {
+      onLine.some((value) => {
         const from = Math.max(value.range[0], node.name.range[0])
         const to = Math.min(value.range[1], original.range[1])
         // The spaces and tabs at the end of a line are dropped
@@ -455,9 +475,7 @@ export function planTreeviewBox(
     physical.some((line) => {
       if (!line.candidate || selectingLines.has(line)) return false
       const kept = line.offsets.flatMap((offset, index) =>
-        prefixes.some(
-          (prefix) => prefix.range[0] <= offset && offset < prefix.range[1],
-        )
+        findCoveringRange(prefixRanges, offset) !== undefined
           ? []
           : [line.text[index]],
       )
