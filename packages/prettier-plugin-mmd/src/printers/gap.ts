@@ -53,12 +53,7 @@ import { appendItems, readOnce, readOnceEach } from "./collections.ts"
 import { classContinuesOnNextLine } from "./requirement-layout.ts"
 import { treeviewStatementRead } from "./treeview.ts"
 import { isKeywordWord } from "./timeline-layout.ts"
-import {
-  childrenOf,
-  collectValueNodes,
-  toAsciiLowerCase,
-  walk,
-} from "./layout.ts"
+import { collectValueNodes, toAsciiLowerCase, walk } from "./layout.ts"
 import type { GapRule } from "./atoms.ts"
 import type {
   Source,
@@ -68,7 +63,7 @@ import type {
 } from "./source.ts"
 import { findRespellings } from "./spelling.ts"
 import { findReadData } from "./eventmodeling-layout.ts"
-import { findSemicolonLines, lineEndOf } from "./kept-lines.ts"
+import { findSemicolonLines, lineEndOf, nodesAt } from "./kept-lines.ts"
 import { trimBlanks } from "./padded-text.ts"
 import { collapseRuns, isReachedByWhiteSpace } from "./text-runs.ts"
 import {
@@ -1672,24 +1667,10 @@ export function followsLeadingPercents(
   return text === undefined || position <= text.range[0]
 }
 
-/** The node without children that holds `offset`. */
+/** The innermost node below the body that holds `offset`. */
 function findTextNodeAt(source: Source, offset: number): Node | undefined {
-  // Start from the statement at the offset, found by halving, not from the
-  // first statement of the body. A line of a block that stands after its
-  // statements is in none of them.
-  const statement = findStatementBefore(source.root.body, offset + 1)
-  if (statement === undefined || offset >= statement.range[1])
-    return findLeafNodeAt(source.root.body, offset)
-  return findLeafNodeAt(statement, offset) ?? statement
-}
-
-/** The node without children below `node` that holds `offset`. */
-function findLeafNodeAt(node: Node, offset: number): Node | undefined {
-  const child = childrenOf(node).find(
-    (item) => item.range[0] <= offset && offset < item.range[1],
-  )
-  if (child === undefined) return undefined
-  return findLeafNodeAt(child, offset) ?? child
+  const [node] = nodesAt(source, offset)
+  return node === source.root || node === source.root.body ? undefined : node
 }
 
 /**

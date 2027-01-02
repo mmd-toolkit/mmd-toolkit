@@ -12,7 +12,7 @@ import type {
   FlowchartVertexGroup,
   Node,
 } from "@mmd-toolkit/ast"
-import { appendItems, findNodes } from "./collections.ts"
+import { appendItems, findNodes, readOnceEach } from "./collections.ts"
 import { hasSpaceAroundBlocks } from "./flowchart-kept-lines.ts"
 import { startsWithPercents } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
@@ -630,6 +630,15 @@ function hasOwnSemicolon(
 }
 
 /**
+ * Whether a subgraph or a flow has the id `;`. Found once per source: every
+ * subgraph asks, and the answer reads all of them.
+ */
+const hasSemicolonCluster = readOnceEach(
+  (source: Source, diagram: FlowchartDiagram | AgentflowDiagram) =>
+    factsOf(source, diagram, "name").clusters.some(({ id }) => id === ";"),
+)
+
+/**
  * Whether the `;` of an empty statement in a block can show in the figure.
  * mermaid.js lists it among the members of a subgraph or a flow, and draws
  * something for it only where a subgraph, a flow, or a node has the id `;`, as
@@ -640,8 +649,8 @@ export function drawsSemicolonMembers(source: Source): boolean {
   const { body } = source.root
   if (body.type !== "FlowchartDiagram" && body.type !== "AgentflowDiagram")
     return true
-  const { clusters, vertices } = factsOf(source, body, "name")
-  return vertices.has(";") || clusters.some(({ id }) => id === ";")
+  const { vertices } = factsOf(source, body, "name")
+  return vertices.has(";") || hasSemicolonCluster(source, body)
 }
 
 /**
@@ -654,7 +663,7 @@ function drawsSemicolonByStatement(source: Source): boolean {
   return (
     body.type === "FlowchartDiagram" &&
     diagramType !== "swimlane" &&
-    factsOf(source, body, "name").clusters.some(({ id }) => id === ";")
+    hasSemicolonCluster(source, body)
   )
 }
 

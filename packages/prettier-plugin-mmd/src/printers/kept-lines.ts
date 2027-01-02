@@ -4492,7 +4492,7 @@ export function isInsideStyleRuleStretch(
   return findStretchAround(stretches, start, end) !== undefined
 }
 
-/** The stretch that starts before `start` and reaches `end`, if there is one. */
+/** The stretch that starts before `start` and reaches `end`, if any. */
 function findStretchAround(
   stretches: readonly (readonly [number, number])[],
   start: number,
