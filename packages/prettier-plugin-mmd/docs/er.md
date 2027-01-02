@@ -4591,22 +4591,19 @@ a comment line follows the line of a `;` that ends a `classDef` or `style`
 statement and stands after a U+2028 or U+2029, the `;` is more than a
 terminator: without it the comment line, the line feed, and the whitespace
 between the character and the `;` go, and the style continues with the text
-after them. The `;` is handled as follows.
-
-- Where a statement follows the comment line, directive lines between them
-  included, and nothing but U+2028, U+2029, spaces, tabs, vertical tabs, and
-  form feeds stands after the first of those characters, the `;` is dropped
-  together with them. `style A fill:red`, U+2028, `;`, a line break, `%% c`, a
-  line break, and `x` is printed `style A fill: red`, a line break, `%% c`, a
-  line break, and `x`, as it is where whitespace stands before the U+2028 or
-  U+2029.
-- Where other whitespace stands after the first character, a no-break space for
-  instance, the `;` stays, with the character and that whitespace.
-- Where the end of the text follows the comment line, nothing continues, and the
-  `;` stays only where whitespace that is no space, tab, vertical tab, or form
-  feed stands between the character and the `;` on the line of the style.
-  Otherwise it is dropped with the character, as it is where a statement or the
-  end of the text follows without a comment line.
+after them. So the `;` is dropped together with the character and the whitespace
+after it: `style A fill:red`, U+2028, `;`, a line break, `%% c`, a line break,
+and `x` is printed `style A fill: red`, a line break, `%% c`, a line break, and
+`x`, as it is where whitespace stands before the U+2028 or U+2029, or where
+other whitespace, a no-break space for instance, stands after it. For a
+`classDef`, and for a `style` that names only entities without attributes, the
+SVG is the same without them (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+Directive lines between the `;` and the comment line are removed with the
+comment line and change nothing. A U+2028 or U+2029 that ends a directive that
+is not closed, one in a comment included, stays, and the `;` with it, since
+mermaid.js removes directives before it reads anything else, and without the
+character such a directive runs on.
 
 So wherever the `;` is dropped, the U+2028 or U+2029 before it is dropped with
 it, also where other whitespace stands between them, and the statement is
@@ -4615,13 +4612,23 @@ printed as one that has neither: `style A fill:red`, U+2028, `;` is printed
 the text. This holds also where a `;` keeps the line together, as one in a
 quoted name does.
 
-[test: ER: drops U+2028 with the `;` of a style on a line that a quoted `;`
-keeps together] [test: ER: drops U+2029 with the `;` of a classDef whose style
-holds another U+2028] [test: ER: drops U+2028 with the `;` of a classDef with a
-directive inside its style] [test: ER: drops U+2028 with the `;` before an empty
-line that follows the comment line] [test: ER: drops U+2029 with the `;` on a
-kept line without a comment line] [test: ER: drops U+2029 with the `;` on a kept
-line before a comment line at the end of the text] [test: ER: prints a space for
+The exception is a `style` that names an entity with attributes, where
+whitespace other than spaces, tabs, vertical tabs, and form feeds stands between
+the character and the `;`, a no-break space for instance. The SVG holds it in
+the style attribute of the groups around the entity box, so the character and
+the whitespace stay, and where a comment line follows, the `;` stays with them.
+
+[test: ER: keeps U+2028 and a no-break space with the `;` of a style of an
+entity with attributes] [test: ER: keeps U+2028 and a no-break space of a style
+of an entity with attributes whose `;` it drops] [test: ER: a U+2028 that ends
+such a directive in a comment, before a dropped terminator] [test: ER: drops
+U+2028 with the `;` of a style on a line that a quoted `;` keeps together]
+[test: ER: drops U+2029 with the `;` of a classDef whose style holds another
+U+2028] [test: ER: drops U+2028 with the `;` of a classDef with a directive
+inside its style] [test: ER: drops U+2028 with the `;` before an empty line that
+follows the comment line] [test: ER: drops U+2029 with the `;` on a kept line
+without a comment line] [test: ER: drops U+2029 with the `;` on a kept line
+before a comment line at the end of the text] [test: ER: prints a space for
 U+2028 after classDef on a kept line whose `;` it drops] [test: ER: prints a
 space for U+2028 after classDef on a kept line whose `;` it drops with U+2029]
 [test: ER: drops U+2029 at the end of a style without `;` on a line that a
@@ -4639,17 +4646,17 @@ EOF control] [test: ER directive lines, direct statements, NBSP controls] [test:
 ER directive lines before a comment line] [test: ER directive line then a
 statement after a style terminator] [test: ER an unclosed directive line before
 a comment line] [test: flowchart directive line before a comment line] [test: ER
-whitespace before the character goes with the terminator] [test: ER whitespace
-other than spaces and tabs after the character keeps the terminator] [test: ER a
-comment line at the end of the text keeps the terminator after whitespace that
-is no space or tab] [test: ER a terminator after spaces and tabs is dropped
-before a comment line at the end of the text] [test: ER a vertical tab after
-U+2028 is no text of the style before a comment line at the end of the text]
-[test: ER a form feed after U+2028 is no text of the classDef before a comment
-line at the end of the text] [test: ER a vertical tab and a form feed after
-U+2028 go with the terminator before a comment line and a statement] [test: ER a
-style terminator after U+2028 or U+2029 is dropped with the character before a
-statement and at the end of the text]
+whitespace before the character goes with the terminator] [test: ER the
+terminator is dropped with whitespace other than spaces and tabs after the
+character] [test: ER a terminator after whitespace that is no space or tab is
+dropped before a comment line at the end of the text] [test: ER a terminator
+after spaces and tabs is dropped before a comment line at the end of the text]
+[test: ER a vertical tab after U+2028 is no text of the style before a comment
+line at the end of the text] [test: ER a form feed after U+2028 is no text of
+the classDef before a comment line at the end of the text] [test: ER a vertical
+tab and a form feed after U+2028 go with the terminator before a comment line
+and a statement] [test: ER a style terminator after U+2028 or U+2029 is dropped
+with the character before a statement and at the end of the text]
 
 On other lines, the same holds where no `;` ends the style: the U+2028 or U+2029
 that ends it is dropped, with the spaces, tabs, vertical tabs, and form feeds
@@ -4885,12 +4892,13 @@ mermaid.js keeps a U+2028 or U+2029 that directly follows the last style in the
 text of that style. The printer drops it only where nothing but whitespace
 stands after it on its line, where the `;` that ends the statement goes with it,
 or before the one directive named above, and the Db of the printed text then
-differs from the Db of the written text by that character at the end of the
-style. This is a difference of the kind of
+differs from the Db of the written text by that character, and the whitespace
+after it, at the end of the style. This is a difference of the kind of
 [Whitespace at the end of a style](./compatibility.md#whitespace-at-the-end-of-a-style):
-the tests compare the styles of an ER diagram without those characters at their
-end. Where a comment or a directive follows the character on its line, the
-printer keeps it, except in the cases of comments and of one directive above.
+the tests compare the styles of an ER diagram without those characters, and the
+whitespace after them, at their end. Where a comment or a directive follows the
+character on its line, the printer keeps it, except in the cases of comments and
+of one directive above.
 
 ### Multi-line statements
 

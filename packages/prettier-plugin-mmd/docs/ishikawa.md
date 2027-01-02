@@ -505,13 +505,19 @@ spaces and tabs before a comment that stands after something on its line, as
 Prettier prints `x = 1;   // c` as `x = 1; // c`. Two directives that touch have
 one space between them too (see
 [Directives that touch each other](./compatibility.md#directives-that-touch-each-other)).
-A comment that touches a directive has one space before it too. The one
-exception is the header line: where a gap holds a U+2028 or a U+2029 and a
-comment ends the line, the whole line stays as written, the other gaps too
-(`ishikawa %%{x}%%`, three spaces, `%%{y}%%`, a U+2029, and `%% c` is not
-changed); where a directive ends the line, a gap that holds a U+2028 or a U+2029
-is printed as one space like the others (`ishikawa %%{x}%%`, a U+2029, and
-`%%{y}%%` is printed `ishikawa %%{x}%% %%{y}%%`).
+A comment that touches a directive has one space before it too. The header line
+follows the same, also where a gap holds a U+2028 or a U+2029:
+`ishikawa %%{x}%%`, three spaces, `%%{y}%%`, a U+2029, and `%% c` is printed
+`ishikawa %%{x}%% %%{y}%% %% c`, which every version that counts draws the same
+(see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
+and `ishikawa %%{x}%%`, a U+2029, and `%%{y}%%` is printed
+`ishikawa %%{x}%% %%{y}%%`. The one exception is a header line where such a gap
+stands before a comment that itself holds a U+2028 or a U+2029 and a line of
+text follows that comment: the whole line stays as written, the other gaps too.
+Where no line of text follows, the comment goes to a line of its own:
+`ishikawa %%{x}%%`, a U+2028, `%% c`, a U+2028, and `R` is printed
+`ishikawa %%{x}%%` and, on the next line, `%% c`, the U+2028, and `R`.
 
 mermaid.js rejects a header line and a line before the root that hold two or
 more directives and no comment, written and printed alike: this is the known
@@ -519,7 +525,11 @@ divergence
 [`blank-line-after-header-or-comments`](../../spec/docs/known-divergences/blank-line-after-header-or-comments.md),
 as the corpus fixture `ishikawa/div-header-space-directive-node` shows.
 
-[test: ishikawa: comment-line-after-a-directive-kept] [test: ishikawa:
+[test: a comment beside a separator: an ishikawa header with a directive is
+formatted] [test: a comment beside a separator: an ishikawa header with a
+directive over two lines is formatted] [test: a comment that holds a U+2028 or a
+U+2029 after a directive on the header line of an ishikawa diagram] [test:
+ishikawa: comment-line-after-a-directive-kept] [test: ishikawa:
 comment-line-after-a-directive-gap-collapsed] [test: ishikawa:
 comment-line-after-a-directive-tab-gap-collapsed] [test: ishikawa:
 comment-line-touching-a-directive-spaced] [test: a whitespace character between

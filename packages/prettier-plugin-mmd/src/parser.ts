@@ -23,6 +23,7 @@ import {
   breakSeparatorsBesideComments,
   spaceSeparatorsBeforeJoins,
 } from "./printers/separators-before-joins.ts"
+import { writeSeparatorsDrawnAlike } from "./printers/separators-drawn-alike.ts"
 import type { DiagramPrinter, DiagramTextRules } from "./printers/index.ts"
 import { diagramPrinters, diagramTextRules } from "./printers/index.ts"
 import type { Source } from "./printers/source.ts"
@@ -153,11 +154,13 @@ function prepareDocument(
   // as a space, so the document is read again with it written so
   // (docs/compatibility.md, Line breaks after a directive).
   const spaced = readAgain(chained, spaceSeparatorsBeforeJoins(chained.source))
+  // A separator that draws like a line break or a space is written so.
+  const drawnAlike = readAgain(spaced, writeSeparatorsDrawnAlike(spaced.source))
   // Read the line ends that C4 prints before deciding which descriptions
   // end their line, including those rewritten before layout.
   const described = readAgain(
-    spaced,
-    breakC4DescriptionLines(spaced.source, options),
+    drawnAlike,
+    breakC4DescriptionLines(drawnAlike.source, options),
   )
   // Read the argument lines of railroad calls before deciding which lines
   // stay together (docs/railroad.md, Semicolons), once the forms of a rule

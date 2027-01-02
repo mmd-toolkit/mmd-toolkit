@@ -9738,6 +9738,71 @@ it("flowchart description block before a removed comment after U+2029", async ()
  * Interior comment characters follow rule 1's text-after-the-mark rule
  * (docs/pie.md, Line terminators and unicode).
  */
+describe("a line separator that ends a directive that is not closed", () => {
+  it("c4: a U+2028 that ends such a directive in a comment, after a diagram comment", async () => {
+    await expectKept(
+      'C4Context\nPerson(a,"A") %% c\n%% d %%{x: {}\n\u2028%% e\n \nPerson(b,"B")\n',
+      'C4Context\n  Person(a, "A") %% c\n%% d %%{x: {}\n\u2028%% e\n \n  Person(b, "B")\n',
+    )
+  })
+
+  it("c4: a U+2028 that ends such a directive with one before its name", async () => {
+    await expectKept(
+      'C4Context\nPerson(a,"A") %% c\n%% d %%{\u2028x: {}\n\u2028%% e\n \nPerson(b,"B")\n',
+      'C4Context\n  Person(a, "A") %% c\n%% d %%{\u2028x: {}\n\u2028%% e\n \n  Person(b, "B")\n',
+    )
+  })
+
+  it("c4: a U+2028 that ends such a directive with one after its colon", async () => {
+    await expectKept(
+      'C4Context\nPerson(a,"A") %% c\n%% d %%{x:\u2028{}\n\u2028%% e\n \nPerson(b,"B")\n',
+      'C4Context\n  Person(a, "A") %% c\n%% d %%{x:\u2028{}\n\u2028%% e\n \n  Person(b, "B")\n',
+    )
+  })
+
+  it("info: a U+2028 that ends such a directive in a comment, in a description block", async () => {
+    await expectKept(
+      "info\n%% d %%{x: {}\naccDescr {A\u2028B}\n",
+      "info\n  %% d %%{x: {}\naccDescr {A\u2028B}\n",
+    )
+  })
+
+  it("info: a U+2028 that ends such a directive in the text of a description block", async () => {
+    await expectKept(
+      "info\naccDescr {%%{x: {A\u2028B}\n",
+      "info\n  accDescr {%%{x: {A\u2028B}\n",
+    )
+  })
+
+  it("info: a U+2028 after a `%%{` that starts no directive, in a description block", async () => {
+    await expectKept(
+      "info\n%% c %%{!x\naccDescr {A\u2028B}\n",
+      "info\n  %% c %%{!x\n  accDescr {\n    A\n    B\n  }\n",
+    )
+  })
+
+  it("ER: a U+2028 that ends such a directive in a comment, before a dropped terminator", async () => {
+    await expectKept(
+      "erDiagram\n%% d %%{x: {}\nstyle A fill:red\u2028;\n%% e\nB\n",
+      "erDiagram\n  %% d %%{x: {}\nstyle A fill:red\u2028;\n  %% e\n  B\n",
+    )
+  })
+
+  it("ER: keeps U+2028 and a no-break space with the `;` of a style of an entity with attributes", async () => {
+    await expectKept(
+      "erDiagram\nA {\nstring x\n}\nstyle A fill:red\u2028\u00a0;\n%% c\n",
+      "erDiagram\n  A {\n    string x\n  }\n  style A fill:red\u2028\u00a0;\n  %% c\n",
+    )
+  })
+
+  it("ER: keeps U+2028 and a no-break space of a style of an entity with attributes whose `;` it drops", async () => {
+    await expectKept(
+      "erDiagram\nA {\nstring x\n}\nstyle A fill:red\u2028\u00a0;\n",
+      "erDiagram\n  A {\n    string x\n  }\n  style A fill:red\u2028\u00a0\n",
+    )
+  })
+})
+
 describe("characters inside comment text", () => {
   it.each([
     [
@@ -28563,17 +28628,17 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
   [
     "c4: ls-whitespace-line-after-comment-kept",
     'C4Context\nPerson(a,"A")  %% c\n\u2028\nPerson(b,"B")\n',
-    'C4Context\n  Person(a, "A")  %% c\n\u2028\n  Person(b, "B")\n',
+    'C4Context\n  Person(a, "A")  %% c\n \n  Person(b, "B")\n',
   ],
   [
     "c4: ps-whitespace-line-after-comment-kept",
     'C4Context\nPerson(a,"A")  %% c\n\t\u2029 \nPerson(b,"B")\n',
-    'C4Context\n  Person(a, "A")  %% c\n\t\u2029 \n  Person(b, "B")\n',
+    'C4Context\n  Person(a, "A")  %% c\n\t  \n  Person(b, "B")\n',
   ],
   [
     "c4: ls-whitespace-line-after-comment-before-closer-kept",
     'C4Context\nBoundary(b1,"B") {\nPerson(b,"B")  %% c\n\u2028\n}\n',
-    'C4Context\n  Boundary(b1, "B") {\n    Person(b, "B")  %% c\n\u2028\n  }\n',
+    'C4Context\n  Boundary(b1, "B") {\n    Person(b, "B")  %% c\n \n  }\n',
   ],
   [
     "c4: ls-indentation-after-comment-and-blank-line-kept",
@@ -28616,9 +28681,14 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
     'C4Context\n  Boundary(b1, "B") {\n    Person(b, "B")\n  }\n',
   ],
   [
-    "c4: ls-after-comment-at-end-kept",
+    "c4: ls-after-comment-at-end-left-out",
     'C4Context\nPerson(a,"A")  %% c\n\u2028',
-    'C4Context\n  Person(a, "A")  %% c\n\u2028\n',
+    'C4Context\n  Person(a, "A") %% c\n',
+  ],
+  [
+    "c4: ls-in-a-directive-after-comment-kept",
+    'C4Context\nPerson(a,"A")  %% c\n%%{init:\n\u2028\n}%%\nPerson(b,"B")\n',
+    'C4Context\n  Person(a, "A")  %% c\n%%{init:\n\u2028\n}%%\n  Person(b, "B")\n',
   ],
   [
     "c4: ls-indentation-before-comment-line-after-comment",
@@ -47403,9 +47473,14 @@ describe("style semicolons", () => {
       'treemap\n  classDef aa fill: red\u2028\n  "x": 1\n  classDef bb fill: red\u2028\n  "y": 2\n  classDef cc fill: red\u2029\n',
     ],
     [
-      "ER a comment line at the end of the text keeps the terminator after whitespace that is no space or tab",
+      "ER a terminator after whitespace that is no space or tab is dropped before a comment line at the end of the text",
       "erDiagram\nA\nstyle A fill:red\u2028\u00a0;\n%% c\nclassDef c fill:red\u2028\u2028;\n%% d\n",
-      "erDiagram\n  A\n  style A fill:red\u2028\u00a0;\n  %% c\n  classDef c fill:red\u2028\u2028;\n  %% d\n",
+      "erDiagram\n  A\n  style A fill: red\n  %% c\n  classDef c fill: red\n  %% d\n",
+    ],
+    [
+      "ER a terminator after whitespace that is no space or tab is dropped where no comment line follows",
+      "erDiagram\nA\nstyle A fill:red\u2028\u00a0;\nx\nclassDef c fill:red \u2029\u3000;\n",
+      "erDiagram\n  A\n  style A fill: red\n  x\n  classDef c fill: red\n",
     ],
     [
       "ER a terminator after spaces and tabs is dropped before a comment line at the end of the text",
@@ -47938,9 +48013,9 @@ describe("style semicolons", () => {
       "erDiagram\n  A\n  style A fill: coral\n  %%{init: {}}%% %% c\n  x\n  classDef c fill: coral\n  %%{init: {}}%% %% d\n  y\n",
     ],
     [
-      "ER whitespace other than spaces and tabs after the character keeps the terminator",
+      "ER the terminator is dropped with whitespace other than spaces and tabs after the character",
       "erDiagram\nA\nstyle A fill:coral\u2028\u00a0;\n%% c\nx\nclassDef c fill:coral \u2029\u00a0;\n%% c\ny\n",
-      "erDiagram\n  A\n  style A fill:coral\u2028\u00a0;\n  %% c\n  x\n  classDef c fill: coral \u2029\u00a0;\n  %% c\n  y\n",
+      "erDiagram\n  A\n  style A fill: coral\n  %% c\n  x\n  classDef c fill: coral\n  %% c\n  y\n",
     ],
     [
       "ER a vertical tab after U+2028 is no text of the style before a comment line at the end of the text",
@@ -52282,17 +52357,17 @@ const lastLineAfterCommentExamples: readonly (readonly [
   [
     "a final comment after a statement and a last line of a U+2028 without a line break in a C4 diagram",
     'C4Context\nPerson(a, "A") %% c\n\u2028',
-    'C4Context\n  Person(a, "A") %% c\n\u2028\n',
+    'C4Context\n  Person(a, "A") %% c\n',
   ],
   [
     "a final comment after a statement and a last line of a U+2029 without a line break in a C4 diagram",
     'C4Context\nPerson(a, "A") %% c\n\u2029',
-    'C4Context\n  Person(a, "A") %% c\n\u2029\n',
+    'C4Context\n  Person(a, "A") %% c\n',
   ],
   [
     "a final comment after the brace that closes a boundary and a last line of a U+2028 in a C4 diagram",
     'C4Context\nBoundary(b, "B") {\nPerson(a, "A")\n} %% c\n\u2028',
-    'C4Context\n  Boundary(b, "B") {\n    Person(a, "A")\n  } %% c\n\u2028\n',
+    'C4Context\n  Boundary(b, "B") {\n    Person(a, "A")\n  } %% c\n',
   ],
   [
     "a final comment after the brace that closes a boundary and a last line of one space in a C4 diagram",
@@ -52357,7 +52432,7 @@ const lastLineAfterCommentExamples: readonly (readonly [
   [
     "a final comment after a statement and a last line of a space and a U+2028 without a line break in a C4 diagram",
     'C4Context\nPerson(a, "A") %% c\n \u2028',
-    'C4Context\n  Person(a, "A") %% c\n \u2028\n',
+    'C4Context\n  Person(a, "A") %% c\n',
   ],
   [
     "a last line of a U+2028 after a line of %% alone in a kanban board",
@@ -52372,12 +52447,12 @@ const lastLineAfterCommentExamples: readonly (readonly [
   [
     "a final comment after the brace of an accDescr block and a last line of a U+2028 without a line break in a C4 diagram",
     "C4Context\naccDescr {\nT\n} %% c\n\u2028",
-    "C4Context\n  accDescr {\n    T\n  } %% c\n\u2028\n",
+    "C4Context\n  accDescr {\n    T\n  } %% c\n",
   ],
   [
     "a final comment after the brace of an accDescr block and a last line of a U+2029 without a line break in a C4 diagram",
     "C4Context\naccDescr {\nT\n} %% c\n\u2029",
-    "C4Context\n  accDescr {\n    T\n  } %% c\n\u2029\n",
+    "C4Context\n  accDescr {\n    T\n  } %% c\n",
   ],
   [
     "a final comment on the header line and a last line of one space without a line break in a kanban board",
@@ -52726,17 +52801,15 @@ function directivesWithGapsAndAComment(gaps: readonly string[]): string {
 
 /**
  * The header line of an ishikawa diagram with directives, the given gaps, and a
- * comment stays as written where a gap holds a U+2028 or a U+2029, the other
- * gaps included, and prints each gap, an empty one too, as one space otherwise
- * (docs/ishikawa.md, Standalone directives).
+ * comment prints each gap, an empty one too, as
+ * one space, a gap that holds a U+2028 or a U+2029 too (docs/ishikawa.md,
+ * Standalone directives).
  */
 async function expectMixedGapsOnTheHeaderLine(
   gaps: readonly string[],
 ): Promise<void> {
   const written = directivesWithGapsAndAComment(gaps)
-  const printed = gaps.some((gap) => gap === "\u2028" || gap === "\u2029")
-    ? written
-    : directivesWithGapsAndAComment(gaps.map(() => " "))
+  const printed = directivesWithGapsAndAComment(gaps.map(() => " "))
   await expectKept(
     `ishikawa ${written}\n  R\n    A\n`,
     `ishikawa ${printed}\n  R\n    A\n`,
@@ -52745,23 +52818,17 @@ async function expectMixedGapsOnTheHeaderLine(
 
 describe("the whitespace between a directive and the comment on a line of a directive of an ishikawa diagram", () => {
   it("a whitespace character between a directive and the comment on a line of a directive of an ishikawa diagram", async () => {
-    for (const [place, before, after] of ishikawaDirectiveLinePlaces) {
+    for (const [, before, after] of ishikawaDirectiveLinePlaces) {
       for (const character of ishikawaGapCharacters) {
-        // A gap that holds a U+2028 or a U+2029 stays as written on the
-        // header line.
-        const staysOnTheHeader =
-          place === "the header line" &&
-          (character === "\u2028" || character === "\u2029")
         for (const written of [
           character,
           ` ${character}`,
           `${character} `,
           `${character}${character}`,
         ]) {
-          const kept = staysOnTheHeader ? written : " "
           await expectKept(
             before.replace("{line}", `%%{x}%%${written}%% c  d`),
-            after.replace("{line}", `%%{x}%%${kept}%% c  d`),
+            after.replace("{line}", "%%{x}%% %% c  d"),
           )
         }
       }
@@ -52811,28 +52878,27 @@ describe("the whitespace between a directive and the comment on a line of a dire
   })
 
   it("a whitespace character between two or three directives and the comment on a line of directives of an ishikawa diagram, in each place", async () => {
-    for (const [place, before, after] of ishikawaDirectiveLinePlaces) {
+    for (const [, before, after] of ishikawaDirectiveLinePlaces) {
       for (const character of ishikawaGapCharacters) {
-        // On the header line, a gap that holds a U+2028 or a U+2029 stays as
-        // written where a comment ends the line.
-        const staysOnTheHeader =
-          place === "the header line" &&
-          (character === "\u2028" || character === "\u2029")
         for (const directives of [
           "%%{x}%%{gap}%%{y}%%{gap}%% c  d",
           "%%{x}%%{gap}%%{y}%%{gap}%%{z}%%{gap}%% c  d",
         ]) {
           await expectKept(
             before.replace("{line}", directives.split("{gap}").join(character)),
-            after.replace(
-              "{line}",
-              directives
-                .split("{gap}")
-                .join(staysOnTheHeader ? character : " "),
-            ),
+            after.replace("{line}", directives.split("{gap}").join(" ")),
           )
         }
       }
+    }
+  })
+
+  it("a comment that holds a U+2028 or a U+2029 after a directive on the header line of an ishikawa diagram", async () => {
+    for (const separator of ["\u2028", "\u2029"]) {
+      await expectKept(
+        `ishikawa %%{x}%%${separator}%% c${separator}R\n`,
+        `ishikawa %%{x}%%\n  %% c${separator}R\n`,
+      )
     }
   })
 
@@ -52867,127 +52933,107 @@ describe("the whitespace between a directive and the comment on a line of a dire
 /**
  * The places that the clauses of the last line that holds a U+2028 or a U+2029
  * name (docs/kanban.md and docs/c4.md, Final newline): after the comment of
- * the C4 places marked `kept` the last line stays, with a line break added where
- * none follows, and in a kanban board and after the other places it is left out.
+ * each, the last line is left out.
  */
 const lastLineWithASeparatorPlaces = [
   {
     name: "a last line that holds a U+2028 or a U+2029, alone or beside whitespace, a final comment after a statement in a kanban board",
     base: "kanban\n  S[x] %% c\n",
     printed: "kanban\n  S[x] %% c\n",
-    kept: false,
   },
   {
     name: "a last line that holds a U+2028 or a U+2029, alone or beside whitespace, a final comment after a card in a kanban board",
     base: "kanban\n  S\n    A[y] %% c\n",
     printed: "kanban\n  S\n    A[y] %% c\n",
-    kept: false,
   },
   {
     name: "a last line that holds a U+2028 or a U+2029, alone or beside whitespace, a final comment after a card with a data block in a kanban board",
     base: "kanban\n  S\n    A[y]@{ assigned: 'x' } %% c\n",
     printed: "kanban\n  S\n    A[y]@{ assigned: 'x' } %% c\n",
-    kept: false,
   },
   {
     name: "a last line that holds a U+2028 or a U+2029, alone or beside whitespace, a final comment after an icon line in a kanban board",
     base: "kanban\n  S\n    A\n    ::icon(fa) %% c\n",
     printed: "kanban\n  S\n    A\n    ::icon(fa) %% c\n",
-    kept: false,
   },
   {
     name: "a last line that holds a U+2028 or a U+2029, alone or beside whitespace, a final comment on the header line of a kanban board",
     base: "kanban %% c\n",
     printed: "kanban %% c\n",
-    kept: false,
   },
   {
     name: "a last line that holds a U+2028 or a U+2029, alone or beside whitespace, a final line of %% alone in a kanban board",
     base: "kanban\n  S\n%%\n",
     printed: "kanban\n  S\n  %%\n",
-    kept: false,
   },
   {
     name: "a last line that holds a U+2028 or a U+2029, alone or beside whitespace, a final comment after an element call in a C4 diagram",
     base: 'C4Context\nPerson(a, "A") %% c\n',
     printed: 'C4Context\n  Person(a, "A") %% c\n',
-    kept: true,
   },
   {
     name: "a last line that holds a U+2028 or a U+2029, alone or beside whitespace, a final comment after a relation call in a C4 diagram",
     base: 'C4Context\nPerson(a, "A")\nPerson(b, "B")\nRel(a, b, "x") %% c\n',
     printed:
       'C4Context\n  Person(a, "A")\n  Person(b, "B")\n  Rel(a, b, "x") %% c\n',
-    kept: true,
   },
   {
     name: "a last line that holds a U+2028 or a U+2029, alone or beside whitespace, a final comment after an UpdateElementStyle call in a C4 diagram",
     base: 'C4Context\nPerson(a, "A")\nUpdateElementStyle(a, $fontColor="red") %% c\n',
     printed:
       'C4Context\n  Person(a, "A")\n  UpdateElementStyle(a, $fontColor = "red") %% c\n',
-    kept: true,
   },
   {
     name: "a last line that holds a U+2028 or a U+2029, alone or beside whitespace, a final comment after an UpdateRelStyle call in a C4 diagram",
     base: 'C4Context\nPerson(a, "A")\nPerson(b, "B")\nRel(a, b, "x")\nUpdateRelStyle(a, b, $textColor="red") %% c\n',
     printed:
       'C4Context\n  Person(a, "A")\n  Person(b, "B")\n  Rel(a, b, "x")\n  UpdateRelStyle(a, b, $textColor = "red") %% c\n',
-    kept: true,
   },
   {
     name: "a last line that holds a U+2028 or a U+2029, alone or beside whitespace, a final comment after an UpdateLayoutConfig call in a C4 diagram",
     base: 'C4Context\nPerson(a, "A")\nUpdateLayoutConfig($c4ShapeInRow="3") %% c\n',
     printed:
       'C4Context\n  Person(a, "A")\n  UpdateLayoutConfig($c4ShapeInRow = "3") %% c\n',
-    kept: true,
   },
   {
     name: "a last line that holds a U+2028 or a U+2029, alone or beside whitespace, a final comment after the brace that closes a boundary in a C4 diagram",
     base: 'C4Context\nBoundary(b, "B") {\nPerson(a, "A")\n} %% c\n',
     printed: 'C4Context\n  Boundary(b, "B") {\n    Person(a, "A")\n  } %% c\n',
-    kept: true,
   },
   {
     name: "a last line that holds a U+2028 or a U+2029, alone or beside whitespace, a final comment after the brace of an accDescr block in a C4 diagram",
     base: "C4Context\naccDescr {\nT\n} %% c\n",
     printed: "C4Context\n  accDescr {\n    T\n  } %% c\n",
-    kept: true,
   },
   {
     name: "a last line that holds a U+2028 or a U+2029, alone or beside whitespace, a final comment on a line of its own in a kanban board",
     base: "kanban\n  S[x]\n%% c\n",
     printed: "kanban\n  S[x]\n  %% c\n",
-    kept: false,
   },
   {
     name: "a last line that holds a U+2028 or a U+2029, alone or beside whitespace, a final comment on a line of its own in a C4 diagram",
     base: 'C4Context\nPerson(a, "A")\n%% c\n',
     printed: 'C4Context\n  Person(a, "A")\n  %% c\n',
-    kept: false,
   },
   {
     name: "a last line that holds a U+2028 or a U+2029, alone or beside whitespace, a final comment after a title in a C4 diagram",
     base: 'C4Context\nPerson(a, "A")\ntitle T %% c\n',
     printed: 'C4Context\n  Person(a, "A")\n  title T %% c\n',
-    kept: false,
   },
   {
     name: "a last line that holds a U+2028 or a U+2029, alone or beside whitespace, a final comment after an accTitle line in a C4 diagram",
     base: 'C4Context\nPerson(a, "A")\naccTitle: T %% c\n',
     printed: 'C4Context\n  Person(a, "A")\n  accTitle: T %% c\n',
-    kept: false,
   },
   {
     name: "a last line that holds a U+2028 or a U+2029, alone or beside whitespace, a final comment after an accDescr line in a C4 diagram",
     base: 'C4Context\nPerson(a, "A")\naccDescr: T %% c\n',
     printed: 'C4Context\n  Person(a, "A")\n  accDescr: T %% c\n',
-    kept: false,
   },
   {
     name: "a last line that holds a U+2028 or a U+2029, alone or beside whitespace, a final comment after an accDescription line in a C4 diagram",
     base: 'C4Context\nPerson(a, "A")\naccDescription T %% c\n',
     printed: 'C4Context\n  Person(a, "A")\n  accDescription T %% c\n',
-    kept: false,
   },
 ] as const
 
@@ -53010,7 +53056,7 @@ describe("the last line that holds a U+2028 or a U+2029 beside whitespace after 
         ] as const) {
           await expectKept(
             `${place.base}${before}${last}${after}`,
-            place.kept ? `${place.printed}${before}${last}\n` : place.printed,
+            place.printed,
           )
         }
       }
@@ -56298,7 +56344,7 @@ describe("description blocks that hold directives after the opening brace", () =
     [
       "info: a directive and U+2028 before a comment after the brace of a description block",
       "info\naccDescr {%%{x}%%\u2028%% c\n}\n",
-      "info\n  accDescr {\n    %%{x}%% %% c\n  }\n",
+      "info\n  accDescr {%%{x}%%\n    %% c\n  }\n",
     ],
     [
       "treemap: a directive and U+2028 before a comment after the brace of a description block",
@@ -61936,9 +61982,9 @@ describe("a U+2028 or U+2029 beside a comment", () => {
       "classDiagram\n  class `x\u2028%% c\nclass B\n",
     ],
     [
-      "a comment beside a separator: an ishikawa header with a directive keeps it",
+      "a comment beside a separator: an ishikawa header with a directive is formatted",
       "ishikawa %%{x}%%\u2028%% c\n R\n",
-      "ishikawa %%{x}%%\u2028%% c\n R\n",
+      "ishikawa %%{x}%% %% c\n  R\n",
     ],
     [
       "a comment beside a separator: a mindmap header after a directive on an earlier line",
@@ -61986,9 +62032,9 @@ describe("a U+2028 or U+2029 beside a comment", () => {
       "mindmap %%{init:\n{}}%%\u2028%% c\nroot\n",
     ],
     [
-      "a comment beside a separator: an ishikawa header with a directive over two lines keeps it",
+      "a comment beside a separator: an ishikawa header with a directive over two lines is formatted",
       "ishikawa %%{init:\n{}}%%\u2028%% c\nR\n  a\n",
-      "ishikawa %%{init:\n{}}%%\u2028%% c\nR\n    a\n",
+      "ishikawa %%{init:\n{}}%% %% c\n  R\n    a\n",
     ],
     [
       "a comment beside a separator: a title on the line that closes a block of a timeline header line keeps it",

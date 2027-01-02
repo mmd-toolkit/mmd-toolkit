@@ -528,13 +528,21 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 接する 2 つのディレクティブの間にも空白を 1 つ置きます（詳しくは
 [互いに接するディレクティブ](./compatibility.ja.md#互いに接するディレクティブ)）。
 ディレクティブに接するコメントも、前に空白を 1 つ置きます。
-例外はヘッダーの行だけです。
-隙間に U+2028 か U+2029 があり、行がコメントで終わるときは、ほかの隙間も含めて、
-行全体が書かれたまま残ります（`ishikawa %%{x}%%`、空白 3 つ、`%%{y}%%`、U+2029、
-`%% c` は変えません）。
-行がディレクティブで終わるときは、U+2028 か U+2029 を含む隙間も、
-ほかと同じに空白 1 つにします（`ishikawa %%{x}%%`、U+2029、
-`%%{y}%%` は `ishikawa %%{x}%% %%{y}%%` と印字します）。
+ヘッダーの行も、隙間に U+2028 か U+2029 があっても同じです。
+`ishikawa %%{x}%%`、空白 3 つ、`%%{y}%%`、U+2029、
+`%% c` は `ishikawa %%{x}%% %%{y}%% %% c` と印字して、
+数える版はどれも同じに描きます。
+詳しくは、
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照してください。
+`ishikawa %%{x}%%`、U+2029、
+`%%{y}%%` は `ishikawa %%{x}%% %%{y}%%` と印字します。
+例外は、そうした隙間の後のコメントが、それ自体に U+2028 か U+2029 を持ち、
+コメントの後にテキストの行が続くヘッダーの行だけで、ほかの隙間も含めて、
+行全体が書かれたまま残ります。
+後にテキストの行が続かないときは、コメントを次の行に置きます。
+`ishikawa %%{x}%%`、U+2028、`%% c`、U+2028、`R` は、
+`ishikawa %%{x}%%` と印字し、次の行に `%% c`、U+2028、`R` を置きます。
 
 ディレクティブが 2 つ以上でコメントのないヘッダーの行と根の前の行は、
 書かれたテキストも印字したテキストも mermaid.js は受け付けません。
@@ -542,6 +550,9 @@ Prettier が `x = 1;   // c` を `x = 1; // c` と印字する形です。
 [`blank-line-after-header-or-comments`](../../spec/docs/known-divergences/blank-line-after-header-or-comments.ja.md)
 で、コーパスの fixture `ishikawa/div-header-space-directive-node` が示します。
 
+[test: a comment beside a separator: an ishikawa header with a directive is formatted]
+[test: a comment beside a separator: an ishikawa header with a directive over two lines is formatted]
+[test: a comment that holds a U+2028 or a U+2029 after a directive on the header line of an ishikawa diagram]
 [test: ishikawa: comment-line-after-a-directive-kept]
 [test: ishikawa: comment-line-after-a-directive-gap-collapsed]
 [test: ishikawa: comment-line-after-a-directive-tab-gap-collapsed]
