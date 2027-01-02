@@ -74,9 +74,8 @@ export function findC4KeptLines(source: Source, indents: boolean): KeptLines {
     throw new Error("prettier-plugin-mmd: kept lines of a non-C4 diagram")
   }
   const joined = new Set(findLinesWithOwnSemicolons(source))
-  /** The lines of an `accTitle:` and an `accDescr:`, which drop their last whitespace. */
-  const textLines = new Set<number>()
-  const textStatements: C4Statement[] = []
+  /** The statements other than boundaries. */
+  const leaves: C4Statement[] = []
   /**
    * The parts of the text that a directive can stand inside of: each call and
    * text, and each boundary up to its `{`.
@@ -86,15 +85,10 @@ export function findC4KeptLines(source: Source, indents: boolean): KeptLines {
   /** Keeps a null block attached to the closing brace on its written line. */
   function visit(statements: readonly C4Statement[]): void {
     for (const statement of statements) {
-      if (
-        statement.type === "C4AccTitleStatement" ||
-        statement.type === "C4AccDescrStatement"
-      ) {
-        textLines.add(lineStartOf(source, statement.range[0]))
-        textStatements.push(statement)
-      }
-      if (statement.type !== "C4BoundaryStatement") units.push(statement.range)
-      else {
+      if (statement.type !== "C4BoundaryStatement") {
+        units.push(statement.range)
+        leaves.push(statement)
+      } else {
         // Up to the first structural `{`, which can open an empty description
         // block before the body: a directive after that brace stands between
         // statements, not inside one.
@@ -119,10 +113,10 @@ export function findC4KeptLines(source: Source, indents: boolean): KeptLines {
   const unjoined = findC4LinesEndedAfterBraces(source, indents)
   const verbatim = findLinesEndedBySemicolon(
     source,
-    textLines,
+    undefined,
     new Set([
       ...unjoined,
-      ...findC4TextLinesEndedBeforeComments(source, textStatements, indents),
+      ...findC4LinesEndedBeforeComments(source, leaves, indents),
     ]),
   )
   const nonDirectiveTokens = source.root.tokens.filter(
@@ -234,12 +228,12 @@ function findC4LinesEndedAfterBraces(
 }
 
 /**
- * The lines of the `accTitle:` and `accDescr:` statements where the printer
- * prints a line break in place of the U+2028 or U+2029 that ends the statement
- * before a comment, so the line ends as printed where the character stands
- * (docs/compatibility.md, Lines that hold a `;`).
+ * The lines of the statements where the printer prints a line break in place of
+ * the U+2028 or U+2029 that ends the statement before a comment, so the line
+ * ends as printed where the character stands (docs/compatibility.md, Lines that
+ * hold a `;`).
  */
-function findC4TextLinesEndedBeforeComments(
+function findC4LinesEndedBeforeComments(
   source: Source,
   statements: readonly C4Statement[],
   indents: boolean,
@@ -260,7 +254,7 @@ function findC4TextLinesEndedBeforeComments(
       c4KeptGapEnd(source, end, nextStart, beforeStatement, indents) ===
         undefined
     )
-      lines.add(lineStartOf(source, statement.range[0]))
+      lines.add(lineStartOf(source, statement.range[1] - 1))
   }
   return lines
 }

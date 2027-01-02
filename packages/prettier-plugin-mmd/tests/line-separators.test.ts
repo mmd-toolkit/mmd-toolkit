@@ -29456,6 +29456,91 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
     'C4Context\n  accDescr: d\n  %%{!\n%%{init: {}}%%\n  Person(b, "B")\n',
   ],
   [
+    "c4: ls-directive-after-block-ignored-semicolon",
+    'C4Context\naccDescr { style:#x };\u2028%%{init: {}}%%\nPerson(b,"B")\n',
+    'C4Context\n  accDescr: style:#x %%{init: {}}%%\n  Person(b, "B")\n',
+  ],
+  [
+    "c4: ls-directive-after-call-ignored-semicolon",
+    'C4Context\nPerson(a,"style:#x");\u2028%%{init: {}}%%\nPerson(b,"B")\n',
+    'C4Context\n  Person(a, "style:#x"); %%{init: {}}%%\n  Person(b, "B")\n',
+  ],
+  [
+    "c4: ps-directive-after-call-ignored-semicolon",
+    'C4Context\nPerson(a,"style:#x");\u2029%%{init: {}}%%\nPerson(b,"B")\n',
+    'C4Context\n  Person(a, "style:#x"); %%{init: {}}%%\n  Person(b, "B")\n',
+  ],
+  [
+    "c4: ls-line-feed-after-call-ignored-semicolon",
+    'C4Context\nPerson(a,"style:#x");\u2028\nPerson(b,"B")\n',
+    'C4Context\n  Person(a, "style:#x");\n  Person(b, "B")\n',
+  ],
+  [
+    "c4: ls-directive-at-end-after-call-ignored-semicolon",
+    'C4Context\nPerson(a,"style:#x");\u2028%%{init: {}}%%',
+    'C4Context\n  Person(a, "style:#x"); %%{init: {}}%%\n',
+  ],
+  [
+    "c4: ls-comment-at-end-after-call-ignored-semicolon",
+    'C4Context\nPerson(a,"style:#x");\u2028%% c\n',
+    'C4Context\n  Person(a, "style:#x");\n  %% c\n',
+  ],
+  [
+    "c4: ls-comment-at-end-after-multiline-call-ignored-semicolon",
+    'C4Context\nPerson(\na,"style:#x");\u2028%% c\n',
+    'C4Context\n  Person(\na, "style:#x");\n  %% c\n',
+  ],
+  [
+    "c4: ls-closing-brace-after-call-ignored-semicolon",
+    'C4Context\nSystem_Boundary(b,"B"){\nPerson(a,"style:#x");\u2028}\n',
+    'C4Context\n  System_Boundary(b,"B"){\nPerson(a,"style:#x");\u2028}\n',
+  ],
+  [
+    "c4: ls-directive-and-closing-brace-after-call-ignored-semicolon",
+    'C4Context\nSystem_Boundary(b,"B"){\nPerson(a,"style:#x");\u2028%%{init: {}}%%}\n',
+    'C4Context\n  System_Boundary(b,"B"){\nPerson(a,"style:#x");\u2028%%{init: {}}%%}\n',
+  ],
+  [
+    "c4: directive-ls-closing-brace-after-call-ignored-semicolon",
+    'C4Context\nSystem_Boundary(b,"B"){\nPerson(a,"style:#x");%%{init: {}}%%\u2028}\n',
+    'C4Context\n  System_Boundary(b,"B"){\nPerson(a,"style:#x");%%{init: {}}%%\u2028}\n',
+  ],
+  [
+    "c4: ls-after-comment-ignored-semicolon",
+    'C4Context\nPerson(a,"A")\n%% style:#x;\u2028\nPerson(b,"B")\n',
+    'C4Context\n  Person(a, "A")\n  %% style:#x;\u2028\n  Person(b, "B")\n',
+  ],
+  [
+    "c4: ls-after-comment-text-after-ignored-semicolon",
+    'C4Context\nPerson(a,"A")\n%% style:#x; c\u2028\n%% d\nPerson(b,"B")\n',
+    'C4Context\n  Person(a, "A")\n  %% style:#x; c\u2028\n%% d\nPerson(b,"B")\n',
+  ],
+  [
+    "c4: two-ls-closing-brace-after-call-ignored-semicolon",
+    'C4Context\nSystem_Boundary(b,"B"){\nPerson(a,"style:#x");\u2028\u2028}\n',
+    'C4Context\n  System_Boundary(b,"B"){\nPerson(a,"style:#x");\u2028\u2028}\n',
+  ],
+  [
+    "c4: ls-directive-after-multiline-block-ignored-semicolon",
+    'C4Context\naccDescr {\nstyle:#x };\u2028%%{init: {}}%%\nPerson(b,"B")\n',
+    'C4Context\n  accDescr: style:#x %%{init: {}}%%\n  Person(b, "B")\n',
+  ],
+  [
+    "c4: ls-line-feed-after-multiline-block-ignored-semicolon",
+    'C4Context\naccDescr {\nstyle:#x };\u2028\nPerson(b,"B")\n',
+    'C4Context\n  accDescr: style:#x\n  Person(b, "B")\n',
+  ],
+  [
+    "c4: ls-at-end-after-multiline-block-ignored-semicolon",
+    "C4Context\naccDescr {\nstyle:#x };\u2028",
+    "C4Context\n  accDescr: style:#x\n",
+  ],
+  [
+    "c4: ls-after-multiline-block-in-boundary-ignored-semicolon",
+    'C4Context\nSystem_Boundary(b,"B"){\nPerson(a,"A")\naccDescr {\nstyle:#x };\u2028\n}\n',
+    'C4Context\n  System_Boundary(b, "B") {\n    Person(a, "A")\n    accDescr: style:#x\n  }\n',
+  ],
+  [
     "c4: ls-percent-only-at-end-of-text",
     'C4Context\nSystem(a,"A")\u2028%%\n',
     'C4Context\n  System(a, "A")\n  %%\n',

@@ -1565,7 +1565,9 @@ function findLinesWithSeparatorAfterIgnoredSemicolon(
         findHeadingSuffixAfter(source, offset) === undefined
       ) &&
       !(
-        (trimmedLines.has(line) || endsCommonStatement(source, offset)) &&
+        (isC4Source(source) ||
+          trimmedLines.has(line) ||
+          endsCommonStatement(source, offset)) &&
         holdsSeparatorsOnlyAtItsEnd(source, offset + 1, end)
       )
     ) {
@@ -1573,6 +1575,15 @@ function findLinesWithSeparatorAfterIgnoredSemicolon(
     }
   }
   return lines
+}
+
+/**
+ * Whether the diagram is a C4, whose printer leaves out the whitespace at the
+ * end of every line but a comment line, a U+2028 or U+2029 included, or prints
+ * one space for it before a directive.
+ */
+function isC4Source({ root }: Source): boolean {
+  return root.body.type === "C4Diagram"
 }
 
 /** Whether the diagram is a flowchart, a swimlane diagram, or an agentflow. */
@@ -1835,11 +1846,12 @@ function holdsSeparatorsOnlyAtItsEnd(
  * the line keeps them together.
  *
  * `trimmedLines` are the lines whose printer leaves out the whitespace at the
- * end of the line, a U+2028 or U+2029 included, as the printer of a C4 and of a
- * use case `accTitle:` or `accDescr:` does: a U+2028 or U+2029 that stands, with
- * whitespace and directives, at the end of the line after the `;` is no
- * character that keeps the line, since the line without it is read as the line
- * up to it (docs/compatibility.md, Lines that hold a `;`).
+ * end of the line, a U+2028 or U+2029 included, as the printer of a use case
+ * `accTitle:` or `accDescr:` does; every line of a C4 but a comment line is
+ * one. A U+2028 or U+2029 that stands, with whitespace and directives, at the
+ * end of such a line after the `;` is no character that keeps the line, since
+ * the line without it is read as the line up to it (docs/compatibility.md,
+ * Lines that hold a `;`).
  *
  * On an `unjoined` line the printer replaces the separator with a line break,
  * or keeps the gap that holds it as written, so the `;` still ends the same

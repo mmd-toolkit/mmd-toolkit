@@ -21102,6 +21102,8 @@ and, on the next line, `%% c`.
 ls-comment-after-acc-title-with-ignored-semicolon-and-no-break-space] [test: c4:
 ls-comment-after-acc-descr-with-runs-and-ignored-semicolon] [test: c4:
 ls-directive-and-comment-after-acc-title-with-ignored-semicolon] [test: c4:
+ls-comment-at-end-after-call-ignored-semicolon] [test: c4:
+ls-comment-at-end-after-multiline-call-ignored-semicolon] [test: c4:
 ls-comment-and-call-after-acc-title-with-ignored-semicolon] [test: usecase:
 U+2028, a comment that ends in a semicolon, and an empty line after an accDescr
 line whose text holds an ignored semicolon] [test: usecase: spaces, U+2028, a
@@ -21336,14 +21338,37 @@ the one that ends it without the character. The `title`, `accTitle:`, and
 `accDescr:` lines print the text before the `;` as they do where nothing follows
 it, and they leave the character out at the end of the line where they leave it
 out without the `;`: a pie title `a   b style:#x  ;` followed by U+2028 is
-printed `title a b style:#x`. The `title` of a timeline and a Gantt chart keeps
-the character, and the line stays as written. Any other line that keeps the
-character without the `;` stays as written too. A U+200B between the `;` and the
-U+2028 is a character of the text and no whitespace, so the `;` does not end the
-text, and the `;` and the U+200B stay, with the whitespace before them:
-`accDescr: a   b style:#x  ;`, U+200B, and U+2028 is printed
-`accDescr: a b style:#x ;` followed by the U+200B in a C4 diagram, and a
-directive after the U+2028 is one space after the U+200B.
+printed `title a b style:#x`. So does any line of a C4 diagram, other than a
+comment line, where only whitespace and directives follow the character: it is
+left out, or one space is printed for it before a directive:
+`Person(a,"style:#x");` followed by U+2028 is printed `Person(a, "style:#x");`.
+
+[test: c4: ls-directive-after-block-ignored-semicolon] [test: c4:
+ls-directive-after-call-ignored-semicolon] [test: c4:
+ps-directive-after-call-ignored-semicolon] [test: c4:
+ls-line-feed-after-call-ignored-semicolon] [test: c4:
+ls-directive-at-end-after-call-ignored-semicolon] [test: c4:
+ls-directive-after-multiline-block-ignored-semicolon] [test: c4:
+ls-line-feed-after-multiline-block-ignored-semicolon] [test: c4:
+ls-at-end-after-multiline-block-ignored-semicolon] [test: c4:
+ls-after-multiline-block-in-boundary-ignored-semicolon]
+
+The `title` of a timeline and a Gantt chart keeps the character, and the line
+stays as written. Any other line that keeps the character without the `;` stays
+as written too.
+
+[test: c4: ls-closing-brace-after-call-ignored-semicolon] [test: c4:
+ls-directive-and-closing-brace-after-call-ignored-semicolon] [test: c4:
+directive-ls-closing-brace-after-call-ignored-semicolon] [test: c4:
+two-ls-closing-brace-after-call-ignored-semicolon] [test: c4:
+ls-after-comment-ignored-semicolon] [test: c4:
+ls-after-comment-text-after-ignored-semicolon]
+
+A U+200B between the `;` and the U+2028 is a character of the text and no
+whitespace, so the `;` does not end the text, and the `;` and the U+200B stay,
+with the whitespace before them: `accDescr: a   b style:#x  ;`, U+200B, and
+U+2028 is printed `accDescr: a b style:#x ;` followed by the U+200B in a C4
+diagram, and a directive after the U+2028 is one space after the U+200B.
 
 [fixture: treeview/description-blocks/block-semicolon-before-spaced-directive]
 [fixture:
