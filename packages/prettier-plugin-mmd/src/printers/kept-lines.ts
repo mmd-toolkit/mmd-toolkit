@@ -7133,16 +7133,18 @@ function findKeptBreaksWithoutTildeWords(
     for (const { separator } of line.segments)
       if (separator !== undefined && !printsSeparator(separator))
         leftOut.add(separator)
-  // The lines joined so far, read in each way. They grow in place, so that a
-  // statement of many lines is not copied once for each.
+
   /**
    * The segments of a line in one way of reading. A U+2028 or U+2029 that stays
-   * ends what a way reads as one.
+   * ends what a way reads as one, but for the reading with no whitespace, which
+   * asks what the rule could ignore however the text is spaced (see
+   * `readingsOfJoinedLines`).
    */
   function readLine(
-    { read }: (typeof readings)[number],
+    { read, mergesWords }: (typeof readings)[number],
     segments: readonly ReadableSegment[],
   ): GrowingSegment[] {
+    if (mergesWords === true) return copySegments(read(segments))
     const result: ReadableSegment[] = []
     let from = 0
     for (const [index, { separator }] of segments.entries()) {
@@ -7154,6 +7156,8 @@ function findKeptBreaksWithoutTildeWords(
     return copySegments(result)
   }
 
+  // The lines joined so far, read in each way. They grow in place, so that a
+  // statement of many lines is not copied once for each.
   let merged = readings.map((reading) => readLine(reading, lines[0].segments))
   let mergedAlone = ignoredSemicolonsIn(lines[0].segments)
   for (const line of ignoresNoneWhenJoined ? [] : lines.slice(1)) {
