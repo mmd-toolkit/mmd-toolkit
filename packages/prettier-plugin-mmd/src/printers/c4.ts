@@ -58,6 +58,8 @@ import {
   findTokensBetween,
   findTriviaAt,
   isLineSeparator,
+  findTriviaBetween,
+  isWhitespace,
 } from "./source.ts"
 import { readGapElement } from "./gap.ts"
 
@@ -255,8 +257,50 @@ export function breakC4DescriptionLines(
   if (breaks.length === 0 && spaces.length === 0) return undefined
   const characters = source.text.split("")
   for (const offset of spaces) characters[offset] = " "
+  for (const offset of breaks) {
+    for (const position of findBlanksAfterKeptComment(source, offset))
+      characters[position] = ""
+  }
   for (const offset of breaks) characters[offset] = "\n"
   return characters.join("")
+}
+
+/**
+ * The whitespace at the start and at the end of each line between a comment that
+ * mermaid.js does not remove, one of only `%%` or one that starts with `%%{`,
+ * and the line of the next unit after `offset`. Such a comment takes the line
+ * feeds right after it, and a line feed after whitespace would count as another
+ * line break, which mermaid.js rejects there. The printer leaves the whitespace
+ * out, so the text with the line break is read without it too (docs/c4.md,
+ * Trailing whitespace).
+ */
+function findBlanksAfterKeptComment(
+  source: Source,
+  offset: number,
+): readonly number[] {
+  const { text, root } = source
+  const end = findStructuralToken(source, offset)?.range[0] ?? text.length
+  const comment = findTriviaBetween(source, offset, end).find(
+    (item) => item.type === "Comment" && !isCommentLine(text, root, item),
+  )
+  if (comment === undefined) return []
+  const lastLine = text.lastIndexOf("\n", end - 1) + 1
+  const positions: number[] = []
+  let position = comment.range[1]
+  while (position < lastLine) {
+    const trivia = findTriviaAt(source, position)
+    if (trivia !== undefined) {
+      position = trivia.range[1]
+      continue
+    }
+    const start = position
+    while (text[position] !== "\n" && isWhitespace(text[position])) position++
+    if (text[start - 1] === "\n" || text[position] === "\n") {
+      for (let blank = start; blank < position; blank++) positions.push(blank)
+    }
+    if (text[position] === "\n") position++
+  }
+  return positions
 }
 
 /** Prints C4's braced statement tree with the shared block machinery. */
