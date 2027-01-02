@@ -1601,13 +1601,16 @@ function findOpenings(source: Source): Openings {
       return first === undefined || first >= lineEndOf(source, offset)
     }
 
+    const { commentLines } = findCommentGuards(source)
     const inText: Opening[] = []
     const inCommentLines: Opening[] = []
     for (const { offset, opens } of findDirectiveMarks(source)) {
       const from = offset + 1
+      const comment = findTriviaAt(source, offset)
       // The comment regions are those of the comment lines.
       const isInCommentLine =
-        findCoveringRange(source.commentRegions, offset) !== undefined
+        findCoveringRange(source.commentRegions, offset) !== undefined ||
+        (comment !== undefined && commentLines.has(comment.range[0]))
       const found = isInCommentLine ? inCommentLines : inText
       if (
         !opens ||
@@ -1679,10 +1682,15 @@ function endsInOpening(source: Source, comment: Trivia): boolean {
  * What is left out of the whitespace, `;`, directives, and comments that start
  * at `offset`. A directive that is not closed is passed over as far as it
  * extends, like a closed one: mermaid.js 10.9.8 removes each before it reads a
- * `%%{` with the word that then follows. So it does a comment line; another
- * comment that ends in a `%%{` is not passed over.
+ * `%%{` with the word that then follows. So it does a comment line, also one
+ * that the comment becomes without the `;` before it; another comment that ends
+ * in a `%%{` is not passed over.
  */
-function skipLeftOut(source: Source, offset: number): LeftOut {
+function skipLeftOut(
+  source: Source,
+  offset: number,
+  guards: CommentGuards = findCommentGuards(source),
+): LeftOut {
   const { text } = source
   let end = offset
   let semicolon: number | undefined
@@ -1694,11 +1702,12 @@ function skipLeftOut(source: Source, offset: number): LeftOut {
       trivia?.type === "Comment" &&
       trivia.range[0] === end &&
       (findCoveringRange(source.commentRegions, end) !== undefined ||
-        !endsInOpening(source, trivia))
+        !endsInOpening(source, trivia) ||
+        guards.commentLines.has(end))
     )
       end = trivia.range[1]
     else if (text[end] === ";") {
-      semicolon ??= end
+      if (guards.semicolons.get(end) !== false) semicolon ??= end
       end++
     } else if (text[end].trim() === "") end++
     else break
@@ -1716,25 +1725,37 @@ function findOpening(
   return opening !== undefined && opening.range[0] <= end ? opening : undefined
 }
 
-/** What `findSemicolonsBeforeOpeningComments` gives, found once. */
-const semicolonsBeforeOpeningCommentsBySource = new WeakMap<
-  Source,
-  ReadonlySet<number>
->()
+/** What `findCommentGuards` finds before the comments that end in a `%%{`. */
+interface CommentGuards {
+  /** Each `;` that it decides on, and whether it stays. */
+  readonly semicolons: ReadonlyMap<number, boolean>
+  /** The starts of the comments that are comment lines without their `;`. */
+  readonly commentLines: ReadonlySet<number>
+}
+
+/** What `findCommentGuards` gives, found once for a source. */
+const commentGuardsBySource = new WeakMap<Source, CommentGuards>()
+
+/** No `;` before a comment, for the text as written. */
+const noCommentGuards: CommentGuards = {
+  semicolons: new Map(),
+  commentLines: new Set(),
+}
 
 /**
- * The `;` of each `%%` comment that ends in a `%%{`, has a word after it that the
- * `%%{` would take (see `wouldOpenDirective`), and has only whitespace, `;`, and
- * directives before it on its line, which also a U+2028 or U+2029 starts.
- * Without them the comment would have a line of its own, which mermaid.js
- * removes: an earlier `%%{` and the text after the comment would meet.
+ * The `;` before each `%%` comment that ends in a `%%{`. Where only whitespace,
+ * `;`, and directives stand before the comment on its line, they stay if the
+ * `%%{` takes a word as the text is written, with no other `;` between the two:
+ * without them the comment would have a line of its own, which mermaid.js
+ * removes, and the word would be read. Otherwise they are left out, and the
+ * comment is a comment line. Where only these stand between a U+2028 or U+2029
+ * and the comment, they stay before a word.
  */
-function findSemicolonsBeforeOpeningComments(
-  source: Source,
-): ReadonlySet<number> {
-  let found = semicolonsBeforeOpeningCommentsBySource.get(source)
+function findCommentGuards(source: Source): CommentGuards {
+  let found = commentGuardsBySource.get(source)
   if (found === undefined) {
-    const semicolons = new Set<number>()
+    const semicolons = new Map<number, boolean>()
+    const commentLines = new Set<number>()
     for (const comment of source.root.comments) {
       // mermaid.js removes no line of a `#` comment before it reads the
       // directives.
@@ -1742,26 +1763,42 @@ function findSemicolonsBeforeOpeningComments(
       const start = lineStartOf(source, comment.range[0])
       const before: number[] = []
       let position = comment.range[0]
-      while (position > start && !isLineSeparator(source.text[position - 1])) {
+      let separator: number | undefined
+      while (position > start) {
         const directive = findDirectiveEndingAt(source, position)
-        if (directive !== undefined) position = directive.range[0]
-        else if (source.text[position - 1] === ";") before.push(--position)
-        else if (source.text[position - 1].trim() === "") position--
-        else break
+        if (directive !== undefined) {
+          position = directive.range[0]
+          continue
+        }
+        const character = source.text[position - 1]
+        if (character !== ";" && character.trim() !== "") break
+        position--
+        if (character === ";") before.push(position)
+        else if (isLineSeparator(character)) separator ??= position
       }
-      if (
-        before.length === 0 ||
-        (position > start && !isLineSeparator(source.text[position - 1]))
+      if (before.length === 0) continue
+      const { end, semicolon } = skipLeftOut(
+        source,
+        comment.range[1],
+        noCommentGuards,
       )
-        continue
       // A word in quotes can lose them, so it counts as one.
-      let next = skipLeftOut(source, comment.range[1]).end
-      if (source.text[next] === '"') next = skipLeftOut(source, next + 1).end
-      if (!isWordCharacter(source.text.charAt(next))) continue
-      for (const at of before) semicolons.add(at)
+      const word =
+        source.text[end] === '"'
+          ? skipLeftOut(source, end + 1, noCommentGuards).end
+          : end
+      const isBeforeWord = isWordCharacter(source.text.charAt(word))
+      if (position === start) {
+        const stays = semicolon === undefined && isBeforeWord
+        for (const at of before) semicolons.set(at, stays)
+        if (!stays) commentLines.add(comment.range[0])
+      } else if (separator !== undefined && isBeforeWord) {
+        // The comment stays on the line of what stands before the character.
+        for (const at of before) if (at > separator) semicolons.set(at, true)
+      }
     }
-    found = semicolons
-    semicolonsBeforeOpeningCommentsBySource.set(source, found)
+    found = { semicolons, commentLines }
+    commentGuardsBySource.set(source, found)
   }
   return found
 }
@@ -1771,16 +1808,16 @@ function findSemicolonsBeforeOpeningComments(
  * `from` as a directive once only whitespace were between them (common.md,
  * Where a directive is): a word starts there, neither before it nor before
  * `end` is anything but what can be left out, and where `end` is a `;`, no
- * earlier `;` that stays holds the `%%{` back. The answer is yes also for a `;`
- * that keeps a comment that ends in a `%%{` from a line of its own
- * (`findSemicolonsBeforeOpeningComments`).
+ * earlier `;` that stays holds the `%%{` back. For a `;` before a comment that
+ * ends in a `%%{`, `findCommentGuards` has the answer.
  */
 export function wouldOpenDirective(
   source: Source,
   end: number,
   from: number,
 ): boolean {
-  if (findSemicolonsBeforeOpeningComments(source).has(end)) return true
+  const guard = findCommentGuards(source).semicolons.get(end)
+  if (guard !== undefined) return guard
   const { inText, inCommentLines } = findOpenings(source)
   return [inText, inCommentLines].some((openings) => {
     const opening = findOpening(openings, end)

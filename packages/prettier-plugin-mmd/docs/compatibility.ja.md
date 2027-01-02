@@ -22676,6 +22676,12 @@ mermaid.js がディレクティブを読むテキストに残るので、
 引用符の中を含めて次に単語が来るときは、その `;` を残します。
 `;` がなければコメントは独立した行になって mermaid.js が取り除くため、
 その `%%{` と前の `%%{` の読まれ方が変わります。
+コメントと単語の間に別の `;` があるときは、その `;` も `%%{` を止めるので、
+コメントの前の `;` は省きます。
+メッセージの前の `; %% c %%{` と `; %% e` の行は、
+どちらのコメントも `;` なしで印字します。
+後ろの `;` は、コメント行の後の `;` として扱い、`;` だけの行のように、
+要る所では残します。
 `; %% c %%{wrap}%%` のような、ほかのコメントの前の `;` は、
 前の `%%{` を止めるのに要るときを除いて省きます。
 
@@ -22759,6 +22765,12 @@ sequence/statements-one-per-line/semicolon-after-a-percent-brace-in-a-comment-li
 sequence/statements-one-per-line/semicolon-after-a-percent-brace-in-a-comment-line-under-a-percent-brace-kept]
 [fixture:
 sequence/statements-one-per-line/semicolons-before-a-comment-that-holds-a-percent-brace-kept]
+[fixture:
+sequence/statements-one-per-line/semicolons-before-a-comment-that-holds-a-percent-brace-before-a-semicolon-line-dropped]
+[fixture:
+sequence/statements-one-per-line/semicolons-before-two-comments-the-first-ending-in-a-percent-brace-dropped]
+[fixture:
+sequence/statements-one-per-line/semicolons-before-two-comments-after-an-earlier-percent-brace-first-dropped]
 [fixture:
 sequence/statements-one-per-line/semicolon-before-a-directive-and-a-comment-that-holds-a-percent-brace-kept]
 [fixture:

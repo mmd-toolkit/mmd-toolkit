@@ -22635,8 +22635,12 @@ whitespace and directives besides. Where such a comment starts with `%%` and
 ends in a `%%{`, closed directives after it aside, and a word comes next, also
 one in quotes, the `;` stays. Without it the comment would have a line of its
 own, which mermaid.js removes, and its `%%{` and an earlier one would be read
-otherwise. Before any other comment, as in `; %% c %%{wrap}%%`, the `;` is left
-out unless it holds an earlier `%%{` back.
+otherwise. Another `;` between the comment and the word holds the `%%{` back as
+well, so the one before the comment is left out: of `; %% c %%{` and a line
+`; %% e` before a message, the comments are printed without the `;`. The later
+one is then treated as after a comment line, and stays where it is needed, as on
+a line of its own. Before any other comment, as in `; %% c %%{wrap}%%`, the `;`
+is left out unless it holds an earlier `%%{` back.
 
 [fixture:
 sequence/multi-line-values/accdescr-block-percent-brace-before-the-brace-kept]
@@ -22716,6 +22720,12 @@ sequence/statements-one-per-line/semicolon-after-a-percent-brace-in-a-comment-li
 sequence/statements-one-per-line/semicolon-after-a-percent-brace-in-a-comment-line-under-a-percent-brace-kept]
 [fixture:
 sequence/statements-one-per-line/semicolons-before-a-comment-that-holds-a-percent-brace-kept]
+[fixture:
+sequence/statements-one-per-line/semicolons-before-a-comment-that-holds-a-percent-brace-before-a-semicolon-line-dropped]
+[fixture:
+sequence/statements-one-per-line/semicolons-before-two-comments-the-first-ending-in-a-percent-brace-dropped]
+[fixture:
+sequence/statements-one-per-line/semicolons-before-two-comments-after-an-earlier-percent-brace-first-dropped]
 [fixture:
 sequence/statements-one-per-line/semicolon-before-a-directive-and-a-comment-that-holds-a-percent-brace-kept]
 [fixture:
