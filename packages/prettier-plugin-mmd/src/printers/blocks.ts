@@ -20,6 +20,7 @@ import {
   isUnclosedDirective,
   type LineEndPlace,
   keepsEndWhitespace,
+  leadsFromBareMarker,
   leavesWhitespaceOnly,
   printAbsentItems,
   readGap,
@@ -1573,10 +1574,7 @@ export function printBlock<Statement extends Positioned>(
           keepsWhitespaceLines && line.directivesOnly,
           line.indentation,
         )
-      afterBareMarker =
-        line.bareMarker ||
-        unindented ||
-        (afterBareMarker && line.commentLinesOnly)
+      afterBareMarker = leadsFromBareMarker(line, afterBareMarker)
       pushLine({
         // A verbatim trivia line keeps spacing between its comments and
         // directives too; the block still supplies its ordinary indentation.

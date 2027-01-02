@@ -29321,6 +29321,16 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
     'C4Context\n  System(a, "A")\n  %%\n',
   ],
   [
+    "c4: ls-percent-only-then-directive-line-before-boundary-brace",
+    'C4Context\nBoundary(x,"X")\u2028%%\n  %%{init: {}}%%\n{\nPerson(a,"A")\n}\n',
+    'C4Context\n  Boundary(x, "X")\n    %%\n%%{init: {}}%%\n  {\n    Person(a, "A")\n  }\n',
+  ],
+  [
+    "c4: ls-percent-only-before-spaces-at-end-of-text",
+    'C4Context\nSystem(a,"A")\u2028%%\n  ',
+    'C4Context\n  System(a, "A")\n  %%\n',
+  ],
+  [
     "c4: line-start-ls-percent-only-before-boundary-brace",
     'C4Context\nBoundary(x,"X")\n\u2028%%\n{\nPerson(a,"A")\n}\n',
     'C4Context\n  Boundary(x, "X")\n    %%\n  {\n    Person(a, "A")\n  }\n',

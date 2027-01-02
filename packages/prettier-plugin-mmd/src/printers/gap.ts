@@ -296,6 +296,23 @@ export interface ItemLine {
 }
 
 /**
+ * Whether the line after `line` stands right after a bare marker (see
+ * `ItemLine.bareMarker`): `line` holds one, or `line` itself stands after one
+ * (`afterBareMarker`) and holds only directives or only comment lines. A line of
+ * only directives there is printed without indentation where the whitespace
+ * would be read (see `BlockRules.keepsDirectiveLinesUnindented`).
+ */
+export function leadsFromBareMarker(
+  line: ItemLine,
+  afterBareMarker: boolean,
+): boolean {
+  return (
+    line.bareMarker ||
+    (afterBareMarker && (line.directivesOnly || line.commentLinesOnly))
+  )
+}
+
+/**
  * What lies in the source between two printed things, such as two
  * statements: the items, where they stand, and where the source has empty
  * lines. Whitespace, line terminators, and the `;` that separate statements
