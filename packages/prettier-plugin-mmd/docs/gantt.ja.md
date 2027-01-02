@@ -1313,6 +1313,19 @@ mermaid.js はリストを小文字にしてから読みます。
 [fixture: lists/empty-items-beside-unclosed-directives]
 [fixture: lists/empty-first-item-before-an-unclosed-directive]
 
+次に単語が来るときは、`%%{` のすぐ後の `,` も残します。
+単語は、次の項目でも、一覧の後ろにあるものでも同じです。
+除くと、
+`%%{` がその単語をディレクティブとして取り込むためです（詳しくは
+[ディレクティブを開いてしまう `%%{`](./compatibility.ja.md#ディレクティブを開いてしまう-)
+を参照）。
+`excludes %%{,,monday` は `excludes %%{, monday` になります。
+`excludes %%{,"x"` のように `"` で始まるテキストの前では除きます。
+
+[fixture: lists/comma-after-a-percent-brace-kept] [fixture:
+lists/commas-after-a-percent-brace-first-kept] [fixture:
+lists/comma-after-a-percent-brace-before-a-quote-left-out]
+
 リスト全体が空白だけの場合を除き、リストの末尾の空白は落とします。
 Prettier は、行末の空白とタブを落とすので、
 includes と excludes のリストの末尾にも、

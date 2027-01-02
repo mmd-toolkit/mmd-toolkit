@@ -37,7 +37,7 @@ import {
   erStyleKeywordSpellings,
   keywordSpellings,
 } from "./keyword-spellings.ts"
-import { childrenOf, toAsciiLowerCase } from "./layout.ts"
+import { childrenOf, toAsciiLowerCase, wouldOpenDirective } from "./layout.ts"
 import { findLinkLabelRespellings } from "./link-label-form.ts"
 import { numberWithoutLeadingZeros, shortestNumber } from "./number-form.ts"
 import { trimBlanksEnd, trimBlanksStart } from "./padded-text.ts"
@@ -49,6 +49,7 @@ import type { Source } from "./source.ts"
 import { settingsKeepHeaderName } from "./settings.ts"
 import {
   findDirectiveRangesBetween,
+  findFirstIndex,
   findStructuralToken,
   findTokensBetween,
   findTokenStartingAt,
@@ -1060,9 +1061,18 @@ function findGanttListRespellings(
           isAfterUnclosedDirective(source, start)
         )
       })
-    if (keepsCommas) continue
-    for (const [start, end] of commas)
-      found.set(start, { end, text: "", formattedOnly: true })
+    if (!keepsCommas)
+      for (const [start, end] of commas)
+        found.set(start, { end, text: "", formattedOnly: true })
+    // Without the `,` right after a `%%{`, the `%%{` would take the word that
+    // follows as a directive (docs/compatibility.md, A `%%{` that would open a
+    // directive).
+    const { items, range } = statement
+    for (const [start, end] of commas) {
+      const next = items[findFirstIndex(items, (item) => item.range[0] >= end)]
+      if (wouldOpenDirective(source, start, next?.range[0] ?? range[1]))
+        found.delete(start)
+    }
   }
 }
 

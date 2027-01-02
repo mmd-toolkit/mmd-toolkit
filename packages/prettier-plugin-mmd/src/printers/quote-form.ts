@@ -78,7 +78,7 @@ import {
 import { findSankeyKeptLines } from "./sankey-kept-lines.ts"
 import { readDescriptionBlock } from "./accessibility-form.ts"
 import { findDescriptionBlockClosedBy } from "./graph-kept-lines.ts"
-import { endsInDirectiveOpening } from "./layout.ts"
+import { wouldOpenDirective } from "./layout.ts"
 import type { Source } from "./source.ts"
 import {
   findDirectiveEndingAt,
@@ -2793,18 +2793,21 @@ function textBeforeAsPrinted(
 }
 
 /**
- * Whether the text before `offset` ends in a `%%{` that no directive has taken
- * (see `endsInDirectiveOpening`), also through the `}` of a description block
- * before it that is printed with the `:`, which takes that `}` away.
+ * Whether the text of the string at `offset` would follow a `%%{` as a word
+ * without its quotes (see `wouldOpenDirective`), also through the `}` of a
+ * description block before it that is printed with the `:`, which takes that
+ * `}` away.
  */
-function followsDirectiveOpening(source: Source, offset: number): boolean {
+function wouldOpenWithoutQuotes(source: Source, offset: number): boolean {
   let previous = findTokenEndingBefore(source, offset)
   // A `;` that is left out, and a directive, can stand after that `}`.
   while (previous?.value === ";" || previous?.type === "Directive")
     previous = findTokenEndingBefore(source, previous.range[0])
   const block = previous && findDescriptionBlockClosedBy(source, previous)
   const parts = block && readDescriptionBlock(source, block, [])
-  return endsInDirectiveOpening(source, parts ? parts.close.range[0] : offset)
+  const end = parts ? parts.close.range[0] : offset
+  // The word starts after the quote at `offset`.
+  return wouldOpenDirective(source, end, offset + 1)
 }
 
 /**
@@ -3119,10 +3122,11 @@ function respell(
     joins !== true &&
     // After a `%%{`, a word without its quotes would open a directive
     // (docs/compatibility.md, A `%%{` that would open a directive).
+    // A wrapped text starts with its bracket, which is no word.
     !(
       rule.form === "bare" &&
-      isWordCharacter(`${open}${printed}`.charAt(0)) &&
-      followsDirectiveOpening(source, item.range[0])
+      open === "" &&
+      wouldOpenWithoutQuotes(source, item.range[0])
     ) &&
     !(withoutDirectives === undefined
       ? isKept(source, start, rule.unquotedBesidePercents === true)

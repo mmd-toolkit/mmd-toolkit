@@ -22645,6 +22645,10 @@ mermaid.js は、改行を含む空白のあとに単語が続く `%%{` を、
   quadrant では、
   `accDescr: a %%{` の後の `"P": [0.1, 0.2]` を書かれたまま印字します。
   前にある説明ブロックを 1 行にするときも同じです。
+- gantt の一覧では、次に単語が来るときは、`%%{` のすぐ後の `,` を残します。
+  単語は、次の項目でも、一覧の後ろにあるものでも同じです。
+  `section` の行の前の `excludes weekends %%{,` は書かれたまま印字し、
+  `excludes %%{,,monday` は `excludes %%{, monday` になります。
 
 `%%{` と単語の間に閉じたディレクティブやコメント行があっても、同じです。
 mermaid.js 10.9.8 は、それらを除いたあとでディレクティブを読みます。
@@ -22652,11 +22656,16 @@ mermaid.js 10.9.8 は、それらを除いたあとでディレクティブを�
 形の一覧は、
 [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
 にあります。
+引用符の中の先頭に閉じたディレクティブがあるテキストも同じで、
+点の名前 `"%%{z}%%P"` は引用符を残します。
+閉じていないディレクティブがテキストとして持つ `%%{` は、
+ディレクティブを開きません。
 次に単語が来ないときは、ほかの場所と同じように印字します。
 最後の文の `accDescr {a %%{}` は `accDescr: a %%{` になり、
 そこの `accDescr: style:#x %%{;` の `;` は省きます。
 `%%{` の後ろに `"` が続く `accDescr {a %%{"}` は、
 `accDescr: a %%{"` と印字します。
+`excludes %%{,"x"` は `excludes %%{ "x"` になります。
 
 [fixture:
 sequence/multi-line-values/accdescr-block-percent-brace-before-the-brace-kept]
@@ -22698,6 +22707,11 @@ sequence/statements-one-per-line/semicolon-after-a-percent-brace-and-a-closed-di
 [fixture:
 quadrant/quotes/point-name-after-a-percent-brace-kept] [fixture:
 quadrant/quotes/point-name-after-a-block-ending-in-a-percent-brace-kept]
+[fixture: gantt/lists/comma-after-a-percent-brace-kept]
+[fixture: gantt/lists/commas-after-a-percent-brace-first-kept]
+[fixture: gantt/lists/comma-after-a-percent-brace-before-a-quote-left-out]
+[fixture: quadrant/quotes/point-name-starting-with-a-directive-after-a-percent-brace-kept]
+[test: U+2028 after a directive that is not closed and holds another opening, before a name in quotes]
 
 ## 閉じていないディレクティブがつなぐ行
 

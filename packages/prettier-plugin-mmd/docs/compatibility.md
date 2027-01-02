@@ -22619,15 +22619,22 @@ directives, comments, and `;` after it, and a word comes next:
 - A text keeps its quotes where it would be that word without them: in a
   quadrant chart, `"P": [0.1, 0.2]` after `accDescr: a %%{` is printed as
   written, also where a description block before it is printed on one line.
+- In a list of a gantt chart, the `,` right after the `%%{` stays where a word
+  comes next, as the next item or after the list: `excludes weekends %%{,`
+  before a `section` line is printed as written, and `excludes %%{,,monday` is
+  `excludes %%{, monday`.
 
 A closed directive or a comment line between the `%%{` and the word changes
 nothing: mermaid.js 10.9.8 removes them and then reads the directive, as with
 `accDescr {a %%{ %%{z}%%}` before a message (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
-Where no word comes next, the forms are printed as elsewhere: `accDescr {a %%{}`
-as the last statement is printed `accDescr: a %%{`, the `;` of
-`accDescr: style:#x %%{;` is left out there, and `accDescr {a %%{"}`, where a
-`"` follows the `%%{`, is printed `accDescr: a %%{"`.
+So does a closed directive at the start of a text in quotes: the point name
+`"%%{z}%%P"` keeps them. A `%%{` that a directive which is not closed holds as
+its text opens none. Where no word comes next, the forms are printed as
+elsewhere: `accDescr {a %%{}` as the last statement is printed
+`accDescr: a %%{`, the `;` of `accDescr: style:#x %%{;` is left out there, and
+`accDescr {a %%{"}`, where a `"` follows the `%%{`, is printed
+`accDescr: a %%{"`. `excludes %%{,"x"` is `excludes %%{ "x"`.
 
 [fixture:
 sequence/multi-line-values/accdescr-block-percent-brace-before-the-brace-kept]
@@ -22667,6 +22674,12 @@ sequence/statements-one-per-line/semicolon-on-its-own-line-after-a-percent-brace
 sequence/statements-one-per-line/semicolon-after-a-percent-brace-and-a-closed-directive-kept]
 [fixture: quadrant/quotes/point-name-after-a-percent-brace-kept] [fixture:
 quadrant/quotes/point-name-after-a-block-ending-in-a-percent-brace-kept]
+[fixture: gantt/lists/comma-after-a-percent-brace-kept] [fixture:
+gantt/lists/commas-after-a-percent-brace-first-kept] [fixture:
+gantt/lists/comma-after-a-percent-brace-before-a-quote-left-out] [fixture:
+quadrant/quotes/point-name-starting-with-a-directive-after-a-percent-brace-kept]
+[test: U+2028 after a directive that is not closed and holds another opening,
+before a name in quotes]
 
 ## A line that a directive that is not closed joins
 
