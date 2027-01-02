@@ -48,6 +48,7 @@ import { holdsKeptMemberText } from "./member-descriptions.ts"
 import type { Source, Trivia } from "./source.ts"
 import {
   findClosedDirectiveRangeStartingAt,
+  findDirectiveEndingAt,
   findDirectiveStartingAt,
   isInlineWhitespace,
   isLineSeparator,
@@ -1569,17 +1570,25 @@ interface LeftOut {
   readonly semicolon: number | undefined
 }
 
+/** The `%%{` of the text, by where they stand. */
+interface Openings {
+  readonly inText: readonly Opening[]
+  readonly inCommentLines: readonly Opening[]
+}
+
 /** What `findOpenings` gives, found once for a source. */
-const openingsBySource = new WeakMap<Source, readonly Opening[]>()
+const openingsBySource = new WeakMap<Source, Openings>()
 
 /**
  * For each `%%{` of the text, what a word would have to follow to make a
  * directive of it. In a comment line, which mermaid.js removes, only whitespace
  * and `;` can stand between them: a directive or a comment line there parts
- * them for good. One inside the range of an earlier `%%{` is none, and neither
- * is one that a directive that is not closed holds as its text.
+ * them for good. A `%%{` of a comment line is one of its own also where the
+ * range of an earlier one of the text passes over that line. Elsewhere one
+ * inside an earlier range is none, and neither is one that a directive that is
+ * not closed holds as its text.
  */
-function findOpenings(source: Source): readonly Opening[] {
+function findOpenings(source: Source): Openings {
   let openings = openingsBySource.get(source)
   if (openings === undefined) {
     const ignored = [...source.ignoredSemicolons]
@@ -1591,18 +1600,20 @@ function findOpenings(source: Source): readonly Opening[] {
       return first === undefined || first >= lineEndOf(source, offset)
     }
 
-    const found: Opening[] = []
+    const inText: Opening[] = []
+    const inCommentLines: Opening[] = []
     for (const { offset, opens } of findDirectiveMarks(source)) {
       const from = offset + 1
+      // The comment regions are those of the comment lines.
+      const isInCommentLine =
+        findCoveringRange(source.commentRegions, offset) !== undefined
+      const found = isInCommentLine ? inCommentLines : inText
       if (
         !opens ||
         from <= (found.at(-1)?.range[1] ?? 0) ||
         isInUnclosedDirective(source, offset)
       )
         continue
-      // The comment regions are those of the comment lines.
-      const isInCommentLine =
-        findCoveringRange(source.commentRegions, offset) !== undefined
       const skip = isInCommentLine ? skipGaps : skipLeftOut
       const { end, semicolon } = skip(source, from)
       found.push({
@@ -1614,7 +1625,7 @@ function findOpenings(source: Source): readonly Opening[] {
             : undefined,
       })
     }
-    openings = found
+    openings = { inText, inCommentLines }
     openingsBySource.set(source, openings)
   }
   return openings
@@ -1646,6 +1657,14 @@ function skipGaps(source: Source, offset: number): LeftOut {
   return { end, semicolon }
 }
 
+/** Whether the comment ends in a `%%{`, which the text after it can follow. */
+function endsInOpening(source: Source, comment: Trivia): boolean {
+  return source.text
+    .slice(...comment.range)
+    .trimEnd()
+    .endsWith("%%{")
+}
+
 /**
  * What is left out of the whitespace, `;`, directives, and comments that start
  * at `offset`. A directive that is not closed is passed over as far as it
@@ -1665,10 +1684,7 @@ function skipLeftOut(source: Source, offset: number): LeftOut {
       trivia?.type === "Comment" &&
       trivia.range[0] === end &&
       (findCoveringRange(source.commentRegions, end) !== undefined ||
-        !text
-          .slice(...trivia.range)
-          .trimEnd()
-          .endsWith("%%{"))
+        !endsInOpening(source, trivia))
     )
       end = trivia.range[1]
     else if (text[end] === ";") {
@@ -1680,12 +1696,53 @@ function skipLeftOut(source: Source, offset: number): LeftOut {
   return { end, semicolon }
 }
 
-/** The `%%{` whose range holds the end `end`, if there is one. */
-function findOpening(source: Source, end: number): Opening | undefined {
-  const openings = findOpenings(source)
+/** The `%%{` of `openings` whose range holds the end `end`, if there is one. */
+function findOpening(
+  openings: readonly Opening[],
+  end: number,
+): Opening | undefined {
   const opening =
     openings[findFirstIndex(openings, ({ range }) => range[1] >= end)]
   return opening !== undefined && opening.range[0] <= end ? opening : undefined
+}
+
+/** What `findSemicolonsBeforeOpeningComments` gives, found once. */
+const semicolonsBeforeOpeningCommentsBySource = new WeakMap<
+  Source,
+  ReadonlySet<number>
+>()
+
+/**
+ * The `;` of each comment that ends in a `%%{` and has only whitespace, `;`, and
+ * directives before it on its line, which also a U+2028 or U+2029 starts.
+ * Without them the comment would have a line of its own, which mermaid.js
+ * removes: an earlier `%%{` and the text after the comment would meet.
+ */
+function findSemicolonsBeforeOpeningComments(
+  source: Source,
+): ReadonlySet<number> {
+  let found = semicolonsBeforeOpeningCommentsBySource.get(source)
+  if (found === undefined) {
+    const semicolons = new Set<number>()
+    for (const comment of source.root.comments) {
+      if (!endsInOpening(source, comment)) continue
+      const start = lineStartOf(source, comment.range[0])
+      const before: number[] = []
+      let position = comment.range[0]
+      while (position > start && !isLineSeparator(source.text[position - 1])) {
+        const directive = findDirectiveEndingAt(source, position)
+        if (directive !== undefined) position = directive.range[0]
+        else if (source.text[position - 1] === ";") before.push(--position)
+        else if (source.text[position - 1].trim() === "") position--
+        else break
+      }
+      if (position <= start || isLineSeparator(source.text[position - 1]))
+        for (const at of before) semicolons.add(at)
+    }
+    found = semicolons
+    semicolonsBeforeOpeningCommentsBySource.set(source, found)
+  }
+  return found
 }
 
 /**
@@ -1693,22 +1750,28 @@ function findOpening(source: Source, end: number): Opening | undefined {
  * `from` as a directive once only whitespace were between them (common.md,
  * Where a directive is): a word starts there, neither before it nor before
  * `end` is anything but what can be left out, and where `end` is a `;`, no
- * earlier `;` that stays holds the `%%{` back.
+ * earlier `;` that stays holds the `%%{` back. The answer is yes also for a `;`
+ * that keeps a comment that ends in a `%%{` from a line of its own
+ * (`findSemicolonsBeforeOpeningComments`).
  */
 export function wouldOpenDirective(
   source: Source,
   end: number,
   from: number,
 ): boolean {
-  const opening = findOpening(source, end)
-  if (opening === undefined) return false
-  const { range, skip, holding } = opening
-  if (source.text[end] === ";" && holding !== undefined && holding < end)
-    return false
-  // Where `from` lies in the range, its end is the next character already, so
-  // a long run of `;` is not walked once for each of them.
-  const next = from <= range[1] ? range[1] : skip(source, from).end
-  return next < source.text.length && isWordCharacter(source.text[next])
+  if (findSemicolonsBeforeOpeningComments(source).has(end)) return true
+  const { inText, inCommentLines } = findOpenings(source)
+  return [inText, inCommentLines].some((openings) => {
+    const opening = findOpening(openings, end)
+    if (opening === undefined) return false
+    const { range, skip, holding } = opening
+    if (source.text[end] === ";" && holding !== undefined && holding < end)
+      return false
+    // Where `from` lies in the range, its end is the next character already,
+    // so a long run of `;` is not walked once for each of them.
+    const next = from <= range[1] ? range[1] : skip(source, from).end
+    return next < source.text.length && isWordCharacter(source.text[next])
+  })
 }
 
 /**

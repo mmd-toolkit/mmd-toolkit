@@ -22594,7 +22594,10 @@ comments, and `;` after it, and a word comes next:
   where the line rule ignores one on that line, as in `accDescr: style:#x %%{;`.
 - A text keeps its quotes where it would be that word without them: in a
   quadrant chart, `"P": [0.1, 0.2]` after `accDescr: a %%{` is printed as
-  written, also where a description block before it is printed on one line.
+  written, also where a description block before it is printed on one line. It
+  keeps them also after a `;` that stays and holds the `%%{` back, as in
+  `accDescr: a %%{;` or in a comment line `%% c %%{;`, since whether a `;` stays
+  is decided from the lines as printed, with their quotes.
 - In a list of a gantt chart, the `,` right after the `%%{` stays where a word
   comes next, as the next item or after the list: `excludes weekends %%{,`
   before a `section` line is printed as written, and `excludes %%{,,monday` is
@@ -22623,6 +22626,15 @@ whitespace and `;` can lead from it to one. In a quadrant chart,
 where a line `%%{z}%%` stands between the two. A comment that follows a
 statement on its line stays in the text that mermaid.js reads the directives of,
 and its `%%{` is read as one of a text.
+
+The `%%{` of a comment line is one of its own also where an earlier one passes
+over that line: after `A->>B: a %%{;` and the line `%% c %%{`, a line with only
+`;` stays, since that `;` holds the `%%{` of the comment back. A comment is no
+comment line where a `;` stands before it on its line, also with nothing but
+whitespace and directives besides, and where it ends in a `%%{`, such a `;`
+stays. Without it the comment would have a line of its own, which mermaid.js
+removes, and its `%%{` and an earlier one would be read otherwise. Before any
+other comment, as in `; %% c %%{wrap}%%`, the `;` is left out.
 
 [fixture:
 sequence/multi-line-values/accdescr-block-percent-brace-before-the-brace-kept]
@@ -22698,6 +22710,22 @@ sequence/statements-one-per-line/semicolons-on-a-line-after-a-percent-brace-kept
 sequence/statements-one-per-line/semicolons-after-a-percent-brace-that-the-line-rule-reads-kept]
 [fixture:
 sequence/statements-one-per-line/semicolon-after-a-percent-brace-in-a-comment-line-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-after-a-percent-brace-in-a-comment-line-under-a-percent-brace-kept]
+[fixture:
+sequence/statements-one-per-line/semicolons-before-a-comment-that-holds-a-percent-brace-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-before-a-directive-and-a-comment-that-holds-a-percent-brace-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-before-a-comment-that-holds-a-closed-directive-dropped]
+[fixture:
+quadrant/quotes/point-name-after-a-directive-after-a-percent-brace-in-a-comment-after-a-semicolon-kept]
+[fixture:
+quadrant/quotes/point-name-after-a-percent-brace-and-a-semicolon-of-an-accessibility-line-kept]
+[fixture:
+quadrant/quotes/point-name-after-a-percent-brace-and-a-semicolon-in-a-comment-line-kept]
+[fixture:
+quadrant/quotes/point-name-after-a-percent-brace-and-a-semicolon-on-a-line-of-its-own-kept]
 
 ## A line that a directive that is not closed joins
 

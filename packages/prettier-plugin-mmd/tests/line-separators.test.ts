@@ -1731,6 +1731,16 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
     "sequenceDiagram\nA->>B: a %%{;\n%%{x: {a\u2028\nA->>B: x\n",
     "sequenceDiagram\n  A ->> B: a %%{;\n  %%{x: {a\u2028\nA->>B: x\n",
   ],
+  [
+    "U+2028 between a semicolon and a comment that holds a percent brace",
+    "sequenceDiagram\n;\u2028%% c %%{\n;\nA->>B: x\n",
+    "sequenceDiagram\n  %% c %%{\n  ;\n  A ->> B: x\n",
+  ],
+  [
+    "U+2029 between a semicolon and a comment that holds a percent brace",
+    "sequenceDiagram\n;\u2029%% c %%{\n;\nA->>B: x\n",
+    "sequenceDiagram\n  %% c %%{\n  ;\n  A ->> B: x\n",
+  ],
 ]
 
 /**

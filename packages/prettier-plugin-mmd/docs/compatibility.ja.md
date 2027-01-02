@@ -22625,6 +22625,9 @@ mermaid.js は、改行を含む空白のあとに単語が続く `%%{` を、
   quadrant では、
   `accDescr: a %%{` の後の `"P": [0.1, 0.2]` を書かれたまま印字します。
   前にある説明ブロックを 1 行にするときも同じです。
+  残る `;` がすでに `%%{` を止めているとき（`accDescr: a %%{;` や、
+  コメント行 `%% c %%{;` の後）も、引用符は残します。
+  `;` が残るかは、引用符を含めた印字後の行から決まるためです。
 - gantt の一覧では、次に単語が来るときは、`%%{` のすぐ後の `,` を残します。
   単語は、次の項目でも、一覧の後ろにあるものでも同じです。
   `section` の行の前の `excludes weekends %%{,` は書かれたまま印字し、
@@ -22662,6 +22665,17 @@ quadrant では、`%% c %%{` の行の後の `"P": [0.1, 0.2]` は引用符を�
 行で文の後ろに続くコメントは、
 mermaid.js がディレクティブを読むテキストに残るので、
 その `%%{` はテキストの `%%{` と同じに読みます。
+
+コメント行の `%%{` は、前の `%%{` がその行を飛び越える所でも、
+それ自体を 1 つと数えます。
+`A->>B: a %%{;` と `%% c %%{` の行の後の `;` だけの行は、
+コメントの `%%{` を止めるので残します。
+行で前に `;` があるコメントは、ほかに空白とディレクティブしかなくても、
+コメント行ではありません。
+それが `%%{` で終わるときは、その `;` を残します。
+`;` がなければコメントは独立した行になって mermaid.js が取り除くため、
+その `%%{` と前の `%%{` の読まれ方が変わります。
+`; %% c %%{wrap}%%` のような、ほかのコメントの前の `;` は省きます。
 
 [fixture:
 sequence/multi-line-values/accdescr-block-percent-brace-before-the-brace-kept]
@@ -22739,6 +22753,22 @@ sequence/statements-one-per-line/semicolons-on-a-line-after-a-percent-brace-kept
 sequence/statements-one-per-line/semicolons-after-a-percent-brace-that-the-line-rule-reads-kept]
 [fixture:
 sequence/statements-one-per-line/semicolon-after-a-percent-brace-in-a-comment-line-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-after-a-percent-brace-in-a-comment-line-under-a-percent-brace-kept]
+[fixture:
+sequence/statements-one-per-line/semicolons-before-a-comment-that-holds-a-percent-brace-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-before-a-directive-and-a-comment-that-holds-a-percent-brace-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-before-a-comment-that-holds-a-closed-directive-dropped]
+[fixture:
+quadrant/quotes/point-name-after-a-directive-after-a-percent-brace-in-a-comment-after-a-semicolon-kept]
+[fixture:
+quadrant/quotes/point-name-after-a-percent-brace-and-a-semicolon-of-an-accessibility-line-kept]
+[fixture:
+quadrant/quotes/point-name-after-a-percent-brace-and-a-semicolon-in-a-comment-line-kept]
+[fixture:
+quadrant/quotes/point-name-after-a-percent-brace-and-a-semicolon-on-a-line-of-its-own-kept]
 
 ## 閉じていないディレクティブがつなぐ行
 
