@@ -130,8 +130,16 @@ The formatting rules of each diagram type are in its document:
 
 ## Guarantees and limitations
 
-- Formatting preserves what mermaid.js reads, apart from the documented
-  whitespace changes below.
+- Formatting does not change what mermaid.js draws, apart from the limitations
+  below.
+- What mermaid.js reads from the text can still change in ways that the drawing
+  does not show. Most such changes are to whitespace, for example in titles,
+  accessibility descriptions, and styles: the title `a   b` of a sequence
+  diagram, with three spaces, is printed `a b`. Some are to how something is
+  written: `#FFAA00` in `style A fill:#FFAA00` is printed `#ffaa00`, and
+  `a ----> b` in a usecase diagram is printed `a --> b`. The document on how the
+  printed form is decided
+  [lists every kind of such change](./docs/printed-form.md#the-check-and-formatting-that-changes-the-db).
 - mermaid.js is the reference, at the version recorded in the specification,
   currently 12.3.0. A formatted text is also drawn by other versions, so the
   formatter checks what it prints against up to five versions of mermaid.js for

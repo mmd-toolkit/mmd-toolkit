@@ -1,7 +1,11 @@
 # フォーマッターの互換性
 
-`prettier-plugin-mmd`は、以下の差異と例外を除き、
-mermaid.jsが図から読み取る内容を保ちます。
+`prettier-plugin-mmd`で整形しても、以下の例外を除き、
+mermaid.jsが描くものは変わりません。
+ただし、mermaid.jsがテキストから読み取る内容は、
+図に表れない形で変わることがあります。
+多くは空白の変化で、たとえば題の中の空白の連なりは、空白1つで印字します。
+そのような変化の種類は、リポジトリの文書に[すべて挙げています][changes]。
 整形は冪等です。
 整形結果を再び整形しても、同じテキストになります。
 
@@ -27,10 +31,11 @@ Markdownでは、そのコードブロックをPrettierに任せます。
 
 ## 埋め込みデータ
 
-ディレクティブの引数と`@{ ... }`のデータブロックの文字は、書かれたまま残します。
-複数行のデータブロックは、mermaid.jsの読みが変わらない場合に、
-すべての行を同じ数の空白だけ動かして、文に揃えます。
-1行のデータブロックも同じ場合に、両端の内側に空白を1つずつ置いて印字します。
+ディレクティブの引数は、書かれたまま残します。
+`@{ ... }`のデータブロックは、キーと値を保ちます。
+キーと値のまわりの空白、ブロックの両端、字下げと、
+長いブロックを1行で書くかどうかは、変わることがあります。
+詳しくは、[データブロック][data]を参照してください。
 YAMLフロントマターは、安全に読み取って整形できる場合に、
 PrettierのYAMLフォーマッターで整形し、それ以外はYAMLを書かれたまま残します。
 正確な条件は、[フロントマターの互換性][frontmatter]を参照してください。
@@ -41,8 +46,8 @@ PrettierのYAMLフォーマッターで整形し、それ以外はYAMLを書か�
 
 ## 行末の空白
 
-フローチャートでは、`style`・`classDef`・`linkStyle`の文の末尾の空白を、
-取り除くとmermaid.jsが文を拒否する場合を除き、取り除きます。
+`style`・`classDef`・`linkStyle`の文の末尾の空白とタブは、
+取り除くとmermaid.jsの描く図が変わる場合を除き、取り除きます。
 これは、mermaid.jsが保存するスタイルのテキストを変えます。
 詳しくは、[スタイルの末尾の空白][styles]を参照してください。
 
@@ -72,6 +77,8 @@ Prettierは、Markdownのすべてのコードブロックで、
 リポジトリの[互換性の詳細][details]に記録しています。
 
 [divergences]: ../../../spec/docs/known-divergences.ja.md
+[changes]: ../../../prettier-plugin-mmd/docs/printed-form.ja.md#確かめ方とdb-を変える整形
+[data]: ../../../prettier-plugin-mmd/docs/flowchart.ja.md#データブロック
 [frontmatter]: ../../../prettier-plugin-mmd/docs/compatibility.ja.md#フロントマター
 [styles]: ../../../prettier-plugin-mmd/docs/compatibility.ja.md#スタイルの末尾の空白
 [markdown]: ../../../prettier-plugin-mmd/docs/compatibility.ja.md#markdown-のコードブロック

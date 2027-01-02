@@ -1,8 +1,11 @@
 # Formatter compatibility
 
-`prettier-plugin-mmd` preserves what mermaid.js reads from a diagram, subject to
-the differences and exceptions below. Formatting is idempotent: formatting the
-result again produces the same text.
+`prettier-plugin-mmd` does not change what mermaid.js draws, apart from the
+exceptions below. What mermaid.js reads from the text can still change in ways
+that the drawing does not show, mostly in whitespace: a run of spaces in a title
+is printed as one space, for example. The repository [lists every kind of such
+change][changes]. Formatting is idempotent: formatting the result again produces
+the same text.
 
 The [project's compatibility policy](../reference/index.md) explains the
 mermaid.js version used as the reference and the parser's known divergences.
@@ -27,10 +30,9 @@ block is left to Prettier.
 
 ## Embedded data
 
-Directive arguments and the text of `@{ ... }` data blocks are kept as written.
-A multi-line data block moves with its statement, all its lines by the same
-number of spaces, where that does not change what mermaid.js reads. A data block
-on one line has one space inside each end, on the same condition. YAML
+Directive arguments are kept as written. A `@{ ... }` data block keeps its keys
+and values. The whitespace around them, its ends, its indentation, and whether a
+long block stands on one line can change, as [data blocks][data] describes. YAML
 frontmatter is formatted with Prettier's YAML formatter when it can be read and
 formatted safely; otherwise, its YAML is kept as written. See [frontmatter
 compatibility][frontmatter] for the exact conditions.
@@ -42,9 +44,9 @@ limit, are also outside the plugin's scope.
 
 ## Trailing whitespace
 
-In flowcharts, whitespace at the end of `style`, `classDef`, and `linkStyle`
-statements is removed, except where doing so would make mermaid.js reject the
-statement. This changes the style text stored by mermaid.js. See [style trailing
+Spaces and tabs at the end of `style`, `classDef`, and `linkStyle` statements
+are removed, except where mermaid.js draws another figure without them. This
+changes the style text stored by mermaid.js. See [style trailing
 whitespace][styles].
 
 Prettier removes trailing whitespace from the last line of every Markdown code
@@ -72,6 +74,9 @@ The [BOM compatibility notes][bom] describe these cases. The repository's
 used to preserve Mermaid's reading of the input.
 
 [divergences]: ../../../spec/docs/known-divergences.md
+[changes]:
+  ../../../prettier-plugin-mmd/docs/printed-form.md#the-check-and-formatting-that-changes-the-db
+[data]: ../../../prettier-plugin-mmd/docs/flowchart.md#data-blocks
 [frontmatter]: ../../../prettier-plugin-mmd/docs/compatibility.md#frontmatter
 [styles]:
   ../../../prettier-plugin-mmd/docs/compatibility.md#whitespace-at-the-end-of-a-style
