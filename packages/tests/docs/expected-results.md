@@ -319,23 +319,23 @@ specification does, for the duration of the call only. The default run, the
 generator and `expected.json` never use it: they record mermaid.js as it is. An
 implementation uses it to check that a difference from mermaid.js on a marked
 input comes from the divergences alone, by comparing itself with mermaid.js read
-this way: it is to accept and reject every marked input as mermaid.js read this
-way does, and to give it the same Db. This is available for
-`c4-keyword-anywhere`, `comment-takes-character`, `comment-takes-line-break`,
-`name-start-reads-unit`, `percent-brace-after-unit` and
-`title-digit-after-axis-statement`. Where the specification differs from
-mermaid.js in more than one way for a diagram type, an input may need several of
-them removed at once to be read as the specification does. Each identifier
-counts once, and an empty list runs mermaid.js as it is. The input may be of any
-diagram type; a divergence of a lexer changes only the lexer of the diagram type
-it belongs to, so a divergence of another diagram type changes nothing, and
-`c4-keyword-anywhere` changes only how the detectors treat a text that holds a
-C4 keyword after its start. Two divergences whose changes touch the same rule,
-the same rule order of a start state, the function that gives one lexer its
-text, or the detector of one diagram type cannot be removed together: the call
-throws an error that names both, since the change made last would undo the
-other. Options with a key that is no option make the call throw a `TypeError`,
-so that a misspelled option never runs mermaid.js as it is.
+this way: it is to accept and reject every input as mermaid.js read this way
+does, and to give it the same Db. This is available for `c4-keyword-anywhere`,
+`comment-takes-character`, `comment-takes-line-break`, `name-start-reads-unit`,
+`percent-brace-after-unit` and `title-digit-after-axis-statement`. Where the
+specification differs from mermaid.js in more than one way for a diagram type,
+an input may need several of them removed at once to be read as the
+specification does. Each identifier counts once, and an empty list runs
+mermaid.js as it is. The input may be of any diagram type; a divergence of a
+lexer changes only the lexer of the diagram type it belongs to, so a divergence
+of another diagram type changes nothing, and `c4-keyword-anywhere` changes only
+how the detectors treat a text that holds a C4 keyword after its start. Two
+divergences whose changes touch the same rule, the same rule order of a start
+state, the function that gives one lexer its text, or the detector of one
+diagram type cannot be removed together: the call throws an error that names
+both, since the change made last would undo the other. Options with a key that
+is no option make the call throw a `TypeError`, so that a misspelled option
+never runs mermaid.js as it is.
 
 An implementation does not have to run mermaid.js this way to know what the
 specification gives: the fixtures with the mark of a divergence that changes how
@@ -686,10 +686,11 @@ it.
 - `comment-takes-line-break`, in the C4 lexer
   ([`c4Diagram.jison`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/c4/parser/c4Diagram.jison#L98-L99)):
   both rules that read `%%`, the rest of the line and the line feeds after it
-  keep that reading only for a comment with only whitespace before it on its
-  line. A comment after a header, call, or boundary ends at the end of its line,
-  so the line terminator after it separates that from what follows, also with an
-  empty line after it.
+  keep that reading, and where no `NEWLINE` is read between the token before
+  such a comment and the token after it, the lexer returns one before the
+  latter. So the line feeds after a diagram comment separate a header, call, or
+  boundary from what follows where nothing else does. An empty description block
+  gives no token.
 
   [fixture: c4/header-context-comment-glued] [fixture:
   c4/header-context-comment-on-header-line] [fixture:
@@ -700,20 +701,16 @@ it.
   c4/div-comment-between-blank-recovery] [fixture: c4/div-diagram-comment-u2028]
   [fixture: c4/div-diagram-comment-u2029] [fixture:
   c4/div-comment-then-comment-only-line] [fixture:
-  c4/div-comment-then-directive-and-comment-only-line]
+  c4/div-comment-then-directive-and-comment-only-line] [fixture:
+  c4/lex-comment-behind-empty-block] [fixture:
+  c4/lex-comment-then-comment-only-line-then-spaces-line] [fixture:
+  c4/lex-bare-percent-line-behind-empty-block] [fixture:
+  c4/div-comment-then-comment-behind-empty-block]
 
   A spaces-only line after the comment still separates the statements.
 
   [fixture: c4/header-header-comment-spaces-recovery] [fixture:
   c4/lex-comment-between-spaces-recovery]
-
-  Two forms that no mark applies to, as mermaid.js reads them as the
-  specification does, are rejected when read this way: a line of only `%%`
-  between a comment after a call and a line of spaces, and a line of only `%%`
-  after an empty `accDescr` block on its line.
-
-  [fixture: c4/lex-comment-then-comment-only-line-then-spaces-line] [fixture:
-  c4/lex-bare-percent-line-behind-empty-block]
 
 - `percent-brace-after-unit`, in the gantt lexer
   ([`gantt.jison`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/gantt/parser/gantt.jison#L18-L18)):
