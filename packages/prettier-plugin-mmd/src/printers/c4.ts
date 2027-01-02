@@ -279,23 +279,34 @@ function findBlanksAfterKeptComment(
   offset: number,
 ): readonly number[] {
   const { text, root } = source
-  const end = findStructuralToken(source, offset)?.range[0] ?? text.length
+  const next = findStructuralToken(source, offset)
+  const end = next?.range[0] ?? text.length
   const comment = findTriviaBetween(source, offset, end).find(
     (item) => item.type === "Comment" && !isCommentLine(text, root, item),
   )
   if (comment === undefined) return []
-  const lastLine = text.lastIndexOf("\n", end - 1) + 1
+  // The indentation of the next unit is no such whitespace.
+  const readEnd = next === undefined ? end : text.lastIndexOf("\n", end - 1) + 1
   const positions: number[] = []
   let position = comment.range[1]
-  while (position < lastLine) {
+  while (position < readEnd) {
     const trivia = findTriviaAt(source, position)
     if (trivia !== undefined) {
       position = trivia.range[1]
       continue
     }
     const start = position
-    while (text[position] !== "\n" && isWhitespace(text[position])) position++
-    if (text[start - 1] === "\n" || text[position] === "\n") {
+    while (
+      position < readEnd &&
+      text[position] !== "\n" &&
+      isWhitespace(text[position])
+    )
+      position++
+    if (
+      text[start - 1] === "\n" ||
+      text[position] === "\n" ||
+      position === text.length
+    ) {
       for (let blank = start; blank < position; blank++) positions.push(blank)
     }
     if (text[position] === "\n") position++

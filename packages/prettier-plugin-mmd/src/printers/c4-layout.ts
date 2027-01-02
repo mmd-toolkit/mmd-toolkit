@@ -606,6 +606,7 @@ export function layoutC4Call(
       atoms,
       rules,
       outdented,
+      keepsDirectiveLinesUnindented: true,
       lineBreaks: "kept",
       joinedBefore,
       keptBreaksBefore,
