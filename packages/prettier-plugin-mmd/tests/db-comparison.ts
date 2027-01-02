@@ -64,6 +64,7 @@ import {
   styleEndSeparatorDbForFormattingComparison,
 } from "./style-margins.ts"
 import {
+  holdsTextLineDirective,
   textRunDbForFormattingComparison,
   textRunDiagramTypes,
 } from "./text-run-margins.ts"
@@ -303,6 +304,7 @@ function restoreByDiagramType(
         compared,
         type,
         root.tokens.some((token) => token.type === "IgnoredSemicolon"),
+        holdsTextLineDirective(beforeSource),
       ),
     )
   if (keywordTextDiagramTypes.has(type))

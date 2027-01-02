@@ -1554,12 +1554,12 @@ treemap/title/title-text-ignored-semicolon-line-separator-directive-comment-move
 [test:
 treemap/title/title-text-two-ignored-semicolons-line-separator-directive-comment-moved]
 
-The line stays as written where a row follows the comment directly, or after
-comment lines, lines of directives that hold a comment, or lines that hold a
-`;`, and where the text ends with a line that holds two directives with
-whitespace between them. A space or a line break in place of the U+2028 or
-U+2029 before a row draws another figure, in the versions that count that accept
-the text.
+The character stays, with the comment on its line, where a row follows the
+comment directly, or after comment lines, lines of directives that hold a
+comment, or lines that hold a `;`, and where the text ends with a line that
+holds two directives with whitespace between them. A space or a line break in
+place of the U+2028 or U+2029 before a row draws another figure, in the versions
+that count that accept the text.
 
 [test:
 treemap/title/title-text-line-separator-directive-comment-before-two-comment-lines-kept]

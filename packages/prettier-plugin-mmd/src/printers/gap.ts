@@ -68,6 +68,7 @@ import type {
   TriviaComment,
   TriviaDirective,
 } from "./source.ts"
+import { holdsTextLineBlank } from "./text-line-directives.ts"
 import { findRespellings } from "./spelling.ts"
 import { findReadData } from "./eventmodeling-layout.ts"
 import { joinsGraphAccessibilityLine } from "./graph-layout.ts"
@@ -4079,7 +4080,9 @@ export function printAbsentItems(
   // space or a tab becomes the one space, and any other character stays the
   // first character of the text. A `;` or a comment that starts it stands
   // against the directive, as it stands against the text (docs/compatibility.md,
-  // Lines that hold a `;`).
+  // Lines that hold a `;`), but for a title or an accessibility line, which
+  // keeps one space where blanks separate them (docs/compatibility.md, Blanks
+  // beside directives in titles and accessibility lines).
   const textStart = place.textStart ?? end
   // Before a title or an accessibility statement that stays on the line of what
   // is before it, the whitespace after the directives is kept, as before any
@@ -4118,7 +4121,8 @@ export function printAbsentItems(
         : spacesEach || rule === "after"
           ? !items[items.length - 1].isUnclosed &&
             !isWhitespace(source.text.charAt(textStart)) &&
-            !standsAgainst(source, textStart)
+            (!standsAgainst(source, textStart) ||
+              holdsTextLineBlank(source, textStart))
           : staysSpaced || staysApartFromForm || (apart && !spaced))
   ) {
     doc.push(" ")

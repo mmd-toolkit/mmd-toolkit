@@ -3010,6 +3010,12 @@ function isSemicolonBetweenTreeviewRows(
   while (isSpaceOrTab(source.text[before - 1])) before--
   const directive = findDirectiveEndingAt(source, before)
   if (directive === undefined || !isClosedDirective(directive)) return false
+  // A `;` in the text of a title or of an accessibility line is not between two
+  // nodes.
+  const { body } = source.root.body
+  const holder = body[findFirstIndex(body, ({ range }) => range[1] > offset)]
+  if (holder !== undefined && holder.range[0] <= offset && isTextLine(holder))
+    return false
   let after = offset + 1
   while (isSpaceOrTab(source.text[after])) after++
   return (

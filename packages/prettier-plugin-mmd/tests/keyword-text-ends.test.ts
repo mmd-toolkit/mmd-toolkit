@@ -378,50 +378,43 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
     written: "T  %%{x}%%  %% c  ",
     printed: {
       langium: "T %%{x}%% %% c",
-      quadrant: "T  %%{x}%%  %% c",
-      gantt: "T  %%{x}%%  %% c",
+      quadrant: "T %%{x}%% %% c",
+      gantt: "T %%{x}%% %% c",
+      venn: "T %%{x}%% %% c",
+      c4: "T %%{x}%% %% c",
     },
+    printedDescription: "T  %%{x}%%  %% c  ",
   },
   {
     name: "a no-break space after the last directive of a title",
     written: "T %%{x}%%\u00a0",
-    printed: {
-      quadrant: "T %%{x}%%",
-    },
+    printed: { langium: "T %%{x}%%", quadrant: "T %%{x}%%" },
   },
   {
     name: "U+3000 after the last directive of a title",
     written: "T %%{x}%%\u3000",
-    printed: {
-      quadrant: "T %%{x}%%",
-    },
+    printed: { langium: "T %%{x}%%", quadrant: "T %%{x}%%" },
   },
   {
     name: "U+2003 after the last directive of a title",
     written: "T %%{x}%%\u2003",
-    printed: {
-      quadrant: "T %%{x}%%",
-    },
+    printed: { langium: "T %%{x}%%", quadrant: "T %%{x}%%" },
   },
   {
     name: "a no-break space after a directive that starts a title and before another directive",
     written: "%%{x}%%\u00a0T %%{y}%%",
-    printed: {
-      langium: "%%{x}%% T %%{y}%%",
-      quadrant: "%%{x}%% T %%{y}%%",
-    },
+    printed: { langium: "%%{x}%% T %%{y}%%", quadrant: "%%{x}%% T %%{y}%%" },
   },
   {
     name: "a no-break space after a directive that starts a title and after the last directive",
     written: "%%{x}%%\u00a0T %%{y}%%\u00a0",
-    printed: {
-      quadrant: "%%{x}%% T %%{y}%%",
-    },
+    printed: { langium: "%%{x}%% T %%{y}%%", quadrant: "%%{x}%% T %%{y}%%" },
   },
   {
     name: "a no-break space after a directive that starts a title and text after the last directive",
     written: "%%{x}%%\u00a0T %%{y}%% U",
     printed: {
+      langium: "%%{x}%% T %%{y}%% U",
       quadrant: "%%{x}%% T %%{y}%% U",
     },
   },
@@ -443,7 +436,10 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
       langium: "T %%{x}%% U",
       quadrant: "T %%{x}%% U",
       gantt: "T %%{x}%% U",
+      venn: "T %%{x}%% U",
+      c4: "T %%{x}%% U",
     },
+    printedDescription: "T %%{x}%% U  ",
   },
   {
     name: "a no-break space after a directive and spaces at the end of a title",
@@ -452,40 +448,37 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
       langium: "T %%{x}%%\u00a0U",
       quadrant: "T %%{x}%%\u00a0U",
       gantt: "T %%{x}%%\u00a0U",
+      venn: "T %%{x}%%\u00a0U",
+      c4: "T %%{x}%%\u00a0U",
     },
+    printedDescription: "T %%{x}%%\u00a0U  ",
   },
   {
     name: "text between two directives and spaces at the end of a title",
     written: "T %%{x}%%  U  %%{y}%%  ",
     printed: {
-      langium: "T %%{x}%%  U  %%{y}%%",
-      quadrant: "T %%{x}%%  U %%{y}%%",
-      gantt: "T %%{x}%%  U %%{y}%%",
+      langium: "T %%{x}%% U %%{y}%%",
+      quadrant: "T %%{x}%% U %%{y}%%",
+      gantt: "T %%{x}%% U %%{y}%%",
+      venn: "T %%{x}%% U %%{y}%%",
+      c4: "T %%{x}%% U %%{y}%%",
     },
+    printedDescription: "T %%{x}%%  U  %%{y}%%  ",
   },
   {
     name: "a no-break space between the text and a directive that ends a title",
     written: "T\u00a0%%{x}%%",
-    printed: {
-      langium: "T %%{x}%%",
-      quadrant: "T %%{x}%%",
-    },
+    printed: { langium: "T %%{x}%%", quadrant: "T %%{x}%%" },
   },
   {
     name: "U+3000 between the text and a directive that ends a title",
     written: "T\u3000%%{x}%%",
-    printed: {
-      langium: "T %%{x}%%",
-      quadrant: "T %%{x}%%",
-    },
+    printed: { langium: "T %%{x}%%", quadrant: "T %%{x}%%" },
   },
   {
     name: "U+2003 between the text and a directive that ends a title",
     written: "T\u2003%%{x}%%",
-    printed: {
-      langium: "T %%{x}%%",
-      quadrant: "T %%{x}%%",
-    },
+    printed: { langium: "T %%{x}%%", quadrant: "T %%{x}%%" },
   },
   {
     name: "a tab before and after the last directive of a title",
@@ -501,18 +494,19 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
   {
     name: "a no-break space before a comment after the text of a title",
     written: "T\u00a0%% c",
-    printed: {
-      langium: "T %% c",
-    },
+    printed: { langium: "T %% c" },
   },
   {
     name: "a comment and spaces at the end of a title after text that follows a directive",
     written: "T %%{x}%% U  %% c  ",
     printed: {
-      langium: "T %%{x}%% U  %% c",
+      langium: "T %%{x}%% U %% c",
       quadrant: "T %%{x}%% U  %% c",
       gantt: "T %%{x}%% U  %% c",
+      venn: "T %%{x}%% U  %% c",
+      c4: "T %%{x}%% U  %% c",
     },
+    printedDescription: "T %%{x}%% U  %% c  ",
   },
   {
     name: "runs and spaces around a comment after the text of a title",
@@ -532,14 +526,15 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
       langium: "T %%{x}%% %% c",
       quadrant: "T %%{x}%% %% c",
       gantt: "T %%{x}%% %% c",
+      venn: "T %%{x}%% %% c",
+      c4: "T %%{x}%% %% c",
     },
+    printedDescription: "T %%{x}%% %% c  ",
   },
   {
     name: "a no-break space before a directive and a comment after the text of a title",
     written: "T\u00a0%%{x}%%%% c",
-    printed: {
-      langium: "T %%{x}%%%% c",
-    },
+    printed: { langium: "T %%{x}%% %% c" },
   },
   {
     name: "a directive and spaces only as a title",
@@ -554,7 +549,14 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
   {
     name: "two directives and spaces only as a title",
     written: "%%{x}%%  %%{y}%%  ",
-    printed: { langium: "%%{x}%%  %%{y}%%", quadrant: "%%{x}%% %%{y}%%" },
+    printed: {
+      langium: "%%{x}%% %%{y}%%",
+      quadrant: "%%{x}%% %%{y}%%",
+      gantt: "%%{x}%% %%{y}%%",
+      venn: "%%{x}%% %%{y}%%",
+      c4: "%%{x}%% %%{y}%%",
+    },
+    printedDescription: "%%{x}%%  %%{y}%%  ",
   },
   {
     name: "two directives after the text of a title and spaces",
@@ -614,23 +616,20 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
   {
     name: "U+2028 between the text and a directive that ends a title",
     written: "T\u2028%%{x}%%",
-    printed: {
-      langium: "T %%{x}%%",
-      quadrant: "T %%{x}%%",
-    },
+    printed: { langium: "T %%{x}%%", quadrant: "T %%{x}%%" },
   },
   {
     name: "a comment touching the text of a title",
     written: "T%% c",
-    printed: {},
+    printed: { langium: "T %% c" },
   },
   {
     name: "a directive and a comment only as a title",
     written: "%%{x}%%  %% c  ",
     printed: {
-      langium: "%%{x}%%  %% c",
-      quadrant: "%%{x}%%%% c",
-      gantt: "%%{x}%%%% c",
+      langium: "%%{x}%% %% c",
+      quadrant: "%%{x}%% %% c",
+      gantt: "%%{x}%% %% c",
       venn: "%%{x}%% %% c",
       c4: "%%{x}%% %% c",
     },
@@ -639,9 +638,9 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
     name: "two directives and a comment only as a title",
     written: "%%{x}%%  %%{y}%%  %% c  ",
     printed: {
-      langium: "%%{x}%%  %%{y}%%  %% c",
-      quadrant: "%%{x}%% %%{y}%%%% c",
-      gantt: "%%{x}%% %%{y}%%%% c",
+      langium: "%%{x}%% %%{y}%% %% c",
+      quadrant: "%%{x}%% %%{y}%% %% c",
+      gantt: "%%{x}%% %%{y}%% %% c",
       venn: "%%{x}%% %%{y}%% %% c",
       c4: "%%{x}%% %%{y}%% %% c",
     },
@@ -654,14 +653,19 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
   {
     name: "a no-break space between a directive and a comment after the text of a title",
     written: "T %%{x}%%\u00a0%% c",
-    printed: {},
+    printed: { langium: "T %%{x}%% %% c" },
   },
   {
     name: "two directives and a comment after the text of a title",
     written: "T  %%{x}%%  %%{y}%%  %% c",
     printed: {
       langium: "T %%{x}%% %%{y}%% %% c",
+      quadrant: "T %%{x}%% %%{y}%% %% c",
+      gantt: "T %%{x}%% %%{y}%% %% c",
+      venn: "T %%{x}%% %%{y}%% %% c",
+      c4: "T %%{x}%% %%{y}%% %% c",
     },
+    printedDescription: "T  %%{x}%%  %%{y}%%  %% c",
   },
   {
     name: "a tab before a comment after the text of a title",
@@ -678,20 +682,17 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
     name: "a space before a directive that starts a title and text after it",
     written: " %%{x}%% T",
     printed: {
+      langium: "%%{x}%% T",
       quadrant: "%%{x}%% T",
       gantt: "%%{x}%% T",
       venn: "%%{x}%% T",
-      langium: "%%{x}%% T",
       c4: "%%{x}%% T",
     },
   },
   {
     name: "a no-break space before the directive of a title of directives only",
     written: "\u00a0%%{x}%%",
-    printed: {
-      langium: "%%{x}%%",
-      quadrant: "%%{x}%%",
-    },
+    printed: { langium: "%%{x}%%", quadrant: "%%{x}%%" },
   },
   {
     name: "a no-break space before the directive and spaces after it in a title of directives only",
@@ -707,18 +708,12 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
   {
     name: "U+3000 before the directive of a title of directives only",
     written: "\u3000%%{x}%%",
-    printed: {
-      langium: "%%{x}%%",
-      quadrant: "%%{x}%%",
-    },
+    printed: { langium: "%%{x}%%", quadrant: "%%{x}%%" },
   },
   {
     name: "U+2003 before the directive of a title of directives only",
     written: "\u2003%%{x}%%",
-    printed: {
-      langium: "%%{x}%%",
-      quadrant: "%%{x}%%",
-    },
+    printed: { langium: "%%{x}%%", quadrant: "%%{x}%%" },
   },
   {
     name: "a comment only as a title, with spaces around it",
@@ -734,21 +729,19 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
   {
     name: "a no-break space before a comment only as a title",
     written: "\u00a0%% c",
-    printed: {
-      langium: "%% c",
-      quadrant: "%% c",
-    },
+    printed: { langium: "%% c", quadrant: "%% c" },
   },
   {
     name: "a space before a directive and a comment only as a title",
     written: " %%{x}%%%% c",
     printed: {
-      langium: "%%{x}%%%% c",
-      quadrant: "%%{x}%%%% c",
-      gantt: "%%{x}%%%% c",
-      venn: "%%{x}%%%% c",
-      c4: "%%{x}%%%% c",
+      langium: "%%{x}%% %% c",
+      quadrant: "%%{x}%% %% c",
+      gantt: "%%{x}%% %% c",
+      venn: "%%{x}%% %% c",
+      c4: "%%{x}%% %% c",
     },
+    printedDescription: "%%{x}%%%% c",
   },
   {
     name: "runs around a comment and then a directive after the text of a title",
@@ -764,90 +757,65 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
   {
     name: "U+3000 before a comment after the text of a title",
     written: "T\u3000%% c",
-    printed: {
-      langium: "T %% c",
-    },
+    printed: { langium: "T %% c" },
   },
   {
     name: "U+2003 before a comment after the text of a title",
     written: "T\u2003%% c",
-    printed: {
-      langium: "T %% c",
-    },
+    printed: { langium: "T %% c" },
   },
   {
     name: "a vertical tab before a comment after the text of a title",
     written: "T\u000b%% c",
-    printed: {
-      langium: "T %% c",
-    },
+    printed: { langium: "T %% c" },
   },
   {
     name: "a form feed before a comment after the text of a title",
     written: "T\u000c%% c",
-    printed: {
-      langium: "T %% c",
-    },
+    printed: { langium: "T %% c" },
   },
   {
     name: "U+FEFF before a comment after the text of a title",
     written: "T\ufeff%% c",
-    printed: {
-      langium: "T %% c",
-    },
+    printed: { langium: "T %% c" },
   },
   {
     name: "U+2028 at the end of a title",
     written: "T\u2028",
-    printed: {
-      langium: "T",
-      quadrant: "T",
-    },
+    printed: { langium: "T", quadrant: "T" },
   },
   {
     name: "spaces and U+2028 at the end of a title",
     written: "T  \u2028",
-    printed: {
-      langium: "T",
-      quadrant: "T",
-      c4: "T \u2028",
-    },
+    printed: { langium: "T", quadrant: "T", c4: "T \u2028" },
   },
   {
     name: "U+2029 at the end of a title",
     written: "T\u2029",
-    printed: {
-      langium: "T",
-      quadrant: "T",
-    },
+    printed: { langium: "T", quadrant: "T" },
   },
   {
     name: "a no-break space between a directive and a comment only as a title",
     written: "%%{x}%%\u00a0%% c",
-    printed: {
-      quadrant: "%%{x}%%%% c",
-    },
+    printed: { langium: "%%{x}%% %% c", quadrant: "%%{x}%% %% c" },
   },
   {
     name: "U+3000 between a directive and a comment only as a title",
     written: "%%{x}%%\u3000%% c",
-    printed: {
-      quadrant: "%%{x}%%%% c",
-    },
+    printed: { langium: "%%{x}%% %% c", quadrant: "%%{x}%% %% c" },
   },
   {
     name: "U+2003 between a directive and a comment only as a title",
     written: "%%{x}%%\u2003%% c",
-    printed: {
-      quadrant: "%%{x}%%%% c",
-    },
+    printed: { langium: "%%{x}%% %% c", quadrant: "%%{x}%% %% c" },
   },
   {
     name: "a tab between a directive and a comment only as a title",
     written: "%%{x}%%\t%% c",
     printed: {
-      quadrant: "%%{x}%%%% c",
-      gantt: "%%{x}%%%% c",
+      langium: "%%{x}%% %% c",
+      quadrant: "%%{x}%% %% c",
+      gantt: "%%{x}%% %% c",
       venn: "%%{x}%% %% c",
       c4: "%%{x}%% %% c",
     },
@@ -856,24 +824,23 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
     name: "a tab between a directive and a comment only as a title, after a no-break space",
     written: "\u00a0%%{x}%%\t%% c",
     printed: {
-      quadrant: "%%{x}%%%% c",
+      langium: "%%{x}%% %% c",
+      quadrant: "%%{x}%% %% c",
+      gantt: "\u00a0%%{x}%% %% c",
+      venn: "\u00a0%%{x}%% %% c",
+      c4: "\u00a0%%{x}%% %% c",
     },
+    printedDescription: "\u00a0%%{x}%%\t%% c",
   },
   {
     name: "U+2028 at the start of a title",
     written: "\u2028T",
-    printed: {
-      langium: "T",
-      quadrant: "T",
-    },
+    printed: { langium: "T", quadrant: "T" },
   },
   {
     name: "U+2029 at the start of a title",
     written: "\u2029T",
-    printed: {
-      langium: "T",
-      quadrant: "T",
-    },
+    printed: { langium: "T", quadrant: "T" },
   },
   {
     name: "U+2028 and then spaces at the end of a title",
@@ -889,42 +856,27 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
   {
     name: "U+2028 before the directive of a title of directives only",
     written: "\u2028%%{x}%%",
-    printed: {
-      langium: "%%{x}%%",
-      quadrant: "%%{x}%%",
-    },
+    printed: { langium: "%%{x}%%", quadrant: "%%{x}%%" },
   },
   {
     name: "U+2029 before the directive of a title of directives only",
     written: "\u2029%%{x}%%",
-    printed: {
-      langium: "%%{x}%%",
-      quadrant: "%%{x}%%",
-    },
+    printed: { langium: "%%{x}%%", quadrant: "%%{x}%%" },
   },
   {
     name: "a vertical tab before the directive of a title of directives only",
     written: "\u000b%%{x}%%",
-    printed: {
-      langium: "%%{x}%%",
-      quadrant: "%%{x}%%",
-    },
+    printed: { langium: "%%{x}%%", quadrant: "%%{x}%%" },
   },
   {
     name: "a form feed before the directive of a title of directives only",
     written: "\u000c%%{x}%%",
-    printed: {
-      langium: "%%{x}%%",
-      quadrant: "%%{x}%%",
-    },
+    printed: { langium: "%%{x}%%", quadrant: "%%{x}%%" },
   },
   {
     name: "U+FEFF before the directive of a title of directives only",
     written: "\ufeff%%{x}%%",
-    printed: {
-      langium: "%%{x}%%",
-      quadrant: "%%{x}%%",
-    },
+    printed: { langium: "%%{x}%%", quadrant: "%%{x}%%" },
   },
   {
     name: "U+2028 before a directive that starts a title and text after it",
@@ -939,47 +891,39 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
   {
     name: "a form feed at the start of a title",
     written: "\u000cT",
-    printed: {
-      langium: "T",
-      quadrant: "T",
-    },
+    printed: { langium: "T", quadrant: "T" },
     printedDescription: "T",
   },
   {
     name: "a form feed at the end of a title",
     written: "T\u000c",
-    printed: {
-      langium: "T",
-      quadrant: "T",
-    },
+    printed: { langium: "T", quadrant: "T" },
     printedDescription: "T",
   },
   {
     name: "a no-break space before the directive of a title of a directive and a comment only",
     written: "\u00a0%%{x}%%%% c",
-    printed: {
-      langium: "%%{x}%%%% c",
-      quadrant: "%%{x}%%%% c",
-    },
+    printed: { langium: "%%{x}%% %% c", quadrant: "%%{x}%% %% c" },
   },
   {
     name: "a no-break space before the directive of a title of a directive and a comment only, with spaces around the comment",
     written: "\u00a0%%{x}%%  %% c  ",
     printed: {
-      langium: "\u00a0%%{x}%%  %% c",
-      quadrant: "%%{x}%%%% c",
-      gantt: "\u00a0%%{x}%%  %% c",
-      venn: "\u00a0%%{x}%%  %% c",
-      c4: "\u00a0%%{x}%%  %% c",
+      langium: "%%{x}%% %% c",
+      quadrant: "%%{x}%% %% c",
+      gantt: "\u00a0%%{x}%% %% c",
+      venn: "\u00a0%%{x}%% %% c",
+      c4: "\u00a0%%{x}%% %% c",
     },
+    printedDescription: "\u00a0%%{x}%%  %% c",
   },
   {
     name: "a space before a directive and spaces around a comment only as a title",
     written: " %%{x}%%  %% c  ",
     printed: {
-      langium: " %%{x}%%  %% c",
-      quadrant: "%%{x}%%%% c",
-      gantt: "%%{x}%%%% c",
+      langium: "%%{x}%% %% c",
+      quadrant: "%%{x}%% %% c",
+      gantt: "%%{x}%% %% c",
       venn: "%%{x}%% %% c",
       c4: "%%{x}%% %% c",
     },
@@ -988,12 +932,13 @@ const titleDirectiveCases: readonly TitleDirectiveCase[] = [
     name: "a tab before a directive and a comment only as a title",
     written: "\t%%{x}%%%% c",
     printed: {
-      langium: "%%{x}%%%% c",
-      quadrant: "%%{x}%%%% c",
-      gantt: "%%{x}%%%% c",
-      venn: "%%{x}%%%% c",
-      c4: "%%{x}%%%% c",
+      langium: "%%{x}%% %% c",
+      quadrant: "%%{x}%% %% c",
+      gantt: "%%{x}%% %% c",
+      venn: "%%{x}%% %% c",
+      c4: "%%{x}%% %% c",
     },
+    printedDescription: "%%{x}%%%% c",
   },
   {
     name: "a last directive that holds a semicolon, and spaces after it",
@@ -1086,12 +1031,12 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "two spaces before a directive that is not closed in a title, before a statement",
     "radar-beta\ntitle T  %%{x\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T  %%{x\naxis a, b\n  curve c {1, 2}\n",
+    "radar-beta\n  title T %%{x\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a tab before a directive that is not closed in a title, before a statement",
     "radar-beta\ntitle T\u0009%%{x\naxis a, b\ncurve c{1, 2}\n",
-    "radar-beta\n  title T\u0009%%{x\naxis a, b\n  curve c {1, 2}\n",
+    "radar-beta\n  title T %%{x\naxis a, b\n  curve c {1, 2}\n",
   ],
   [
     "a no-break space before a directive that is not closed in a title, before a statement",
@@ -1156,12 +1101,12 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "two spaces before a directive that is not closed in a title, before a statement",
     'packet-beta\ntitle T  %%{x\n0-7: "x"\n',
-    'packet-beta\n  title T  %%{x\n0-7: "x"\n',
+    'packet-beta\n  title T %%{x\n0-7: "x"\n',
   ],
   [
     "a tab before a directive that is not closed in a title, before a statement",
     'packet-beta\ntitle T\u0009%%{x\n0-7: "x"\n',
-    'packet-beta\n  title T\u0009%%{x\n0-7: "x"\n',
+    'packet-beta\n  title T %%{x\n0-7: "x"\n',
   ],
   [
     "a no-break space before a directive that is not closed in a title, before a statement",
@@ -1226,27 +1171,27 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "two spaces before a directive that is not closed in a title, before a statement",
     "architecture-beta\ntitle T  %%{x\nservice a(server)[A]\n",
-    "architecture-beta\n  title T  %%{x\nservice a(server)[A]\n",
+    "architecture-beta\n  title T %%{x\nservice a(server)[A]\n",
   ],
   [
     "a tab before a directive that is not closed in a title, before a statement",
     "architecture-beta\ntitle T\u0009%%{x\nservice a(server)[A]\n",
-    "architecture-beta\n  title T\u0009%%{x\nservice a(server)[A]\n",
+    "architecture-beta\n  title T %%{x\nservice a(server)[A]\n",
   ],
   [
     "a no-break space before a directive that is not closed in a title, before a statement",
     "architecture-beta\ntitle T\u00a0%%{x\nservice a(server)[A]\n",
-    "architecture-beta\n  title T\u00a0%%{x\nservice a(server)[A]\n",
+    "architecture-beta\n  title T %%{x\nservice a(server)[A]\n",
   ],
   [
     "U+3000 before a directive that is not closed in a title, before a statement",
     "architecture-beta\ntitle T\u3000%%{x\nservice a(server)[A]\n",
-    "architecture-beta\n  title T\u3000%%{x\nservice a(server)[A]\n",
+    "architecture-beta\n  title T %%{x\nservice a(server)[A]\n",
   ],
   [
     "U+2003 before a directive that is not closed in a title, before a statement",
     "architecture-beta\ntitle T\u2003%%{x\nservice a(server)[A]\n",
-    "architecture-beta\n  title T\u2003%%{x\nservice a(server)[A]\n",
+    "architecture-beta\n  title T %%{x\nservice a(server)[A]\n",
   ],
   [
     "two spaces before a directive that is not closed and text after it in a title, before a statement",
@@ -1506,12 +1451,12 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "two spaces before a directive that is not closed in a title, before a statement",
     "wardley-beta\ntitle T  %%{x\ncomponent A [0.5, 0.5]\n",
-    "wardley-beta\n  title T  %%{x\ncomponent A [0.5, 0.5]\n",
+    "wardley-beta\n  title T %%{x\ncomponent A [0.5, 0.5]\n",
   ],
   [
     "a tab before a directive that is not closed in a title, before a statement",
     "wardley-beta\ntitle T\u0009%%{x\ncomponent A [0.5, 0.5]\n",
-    "wardley-beta\n  title T\u0009%%{x\ncomponent A [0.5, 0.5]\n",
+    "wardley-beta\n  title T %%{x\ncomponent A [0.5, 0.5]\n",
   ],
   [
     "a no-break space before a directive that is not closed in a title, before a statement",
@@ -1716,27 +1661,27 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "two spaces before a directive that is not closed in a title, before a statement",
     'railroad-abnf-beta\ntitle T  %%{x\nr="a";\n',
-    'railroad-abnf-beta\n  title T  %%{x\nr="a";\n',
+    'railroad-abnf-beta\n  title T %%{x\nr="a";\n',
   ],
   [
     "a tab before a directive that is not closed in a title, before a statement",
     'railroad-abnf-beta\ntitle T\u0009%%{x\nr="a";\n',
-    'railroad-abnf-beta\n  title T\u0009%%{x\nr="a";\n',
+    'railroad-abnf-beta\n  title T %%{x\nr="a";\n',
   ],
   [
     "a no-break space before a directive that is not closed in a title, before a statement",
     'railroad-abnf-beta\ntitle T\u00a0%%{x\nr="a";\n',
-    'railroad-abnf-beta\n  title T\u00a0%%{x\nr="a";\n',
+    'railroad-abnf-beta\n  title T %%{x\nr="a";\n',
   ],
   [
     "U+3000 before a directive that is not closed in a title, before a statement",
     'railroad-abnf-beta\ntitle T\u3000%%{x\nr="a";\n',
-    'railroad-abnf-beta\n  title T\u3000%%{x\nr="a";\n',
+    'railroad-abnf-beta\n  title T %%{x\nr="a";\n',
   ],
   [
     "U+2003 before a directive that is not closed in a title, before a statement",
     'railroad-abnf-beta\ntitle T\u2003%%{x\nr="a";\n',
-    'railroad-abnf-beta\n  title T\u2003%%{x\nr="a";\n',
+    'railroad-abnf-beta\n  title T %%{x\nr="a";\n',
   ],
   [
     "two spaces before a directive that is not closed and text after it in a title, before a statement",
@@ -1786,12 +1731,12 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "two spaces before a directive that is not closed in a title, before a statement",
     "quadrantChart\ntitle T  %%{x\nx-axis L --> R\ny-axis B --> T\nA: [0.5, 0.5]\n",
-    "quadrantChart\n  title T  %%{x\nx-axis L --> R\n  y-axis B --> T\n  A: [0.5, 0.5]\n",
+    "quadrantChart\n  title T %%{x\nx-axis L --> R\n  y-axis B --> T\n  A: [0.5, 0.5]\n",
   ],
   [
     "a tab before a directive that is not closed in a title, before a statement",
     "quadrantChart\ntitle T\u0009%%{x\nx-axis L --> R\ny-axis B --> T\nA: [0.5, 0.5]\n",
-    "quadrantChart\n  title T\u0009%%{x\nx-axis L --> R\n  y-axis B --> T\n  A: [0.5, 0.5]\n",
+    "quadrantChart\n  title T %%{x\nx-axis L --> R\n  y-axis B --> T\n  A: [0.5, 0.5]\n",
   ],
   [
     "a no-break space before a directive that is not closed in a title, before a statement",
@@ -2066,12 +2011,12 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "two spaces before a directive that is not closed in a title, before a statement",
     "sequenceDiagram\ntitle T  %%{x\nA->>B: x\n",
-    "sequenceDiagram\n  title T  %%{x\nA->>B: x\n",
+    "sequenceDiagram\n  title T %%{x\nA->>B: x\n",
   ],
   [
     "a tab before a directive that is not closed in a title, before a statement",
     "sequenceDiagram\ntitle T\u0009%%{x\nA->>B: x\n",
-    "sequenceDiagram\n  title T\u0009%%{x\nA->>B: x\n",
+    "sequenceDiagram\n  title T %%{x\nA->>B: x\n",
   ],
   [
     "a no-break space before a directive that is not closed in a title, before a statement",
@@ -2136,12 +2081,12 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "two spaces before a directive that is not closed in a title, before a statement",
     "venn-beta\ntitle T  %%{x\nset A\n",
-    "venn-beta\n  title T  %%{x\nset A\n",
+    "venn-beta\n  title T %%{x\nset A\n",
   ],
   [
     "a tab before a directive that is not closed in a title, before a statement",
     "venn-beta\ntitle T\u0009%%{x\nset A\n",
-    "venn-beta\n  title T\u0009%%{x\nset A\n",
+    "venn-beta\n  title T %%{x\nset A\n",
   ],
   [
     "a no-break space before a directive that is not closed in a title, before a statement",
@@ -2206,12 +2151,12 @@ const titleOpenDirectiveExamples: readonly (readonly [
   [
     "two spaces before a directive that is not closed in a title, before a statement",
     'C4Context\ntitle T  %%{x\nPerson(a,"A")\n',
-    'C4Context\n  title T  %%{x\nPerson(a,"A")\n',
+    'C4Context\n  title T %%{x\nPerson(a,"A")\n',
   ],
   [
     "a tab before a directive that is not closed in a title, before a statement",
     'C4Context\ntitle T\u0009%%{x\nPerson(a,"A")\n',
-    'C4Context\n  title T\u0009%%{x\nPerson(a,"A")\n',
+    'C4Context\n  title T %%{x\nPerson(a,"A")\n',
   ],
   [
     "a no-break space before a directive that is not closed in a title, before a statement",
@@ -2370,71 +2315,79 @@ const accessibilityDirectiveCases: readonly AccessibilityDirectiveCase[] = [
     written: "T  %%{x}%%  %% c  ",
     langium: "T %%{x}%% %% c",
     otherAccTitle: "T  %%{x}%%  %% c",
-    otherAccDescr: "T  %%{x}%%  %% c",
+    c4AccTitle: "T %%{x}%% %% c",
+    otherAccDescr: "T %%{x}%% %% c",
   },
   {
     name: "a no-break space after the last directive of an accessibility line",
     written: "T %%{x}%%\u00a0",
+    langium: "T %%{x}%%",
     otherAccTitle: "T %%{x}%%",
     otherAccDescr: "T %%{x}%%",
   },
   {
     name: "U+3000 after the last directive of an accessibility line",
     written: "T %%{x}%%\u3000",
+    langium: "T %%{x}%%",
     otherAccTitle: "T %%{x}%%",
     otherAccDescr: "T %%{x}%%",
   },
   {
     name: "U+2003 after the last directive of an accessibility line",
     written: "T %%{x}%%\u2003",
+    langium: "T %%{x}%%",
     otherAccTitle: "T %%{x}%%",
     otherAccDescr: "T %%{x}%%",
   },
   {
     name: "a no-break space after a directive that starts an accessibility line and before another directive",
     written: "%%{x}%%\u00a0T %%{y}%%",
+    langium: "%%{x}%% T %%{y}%%",
     otherAccTitle: "%%{x}%% T %%{y}%%",
     otherAccDescr: "%%{x}%% T %%{y}%%",
   },
   {
     name: "a no-break space after a directive that starts an accessibility line and after the last directive",
     written: "%%{x}%%\u00a0T %%{y}%%\u00a0",
+    langium: "%%{x}%% T %%{y}%%",
     otherAccTitle: "%%{x}%% T %%{y}%%",
     otherAccDescr: "%%{x}%% T %%{y}%%",
   },
   {
     name: "a no-break space after a directive that starts an accessibility line and text after the last directive",
     written: "%%{x}%%\u00a0T %%{y}%% U",
+    langium: "%%{x}%% T %%{y}%% U",
     otherAccTitle: "%%{x}%% T %%{y}%% U",
     otherAccDescr: "%%{x}%% T %%{y}%% U",
   },
   {
     name: "spaces after a directive that starts an accessibility line",
     written: "%%{x}%%  T  ",
+    langium: "%%{x}%% T",
     otherAccTitle: "%%{x}%% T",
     otherAccDescr: "%%{x}%% T",
-    langium: "%%{x}%% T",
   },
   {
     name: "text after a directive and spaces at the end of an accessibility line",
-    langium: "T %%{x}%% U",
     written: "T %%{x}%% U  ",
+    langium: "T %%{x}%% U",
     otherAccTitle: "T %%{x}%% U",
     otherAccDescr: "T %%{x}%% U",
   },
   {
     name: "a no-break space after a directive and spaces at the end of an accessibility line",
-    langium: "T %%{x}%%\u00a0U",
     written: "T %%{x}%%\u00a0U  ",
+    langium: "T %%{x}%%\u00a0U",
     otherAccTitle: "T %%{x}%%\u00a0U",
     otherAccDescr: "T %%{x}%%\u00a0U",
   },
   {
     name: "text between two directives and spaces at the end of an accessibility line",
-    langium: "T %%{x}%%  U  %%{y}%%",
     written: "T %%{x}%%  U  %%{y}%%  ",
+    langium: "T %%{x}%% U %%{y}%%",
     otherAccTitle: "T %%{x}%%  U %%{y}%%",
-    otherAccDescr: "T %%{x}%%  U %%{y}%%",
+    c4AccTitle: "T %%{x}%% U %%{y}%%",
+    otherAccDescr: "T %%{x}%% U %%{y}%%",
   },
   {
     name: "a no-break space between the text and a directive that ends an accessibility line",
@@ -2487,19 +2440,19 @@ const accessibilityDirectiveCases: readonly AccessibilityDirectiveCase[] = [
   {
     name: "a no-break space before a directive and a comment after the text of an accessibility line",
     written: "T\u00a0%%{x}%%%% c",
-    langium: "T %%{x}%%%% c",
+    langium: "T %%{x}%% %% c",
   },
   {
     name: "U+2028 and spaces after the last directive of an accessibility line",
-    langium: "T %%{x}%%\u2028",
     written: "T %%{x}%%\u2028  ",
+    langium: "T %%{x}%%\u2028",
     otherAccTitle: "T %%{x}%%",
     otherAccDescr: "T %%{x}%%",
   },
   {
     name: "U+2029 and spaces after the last directive of an accessibility line",
-    langium: "T %%{x}%%\u2029",
     written: "T %%{x}%%\u2029  ",
+    langium: "T %%{x}%%\u2029",
     otherAccTitle: "T %%{x}%%",
     otherAccDescr: "T %%{x}%%",
   },
@@ -2534,6 +2487,7 @@ const accessibilityDirectiveCases: readonly AccessibilityDirectiveCase[] = [
   {
     name: "a comment touching the text of an accessibility line",
     written: "T%% c",
+    langium: "T %% c",
   },
   {
     name: "a comment and then a directive after the text of an accessibility line",
@@ -2542,11 +2496,14 @@ const accessibilityDirectiveCases: readonly AccessibilityDirectiveCase[] = [
   {
     name: "a no-break space between a directive and a comment after the text of an accessibility line",
     written: "T %%{x}%%\u00a0%% c",
+    langium: "T %%{x}%% %% c",
   },
   {
     name: "two directives and a comment after the text of an accessibility line",
     written: "T  %%{x}%%  %%{y}%%  %% c",
     langium: "T %%{x}%% %%{y}%% %% c",
+    c4AccTitle: "T %%{x}%% %%{y}%% %% c",
+    otherAccDescr: "T %%{x}%% %%{y}%% %% c",
   },
   {
     name: "a tab before a comment after the text of an accessibility line",
@@ -2584,33 +2541,37 @@ const accessibilityDirectiveCases: readonly AccessibilityDirectiveCase[] = [
   {
     name: "a directive and a comment only as an accessibility line",
     written: "%%{x}%%  %% c  ",
-    langium: "%%{x}%%  %% c",
-    otherAccTitle: "%%{x}%%%% c",
-    otherAccDescr: "%%{x}%%%% c",
+    langium: "%%{x}%% %% c",
+    otherAccTitle: "%%{x}%% %% c",
+    otherAccDescr: "%%{x}%% %% c",
   },
   {
     name: "a no-break space between a directive and a comment only as an accessibility line",
     written: "%%{x}%%\u00a0%% c",
-    otherAccTitle: "%%{x}%%%% c",
-    otherAccDescr: "%%{x}%%%% c",
+    langium: "%%{x}%% %% c",
+    otherAccTitle: "%%{x}%% %% c",
+    otherAccDescr: "%%{x}%% %% c",
   },
   {
     name: "U+3000 between a directive and a comment only as an accessibility line",
     written: "%%{x}%%\u3000%% c",
-    otherAccTitle: "%%{x}%%%% c",
-    otherAccDescr: "%%{x}%%%% c",
+    langium: "%%{x}%% %% c",
+    otherAccTitle: "%%{x}%% %% c",
+    otherAccDescr: "%%{x}%% %% c",
   },
   {
     name: "U+2003 between a directive and a comment only as an accessibility line",
     written: "%%{x}%%\u2003%% c",
-    otherAccTitle: "%%{x}%%%% c",
-    otherAccDescr: "%%{x}%%%% c",
+    langium: "%%{x}%% %% c",
+    otherAccTitle: "%%{x}%% %% c",
+    otherAccDescr: "%%{x}%% %% c",
   },
   {
     name: "a tab between a directive and a comment only as an accessibility line",
     written: "%%{x}%%\t%% c",
-    otherAccTitle: "%%{x}%%%% c",
-    otherAccDescr: "%%{x}%%%% c",
+    langium: "%%{x}%% %% c",
+    otherAccTitle: "%%{x}%% %% c",
+    otherAccDescr: "%%{x}%% %% c",
   },
   {
     name: "U+2028 and then spaces at the end of an accessibility line",
@@ -2891,7 +2852,7 @@ const directiveLineExamples: readonly (readonly [string, string, string])[] = [
   [
     "a no-break space before two spaced directives of a title or accessibility line",
     "    \u00a0%%{x}%%  %%{y}%%  ",
-    "    \u00a0%%{x}%%  %%{y}%%",
+    " %%{x}%% %%{y}%%",
   ],
   [
     "wide spaces after the first directive that ends a title or accessibility text with a U+2028",
@@ -2901,42 +2862,42 @@ const directiveLineExamples: readonly (readonly [string, string, string])[] = [
   [
     "wide spaces before and after a directive of a title or accessibility line of directives only",
     "    \u00a0%%{x}%%\u00a0  ",
-    "    \u00a0%%{x}%%\u00a0",
+    " %%{x}%%",
   ],
   [
     "a wide space in the comment of a title or accessibility line of directives only",
     "    %%{x}%% %% a\u00a0b  ",
-    "    %%{x}%% %% a\u00a0b",
+    " %%{x}%% %% a\u00a0b",
   ],
   [
     "a comment that touches the second of two spaced directives of a title or accessibility line",
     "    %%{x}%%  %%{y}%%%% c",
-    "    %%{x}%%  %%{y}%% %% c",
+    " %%{x}%% %%{y}%% %% c",
   ],
   [
     "touching directives before a wide space of a title or accessibility line",
     "    %%{x}%%%%{y}%%\u00a0",
-    " %%{x}%% %%{y}%%\u00a0",
+    " %%{x}%% %%{y}%%",
   ],
   [
     "spaces before a wide space after the directives of a title or accessibility line",
     "    %%{x}%%  %%{y}%%  \u00a0",
-    " %%{x}%% %%{y}%% \u00a0",
+    " %%{x}%% %%{y}%%",
   ],
   [
     "spaces after a wide space between the directives of a title or accessibility line",
     "    %%{x}%%\u00a0  %%{y}%%",
-    " %%{x}%%\u00a0  %%{y}%%",
+    " %%{x}%% %%{y}%%",
   ],
   [
     "a comment that touches a directive after a wide space of a title or accessibility line",
     "    %%{x}%%\u00a0%%{y}%%%% c",
-    " %%{x}%%\u00a0%%{y}%% %% c",
+    " %%{x}%% %%{y}%% %% c",
   ],
   [
     "one space after the keyword before a wide space between the directives of a title or accessibility line",
     " %%{x}%%\u00a0  %%{y}%%",
-    " %%{x}%%\u00a0  %%{y}%%",
+    " %%{x}%% %%{y}%%",
   ],
 ]
 
@@ -2962,9 +2923,9 @@ describe("a title or accessibility line with directives in a radar chart, an arc
         ["wardley-beta", "component A [0.5, 0.5]"],
       ])
         for (const [keyword, printed] of [
-          ["title", " %%{x}%%  %%{y}%%"],
-          ["accTitle:", `    ${separator}%%{x}%%  %%{y}%%`],
-          ["accDescr:", `    ${separator}%%{x}%%  %%{y}%%`],
+          ["title", " %%{x}%% %%{y}%%"],
+          ["accTitle:", `    ${separator}%%{x}%% %%{y}%%`],
+          ["accDescr:", `    ${separator}%%{x}%% %%{y}%%`],
         ])
           await expectKept(
             `${header}\n${keyword}    ${separator}%%{x}%%  %%{y}%%  \n${statement}\n`,
@@ -2998,7 +2959,7 @@ describe("an accessibility line of directives only", () => {
             .replace("{title}", "%%{x}%%  %% c  "),
           type.output
             .replace("{line}", line)
-            .replace("{title}", "%%{x}%%  %% c"),
+            .replace("{title}", "%%{x}%% %% c"),
         )
       }
     }
@@ -3168,7 +3129,8 @@ describe("a whitespace character that is no space or tab at the start, at the en
       for (const character of whitespaceThatIsNoSpaceOrTabWithLineSeparators) {
         const written = `${character}%%{x}%% T`
         const droppedHere =
-          group === "quadrant" && !["\u2028", "\u2029"].includes(character)
+          (group === "langium" || group === "quadrant") &&
+          !["\u2028", "\u2029"].includes(character)
         await expectKept(
           input.replace("{title}", written),
           output.replace("{title}", droppedHere ? "%%{x}%% T" : written),
@@ -3205,16 +3167,13 @@ describe("a whitespace character that is no space or tab at the start, at the en
 
 describe("a whitespace character that is no space or tab before the first directive of a title of a directive and a comment only", () => {
   it("a whitespace character that is no space or tab before the directive of a title of a directive and a comment only, in each group", async () => {
-    for (const { name, group, input, output } of titleTypesOfEachGroup) {
+    for (const { group, input, output } of titleTypesOfEachGroup) {
       for (const character of whitespaceThatIsNoSpaceOrTab) {
         const written = `${character}%%{x}%%%% c`
         const droppedHere = group === "langium" || group === "quadrant"
         await expectKept(
           input.replace("{title}", written),
-          output.replace(
-            "{title}",
-            droppedHere ? withSpaceBeforeComment(name, "%%{x}%%%% c") : written,
-          ),
+          output.replace("{title}", droppedHere ? "%%{x}%% %% c" : written),
         )
       }
     }
@@ -3223,25 +3182,80 @@ describe("a whitespace character that is no space or tab before the first direct
   it("a whitespace character that is no space or tab before the directive of a title of a directive and a comment only, with spaces around the comment, in each group", async () => {
     for (const { group, input, output } of titleTypesOfEachGroup) {
       for (const character of whitespaceThatIsNoSpaceOrTab) {
-        const written = `${character}%%{x}%%  %% c  `
-        let printed = written
-        if (group === "quadrant") printed = "%%{x}%%%% c"
-        if (group === "gantt") printed = `${character}%%{x}%%  %% c`
-        // A Venn and a C4 title leave out the blanks at the end of the line.
-        if (group === "venn" || group === "c4")
-          printed = withoutSpacesAndTabsAtTheEnd(printed)
+        const droppedHere = group === "langium" || group === "quadrant"
         await expectKept(
-          input.replace("{title}", written),
+          input.replace("{title}", `${character}%%{x}%%  %% c  `),
           output.replace(
             "{title}",
-            group === "langium"
-              ? withoutSpacesAndTabsAtTheEnd(printed)
-              : printed,
+            `${droppedHere ? "" : character}%%{x}%% %% c`,
           ),
         )
       }
     }
   })
+})
+
+// The directives that start a text, after a wide space that is left out or
+// before a `;`.
+const titleWideBlankLeadingExamples: readonly (readonly [
+  string,
+  string,
+  string,
+])[] = [
+  [
+    "a no-break space before a directive that touches the text of a title of a pie chart",
+    'pie\ntitle \u00a0%%{x}%%T\n"a": 1\n',
+    'pie\n  title %%{x}%% T\n  "a": 1\n',
+  ],
+  [
+    "a no-break space before two touching directives that touch the text of a title",
+    'pie\ntitle \u00a0%%{x}%%%%{y}%%T\n"a": 1\n',
+    'pie\n  title %%{x}%% %%{y}%% T\n  "a": 1\n',
+  ],
+  [
+    "a no-break space between two directives that start the text of an accTitle line",
+    'pie\naccTitle: %%{x}%%\u00a0%%{y}%%T\n"a": 1\n',
+    'pie\n  accTitle: %%{x}%% %%{y}%% T\n  "a": 1\n',
+  ],
+  [
+    "a no-break space before a directive that touches the text of an accDescr line",
+    'pie\naccDescr: \u00a0%%{x}%%T\n"a": 1\n',
+    'pie\n  accDescr: %%{x}%% T\n  "a": 1\n',
+  ],
+  [
+    "a no-break space before a directive that touches the text of a title of a quadrant chart",
+    "quadrantChart\ntitle \u00a0%%{x}%%T\nx-axis L --> R\n",
+    "quadrantChart\n  title %%{x}%% T\n  x-axis L --> R\n",
+  ],
+  [
+    "a no-break space before a directive that touches the text of an accTitle line of a use case diagram",
+    "usecase-beta\naccTitle: \u00a0%%{x}%%T\nactor a\n",
+    "usecase-beta\n  accTitle: %%{x}%% T\n  actor a\n",
+  ],
+  [
+    "a no-break space before a directive that a `;` touches in a title",
+    'pie\ntitle \u00a0%%{x}%%;T\n"a": 1\n',
+    'pie\n  title %%{x}%%;T\n  "a": 1\n',
+  ],
+  [
+    "a `;` that touches a directive that starts a title",
+    'pie\ntitle %%{x}%%;T\n"a": 1\n',
+    'pie\n  title %%{x}%%;T\n  "a": 1\n',
+  ],
+  [
+    "a no-break space before a directive after a `TITLE` keyword of a Gantt chart",
+    "gantt\nTITLE \u00a0%%{init: {}}%%%% c\n",
+    "gantt\n  title \u00a0%%{init: {}}%%%% c\n",
+  ],
+]
+
+describe("the directives that start a text, beside a no-break space or a `;`", () => {
+  it.each(titleWideBlankLeadingExamples)(
+    "prints %s",
+    async (_name, input, output) => {
+      await expectKept(input, output)
+    },
+  )
 })
 
 /** What a last directive that holds a line break or a `;` leaves of the spaces after it (docs/compatibility.md, Texts after a keyword that are drawn the same). */
@@ -3802,7 +3816,7 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "%%{x}%% T",
       "T %%{x}%% %% c",
-      "T %%{x}%%%% c",
+      "T %%{x}%% %% c",
       "%%{x}%% T",
     ],
   ],
@@ -3819,7 +3833,7 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "%%{x}%% T",
       "T %%{x}%% %% c",
-      "T %%{x}%%%% c",
+      "T %%{x}%% %% c",
       "%%{x}%% T",
     ],
   ],
@@ -3836,7 +3850,7 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "%%{x}%% T",
       "T %%{x}%% %% c",
-      "T %%{x}%%%% c",
+      "T %%{x}%% %% c",
       "%%{x}%% T",
     ],
   ],
@@ -3853,7 +3867,7 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "%%{x}%% T",
       "T %%{x}%% %% c",
-      "T %%{x}%%%% c",
+      "T %%{x}%% %% c",
       "%%{x}%% T",
     ],
   ],
@@ -3870,7 +3884,7 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "%%{x}%% T",
       "T %%{x}%% %% c",
-      "T %%{x}%%%% c",
+      "T %%{x}%% %% c",
       "%%{x}%% T",
     ],
   ],
@@ -3887,7 +3901,7 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "%%{x}%% T",
       "T %%{x}%% %% c",
-      "T %%{x}%%%% c",
+      "T %%{x}%% %% c",
       "%%{x}%% T",
     ],
   ],
@@ -3904,7 +3918,7 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "%%{x}%% T",
       "T %%{x}%% %% c",
-      "T %%{x}%%%% c",
+      "T %%{x}%% %% c",
       "%%{x}%% T",
     ],
   ],
@@ -3921,7 +3935,7 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "%%{x}%% T",
       "T %%{x}%% %% c",
-      "T %%{x}%%%% c",
+      "T %%{x}%% %% c",
       "%%{x}%% T",
     ],
   ],
@@ -3938,7 +3952,7 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "%%{x}%% T",
       "T %%{x}%% %% c",
-      "T %%{x}%%%% c",
+      "T %%{x}%% %% c",
       "%%{x}%% T",
     ],
   ],
@@ -4159,7 +4173,7 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "%%{x}%% T",
       "T %%{x}%% %% c",
-      "T %%{x}%%%% c",
+      "T %%{x}%% %% c",
       "%%{x}%% T",
     ],
   ],
@@ -4176,7 +4190,7 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "%%{x}%% T",
       "T %%{x}%% %% c",
-      "T %%{x}%%%% c",
+      "T %%{x}%% %% c",
       "%%{x}%% T",
     ],
   ],
@@ -4193,7 +4207,7 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "%%{x}%% T",
       "T %%{x}%% %% c",
-      "T %%{x}%%%% c",
+      "T %%{x}%% %% c",
       "%%{x}%% T",
     ],
   ],
@@ -4210,7 +4224,7 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "%%{x}%% T",
       "T %%{x}%% %% c",
-      "T %%{x}%%%% c",
+      "T %%{x}%% %% c",
       "%%{x}%% T",
     ],
   ],
@@ -4227,7 +4241,7 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "%%{x}%% T",
       "T %%{x}%% %% c",
-      "T %%{x}%%%% c",
+      "T %%{x}%% %% c",
       "%%{x}%% T",
     ],
   ],
@@ -4244,7 +4258,7 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "%%{x}%% T",
       "T %%{x}%% %% c",
-      "T %%{x}%%%% c",
+      "T %%{x}%% %% c",
       "%%{x}%% T",
     ],
   ],
@@ -4261,7 +4275,7 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "%%{x}%% T",
       "T %%{x}%% %% c",
-      "T %%{x}%%%% c",
+      "T %%{x}%% %% c",
       "%%{x}%% T",
     ],
   ],
@@ -4278,7 +4292,7 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "%%{x}%% T",
       "T %%{x}%% %% c",
-      "T %%{x}%%%% c",
+      "T %%{x}%% %% c",
       "%%{x}%% T",
     ],
   ],
@@ -4295,7 +4309,7 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "%%{x}%% T",
       "T %%{x}%% %% c",
-      "T %%{x}%%%% c",
+      "T %%{x}%% %% c",
       "%%{x}%% T",
     ],
   ],
@@ -4311,8 +4325,8 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "T %%{x}%%",
       "%%{x}%% T",
-      "T  %%{x}%%  %% c",
-      "T  %%{x}%%%% c",
+      "T %%{x}%% %% c",
+      "T %%{x}%%%% c",
       "%%{x}%% T",
     ],
   ],
@@ -4362,8 +4376,8 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "T %%{x}%%",
       "%%{x}%% T",
-      "T  %%{x}%%  %% c",
-      "T  %%{x}%%%% c",
+      "T %%{x}%% %% c",
+      "T %%{x}%%%% c",
       "%%{x}%% T",
     ],
   ],
@@ -4396,8 +4410,8 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "T %%{x}%%",
       "%%{x}%% T",
-      "T  %%{x}%%  %% c",
-      "T  %%{x}%%%% c",
+      "T %%{x}%% %% c",
+      "T %%{x}%%%% c",
       "%%{x}%% T",
     ],
   ],
@@ -4430,8 +4444,8 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "T %%{x}%%",
       "%%{x}%% T",
-      "T  %%{x}%%  %% c",
-      "T  %%{x}%%%% c",
+      "T %%{x}%% %% c",
+      "T %%{x}%%%% c",
       "%%{x}%% T",
     ],
   ],
@@ -4447,8 +4461,8 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "T %%{x}%%",
       "%%{x}%% T",
-      "T  %%{x}%%  %% c",
-      "T  %%{x}%%%% c",
+      "T %%{x}%% %% c",
+      "T %%{x}%%%% c",
       "%%{x}%% T",
     ],
   ],
@@ -4464,8 +4478,8 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "T %%{x}%%",
       "%%{x}%% T",
-      "T  %%{x}%%  %% c",
-      "T  %%{x}%%%% c",
+      "T %%{x}%% %% c",
+      "T %%{x}%%%% c",
       "%%{x}%% T",
     ],
   ],
@@ -4498,8 +4512,8 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "T %%{x}%%",
       "%%{x}%% T",
-      "T  %%{x}%%  %% c",
-      "T  %%{x}%%%% c",
+      "T %%{x}%% %% c",
+      "T %%{x}%%%% c",
       "%%{x}%% T",
     ],
   ],
@@ -4515,8 +4529,8 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "T %%{x}%%",
       "%%{x}%% T",
-      "T  %%{x}%%  %% c",
-      "T  %%{x}%%%% c",
+      "T %%{x}%% %% c",
+      "T %%{x}%%%% c",
       "%%{x}%% T",
     ],
   ],
@@ -4532,8 +4546,8 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "T %%{x}%%",
       "%%{x}%% T",
-      "T  %%{x}%%  %% c",
-      "T  %%{x}%%%% c",
+      "T %%{x}%% %% c",
+      "T %%{x}%%%% c",
       "%%{x}%% T",
     ],
   ],
@@ -4566,8 +4580,8 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "T %%{x}%%",
       "%%{x}%% T",
-      "T  %%{x}%%  %% c",
-      "T  %%{x}%%%% c",
+      "T %%{x}%% %% c",
+      "T %%{x}%%%% c",
       "%%{x}%% T",
     ],
   ],
@@ -4583,8 +4597,8 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "T %%{x}%%",
       "%%{x}%% T",
-      "T  %%{x}%%  %% c",
-      "T  %%{x}%%%% c",
+      "T %%{x}%% %% c",
+      "T %%{x}%%%% c",
       "%%{x}%% T",
     ],
   ],
@@ -4600,8 +4614,8 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "T %%{x}%%",
       "%%{x}%% T",
-      "T  %%{x}%%  %% c",
-      "T  %%{x}%%%% c",
+      "T %%{x}%% %% c",
+      "T %%{x}%%%% c",
       "%%{x}%% T",
     ],
   ],
@@ -4617,8 +4631,8 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "T %%{x}%%",
       "%%{x}%% T",
-      "T  %%{x}%%  %% c",
-      "T  %%{x}%%%% c",
+      "T %%{x}%% %% c",
+      "T %%{x}%%%% c",
       "%%{x}%% T",
     ],
   ],
@@ -4668,8 +4682,8 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "T %%{x}%%",
       "%%{x}%% T",
-      "T  %%{x}%%  %% c  ",
-      "T  %%{x}%%%% c",
+      "T %%{x}%% %% c",
+      "T %%{x}%%%% c",
       "%%{x}%% T",
     ],
   ],
@@ -4685,8 +4699,8 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "T %%{x}%%",
       "%%{x}%% T",
-      "T  %%{x}%%  %% c  ",
-      "T  %%{x}%%%% c",
+      "T %%{x}%% %% c",
+      "T %%{x}%%%% c",
       "%%{x}%% T",
     ],
   ],
@@ -4753,8 +4767,8 @@ const directiveHoldingKinds: readonly (readonly [
       "T %%{x}%%",
       "T %%{x}%%",
       "%%{x}%% T",
-      "T  %%{x}%%  %% c",
-      "T  %%{x}%%%% c",
+      "T %%{x}%% %% c",
+      "T %%{x}%%%% c",
       "%%{x}%% T",
     ],
   ],
@@ -5638,10 +5652,21 @@ describe("a U+2028 or U+2029 before the directive of a title of a directive and 
                   const oneSpace =
                     type.group === "other" && !isC4 && row.oneSpace
                   // The Langium types leave out the blanks at the end of the line.
-                  const kept =
+                  const trimmed =
                     type.group === "langium" || type.group === "treeView"
                       ? withoutSpacesAndTabsAtTheEnd(written)
                       : written
+                  // The Langium types print one space before a comment after
+                  // spaces. So do the other types but a quadrant chart and a C4
+                  // diagram where a line of spaces ends the text.
+                  const printsOneSpace =
+                    type.group === "langium" ||
+                    (row.name.endsWith(": a line of spaces") &&
+                      type.group !== "quadrant" &&
+                      !isC4)
+                  const kept = printsOneSpace
+                    ? trimmed.replace("%%{x}%%  %% c", "%%{x}%% %% c")
+                    : trimmed
                   const printedTail = tail
                     .replace("{S0}", statementAfterTheTitleLine(type.statement))
                     .replace("{S}", type.printedStatement)
@@ -5936,7 +5961,9 @@ describe.each(
       async ({ written }) => {
         await expectKept(
           `${header}\ntitle ${written}\n`,
-          `${printedHeader}\n  title ${header === "C4Context" && written.includes("%%{") ? written : withoutSpacesAndTabsAtTheEnd(written)}\n`,
+          // A Venn title has one space before a directive that follows its
+          // text, where the text ends after the title line.
+          `${printedHeader}\n  title ${header === "C4Context" && written.includes("%%{") ? written : withoutSpacesAndTabsAtTheEnd(written).replace("T  %%{x}%%", "T %%{x}%%")}\n`,
         )
       },
     )
@@ -6532,14 +6559,14 @@ const spacedLeadingDirectiveExamples: readonly (readonly [
   string,
   string,
 ])[] = [
-  ["a no-break space before a `;`", "%%{x}%% \u00a0;", "%%{x}%%;"],
-  ["an ideographic space before a `;`", "%%{x}%%\u3000 ;", "%%{x}%%;"],
-  ["a no-break space after a `;`", "%%{x}%% ;\u00a0", "%%{x}%%;"],
+  ["a no-break space before a `;`", "%%{x}%% \u00a0;", "%%{x}%% ;"],
+  ["an ideographic space before a `;`", "%%{x}%%\u3000 ;", "%%{x}%% ;"],
+  ["a no-break space after a `;`", "%%{x}%% ;\u00a0", "%%{x}%% ;"],
   ["U+2028 after a `;`", "%%{x}%% ;\u2028a", "%%{x}%%;\u2028a"],
   [
     "a no-break space between a `;` and a directive",
     "%%{x}%% ;\u00a0%%{y}%%",
-    "%%{x}%%; %%{y}%%",
+    "%%{x}%% ; %%{y}%%",
   ],
   ["a no-break space before the text", "%%{x}%%\u00a0T", "%%{x}%% T"],
   ["an ideographic space after the text", "%%{x}%% T\u3000", "%%{x}%% T"],
@@ -6606,57 +6633,57 @@ const commentAfterDirectiveExamples: readonly (readonly [
   [
     "a no-break space before a directive that a comment touches",
     "title %%{x}%%%%{y}%%\u00a0%%{z}%%%% d",
-    "title %%{x}%% %%{y}%%\u00a0%%{z}%% %% d",
+    "title %%{x}%% %%{y}%% %%{z}%% %% d",
   ],
   [
     "an ideographic space before a directive that a comment touches",
     "title %%{x}%%%%{y}%%\u3000%%{z}%%%% d",
-    "title %%{x}%% %%{y}%%\u3000%%{z}%% %% d",
+    "title %%{x}%% %%{y}%% %%{z}%% %% d",
   ],
   [
     "a no-break space before two directives that a comment touches",
     "title %%{x}%%%%{y}%%\u00a0%%{z}%%%%{w}%%%% d",
-    "title %%{x}%% %%{y}%%\u00a0%%{z}%%%%{w}%% %% d",
+    "title %%{x}%% %%{y}%% %%{z}%%%%{w}%% %% d",
   ],
   [
     "several spaces before a title whose comment touches a directive",
     "title    %%{x}%%%%{y}%%\u00a0%%{z}%%%% d",
-    "title %%{x}%% %%{y}%%\u00a0%%{z}%% %% d",
+    "title %%{x}%% %%{y}%% %%{z}%% %% d",
   ],
   [
     "a `;` before a comment that follows a directive after a no-break space",
     "title %%{x}%%%%{y}%%\u00a0%%{z}%%;%% d",
-    "title %%{x}%% %%{y}%%\u00a0%%{z}%%; %% d",
+    "title %%{x}%% %%{y}%% %%{z}%%; %% d",
   ],
   [
     "an accTitle whose comment touches a directive after a no-break space",
     "accTitle:%%{x}%%%%{y}%%\u00a0%%{z}%%%% d",
-    "accTitle: %%{x}%% %%{y}%%\u00a0%%{z}%% %% d",
+    "accTitle: %%{x}%% %%{y}%% %%{z}%% %% d",
   ],
   [
     "an accDescr whose comment touches a directive after a no-break space",
     "accDescr:%%{x}%%%%{y}%%\u00a0%%{z}%%%% d",
-    "accDescr: %%{x}%% %%{y}%%\u00a0%%{z}%% %% d",
+    "accDescr: %%{x}%% %%{y}%% %%{z}%% %% d",
   ],
   [
     "one directive before a no-break space and a directive that a comment touches",
     "title %%{x}%%\u00a0%%{z}%%%% d",
-    "title %%{x}%%\u00a0%%{z}%% %% d",
+    "title %%{x}%% %%{z}%% %% d",
   ],
   [
     "a comment that has its space after a directive after a no-break space",
     "title %%{x}%%%%{y}%%\u00a0%%{z}%% %% d",
-    "title %%{x}%% %%{y}%%\u00a0%%{z}%% %% d",
+    "title %%{x}%% %%{y}%% %%{z}%% %% d",
   ],
   [
     "a no-break space before a directive and no comment",
     "title %%{x}%%%%{y}%%\u00a0%%{z}%%",
-    "title %%{x}%%%%{y}%%\u00a0%%{z}%%",
+    "title %%{x}%%%%{y}%% %%{z}%%",
   ],
   [
     "a comment that touches a no-break space after two directives",
     "title %%{x}%%%%{y}%%\u00a0%% d",
-    "title %%{x}%%%%{y}%%\u00a0%% d",
+    "title %%{x}%%%%{y}%% %% d",
   ],
 ]
 
@@ -6677,7 +6704,7 @@ describe("a comment after a directive that a wide space precedes", () => {
       const out = await formatMermaid(
         `${header}\ntitle %%{x}%%%%{y}%%\u00a0%%{z}%%%% d\n${statement}\n`,
       )
-      expect(out).toContain("title %%{x}%% %%{y}%%\u00a0%%{z}%% %% d")
+      expect(out).toContain("title %%{x}%% %%{y}%% %%{z}%% %% d")
       expect(await formatMermaid(out)).toBe(out)
     },
   )
@@ -6685,17 +6712,18 @@ describe("a comment after a directive that a wide space precedes", () => {
   it("spaces the directives of an accTitle of a pie chart", async () => {
     await expectKept(
       `pie\naccTitle:%%{x}%%%%{y}%%\u00a0%%{z}%%%% d\n"a": 1\n`,
-      `pie\n  accTitle: %%{x}%% %%{y}%%\u00a0%%{z}%% %% d\n  "a": 1\n`,
+      `pie\n  accTitle: %%{x}%% %%{y}%% %%{z}%% %% d\n  "a": 1\n`,
     )
   })
 
   it.each(["accTitle", "accDescr"])(
-    "keeps an %s of a gitGraph whose comment stays against the directive",
+    "keeps the comment of an %s of a gitGraph against its directive",
     async (keyword) => {
-      const line = `${keyword}:%%{x}%%%%{y}%%\u00a0%%{z}%%%% d`
+      // What touches stays touching; the no-break space between two directives
+      // is printed as one space.
       await expectKept(
-        `gitGraph\n${line}\ncommit id:"a"\n`,
-        `gitGraph\n  ${line}\n  commit id:"a"\n`,
+        `gitGraph\n${keyword}:%%{x}%%%%{y}%%\u00a0%%{z}%%%% d\ncommit id:"a"\n`,
+        `gitGraph\n  ${keyword}:%%{x}%%%%{y}%% %%{z}%%%% d\n  commit id:"a"\n`,
       )
     },
   )

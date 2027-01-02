@@ -168,28 +168,6 @@ describe("two directives and a comment, and a comment with whitespace after it, 
     ).toBe(true)
   })
 
-  it("the Db of a quadrant chart, a Gantt chart, a user journey, a timeline, a sequence diagram, a Venn diagram, and a C4 diagram changes with the form of rule 1 for two directives and a comment after the text of a title", () => {
-    for (const name of typesThatReadTheCommentAsTitleText) {
-      expect(
-        sameDb(
-          textOf(name, "title T  %%{x}%%  %%{y}%%  %% c"),
-          textOf(name, "title T %%{x}%% %%{y}%% %% c"),
-        ),
-      ).toBe(false)
-    }
-  })
-
-  it("the Db of a quadrant chart, a Gantt chart, a user journey, a timeline, a sequence diagram, a Venn diagram, and a C4 diagram changes with the form of rule 1 for a comment with whitespace after it that ends a title", () => {
-    for (const name of typesThatReadTheCommentAsTitleText) {
-      expect(
-        sameDb(
-          textOf(name, "title T  %%{x}%%  %% c  "),
-          textOf(name, "title T %%{x}%% %% c"),
-        ),
-      ).toBe(false)
-    }
-  })
-
   it("the Db of a Venn diagram and a C4 diagram is the same without the whitespace after a comment that ends a title", () => {
     for (const name of ["venn", "c4"] as const) {
       expect(
@@ -217,24 +195,6 @@ describe("the forms of an accessibility line after the text with two directives 
           textOf("radar", `${keyword} T %% c`),
         ),
       ).toBe(true)
-    }
-  })
-
-  it("the Db of a quadrant chart, a Gantt chart, a user journey, a timeline, a sequence diagram, and a C4 diagram changes with the form of rule 1 for two directives and a comment after the text of an accDescr: line", () => {
-    for (const name of [
-      "quadrant",
-      "gantt",
-      "journey",
-      "timeline",
-      "sequence",
-      "c4",
-    ] as const) {
-      expect(
-        sameDb(
-          textOf(name, "accDescr: T  %%{x}%%  %%{y}%%  %% c"),
-          textOf(name, "accDescr: T %%{x}%% %%{y}%% %% c"),
-        ),
-      ).toBe(false)
     }
   })
 

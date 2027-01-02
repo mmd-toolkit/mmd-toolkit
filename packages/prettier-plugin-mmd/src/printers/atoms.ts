@@ -44,6 +44,7 @@ import {
 } from "./source.ts"
 import { mergeRespelledAtoms, writtenWithRespellings } from "./spelling.ts"
 import { removeQuoteMarks } from "./tag-attributes.ts"
+import { spaceTextLineDirectives } from "./text-line-directives.ts"
 import { collapseTextAtoms } from "./text-runs.ts"
 
 const { indent } = builders
@@ -543,7 +544,12 @@ export function printAtoms(
   // The runs of spaces and tabs inside a text are drawn as one space.
   for (const atom of collapseTextAtoms(
     source,
-    mergeRespelledAtoms(source, layout.atoms),
+    spaceTextLineDirectives(
+      source,
+      mergeRespelledAtoms(source, layout.atoms),
+      (offset) =>
+        findLastKeptLineBreak(source, layout, offset, offset + 1) !== -1,
+    ),
   )) {
     const text = source.text.slice(atom.start, atom.end)
     const alignedIndentation =

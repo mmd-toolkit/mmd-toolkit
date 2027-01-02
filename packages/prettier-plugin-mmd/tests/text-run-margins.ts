@@ -371,6 +371,32 @@ function onlyShortensRuns(written: string, printed: string): boolean {
   )
 }
 
+/** The places of the Db that hold a title or an accessibility line. */
+const textLineKeys: ReadonlySet<string> = new Set([
+  "accDescr",
+  "accTitle",
+  "title",
+])
+
+/**
+ * Whether a title or an accessibility line of `source` holds a directive, beside
+ * which the formatter prints one space on each side (docs/compatibility.md,
+ * Blanks beside directives in titles and accessibility lines).
+ */
+export function holdsTextLineDirective(source: string): boolean {
+  return source.split("\n").some((line, index, lines) => {
+    const written = line.trim().toLowerCase()
+    // After a keyword or a `:` that ends its line, the text stands on the next.
+    const textLine = ["title", "acctitle:", "accdescr:"].includes(written)
+      ? (lines[index + 1] ?? "")
+      : line
+    return (
+      textLine.includes("%%{") &&
+      (written.startsWith("title") || written.startsWith("acc"))
+    )
+  })
+}
+
 /**
  * The Db of a formatted C4 diagram with the written names of the values of
  * named attributes whose keys differ by their whitespace alone: the formatter
@@ -422,6 +448,7 @@ export function textRunDbForFormattingComparison(
   after: DbSummary | null,
   diagramType: string,
   holdsIgnoredSemicolon = false,
+  hasTextLineDirective = false,
 ): DbSummary | null {
   const paths = textRunPaths.get(diagramType)
   if (before === null || after === null || paths === undefined) return after
@@ -478,11 +505,19 @@ export function textRunDbForFormattingComparison(
     // The runs on both sides of a directive that mermaid.js removes are one run
     // in the Db, so the printed text keeps one space on each side of it.
     if (
-      diagramType === "ishikawa" &&
-      printed.length < written.length &&
-      withoutRuns(written) === withoutRuns(printed)
+      (diagramType === "ishikawa" ||
+        (hasTextLineDirective && textLineKeys.has(withoutRepeats(path)))) &&
+      // A tab that stands alone beside a directive is printed as a space of
+      // the same length.
+      printed.length <= written.length &&
+      withoutRuns(withoutBlanks(written)) ===
+        withoutRuns(withoutBlanks(printed))
     )
-      return written
+      // Where the whitespace at the ends went too, it is left to the exception
+      // for the ends (keyword-text-margins.ts).
+      return withoutBlanks(printed) === printed
+        ? withoutBlanks(written)
+        : written
     if (withoutEndRuns(written) === printed) return written
     // The text that mermaid.js reads once it has removed an ignored `;` joins
     // the runs on both sides of it, each of which is printed shorter.
