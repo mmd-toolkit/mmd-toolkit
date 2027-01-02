@@ -84,6 +84,7 @@ import {
   spansLinesThatCannotJoin,
   toAsciiLowerCase,
   walk,
+  wouldOpenDirective,
 } from "./layout.ts"
 import {
   findQuadrantKeptLines,
@@ -994,8 +995,11 @@ function visitOwnSemicolons(
       visitSemicolonsIn(token.range[0], token.range[1])
     } else if (
       !rules.grammatical.has(token.range[0]) &&
-      ((rules.kind === "text" &&
-        !isDroppedSemicolon(source, token.range[0], reading)) ||
+      // Also a `;` that separates statements: without it, or with a line break
+      // in its place, the line would end with the `%%{`.
+      (wouldOpenDirective(source, token.range[0], token.range[1]) ||
+        (rules.kind === "text" &&
+          !isDroppedSemicolon(source, token.range[0], reading)) ||
         (source.ignoredSemicolons.has(token.range[0]) &&
           (rules.kind === "required" || !isLast(token.range[0]))))
     ) {
@@ -2955,7 +2959,8 @@ export function isDroppedSemicolon(
     followsComment(source, offset) ||
     followsLineSeparator(source, offset) ||
     separatesDirectionFromValue(source, offset) ||
-    keepsStyleTerminatorBeforeComment(source, offset)
+    keepsStyleTerminatorBeforeComment(source, offset) ||
+    wouldOpenDirective(source, offset, offset + 1)
   ) {
     return false
   }

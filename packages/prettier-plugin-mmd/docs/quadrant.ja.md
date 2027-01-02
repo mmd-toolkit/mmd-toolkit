@@ -843,6 +843,20 @@ quadrantChart
   my-point: [0.3, 0.6]
 ```
 
+引用符を外すと、前にある `%%{` がディレクティブの一部として取り込むときは、
+点の名前の引用符を残します。
+理由は、
+[ディレクティブを開いてしまう `%%{`](./compatibility.ja.md#ディレクティブを開いてしまう-)
+にあります。
+`accDescr: a %%{` の後の行 `"P": [0.1, 0.2]` は、書かれたまま印字します。
+説明ブロックと名前の間に `;` やディレクティブがあっても同じです。
+
+[fixture: quotes/point-name-after-a-percent-brace-kept] [fixture:
+quotes/point-name-after-a-block-ending-in-a-percent-brace-kept] [fixture:
+quotes/point-name-after-a-block-ending-in-a-percent-brace-and-a-semicolon-kept]
+[fixture:
+quotes/point-name-after-a-block-ending-in-a-percent-brace-and-a-directive-kept]
+
 ### title とアクセシビリティの文
 
 `title` は、キーワードとそのテキストを、空白 1 つで離して印字します。

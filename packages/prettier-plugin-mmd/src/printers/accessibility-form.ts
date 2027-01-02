@@ -84,6 +84,7 @@ import {
   type TextEdit,
   keepsBlockLineEndSemicolon,
   spansLinesThatCannotJoin,
+  wouldOpenDirective,
 } from "./layout.ts"
 import { printedToken } from "./spelling.ts"
 import { staysOnTimelineHeaderLine } from "./timeline-header-line.ts"
@@ -219,7 +220,10 @@ interface DescriptionBlockParts {
  * the block as the value of the empty `accTitle:` or `accDescr:` before it
  * (docs/compatibility.md, Accessibility lines that the oldest version reads to
  * the end), and where what follows the block starts with a U+2028 or a U+2029
- * that a comment line follows (see `precedesSeparatorOfCommentLine`). The
+ * that a comment line follows (see `precedesSeparatorOfCommentLine`), and
+ * where a `%%{` that ends the text would open a directive (see
+ * `wouldOpenDirective`), or a `;` that stays for one ends a line of the block
+ * (see `keepsBlockLineEndSemicolon`). The
  * characters in the `omitted` ranges are not printed (the drawing of a box in a
  * treeView), and count as whitespace.
  *
@@ -250,6 +254,15 @@ export function readDescriptionBlock(
     return undefined
   }
   const block = readBlockText(source, statement, omitted)
+  // On one line with the `:`, a `%%{` that ends the text would take the next
+  // line as a directive, and a `;` that stays for a `%%{` would end the line,
+  // where the next formatting would leave it out.
+  if (
+    block !== undefined &&
+    (wouldOpenDirective(source, block.close.range[0], statement.range[1]) ||
+      keepsBlockLineEndSemicolon(source, statement.range))
+  )
+    return undefined
   // The form with the `:` takes away all that stands between the keyword and
   // the text in one piece, so a `~` word ends there or nowhere, also where each
   // of the two gaps beside the `{` alone holds what ends it. After the text it
@@ -747,7 +760,6 @@ export function printAccessibilityLine(
     (stretch?.keepsFollowing &&
       holdsStatementAfter(source, statement.range[1])) ||
     holdsKeptSemicolonAfter(source, statement.range[1]) ||
-    keepsBlockLineEndSemicolon(source, statement.range) ||
     !commentsAfterAllowed(source, statement.range[1])
   ) {
     return undefined
