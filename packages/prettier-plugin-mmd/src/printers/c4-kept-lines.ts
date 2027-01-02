@@ -397,14 +397,16 @@ export function c4KeptGapEnd(
     beforeGap >= 0 ? separatorAfterBrace(source, all[beforeGap]) : undefined
   if (afterBrace === "breaks-line") return undefined
   if (afterBrace === "keeps-gap") return keptEnd
-  const takesBreak = source.root.comments.some((comment) => {
-    if (comment.range[1] > end) return false
-    if (
-      comment.range[0] < start &&
-      (comment.range[1] > start ||
-        source.text.slice(comment.range[1], start).includes("\n"))
-    )
-      return false
+  // The comments of the gap, and those before it on the line where it starts:
+  // no other comment can answer, and each gap asks.
+  const { comments } = source.root
+  const lineBreak = source.text.lastIndexOf("\n", start - 1)
+  const candidates = comments.slice(
+    findFirstIndex(comments, (comment) => comment.range[1] > lineBreak),
+    findFirstIndex(comments, (comment) => comment.range[1] > end),
+  )
+  const takesBreak = candidates.some((comment) => {
+    if (comment.range[0] < start && comment.range[1] > start) return false
     const following = source.text.slice(comment.range[1], keptEnd)
     const firstBreak = following.indexOf("\n")
     if (firstBreak === -1) return false

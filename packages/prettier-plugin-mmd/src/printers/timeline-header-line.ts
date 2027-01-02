@@ -2,7 +2,7 @@ import type { Node, TimelineStatement } from "@mmd-toolkit/ast"
 import { lineStartOf } from "./kept-lines.ts"
 import { expectToken } from "./layout.ts"
 import type { Source } from "./source.ts"
-import { findStructuralToken, textRead } from "./source.ts"
+import { findFirstIndex, findStructuralToken, textRead } from "./source.ts"
 
 /** The statements on the lines of the header, found once per source. */
 const headerLineStatementsBySource = new WeakMap<
@@ -63,7 +63,12 @@ export function staysOnTimelineHeaderLine(
   source: Source,
   statement: Node,
 ): boolean {
-  return findTimelineHeaderLineStatements(source).some(
-    (found) => found === statement,
+  // Those statements are the first of the body, in source order, and each
+  // statement of a header line asks, so the one of the same start is searched.
+  const found = findTimelineHeaderLineStatements(source)
+  const index = findFirstIndex(
+    found,
+    (other) => other.range[0] >= statement.range[0],
   )
+  return found[index] === statement
 }

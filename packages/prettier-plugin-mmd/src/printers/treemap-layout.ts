@@ -52,6 +52,8 @@ import {
   isLineSeparator,
   isWhitespace,
   skipBlanks,
+  skipBlanksAndRemoved,
+  skipRemoved,
   textRead,
 } from "./source.ts"
 import { normalizeStyleList } from "./statement-rules.ts"
@@ -94,12 +96,13 @@ export function treemapPrintedDepth(source: Source, line: TreemapLine): number {
   }
   // mermaid.js removes the directives before the statement first, so a line
   // that starts with directives is indented only by the whitespace around them.
-  const before = textRead(
-    source,
-    lineStartOf(source, statement.range[0]),
-    statement.range[0],
-  )
-  const writtenIndented = before !== "" && [...before].every(isWhitespace)
+  // The line is read up to its first character that is no whitespace, not up to
+  // the statement: a line can hold thousands of statements.
+  const start = statement.range[0]
+  const firstRead = skipRemoved(source, lineStartOf(source, start))
+  const writtenIndented =
+    firstRead < start &&
+    skipBlanksAndRemoved(source, firstRead, start, isWhitespace) === start
   return writtenIndented ? line.depth : 0
 }
 
@@ -219,10 +222,7 @@ export function treemapLines(
         (source.text[from - 1] === " " || source.text[from - 1] === "\t")
       )
         from--
-      const boundary = from
-      const directive = source.trivia.findLast(
-        (trivia) => trivia.type === "Directive" && trivia.range[1] === boundary,
-      )
+      const directive = findDirectiveEndingAt(source, from)
       if (directive === undefined || directive.range[0] < previousEnd) break
       from = directive.range[0]
     }
