@@ -5399,6 +5399,18 @@ multi-line-statements/line-rule-match-across-lines-final-semicolon-kept]
 [fixture: multi-line-statements/line-rule-word-made-without-whitespace-kept]
 [fixture: multi-line-statements/line-rule-match-on-one-line-joined]
 
+A U+2028 or U+2029 that formatting leaves out of a gap, as after the text of a
+label, is not read, and so keeps no lines apart.
+
+[test: flowchart: U+2028 before a line break at the end of a label joins the
+lines] [test: flowchart: U+2028 at the end of a label on its line joins the
+lines] [test: flowchart: U+2028 before a node joins the lines] [test: agentflow:
+U+2028 at the end of a label joins the lines] [test: swimlane: U+2028 at the end
+of a label joins the lines] [test: flowchart: a dropped U+2028 before a line
+that the line rule keeps apart] [test: flowchart: U+2028 inside a string keeps
+the lines apart] [test: swimlane: U+2028 inside a link that is kept as written
+keeps the lines apart]
+
 In a `click` statement, a line that stays after its ids, as after a comment
 line, starts at the first column, since mermaid.js rejects whitespace there:
 `click A`, a comment line, and `cb` is accepted, and the same with `cb` indented

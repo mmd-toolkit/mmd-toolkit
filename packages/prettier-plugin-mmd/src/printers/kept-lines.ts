@@ -27,7 +27,12 @@ import {
   endsWithSpaceTakingKeyword,
   keepsNameTerminator,
 } from "./agentflow-layout.ts"
-import { keepsLineBreakBefore, type Atom, type AtomLayout } from "./atoms.ts"
+import {
+  keepsLineBreakBefore,
+  type Atom,
+  type AtomLayout,
+  type AtomsToPrint,
+} from "./atoms.ts"
 import { findBlockKeptLines } from "./block-kept-lines.ts"
 import { findContentStart, holdsVerbatimLine } from "./blocks.ts"
 import { c4StatementLines } from "./c4-kept-lines.ts"
@@ -6601,16 +6606,18 @@ interface StatementLine {
  * `findSemicolonLines`), and otherwise only the statement, since the printer
  * puts each statement on a line of its own. An EBNF assignment contributes
  * only the characters it prints (docs/railroad.md, Semicolons). `spaced` holds
- * the offsets before which the printer prints a space.
+ * the offsets before which the printer prints a space, and `dropped` those of
+ * the U+2028 and U+2029 that it does not print.
  */
 function readStatementLines(
   source: Source,
   start: number,
   end: number,
   spaced: ReadonlySet<number> = new Set(),
+  dropped: ReadonlySet<number> = new Set(),
 ): StatementLine[] {
   const keptTogether = findSemicolonLines(source)
-  const omitted = omittedEbnfColonsOf(source)
+  const omitted = new Set([...omittedEbnfColonsOf(source), ...dropped])
   const firstLine = lineStartOf(source, start)
   const lastLine = lineStartOf(source, end - 1)
   const lines: StatementLine[] = []
@@ -6910,7 +6917,7 @@ function findKeptBreaksWithoutTildeWords(
   dropsEmptyLinesBefore?: ReadonlySet<number>,
   spaced?: ReadonlySet<number>,
   stayingBreaks: readonly number[] = [],
-  printed?: readonly Atom[],
+  printed?: AtomsToPrint,
 ): Set<number> {
   if (!spansLines(source, start, end)) return new Set()
   // The breaks that stay whatever the `;` say are found first: lines on two
@@ -6922,7 +6929,7 @@ function findKeptBreaksWithoutTildeWords(
     dropsEmptyLinesBefore,
   )
   for (const at of stayingBreaks) fixed.add(at)
-  const lines = readStatementLines(source, start, end, spaced)
+  const lines = readStatementLines(source, start, end, spaced, printed?.dropped)
   const last = lines.at(-1)!.breakBefore
   if (
     last !== null &&
@@ -6937,7 +6944,7 @@ function findKeptBreaksWithoutTildeWords(
   for (const { breakBefore } of lines.slice(1)) {
     if (
       isInsideToken(source, breakBefore!) &&
-      (printed === undefined || isPrintedAsWritten(printed, breakBefore!))
+      (printed === undefined || isPrintedAsWritten(printed.atoms, breakBefore!))
     )
       separating.add(breakBefore!)
   }
@@ -7064,7 +7071,7 @@ export function findKeptBreaks(
   printsColonsSpaced = false,
   dropsEmptyLinesBefore?: ReadonlySet<number>,
   spaced?: ReadonlySet<number>,
-  printed?: readonly Atom[],
+  printed?: AtomsToPrint,
 ): ReadonlySet<number> {
   return findKeptBreaksWithoutTildeWords(
     source,

@@ -5533,6 +5533,18 @@ multi-line-statements/direction-line-split-title-kept]
 [fixture: multi-line-statements/line-rule-word-made-without-whitespace-kept]
 [fixture: multi-line-statements/line-rule-match-on-one-line-joined]
 
+ラベルの文字の後などの隙間から整形が落とす U+2028 と U+2029 は読まないので、
+行を分けたままにしません。
+
+[test: flowchart: U+2028 before a line break at the end of a label joins the lines]
+[test: flowchart: U+2028 at the end of a label on its line joins the lines]
+[test: flowchart: U+2028 before a node joins the lines]
+[test: agentflow: U+2028 at the end of a label joins the lines]
+[test: swimlane: U+2028 at the end of a label joins the lines]
+[test: flowchart: a dropped U+2028 before a line that the line rule keeps apart]
+[test: flowchart: U+2028 inside a string keeps the lines apart]
+[test: swimlane: U+2028 inside a link that is kept as written keeps the lines apart]
+
 `click` の文で、id より後に残る行は、コメント行の後の行のように、
 1 列目から始めます。
 そこに空白を置くと mermaid.js が拒否するからです。

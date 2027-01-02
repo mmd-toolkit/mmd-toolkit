@@ -37,6 +37,7 @@ import type { Source } from "./source.ts"
 import { appendItems, readOnceEach } from "./collections.ts"
 import {
   findFirstIndex,
+  isLineSeparator,
   isSeparatorGapCharacter,
   isSpaceOrTab,
   findTriviaBetween,
@@ -118,6 +119,13 @@ export type GapRule =
  * `printAtoms`).
  */
 export type LineBreakRule = "kept" | "joined"
+
+/** The atoms of a layout, and what it prints without between them. */
+export interface AtomsToPrint {
+  readonly atoms: readonly Atom[]
+  /** The offsets of the U+2028 and U+2029 between two of them that it drops. */
+  readonly dropped: ReadonlySet<number>
+}
 
 /** The atoms of a statement in source order, and the rules for their gaps. */
 export interface AtomLayout {
@@ -310,10 +318,12 @@ export interface PrintedAtoms {
 /**
  * The line breaks that a layout that joins its line breaks keeps, those that
  * cannot go: the statement is not kept whole for them (see `findKeptBreaks`).
+ * Without `respells`, the atoms are read as they are written.
  */
-function findLayoutKeptBreaks(
+export function findLayoutKeptBreaks(
   source: Source,
   layout: AtomLayout,
+  respells = true,
 ): ReadonlySet<number> {
   return layout.lineBreaks === "joined" && layout.atoms.length > 0
     ? findKeptBreaks(
@@ -323,9 +333,49 @@ function findLayoutKeptBreaks(
         layout.printsColonsSpaced,
         layout.statementEndingGapsBefore,
         layout.printedSpaces,
-        layout.atoms,
+        {
+          atoms: layout.atoms,
+          dropped: findDroppedSeparators(source, layout, respells),
+        },
       )
     : new Set()
+}
+
+/**
+ * The U+2028 and U+2029 between two atoms that the printed line does not hold.
+ * A gap with a line break that is joined is printed as the space between its
+ * atoms alone, and one without a line break is written anew unless
+ * `keepsSeparatorGap` keeps it. A gap that holds anything but whitespace is
+ * left out.
+ */
+function findDroppedSeparators(
+  source: Source,
+  layout: AtomLayout,
+  respells: boolean,
+): ReadonlySet<number> {
+  const dropped = new Set<number>()
+  // The atoms that are printed: a link that is written in another form, or
+  // kept as written, holds the gaps inside it.
+  const atoms = respells
+    ? mergeRespelledAtoms(source, layout.atoms)
+    : layout.atoms
+  for (let index = 1; index < atoms.length; index++) {
+    const from = atoms[index - 1].end
+    const atom = atoms[index]
+    const written = source.text.slice(from, atom.start)
+    if (
+      !includesLineSeparator(written) ||
+      ![...written].every(
+        (character) => character === "\n" || isSeparatorGapCharacter(character),
+      ) ||
+      (!written.includes("\n") &&
+        keepsSeparatorGap(source, layout, from, atom, respells))
+    )
+      continue
+    for (let offset = from; offset < atom.start; offset++)
+      if (isLineSeparator(source.text[offset])) dropped.add(offset)
+  }
+  return dropped
 }
 
 /**
@@ -440,7 +490,7 @@ export function keepsLineBreakBefore(
     !joinsGapBreak(
       source,
       layout,
-      findLayoutKeptBreaks(source, layout),
+      findLayoutKeptBreaks(source, layout, false),
       atoms[index - 1].end,
       offset,
     )
@@ -1024,6 +1074,7 @@ export function keepsSeparatorGap(
   layout: AtomLayout,
   from: number,
   atom: Atom,
+  respells = true,
 ): boolean {
   return (
     includesLineSeparator(source.text.slice(from, atom.start)) &&
@@ -1037,7 +1088,9 @@ export function keepsSeparatorGap(
           atom.start,
           atom.doc === undefined
             ? removeQuoteMarks(
-                writtenWithRespellings(source, atom.start, atom.end),
+                respells
+                  ? writtenWithRespellings(source, atom.start, atom.end)
+                  : source.text.slice(atom.start, atom.end),
                 source.quoteMarks,
               ).charAt(0)
             : source.text.charAt(atom.start),

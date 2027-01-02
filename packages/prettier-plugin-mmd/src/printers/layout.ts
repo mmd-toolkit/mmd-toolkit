@@ -1,7 +1,7 @@
 import type { Node, Range, Token } from "@mmd-toolkit/ast"
 import { traverseNodes, visitorKeys } from "@mmd-toolkit/parser"
 import type { Doc } from "prettier"
-import { keepsSeparatorGap } from "./atoms.ts"
+import { findLayoutKeptBreaks, keepsSeparatorGap } from "./atoms.ts"
 import type { Atom, AtomLayout, BlankLineLimit, GapRule } from "./atoms.ts"
 import {
   includesLineSeparator,
@@ -27,7 +27,6 @@ import {
   spansLines,
   findLineBreakCandidates,
   findLineFeedAfterDirective,
-  findKeptBreaks,
   gapKeepsLineBreak,
   editsChangeIgnoredSemicolons,
   findLinesWithOwnSemicolons,
@@ -249,15 +248,7 @@ export function alignBlockOpeningLine(
   let start = lineStartOf(source, opening)
   const kept =
     layout.lineBreaks === "joined" && layout.atoms.length > 0
-      ? findKeptBreaks(
-          source,
-          layout.atoms[0].start,
-          layout.atoms.at(-1)!.end,
-          layout.printsColonsSpaced,
-          layout.statementEndingGapsBefore,
-          layout.printedSpaces,
-          layout.atoms,
-        )
+      ? findLayoutKeptBreaks(source, layout)
       : undefined
   for (let index = layout.atoms.length - 1; index > 0; index--) {
     const previous = layout.atoms[index - 1]
