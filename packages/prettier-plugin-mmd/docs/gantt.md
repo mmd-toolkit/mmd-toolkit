@@ -1258,6 +1258,17 @@ lists/empty-items-beside-directives] [fixture:
 lists/empty-items-beside-unclosed-directives] [fixture:
 lists/empty-first-item-before-an-unclosed-directive]
 
+A `,` right after a `%%{` also stays where a word comes next, as the next item
+or after the list, since without it the `%%{` would take that word as a
+directive (see
+[A `%%{` that would open a directive](./compatibility.md#a--that-would-open-a-directive)):
+`excludes %%{,,monday` is `excludes %%{, monday`. Before a text that starts with
+`"`, as in `excludes %%{,"x"`, it is left out.
+
+[fixture: lists/comma-after-a-percent-brace-kept] [fixture:
+lists/commas-after-a-percent-brace-first-kept] [fixture:
+lists/comma-after-a-percent-brace-before-a-quote-left-out]
+
 The whitespace at the end of a list is dropped unless it is the whole list text.
 Prettier removes the spaces and tabs at the end of a line.
 [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the same

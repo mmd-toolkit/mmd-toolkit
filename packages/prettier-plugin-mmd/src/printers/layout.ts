@@ -1554,7 +1554,8 @@ const openingRangesBySource = new WeakMap<Source, readonly Range[]>()
  * character that is not whitespace, a `;`, or part of a closed directive or of
  * a comment: a printed line or mermaid.js 10.9.8 can leave each of those out,
  * and a word that follows then stands where it makes a directive of the `%%{`.
- * One inside such a range of an earlier `%%{` is none.
+ * One inside such a range of an earlier `%%{` is none, and neither is one that
+ * a directive that is not closed holds as its text.
  */
 function findOpeningRanges(source: Source): readonly Range[] {
   let ranges = openingRangesBySource.get(source)
@@ -1562,13 +1563,31 @@ function findOpeningRanges(source: Source): readonly Range[] {
     const found: Range[] = []
     for (const { offset, opens } of findDirectiveMarks(source)) {
       const from = offset + 1
-      if (opens && from > (found.at(-1)?.[1] ?? 0))
+      if (
+        opens &&
+        from > (found.at(-1)?.[1] ?? 0) &&
+        !isInUnclosedDirective(source, offset)
+      )
         found.push([from, skipLeftOut(source, from)])
     }
     ranges = found
     openingRangesBySource.set(source, ranges)
   }
   return ranges
+}
+
+/**
+ * Whether a directive that is not closed starts before the `%%{` that ends at
+ * `offset` and holds it. Closed ones leave no mark (`findDirectiveMarks`).
+ */
+function isInUnclosedDirective(source: Source, offset: number): boolean {
+  const { directives } = source.root
+  const start = offset - 2
+  const index = findFirstIndex(directives, ({ range }) => range[0] >= start)
+  const directive = directives[index - 1]
+  return (
+    directive !== undefined && !directive.closed && offset < directive.range[1]
+  )
 }
 
 /**
@@ -1605,19 +1624,10 @@ function findOpeningRange(source: Source, end: number): Range | undefined {
 }
 
 /**
- * Whether the text before `end` ends in a `%%{` that no directive has taken,
- * which would make one of a word that only whitespace separates from it
- * (common.md, Where a directive is), with nothing after the `%%{` but what
- * `skipLeftOut` passes over.
- */
-export function endsInDirectiveOpening(source: Source, end: number): boolean {
-  return findOpeningRange(source, end) !== undefined
-}
-
-/**
  * Whether a `%%{` that ends the text before `end` would take what stands from
- * `from` as a directive once only whitespace were between them: a word starts
- * there, after what `skipLeftOut` passes over.
+ * `from` as a directive once only whitespace were between them (common.md,
+ * Where a directive is): a word starts there, and neither before it nor before
+ * `end` is anything but what `skipLeftOut` passes over.
  */
 export function wouldOpenDirective(
   source: Source,

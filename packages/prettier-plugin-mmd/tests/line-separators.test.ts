@@ -10427,6 +10427,11 @@ const quadrantLineSeparatorExamples: readonly (readonly [
     "quadrantChart\n  quadrant-1 A\n",
   ],
   [
+    "U+2028 after a directive that is not closed and holds another opening, before a name in quotes",
+    'quadrantChart\n%%{z %%{\u2028"P": [0.1, 0.2]\n',
+    "quadrantChart\n  %%{z %%{\u2028P: [0.1, 0.2]\n",
+  ],
+  [
     "U+00A0 after the strings of an axis",
     'quadrantChart\nx-axis "a"\u00a0 --> "b"\u00a0\n',
     "quadrantChart\n  x-axis a --> b\n",
