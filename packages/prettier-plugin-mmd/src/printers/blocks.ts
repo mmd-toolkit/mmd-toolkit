@@ -15,12 +15,12 @@ import {
   endsWithSpaceOrTab,
   endsWithTitleWord,
   includesLineSeparator,
+  followsBareMarker,
   followsTextOnLine,
   takesSpaceAtLineEnd,
   isUnclosedDirective,
   type LineEndPlace,
   keepsEndWhitespace,
-  leadsFromBareMarker,
   leavesWhitespaceOnly,
   printAbsentItems,
   readGap,
@@ -831,7 +831,6 @@ export function printBlock<Statement extends Positioned>(
   let blankLinePending = false
   let keepsBlankBeforeClosing = false
   let stretchEndsWithComment = false
-  let endsAfterBareMarker = false
   let endsAfterTakingComment = false
   /**
    * The indentation beyond the block's for the lines being added (see
@@ -1525,7 +1524,6 @@ export function printBlock<Statement extends Positioned>(
       rules.keepsWhitespaceLineAfterComment &&
       (gap.trailingEndsWithComment || stretchEndsWithComment)
     stretchEndsWithComment = false
-    let afterBareMarker = false
     const readsFromTheStart = readsWhitespace
     const lastCommentLine =
       gap.leading !== null &&
@@ -1544,8 +1542,7 @@ export function printBlock<Statement extends Positioned>(
       else if (blankBefore) readsWhitespace = false
       const unindented: boolean =
         rules.keepsDirectiveLinesUnindented &&
-        afterBareMarker &&
-        line.directivesOnly
+        followsBareMarker(source, line.run.range[0])
       // Right after a statement that rejects what follows it, a line of
       // touching directives, and a line kept as written that starts with a `;`
       // once they are removed, stand at the first column.
@@ -1574,7 +1571,6 @@ export function printBlock<Statement extends Positioned>(
           keepsWhitespaceLines && line.directivesOnly,
           line.indentation,
         )
-      afterBareMarker = leadsFromBareMarker(line, afterBareMarker)
       pushLine({
         // A verbatim trivia line keeps spacing between its comments and
         // directives too; the block still supplies its ordinary indentation.
@@ -1600,7 +1596,6 @@ export function printBlock<Statement extends Positioned>(
           : { writtenIndentation: indentation }),
       })
     }
-    endsAfterBareMarker = afterBareMarker
     endsAfterTakingComment = keepsWhitespaceLines
     spaceLinePending = keepsWhitespaceLines && gap.whitespaceLineAfter
     return readsWhitespace && !(gap.blankAfter && hasBodyLines())
@@ -2697,7 +2692,9 @@ export function printBlock<Statement extends Positioned>(
         ? ""
         : keptIndentation(
             (gap.leadingDirectivesOnly &&
-              ((rules.keepsDirectiveLinesUnindented && endsAfterBareMarker) ||
+              ((rules.keepsDirectiveLinesUnindented &&
+                gap.leading !== null &&
+                followsBareMarker(source, gap.leading.range[0])) ||
                 (!breaksAfterTitle && readsWhitespaceAtEnd))) ||
               (startsLineRightAfterRejecting(gap, statements.length) &&
                 gap.leading?.spaceWithin !== true &&

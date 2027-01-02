@@ -10,7 +10,7 @@ import {
   readGap,
   beforeLineBreak,
   keepsCommentSpacing,
-  leadsFromBareMarker,
+  followsBareMarker,
   takesSpaceBetweenDirectives,
   findDirectiveSpacesBeforeColon,
 } from "./gap.ts"
@@ -758,13 +758,10 @@ export function printAtoms(
               : [current, absent.doc]
           gapOffset = gap.leading.range[1]
         }
-        let afterBareMarker = false
         for (const [index, line] of gap.lines.entries()) {
           const unindented =
             layout.keepsDirectiveLinesUnindented === true &&
-            afterBareMarker &&
-            line.directivesOnly
-          afterBareMarker = leadsFromBareMarker(line, afterBareMarker)
+            followsBareMarker(source, line.run.range[0])
           const limit =
             index === closedStretch
               ? 0
