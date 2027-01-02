@@ -39,7 +39,7 @@ import {
   holdsJoiningRegion,
   partsFromStatementsBefore,
 } from "./kept-lines.ts"
-import { appendItems } from "./collections.ts"
+import { appendItems, readOnceEach } from "./collections.ts"
 import { isHeldByColonForm } from "./accessibility-form.ts"
 import { holdsKeptMemberText } from "./member-descriptions.ts"
 import type { Source, Trivia } from "./source.ts"
@@ -2065,6 +2065,36 @@ export function readsIndentationAfterTitle(
   return position < source.text.length && source.text[position] !== "\n"
 }
 
+/** The set of a caller whose grammar owns no `;`, the same for each call. */
+const noSemicolons: ReadonlySet<number> = new Set()
+
+/**
+ * The offsets of the `;` that stand in no directive and are none of
+ * `structuralSemicolons`, found once for a source and such a set. Each
+ * statement asks for those of its segment, which runs to the end of its line:
+ * reading the segment for them takes time in the square of the statements of a
+ * line.
+ */
+const findTextSemicolons = readOnceEach(
+  (
+    source: Source,
+    structuralSemicolons: ReadonlySet<number>,
+  ): readonly number[] => {
+    const found: number[] = []
+    for (
+      let at = source.text.indexOf(";");
+      at !== -1;
+      at = source.text.indexOf(";", at + 1)
+    )
+      if (
+        findDirectiveRangeAt(source, at) === undefined &&
+        !structuralSemicolons.has(at)
+      )
+        found.push(at)
+    return found
+  },
+)
+
 /**
  * Keeps as written the text of a segment with a kept `;` where formatting it
  * could change which `;` the line rule of mermaid.js ignores (common.md, The
@@ -2089,16 +2119,17 @@ export function readsIndentationAfterTitle(
  * source does not hold, which the joined lines are read with.
  *
  * Callers can exclude required grammatical terminators, which are separate
- * atoms rather than protected text (docs/railroad.md, Semicolons). A kept range
- * includes source indentation; later lines add none before it (docs/radar.md,
- * Multi-line statements and Semicolons).
+ * atoms rather than protected text (docs/railroad.md, Semicolons), with the one
+ * set that the source has of them: the other `;` are found once for each set. A
+ * kept range includes source indentation; later lines add none before it
+ * (docs/radar.md, Multi-line statements and Semicolons).
  */
 export function protectSemicolonPrefixes(
   source: Source,
   start: number,
   end: number,
   atoms: readonly Atom[],
-  structuralSemicolons: ReadonlySet<number> = new Set(),
+  structuralSemicolons: ReadonlySet<number> = noSemicolons,
   spaced: ReadonlySet<number> = new Set(),
   {
     keepsBreaksBesideTrivia = false,
@@ -2193,16 +2224,14 @@ function findLastKeptSemicolonIn(
   stop: number,
   structuralSemicolons: ReadonlySet<number>,
 ): number {
-  const segment = source.text.slice(position, stop)
-  let index = segment.lastIndexOf(";")
-  while (
-    index !== -1 &&
-    (findDirectiveRangeAt(source, position + index) !== undefined ||
-      structuralSemicolons.has(position + index) ||
-      isDroppedSemicolon(source, position + index))
+  const semicolons = findTextSemicolons(source, structuralSemicolons)
+  for (
+    let index = findFirstIndex(semicolons, (at) => at >= stop) - 1;
+    semicolons[index] >= position;
+    index--
   )
-    index = index === 0 ? -1 : segment.lastIndexOf(";", index - 1)
-  return index === -1 ? -1 : position + index
+    if (!isDroppedSemicolon(source, semicolons[index])) return semicolons[index]
+  return -1
 }
 
 /**

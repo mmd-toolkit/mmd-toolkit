@@ -35,13 +35,7 @@ import { classStatementLines } from "./class-kept-lines.ts"
 import { findMemberBraces, findNamespaceOpening } from "./class-layout.ts"
 import { followingOf, forEachNode } from "./accessibility-form.ts"
 import { findStatementAfter } from "./accessibility-lines.ts"
-import {
-  appendItems,
-  findNodes,
-  minOf,
-  maxOf,
-  readOnceEach,
-} from "./collections.ts"
+import { appendItems, findNodes, minOf, readOnceEach } from "./collections.ts"
 import type { DiagramStatements } from "./data-blocks.ts"
 import {
   findMovedClosing,
@@ -7791,32 +7785,28 @@ export function printedEndOf(
  * ranges protect whitespace belonging to values (docs/c4.md, Trailing whitespace).
  */
 export function semicolonSegmentEnd(source: Source, offset: number): number {
-  const end = lineEndOf(source, offset)
-  // Search only this segment: an absent separator must not scan the remaining
-  // diagram again for every line (the same bounds apply to its semicolons).
-  const text = source.text.slice(offset, end)
-  const separators = ["\u2028", "\u2029"].map((character) => {
-    let index = text.indexOf(character)
-    // As in kanban's comment-end decision, trivia ranges are indivisible:
-    // a separator inside a comment or directive does not end that item.
-    while (index !== -1) {
-      const at = offset + index
-      const item = findTriviaAt(source, at)
-      if (item === undefined || item.range[0] === at) break
-      index = text.indexOf(character, item.range[1] - offset)
-    }
-    return index === -1 ? end : offset + index
-  })
-  let stop = Math.min(end, minOf(separators))
+  let stop = lineEndOf(source, offset, true)
   const protectedEnd = Math.max(
-    offset,
-    maxOf(
-      findTokensBetween(source, offset, stop).map((token) => token.range[1]),
-    ),
-    maxOf(findTriviaBetween(source, offset, stop).map((item) => item.range[1])),
+    endOfLastStartingIn(source.root.tokens, offset, stop),
+    endOfLastStartingIn(source.trivia, offset, stop),
   )
   while (stop > protectedEnd && isWhitespace(source.text[stop - 1])) stop--
   return stop
+}
+
+/**
+ * Where the last of `items` that starts in `[start, end)` ends, or `start`
+ * where none starts there. The items stand in source order and do not overlap,
+ * so that one ends last, and no other is read: a line can hold thousands of
+ * statements, each of which asks where its segment ends.
+ */
+function endOfLastStartingIn(
+  items: readonly { readonly range: Range }[],
+  start: number,
+  end: number,
+): number {
+  const last = items[findFirstIndex(items, (item) => item.range[0] >= end) - 1]
+  return last !== undefined && last.range[0] >= start ? last.range[1] : start
 }
 
 /**
