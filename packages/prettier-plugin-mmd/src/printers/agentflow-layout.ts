@@ -66,7 +66,6 @@ import {
   findCommentAfter,
   isBeforeHeadingSuffix,
   isDroppedSemicolon,
-  findIgnoredByLineRule,
   isIgnoredByLineRule,
   keepsStyleTerminator,
   lineEndOf,
@@ -1543,11 +1542,11 @@ export function findSemicolonsReadFrom(
         joinsClickName(source, offset)) &&
       !isHeldByComment(source, offset),
   )
-  if (taken.length === 0) return taken
-  // The printed line is read once: reading it for each `;` takes time in the
-  // square of their number.
-  const ignored = new Set(findIgnoredByLineRule(source, [from, lineEnd]))
-  return taken.filter((offset) => !ignored.has(offset))
+  // Asked for each `;`: the rule ignores at most two in a segment, one for
+  // `style` and one for `classDef`, and only the segment of the `;` is read.
+  return taken.filter(
+    (offset) => !isIgnoredByLineRule(source, offset, from, lineEnd),
+  )
 }
 
 /**

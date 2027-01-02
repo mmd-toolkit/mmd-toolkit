@@ -1208,9 +1208,37 @@ export function isIgnoredByLineRule(
   end: number = lineEndOf(source, offset),
   edits: readonly TextEdit[] = [],
 ): boolean {
+  // The rule judges each segment of a line by itself, so the text is read only
+  // between the separators around `offset`: reading the rest of the line for
+  // each `;` takes time in the square of their number. Edits can take a
+  // separator away, so with them the whole text is read.
+  const [from, to] =
+    edits.length === 0
+      ? findSegmentAround(source, offset, [start, end])
+      : [start, end]
   return ignoredSemicolonsIn(
-    readSegments(source, start, end, { edits: edits.toSorted(compareEdits) }),
+    readSegments(source, from, to, { edits: edits.toSorted(compareEdits) }),
   ).includes(offset)
+}
+
+/**
+ * The part of the text from `start` to `end` between the separators of
+ * `lineBreaksOf` around `offset`, which holds the segment of `offset` (see
+ * `readSegments`). A U+2028 or U+2029 of a comment region that is removed is
+ * among these separators and bounds the same segment as the one that the region
+ * follows, as only removed text stands between them.
+ */
+function findSegmentAround(
+  source: Source,
+  offset: number,
+  [start, end]: Range,
+): Range {
+  const { separators } = lineBreaksOf(source)
+  const next = findFirstIndex(separators, (at) => at >= offset)
+  return [
+    Math.max(start, (separators[next - 1] ?? -1) + 1),
+    Math.min(end, separators[next] ?? end),
+  ]
 }
 
 /**
