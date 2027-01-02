@@ -1671,11 +1671,7 @@ function findRelationshipRespellings(
   for (const statement of statements) {
     if (statement.type !== "ErRelationshipStatement") continue
     const { relationship } = statement
-    const units = source.root.tokens.filter(
-      (token) =>
-        token.range[0] >= relationship.range[0] &&
-        token.range[1] <= relationship.range[1],
-    )
+    const units = findTokensBetween(source, ...relationship.range)
     const symbols = [
       leftCardinalitySymbols[relationship.leftCardinality],
       lineSymbols[relationship.line],

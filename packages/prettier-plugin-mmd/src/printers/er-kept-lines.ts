@@ -1324,17 +1324,20 @@ function findAttributeLinesWithTildes(
     const attributes = statement.attributes.filter(
       (item) => item.type === "ErAttribute",
     )
-    for (const attribute of attributes) {
-      const line = lineStartOf(source, attribute.range[0])
+    const lineStarts = attributes.map((attribute) =>
+      lineStartOf(source, attribute.range[0]),
+    )
+    for (const [index, attribute] of attributes.entries()) {
+      const line = lineStarts[index]
+      // The attributes stand in the order of the text, so one that shares its
+      // line with another shares it with a neighbor.
+      if (lineStarts[index - 1] !== line && lineStarts[index + 1] !== line)
+        continue
       const lineEnd = lineEndOf(source, attribute.range[0])
       const first = indexOfTilde(source, attribute.range[0], lineEnd)
       const second =
         first === -1 ? -1 : indexOfTilde(source, first + 1, lineEnd)
-      const onLine = attributes.filter(
-        (other) => lineStartOf(source, other.range[0]) === line,
-      )
       if (
-        onLine.length > 1 &&
         second !== -1 &&
         second < lineEnd &&
         second >= attribute.dataType.range[1]
