@@ -30,6 +30,7 @@ import { separatorEndsTildeWord } from "./er-kept-lines.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import {
   holdsJoiningRegion,
+  holdsSeparatorTheLineRuleNeeds,
   findJoiningRegionEndInLine,
   findValueLineEnd,
   isPlainPartOfLine,
@@ -2601,6 +2602,14 @@ export function printBlock<Statement extends Positioned>(
         rules.diagramLineEnd?.(offset) === offset ||
         kept.releases?.(offset) === true) &&
       gap.leading === null
+    // Only the indentation of the first line of the stretch is chosen here, and
+    // the lines after it are printed as written. A statement that starts on one
+    // of them, as after a directive that is not closed, gives it none.
+    const statementIndentation = source.text
+      .slice(lineStart, statement.range[0])
+      .includes("\n")
+      ? undefined
+      : rules.writtenIndentationOf?.(statement)
     pushLine({
       ...line,
       ...writtenBreak,
@@ -2618,7 +2627,9 @@ export function printBlock<Statement extends Positioned>(
                 rules.keptIndentationOf?.(statement) ??
                 source.text.slice(lineStart, start),
             }
-          : {}),
+          : statementIndentation === undefined
+            ? {}
+            : { writtenIndentation: statementIndentation }),
     })
     stretchEndsWithComment = endsWithComment(stretch.end)
     next = nextAfter(stretch)
@@ -3042,6 +3053,8 @@ export function printInlineGap(
 ): Doc {
   const keptTo = keptEnd?.(start, end)
   if (keptTo !== undefined && keptTo > start && end <= keptTo)
+    return printAsWritten(source, start, end)
+  if (holdsSeparatorTheLineRuleNeeds(source, start, end))
     return printAsWritten(source, start, end)
   if (start >= end)
     return (ordinaryRule === "space" || ordinaryRule === "single") &&

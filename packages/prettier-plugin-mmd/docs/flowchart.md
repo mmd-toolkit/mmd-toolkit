@@ -6115,7 +6115,8 @@ that has the block needs its line to stay with its lines.
 
 [fixture: data-blocks/use-tabs-directive-before-on-line] [fixture:
 data-blocks/use-tabs-not-first-on-line] [fixture:
-data-blocks/use-tabs-two-statements-before]
+data-blocks/use-tabs-two-statements-before] [fixture:
+data-blocks/use-tabs-semicolon-kept-line]
 
 The whitespace written at the start of a line is the indentation of the first
 thing on the line, after the directives that start on it, and only these things

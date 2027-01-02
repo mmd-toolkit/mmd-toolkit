@@ -1594,7 +1594,7 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
   [
     "a `;` after U+2029 after a directive that is not closed",
     "sequenceDiagram\nA->>B: x %%{init: {}\u2029;\nB->>A: y\n",
-    "sequenceDiagram\n  A->>B: x %%{init: {}\u2029;\n  B ->> A: y\n",
+    "sequenceDiagram\n  A ->> B: x %%{init: {}\u2029;\n  B ->> A: y\n",
   ],
   [
     "U+2028 as the whitespace character after `title`, with a `;` after it",
@@ -1629,17 +1629,32 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
   [
     "a `;` after an ignored `;` and U+2029, which the line rule reads as the end of its line",
     'sequenceDiagram\nparticipant   Z@{ "style": "x:#y" };\u2029;\nA  ->>  B: y\n',
-    'sequenceDiagram\n  participant   Z@{ "style": "x:#y" };\u2029;\n  A ->> B: y\n',
+    'sequenceDiagram\n  participant Z@{ "style": "x:#y" };\u2029;\n  A ->> B: y\n',
   ],
   [
-    "a `;` on the next line after an ignored `;` and U+2028, which the line rule reads as the end of its line",
-    'sequenceDiagram\nparticipant   Z@{ "style": "x:#y" };\u2028\n;\nA  ->>  B: y\n',
-    'sequenceDiagram\n  participant   Z@{ "style": "x:#y" };\u2028\n;\n  A ->> B: y\n',
+    "U+2028 that the line rule needs where it ignores no `;`",
+    "sequenceDiagram\n  participant style;\u2028participant C as x:#a;%%{a b ;participant D\n",
+    "sequenceDiagram\n  participant style;\u2028participant C as x:#a;%%{a b ;participant D\n",
+  ],
+  [
+    "two separators in one gap that the line rule needs",
+    'sequenceDiagram\n  participant P@{ "style": "x:#y" };participant C;\u2028\u2029;participant D;participant E\n',
+    'sequenceDiagram\n  participant P@{ "style": "x:#y" };participant C;\u2028\u2029;participant D;participant E\n',
+  ],
+  [
+    "U+2029 that the line rule needs after a directive that holds U+2028",
+    'sequenceDiagram\n  participant P@{ "style": "x:#y" };participant C;%%{x\u2028y}%%\u2029;participant D;participant E\n',
+    'sequenceDiagram\n  participant P@{ "style": "x:#y" };participant C;%%{x\u2028y}%%\u2029;participant D;participant E\n',
+  ],
+  [
+    "U+2028 that the line rule needs after a directive that holds U+2029",
+    'sequenceDiagram\n  participant P@{ "style": "x:#y" };participant C;%%{x\u2029y}%%\u2028;participant D;participant E\n',
+    'sequenceDiagram\n  participant P@{ "style": "x:#y" };participant C;%%{x\u2029y}%%\u2028;participant D;participant E\n',
   ],
   [
     "statements after an ignored `;`, with a U+2029 later on the line",
     'sequenceDiagram\nparticipant   Z@{ "style": "x:#y" };participant   B;C\u2029 participant D\nA  ->>  B: y\n',
-    'sequenceDiagram\n  participant   Z@{ "style": "x:#y" };participant   B;C\u2029 participant D\n  A ->> B: y\n',
+    'sequenceDiagram\n  participant Z@{ "style": "x:#y" };participant B;C\u2029 participant D\n  A ->> B: y\n',
   ],
   [
     "U+2028 and spaces at the end of a title",
@@ -1654,12 +1669,12 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+2028 between a participant with style data and a message to title",
     'sequenceDiagram\nparticipant P@{ "style":"x:#y" };\u2028;A->>title:;\nP->>A:ok\n',
-    'sequenceDiagram\n  participant P@{ "style":"x:#y" };\u2028;A->>title:;\n  P ->> A: ok\n',
+    'sequenceDiagram\n  participant P@{ "style":"x:#y" };\u2028;A ->> title:;\n  P ->> A: ok\n',
   ],
   [
     "U+2029 taken by an unclosed directive before a message to title",
     "sequenceDiagram\nA->>B:style:#35;%%{init: {}\u2029;A->>title:;\n# h\nB->>A:y",
-    "sequenceDiagram\n  A->>B:style:#35;%%{init: {}\u2029;A->>title:;\n\n  # h\n  B ->> A: y\n",
+    "sequenceDiagram\n  A ->> B: style:#35;%%{init: {}\u2029;A ->> title:;\n\n  # h\n  B ->> A: y\n",
   ],
   [
     "U+2028 before a comment line after a message to title",
@@ -13173,6 +13188,51 @@ describe("a sequence diagram with a line separator", () => {
       await expectKept(input, output)
     },
   )
+})
+
+/**
+ * The line rule reads the same line without a U+2028 or U+2029 that only
+ * whitespace follows, so the character and the `;` beside it are left out, and
+ * the statements stand on lines of their own (docs/sequence.md, Line
+ * separators).
+ */
+describe("a sequence line that ends with a line separator after an ignored `;`", () => {
+  it.each([
+    [
+      "U+2028 at the end of a line after an ignored `;`",
+      'sequenceDiagram\nparticipant Z@{ "style": "x:#y" };participant   D;\u2028\nparticipant E\n',
+      'sequenceDiagram\n  participant Z@{ "style": "x:#y" }\n  participant D\n  participant E\n',
+    ],
+    [
+      "spaces and U+2029 at the end of a line after an ignored `;`, before an empty line",
+      'sequenceDiagram\nparticipant Z@{ "style": "x:#y" };A->>B: hi; \u2029 \n\nB->>A: x\n',
+      'sequenceDiagram\n  participant Z@{ "style": "x:#y" }\n  A ->> B: hi\n\n  B ->> A: x\n',
+    ],
+    [
+      "U+2028 at the end of the text after an ignored `;`",
+      'sequenceDiagram\nparticipant Z@{ "style": "x:#y" };participant   D;\u2028',
+      'sequenceDiagram\n  participant Z@{ "style": "x:#y" }\n  participant D\n',
+    ],
+    [
+      "a `;` on the line after an ignored `;` and U+2028",
+      'sequenceDiagram\nparticipant   Z@{ "style": "x:#y" };\u2028\n;\nA  ->>  B: y\n',
+      'sequenceDiagram\n  participant Z@{ "style": "x:#y" }\n  A ->> B: y\n',
+    ],
+    [
+      "U+2028 after an ignored `;` at the end of a description over lines",
+      "sequenceDiagram\naccDescr {\nstyle:#x };\u2028\nparticipant E\n",
+      "sequenceDiagram\n  accDescr: style:#x\n  participant E\n",
+    ],
+  ])("leaves out %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+
+  it("keeps U+2028 after an ignored `;` in the text of a box", async () => {
+    await expectKept(
+      'sequenceDiagram\nparticipant Z@{ "style": "x:#y" };box x;\u2028\nparticipant E\nend\n',
+      'sequenceDiagram\n  participant Z@{ "style": "x:#y" };box x;\u2028\n    participant E\n  end\n',
+    )
+  })
 })
 
 /**
@@ -61215,27 +61275,27 @@ describe("the whitespace right after the header of a kept line", () => {
     [
       "a statement of a kept sequence line without the U+2028 before it",
       "sequenceDiagram\u2028A->>B: style:#x;;\n",
-      "sequenceDiagram\n  A->>B: style:#x;;\n",
+      "sequenceDiagram\n  A ->> B: style:#x;;\n",
     ],
     [
       "a statement of a kept sequence line without the no-break space before it",
       "sequenceDiagram\u00a0A->>B: style:#x;;\n",
-      "sequenceDiagram\n  A->>B: style:#x;;\n",
+      "sequenceDiagram\n  A ->> B: style:#x;;\n",
     ],
     [
       "a directive of a kept sequence line without the U+2028 before it",
       "sequenceDiagram\u2028%%{a}%% A->>B: style:#x;;\n",
-      "sequenceDiagram\n  %%{a}%% A->>B: style:#x;;\n",
+      "sequenceDiagram\n  %%{a}%% A ->> B: style:#x;;\n",
     ],
     [
-      "a statement of a kept sequence line with the U+2028 that follows a directive",
+      "a statement of a kept sequence line with a space for the U+2028 that follows a directive",
       "sequenceDiagram %%{a}%%\u2028A->>B: style:#x;;\n",
-      "sequenceDiagram\n  %%{a}%%\u2028A->>B: style:#x;;\n",
+      "sequenceDiagram\n  %%{a}%% A ->> B: style:#x;;\n",
     ],
     [
       "a statement of a sequence line that an unclosed directive keeps, without the U+2028 before it",
       "sequenceDiagram\u2028A->>B: style:#x;; %%{x\n",
-      "sequenceDiagram\n  A->>B: style:#x;; %%{x\n",
+      "sequenceDiagram\n  A ->> B: style:#x;; %%{x\n",
     ],
     [
       "a statement of a kept XY chart line without the U+2028 before it",
@@ -61498,4 +61558,15 @@ describe("a mindmap class line before a line separator and a directive", () => {
       "mindmap\n  A\n  :::c %%{x}%% %%{x}%%\n",
     )
   })
+})
+
+/**
+ * A state diagram keeps a line whose ignored `;` stands before a line separator
+ * (docs/compatibility.md, A line that a `;` ends).
+ */
+it("a state line with a line separator after an ignored semicolon stays as written", async () => {
+  await expectKept(
+    "stateDiagram-v2\nA   -->   B: style:#x;\u2028;C   -->   D\n",
+    "stateDiagram-v2\n  A   -->   B: style:#x;\u2028;C   -->   D\n",
+  )
 })

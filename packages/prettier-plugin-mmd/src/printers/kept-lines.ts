@@ -1777,10 +1777,10 @@ export function withHiddenFormLines(
 
 /**
  * The lines that hold a `;` that the line rule ignores and, after it on the
- * line, a U+2028 or U+2029: the line is printed as written. The line rule of
- * mermaid.js (common.md, The `style` and `classDef` lines) reads the text up
- * to the character as the line, which ends with that `;`, so with the
- * character printed as a space the line would end elsewhere, and the `;`
+ * line, a U+2028 or U+2029: the line keeps its statements and every `;`. The
+ * line rule of mermaid.js (common.md, The `style` and `classDef` lines) reads
+ * the text up to the character as the line, which ends with that `;`, so with
+ * the character printed as a space the line would end elsewhere, and the `;`
  * that follows it would be read otherwise. A title or an accessibility line
  * that ends before the character is none: a line break stands in its place (see
  * `findValueLineEnd`). Nor is a line of a graph with no `;` after the
@@ -1815,7 +1815,9 @@ function findLinesWithSeparatorAfterIgnoredSemicolon(
         findHeadingSuffixAfter(source, offset) === undefined
       ) &&
       !(
-        (trimmedLines.has(line) || endsCommonStatement(source, offset)) &&
+        (trimmedLines.has(line) ||
+          endsCommonStatement(source, offset) ||
+          endsSequenceStatements(source, offset, end)) &&
         holdsSeparatorsOnlyAtItsEnd(source, offset + 1, end)
       )
     ) {
@@ -2029,6 +2031,25 @@ function endsCommonStatement(source: Source, offset: number): boolean {
 }
 
 /**
+ * Whether the statements of the line of a sequence diagram end before the `;`
+ * at `offset`, so that the printer leaves out the whitespace from it to the end
+ * of the line at `end`. The text of a `box` goes on after an ignored `;`, and
+ * its token holds the U+2028 or U+2029 (docs/sequence.md, Line separators).
+ */
+function endsSequenceStatements(
+  source: Source,
+  offset: number,
+  end: number,
+): boolean {
+  return (
+    source.root.diagramType === "sequence" &&
+    findTokensBetween(source, offset + 1, end).every(
+      ({ type }) => type === "Directive",
+    )
+  )
+}
+
+/**
  * Whether the U+2028 and U+2029 in `[start, end)` all stand in the whitespace
  * and the directives at its end, none of them inside a directive, with no
  * comment in the range. Text before that run, which holds no U+2028 or U+2029
@@ -2062,8 +2083,8 @@ function holdsSeparatorsOnlyAtItsEnd(
 }
 
 /**
- * The lines that a `;` decides the end of: a printer that can drop a `;` prints
- * them as written, with the statements on them. The `;` that the line rule
+ * The lines that a `;` decides the end of: a printer that can drop a `;` drops
+ * none on them and keeps their statements together. The `;` that the line rule
  * ignores is removed from the text before mermaid.js reads it, but the line
  * ends where it ends the text of the line (common.md, The `style` and
  * `classDef` lines), and the scan of a directive takes the whitespace after
@@ -2190,7 +2211,7 @@ function findSemicolonsInStrings(source: Source): ReadonlySet<number> {
  * The lines that hold a `;` that the line rule ignores with only whitespace and
  * directives between it and another `;` before it: without the last `;`, the
  * one before it is the one that the rule ignores, so a printer that can drop
- * the `;` prints the line as written (see `findLinesEndedBySemicolon`).
+ * the `;` drops none on the line (see `findLinesEndedBySemicolon`).
  */
 export function findLinesWithIgnoredSemicolonNextToSemicolon(
   source: Source,
@@ -5061,16 +5082,20 @@ export function editsChangeIgnoredSemicolons(
   edits: readonly TextEdit[],
   lineBreaks: readonly number[] = [],
 ): boolean {
-  const without = findSemicolonsIgnoredAfterEdits(source, start, [], lineBreaks)
-  const printed = findSemicolonsIgnoredAfterEdits(
-    source,
-    start,
-    edits,
-    lineBreaks,
+  return differInIgnoredSemicolons(
+    findSemicolonsIgnoredAfterEdits(source, start, [], lineBreaks),
+    findSemicolonsIgnoredAfterEdits(source, start, edits, lineBreaks),
   )
+}
+
+/** Whether two readings, each in source order, ignore different `;`. */
+function differInIgnoredSemicolons(
+  written: readonly number[],
+  printed: readonly number[],
+): boolean {
   return (
-    printed.length !== without.length ||
-    printed.some((offset, index) => offset !== without[index])
+    printed.length !== written.length ||
+    printed.some((offset, index) => offset !== written[index])
   )
 }
 
@@ -6043,6 +6068,63 @@ function changesIgnoredSemicolonsBetween(
   return (
     ignored.length !== before.length ||
     ignored.some((other) => !source.ignoredSemicolons.has(other))
+  )
+}
+
+/** The segments of the lines that hold a separator in a gap, by line start. */
+const writtenSegmentsBySource = new WeakMap<
+  Source,
+  Map<number, readonly ReadableSegment[]>
+>()
+
+/** The segments of the line as written, read once. */
+function writtenSegmentsOf(
+  source: Source,
+  line: number,
+): readonly ReadableSegment[] {
+  let lines = writtenSegmentsBySource.get(source)
+  if (lines === undefined) {
+    lines = new Map()
+    writtenSegmentsBySource.set(source, lines)
+  }
+  let segments = lines.get(line)
+  if (segments === undefined) {
+    segments = readSegments(source, line, lineEndOf(source, line))
+    lines.set(line, segments)
+  }
+  return segments
+}
+
+/**
+ * Whether `[start, end)` holds a U+2028 or U+2029 in whose place spaces change
+ * which `;` of the line the line rule of mermaid.js ignores: the character ends
+ * what the rule reads, so without it the rule can take another `;`, or one
+ * where it took none. The characters of a gap are replaced together. A gap that
+ * holds one stays as written (docs/sequence.md, Line separators).
+ */
+export function holdsSeparatorTheLineRuleNeeds(
+  source: Source,
+  start: number,
+  end: number,
+): boolean {
+  let holds = false
+  for (let offset = start; offset < end && !holds; offset++)
+    holds = isLineSeparator(source.text[offset])
+  if (!holds) return false
+  // Only the segments that the separators of the gap stand between change.
+  const segments = writtenSegmentsOf(source, lineStartOf(source, start))
+  const from = findFirstIndex(
+    segments,
+    ({ separator }) => separator === undefined || separator >= start,
+  )
+  const to = findFirstIndex(
+    segments,
+    ({ separator }) => separator === undefined || separator >= end,
+  )
+  const parts = segments.slice(from, to + 1)
+  return differInIgnoredSemicolons(
+    ignoredSemicolonsIn(parts),
+    ignoredSemicolonsIn([joinSegments(parts, " ")]),
   )
 }
 
@@ -8031,6 +8113,9 @@ function readSegments(
     }
     const gone = removed[nextRemoved]
     if (gone !== undefined && gone[0] <= offset) {
+      // An edit inside a removed range is passed over with it.
+      while (nextEdit < edits.length && edits[nextEdit].range[0] < gone[1])
+        nextEdit++
       offset = gone[1] - 1
       continue
     }

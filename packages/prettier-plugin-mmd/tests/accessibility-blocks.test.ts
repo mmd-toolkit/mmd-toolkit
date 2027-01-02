@@ -1054,7 +1054,7 @@ const cases = [
     input:
       "sequenceDiagram\naccDescr {\ny\nstyle:#x  ;\n}\naccDescr {\nstyle:#x  ;\n}\naccDescr {\ny\nstyle:#x  ;}\naccDescr {\ny\nstyle:#x  ;  %%{x}%% }\naccDescr {\ny\nstyle:#x  ;  ;}\naccDescr {\ny\na  \u2028\n}\naccDescr {\ny\na  \u2029\n}\naccDescr {\ny\nstyle:#x;  }\naccDescr {\ny\nstyle:#x;}\naccDescr {\ny\nstyle:#x;%%{x}%%  ;}\naccDescr {\ny\na\u2028  \n}\nA->>B: x\n",
     output:
-      "sequenceDiagram\n  accDescr {\n    y\n    style:#x ;\n  }\n  accDescr: style:#x\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x  ; %%{x}%%\n  }\n  accDescr {\ny\nstyle:#x  ;  ;}\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\ny\nstyle:#x;%%{x}%%  ;}\n  accDescr {\n    y\n    a\n  }\n  A ->> B: x\n",
+      "sequenceDiagram\n  accDescr {\n    y\n    style:#x ;\n  }\n  accDescr: style:#x\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x  ; %%{x}%%\n  }\n  accDescr {\n    y\n    style:#x  ;;\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    a\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x;\n  }\n  accDescr {\n    y\n    style:#x;%%{x}%%;\n  }\n  accDescr {\n    y\n    a\n  }\n  A ->> B: x\n",
   },
   {
     name: "accessibility blocks: state whitespace-at-the-end-of-the-text",

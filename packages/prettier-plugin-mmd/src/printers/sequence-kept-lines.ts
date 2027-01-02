@@ -22,14 +22,17 @@ const extendedEndsBySource = new WeakMap<Source, ReadonlyMap<number, number>>()
 /**
  * Finds the kept lines of a sequence diagram: the lines that hold a `;`
  * other than one that separates statements (see
- * `findLinesWithOwnSemicolons`), and the lines of a statement that ends
- * with a unit that reads no whitespace, which a directive and a `;` follow
- * (see `findStatementsThatEndWithUnitsThatReadNoWhitespace`). The lines that hold a
- * `;` that the line rule ignores and a U+2028 or U+2029 after it are printed
- * as written (see `findLinesEndedBySemicolon`), over the `;` that follow on
- * the lines after it (see `printedEndAfterSemicolons`), and so are the lines
- * of a statement with an empty text whose `:` is followed by whitespace in one
- * of the cases that keep it (see `readsItsColonWhitespace`).
+ * `findLinesWithOwnSemicolons`), the lines whose end a `;` decides or whose
+ * ignored `;` stands next to another `;` (see `findLinesEndedBySemicolon`),
+ * and the lines of a statement that ends with a unit that reads no whitespace,
+ * which a directive and a `;` follow (see
+ * `findStatementsThatEndWithUnitsThatReadNoWhitespace`). Their statements are
+ * formatted and stay together, over the `;` that follow on the lines after
+ * them (see `printedEndAfterSemicolons`). Printed as written are the lines of
+ * a statement with an empty text whose `:` is followed by whitespace in one of
+ * the cases that keep it (see `readsItsColonWhitespace`), and, where they hold
+ * a U+2028 or U+2029, the lines of a statement that ends with a unit that reads
+ * no whitespace.
  */
 export function findSequenceKeptLines(source: Source): KeptLines {
   const cached = keptLinesBySource.get(source)
@@ -47,7 +50,6 @@ export function findSequenceKeptLines(source: Source): KeptLines {
     )
     .map((statement) => lineStartOf(source, statement.range[1]))
   const verbatimLines = new Set([
-    ...findLinesEndedBySemicolon(source),
     ...findSimpleStatements(root.body.body)
       .filter((statement) => readsItsColonWhitespace(source, statement))
       .map((statement) => lineStartOf(source, statement.range[1])),
@@ -55,15 +57,18 @@ export function findSequenceKeptLines(source: Source): KeptLines {
       holdsLineSeparator(source.text.slice(line, lineEndOf(source, line))),
     ),
   ])
+  const endedLines = findLinesEndedBySemicolon(source)
   const extendedEnds = new Map<number, number>()
   const linesOfExtendedEnds = new Set<number>()
   for (const statement of statementsOfUnits) {
     const line = lineStartOf(source, statement.range[1])
     const end = findEndOfSemicolonsAfter(source, statement.range[1])
-    if (verbatimLines.has(line)) {
+    if (verbatimLines.has(line) || endedLines.has(line)) {
       if (end > lineEndOf(source, line)) {
         extendedEnds.set(statement.range[1], end)
-        verbatimLines.add(lineStartOf(source, end - 1))
+        if (verbatimLines.has(line)) {
+          verbatimLines.add(lineStartOf(source, end - 1))
+        }
         linesOfExtendedEnds.add(lineStartOf(source, end - 1))
       }
     } else if (isFollowedByDirectiveAndSemicolon(source, statement.range[1])) {
@@ -73,8 +78,9 @@ export function findSequenceKeptLines(source: Source): KeptLines {
   const kept: KeptLines = {
     joined: new Set([
       ...findLinesWithOwnSemicolons(source),
+      ...endedLines,
       ...linesOfExtendedEnds,
-      ...linesAfterUnits.filter((line) => verbatimLines.has(line)),
+      ...verbatimLines,
     ]),
     verbatim: verbatimLines,
     ownIndentation: new Set(),
