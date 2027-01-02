@@ -4322,8 +4322,8 @@ export function findValueLineEnd(
 ): number | undefined {
   const separator = findSeparatorBeforeLastComment(source, offset)
   if (separator === undefined) return undefined
-  // The one region that can start after it: the regions are in source order,
-  // and each block of a line asks.
+  // The one region that can start right after it: the regions are in source
+  // order, and each block of a line asks.
   const regions = source.joiningRegions
   const region =
     regions[findFirstIndex(regions, ({ start }) => start > separator)]
