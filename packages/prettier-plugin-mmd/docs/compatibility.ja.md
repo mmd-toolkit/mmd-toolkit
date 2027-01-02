@@ -21097,7 +21097,7 @@ agentflow の [Semicolons](./agentflow.ja.md#semicolons) にあります。
 `E accDescr {};C[style:#x;];D[y;]` は、1 行のままです。
 ブロックを自分の行に置くと、`;` が新しいメンバーになるからです。
 その id がなければ、
-[Semicolons inside a subgraph or a flow](#semicolons-inside-a-subgraph-or-a-flow)
+[subgraph か flow の中のセミコロン](#subgraph-か-flow-の中のセミコロン)
 のとおり、その `;` は落ち、ブロックは自分の行に移ります。
 `;` のない行でブロックを文と同じ行に残す図種では、ここでも行に残ります。
 class 図の `accDescr {} class A["style:#x;;"]` がそうです。
@@ -21111,6 +21111,7 @@ class 図の `accDescr {} class A["style:#x;;"]` がそうです。
 [fixture: sequence/statements-one-per-line/empty-description-block-before-a-comment-leaves-a-semicolon-line]
 [fixture: sequence/statements-one-per-line/empty-description-block-before-an-unclosed-directive-leaves-a-semicolon-line]
 [fixture: block/empty-description-blocks/leaves-a-semicolon-line]
+[fixture: block/empty-description-blocks/written-over-lines-leaves-a-semicolon-line]
 [fixture: er/statements-one-per-line/semicolon-line-subgraph-end-after-description-block-split]
 [fixture: er/subgraphs/header-description-block-on-a-semicolon-line]
 [fixture: quadrant/statements-one-per-line/description-block-before-a-line-rule-line-goes-below-the-header]
@@ -21133,6 +21134,7 @@ agentflow/semicolons/flow-block-new-member-semicolon-on-semicolon-line-kept]
 agentflow/semicolons/flow-block-semicolon-on-semicolon-line-split]
 [fixture: requirement/statements-one-per-line/semicolon-line-kept]
 [fixture: sequence/statements-one-per-line/empty-description-block-over-lines-before-a-statement-leaves-a-semicolon-line]
+[fixture: sequence/statements-one-per-line/empty-description-block-over-lines-with-a-semicolon-after-it-leaves-a-semicolon-line]
 [fixture: sequence/statements-one-per-line/empty-description-block-after-an-unclosed-directive-kept]
 [fixture: timeline/statements-one-per-line/header-line-empty-description-block-semicolon-kept]
 [fixture: treeview/statements-one-per-line/box-character-after-empty-description-block-semicolon-kept]
@@ -24006,8 +24008,6 @@ Prettier は、閉じる行をブロックを開く行の段に置くからで�
 mermaid.js は、括弧の間の空白を何も読みません。
 
 [fixture: flowchart/multi-line-values/empty-block-closer-on-a-written-line]
-[fixture: sequence/comments/empty-block-closer-on-a-written-line]
-[fixture: block/empty-description-blocks/empty-block-closer-on-a-written-line]
 [fixture: flowchart/multi-line-values/empty-block-closer-on-the-header-line]
 [fixture: flowchart/multi-line-values/empty-block-closer-below-a-written-line]
 [fixture: flowchart/multi-line-values/empty-block-closers-beside-a-percent-vertex]

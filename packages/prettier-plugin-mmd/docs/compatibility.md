@@ -20918,6 +20918,8 @@ sequence/statements-one-per-line/empty-description-block-before-a-comment-leaves
 [fixture:
 sequence/statements-one-per-line/empty-description-block-before-an-unclosed-directive-leaves-a-semicolon-line]
 [fixture: block/empty-description-blocks/leaves-a-semicolon-line] [fixture:
+block/empty-description-blocks/written-over-lines-leaves-a-semicolon-line]
+[fixture:
 er/statements-one-per-line/semicolon-line-subgraph-end-after-description-block-split]
 [fixture: er/subgraphs/header-description-block-on-a-semicolon-line] [fixture:
 quadrant/statements-one-per-line/description-block-before-a-line-rule-line-goes-below-the-header]
@@ -20940,6 +20942,8 @@ agentflow/semicolons/flow-block-new-member-semicolon-on-semicolon-line-kept]
 [fixture: agentflow/semicolons/flow-block-semicolon-on-semicolon-line-split]
 [fixture: requirement/statements-one-per-line/semicolon-line-kept] [fixture:
 sequence/statements-one-per-line/empty-description-block-over-lines-before-a-statement-leaves-a-semicolon-line]
+[fixture:
+sequence/statements-one-per-line/empty-description-block-over-lines-with-a-semicolon-after-it-leaves-a-semicolon-line]
 [fixture:
 sequence/statements-one-per-line/empty-description-block-after-an-unclosed-directive-kept]
 [fixture:
@@ -24030,10 +24034,9 @@ Prettier prints the closing line at the level of the line that opens a block:
 mermaid.js reads nothing of the whitespace between the braces.
 
 [fixture: flowchart/multi-line-values/empty-block-closer-on-a-written-line]
-[fixture: sequence/comments/empty-block-closer-on-a-written-line] [fixture:
-block/empty-description-blocks/empty-block-closer-on-a-written-line] [fixture:
-flowchart/multi-line-values/empty-block-closer-on-the-header-line] [fixture:
-flowchart/multi-line-values/empty-block-closer-below-a-written-line] [fixture:
+[fixture: flowchart/multi-line-values/empty-block-closer-on-the-header-line]
+[fixture: flowchart/multi-line-values/empty-block-closer-below-a-written-line]
+[fixture:
 flowchart/multi-line-values/empty-block-closers-beside-a-percent-vertex]
 [fixture:
 flowchart/multi-line-values/empty-block-closer-after-a-string-over-lines]
