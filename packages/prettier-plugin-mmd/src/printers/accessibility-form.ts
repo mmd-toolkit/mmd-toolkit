@@ -63,6 +63,7 @@ import {
   diagramBodiesWithSeparatingSemicolons,
   findDirectiveRangesBetween,
   findDirectiveEndingAt,
+  findCoveringRange,
   findFirstIndex,
   findFirstTokenBetween,
   findTokenBeforeDirectives,
@@ -74,11 +75,13 @@ import {
   isLineSeparator,
   isSpaceOrTab,
   isWhitespace,
+  skipRemoved,
   textRead,
 } from "./source.ts"
 import {
   findStatementAfter,
   holdsStatementAfter,
+  skipWhitespaceAndRemoved,
 } from "./accessibility-lines.ts"
 import {
   diagramTypesWithJisonAccessibilityLines,
@@ -324,10 +327,7 @@ function readBlockText(
   const { value } = statement
   // Only the tokens of the statement: a diagram can hold thousands of blocks.
   const tokens = findTokensBetween(source, ...statement.range).filter(
-    (token) =>
-      !omitted.some(
-        (range) => range[0] <= token.range[0] && token.range[1] <= range[1],
-      ),
+    (token) => findCoveringRange(omitted, ...token.range) === undefined,
   )
   // The keyword is the first token of the statement, but for the prefix of a
   // branch in the box of a treeView, which the printer draws again.
@@ -611,13 +611,20 @@ function percentFollowerOf(
   source: Source,
   offset: number,
 ): Node | null | undefined {
-  const next = findTokensBetween(
+  const lineEnd = lineEndOf(source, offset)
+  const next = findFirstTokenBetween(
     source,
     offset,
-    lineEndOf(source, offset),
-  ).find((token) => token.type !== "Directive")
-  const follower = textRead(source, offset, lineEndOf(source, offset)).trim()
-  if (next === undefined || !startsAsComment(follower)) return undefined
+    lineEnd,
+    (token) => token.type !== "Directive",
+  )
+  if (next === undefined) return undefined
+  // The first three characters that are read decide, and the rest of the line
+  // can hold thousands of directives, so no more of it is read.
+  const first = skipWhitespaceAndRemoved(source, offset)
+  const third = skipRemoved(source, skipRemoved(source, first + 1) + 1)
+  const opening = textRead(source, first, Math.min(third + 1, lineEnd))
+  if (!startsAsComment(opening)) return undefined
   return (
     nodesAt(source, next.range[0]).find((node) =>
       node.type.endsWith("DirectionStatement"),
