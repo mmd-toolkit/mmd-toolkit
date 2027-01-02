@@ -157,41 +157,6 @@ function nextSemicolonOrLineEnd(source: Source, offset: number): number {
   return end
 }
 
-/** A part of one line that some versions that count read as one message. */
-interface MessagePart {
-  readonly start: number
-  /** Where its arrow stands in the text that the lexer reads. */
-  readonly arrow: number
-  readonly end: number
-}
-
-/**
- * The line on which `statement`, a description block that goes on after `end`,
- * ends, up to the `;` after the block, where some versions that count read it
- * as a message too. They end a statement at a `;` of the text of the block as
- * well, so the name starts after the last of them. `text` is the diagram as the
- * lexer reads it.
- */
-function findPartAfterBlock(
-  source: Source,
-  text: string,
-  statement: SequenceSimpleStatement,
-  end: number,
-): MessagePart | undefined {
-  const blockEnd = statement.range[1]
-  if (blockEnd <= end) return undefined
-  const start = lineStartOf(source, blockEnd - 1)
-  const line = readOffset(source, start)
-  const beforeEnd = text.slice(line, readOffset(source, blockEnd))
-  const arrow = findNameEnd(
-    text,
-    skipWhitespaceOnLine(text, line + beforeEnd.lastIndexOf(";") + 1),
-  )
-  return isRestOfMessage(text, arrow)
-    ? { start, arrow, end: nextSemicolonOrLineEnd(source, blockEnd) }
-    : undefined
-}
-
 /** The last of `statements` from `index` on that starts before `end`. */
 function findLastStartingBefore(
   statements: readonly SequenceSimpleStatement[],
@@ -205,30 +170,33 @@ function findLastStartingBefore(
 }
 
 /**
- * Where the text of `part` that is printed as written ends: before `last`, the
- * last statement in it, where it is a message whose arrow is the one that those
- * versions read. A message that stands after their arrow is part of a name or
- * of the text that they draw.
+ * The end of the part that is printed as written of what those versions read as
+ * a message up to `end`. It ends before `last`, the last statement in it, where
+ * that is a message whose arrow is the one that they read, at `arrow` in the
+ * text that the lexer reads. A message that stands after their arrow is part of
+ * a name or of the text that they draw.
  */
 function findWrittenEnd(
   source: Source,
   last: SequenceSimpleStatement,
-  part: MessagePart,
+  arrow: number,
+  end: number,
 ): number {
   const [start] = last.range
   return last.type === "SequenceMessageStatement" &&
-    readOffset(source, start) < part.arrow
+    readOffset(source, start) < arrow
     ? start
-    : part.end
+    : end
 }
 
 /** What some versions that count read as messages, and mermaid.js does not. */
 interface ReadAsMessages {
   /**
    * From the character that mermaid.js ignores to the next `;` or the end of
-   * the line, in source order. Where a description block in one of them goes on
-   * over later lines, its last line to there is another. A message that is
-   * formatted is not in them.
+   * the line, in source order. A message that is formatted is not in them.
+   * Where a description block in one of them goes on over later lines, the line
+   * on which it ends is another, up to the next `;` after the block: those
+   * versions read that line from its start, and not as the end of a block.
    */
   readonly ranges: readonly Range[]
   /** The ends of the gaps in them, which are printed as written. */
@@ -284,17 +252,22 @@ function findReadAsMessages(
         ({ type }) => type !== "Keyword",
       )
     if (joinsMessage) continue
-    let part = { start, arrow: nameEnd, end: firstEnd }
+    index = findLastStartingBefore(simple, index, firstEnd)
+    let end = firstEnd
+    let range: Range = [
+      start,
+      findWrittenEnd(source, simple[index], nameEnd, firstEnd),
+    ]
     for (;;) {
-      index = findLastStartingBefore(simple, index, part.end)
-      const writtenEnd = findWrittenEnd(source, simple[index], part)
-      ranges.push([part.start, writtenEnd])
-      for (const { range } of findTokensBetween(source, part.start, part.end))
-        if (range[0] > part.start && range[0] <= writtenEnd)
-          gapEnds.add(range[0])
-      const lastPart = findPartAfterBlock(source, text, simple[index], part.end)
-      if (lastPart === undefined) break
-      part = lastPart
+      ranges.push(range)
+      for (const token of findTokensBetween(source, range[0], end))
+        if (token.range[0] > range[0] && token.range[0] <= range[1])
+          gapEnds.add(token.range[0])
+      const blockEnd = simple[index].range[1]
+      if (blockEnd <= end) break
+      end = nextSemicolonOrLineEnd(source, blockEnd)
+      range = [lineStartOf(source, blockEnd - 1), end]
+      index = findLastStartingBefore(simple, index, end)
     }
   }
   return { ranges, gapEnds }

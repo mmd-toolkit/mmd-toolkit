@@ -193,9 +193,11 @@ mermaid.js が読まない文字 `(`、`)`、`/`、`\`、`<` は、
 `(accDescr{a->>B: x} c->>D: y` の `c->>D: y` のように、
 それらの版が読む矢印より後ろにあるメッセージは、
 それらの版が描く名前やテキストの一部なので、整形しません。
-説明ブロックが後の行まで続き、ブロックが終わる行も、
-その行にあるブロックの最後の `;` より後を、それらの版がメッセージと読むときは、
-その行も同じです。
+説明ブロックが後の行まで続くときは、ブロックが終わる行も、行の始まりから、
+ブロックの後ろの次の `;` か行末まで、書かれたまま印字します。
+それらの版では、メッセージは最初の改行で終わり、ブロックが終わる行は、
+行の始まりから別の文になります。
+たとえば `title t} c->>D: y` の行は、`t} c->>D: y` という題です。
 そのような行の残りは、`(else a->>B: x; else z` のように、
 前の `;` と一緒に同じ行に残し、整形します。
 ただし、同じ行に続く文がない `end` は、次の行に置きます。
@@ -213,6 +215,7 @@ mermaid.js が読まない文字 `(`、`)`、`/`、`\`、`<` は、
 [fixture: statements-one-per-line/statement-after-text-read-as-message-formatted]
 [fixture: statements-one-per-line/message-after-arrow-of-text-read-as-message-kept]
 [fixture: statements-one-per-line/comment-after-end-in-text-read-as-message-kept]
+[fixture: statements-one-per-line/line-that-ends-a-block-read-as-message-kept]
 [test: a U+2028 between a character that mermaid.js does not read and a section keyword]
 [test: a U+2029 between a character that mermaid.js does not read and a section keyword]
 [test: a U+2028 between a block that is read as a message and a sequence message]
