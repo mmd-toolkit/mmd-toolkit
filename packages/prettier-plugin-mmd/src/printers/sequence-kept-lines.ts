@@ -1,5 +1,5 @@
 import { appendItems } from "./collections.ts"
-import type { SequenceStatement } from "@mmd-toolkit/ast"
+import type { Range, SequenceStatement } from "@mmd-toolkit/ast"
 import type { KeptLines } from "./kept-lines.ts"
 import {
   findLinesWithOwnSemicolons,
@@ -8,10 +8,72 @@ import {
   lineStartOf,
 } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
-import { findFirstIndex } from "./source.ts"
+import { findFirstIndex, findTokensBetween, textRead } from "./source.ts"
+import { toAsciiLowerCase } from "./layout.ts"
 import type { SequenceSimpleStatement } from "./sequence-statements.ts"
 import { classifySequenceStatement } from "./sequence-statements.ts"
 import { readsItsColonWhitespace } from "./sequence-layout.ts"
+
+/**
+ * The statements that are printed on their line after a character that
+ * mermaid.js ignores, with the text between the two as written. Some versions
+ * that count read `(`, `)`, `/`, `\`, or `<` and what follows it up to an
+ * arrow as the name of a participant, so a line break after the character would
+ * leave them a line that they reject: a message, or a title whose text holds an
+ * arrow, and the ignored characters before it on the line. They reject `>`
+ * anywhere in a name (docs/sequence.md, Statements one per line).
+ */
+export function findStatementsAfterIgnoredCharacters(
+  source: Source,
+  statements: readonly SequenceStatement[],
+): ReadonlySet<SequenceStatement> {
+  const found = new Set<SequenceStatement>()
+  // From the last statement, so that a run of ignored characters asks about
+  // the statement after it first.
+  for (let index = statements.length - 1; index > 0; index--) {
+    const statement = statements[index]
+    const before = statements[index - 1]
+    if (
+      before.type === "SequenceIgnoredStatement" &&
+      before.value !== ">" &&
+      standsOnOneLine(source, before.range[1], statement.range[0]) &&
+      (statement.type === "SequenceIgnoredStatement"
+        ? found.has(statements[index + 1])
+        : statement.type === "SequenceMessageStatement" ||
+          (statement.type === "SequenceTitleStatement" &&
+            holdsArrowBeforeColon(source, statement.range)))
+    ) {
+      found.add(statement)
+    }
+  }
+  return found
+}
+
+/**
+ * Whether the gap from `start` to `end` between two statements is part of one
+ * line and holds no `;` of its own, which ends the name as those versions read
+ * it. A `;` of a directive is part of its token.
+ */
+function standsOnOneLine(source: Source, start: number, end: number): boolean {
+  return (
+    lineStartOf(source, start) === lineStartOf(source, end) &&
+    findTokensBetween(source, start, end).every(
+      (token) => source.text.slice(...token.range) !== ";",
+    )
+  )
+}
+
+/**
+ * Whether an arrow that every version reads stands before the first `:` of the
+ * range, as mermaid.js reads the text: without its directives, and in either
+ * letter case. Each such arrow holds `->`, `-x`, or `-)`.
+ */
+function holdsArrowBeforeColon(source: Source, range: Range): boolean {
+  const text = toAsciiLowerCase(textRead(source, range[0], range[1]))
+  const colon = text.indexOf(":")
+  const head = text.slice(0, Math.max(colon, 0))
+  return head.includes("->") || head.includes("-x") || head.includes("-)")
+}
 
 /** The kept lines of each source, found once per source. */
 const keptLinesBySource = new WeakMap<Source, KeptLines>()

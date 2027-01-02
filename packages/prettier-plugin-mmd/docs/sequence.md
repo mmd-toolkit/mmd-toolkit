@@ -151,6 +151,38 @@ an [ER diagram](./er.md#statements-one-per-line).
 
 [fixture: statements-one-per-line/split]
 
+A character that mermaid.js does not read, `(`, `)`, `/`, `\`, or `<`, stays on
+the line of a message after it, with the text between the two as written:
+`(a)->>B: x` is printed as `(a) ->> B: x`. Several such characters, as in
+`((a))`, stay there together. Some of the versions that count read the
+character, that text, and the name after it as one participant name, and reject
+a line that holds the character alone (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+
+[fixture: statements-one-per-line/ignored-characters-kept-with-message]
+[fixture: statements-one-per-line/ignored-character-gap-before-message-kept]
+[fixture: statements-one-per-line/ignored-character-in-blocks-kept] [test: a
+U+2028 between a character that mermaid.js does not read and a sequence message]
+[test: a U+2029 between a character that mermaid.js does not read and a sequence
+message]
+
+The character also stays on the line of a `title` statement that holds `->`,
+`-x`, or `-)`, in either letter case and with its directives left out, before
+its first `:`, which those versions read as a message.
+
+[fixture:
+statements-one-per-line/ignored-character-kept-with-title-holding-arrow]
+
+Before any other statement the character stands on a line of its own. So does
+`>`, and a character that a `;`, a line break, or a `>` parts from the message:
+those versions read no name that holds one of the three.
+
+[fixture:
+statements-one-per-line/ignored-character-before-title-without-arrow-split]
+[fixture:
+statements-one-per-line/ignored-character-before-semicolon-or-greater-than-split]
+[fixture: statements-one-per-line/ignored-character-on-own-line-split]
+
 A line that holds a `;` outside closed directives that stays and separates no
 statements, such as one that the line rule of mermaid.js ignores, keeps its
 statements and its `;`, as in a flowchart, except where it is split at a

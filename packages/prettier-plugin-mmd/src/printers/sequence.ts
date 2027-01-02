@@ -26,6 +26,7 @@ import type { Line } from "./lines.ts"
 import { indentationOf } from "./lines.ts"
 import {
   findSequenceKeptLines,
+  findStatementsAfterIgnoredCharacters,
   printedEndAfterSemicolons,
 } from "./sequence-kept-lines.ts"
 import type {
@@ -135,7 +136,7 @@ function printDiagram(
     "the header keyword",
   )
   const headerEnd = keyword.range[1]
-  const rules = sequenceBlockRules(source, options, 1)
+  const rules = sequenceBlockRules(source, options, diagram.body, 1)
   const block = printBlock(
     narrowPath(path, diagram.type).map(print, "body"),
     source,
@@ -262,7 +263,7 @@ function openBlock(
     docs,
     source,
     { statements, start: headerEnd, end: opening.end, isTopLevel: false },
-    sequenceBlockRules(source, options, depth + 1),
+    sequenceBlockRules(source, options, statements, depth + 1),
   )
   const header = openingLine(
     printAtoms(
@@ -285,15 +286,19 @@ function holdsStatements(node: MermaidAst): boolean {
 }
 
 /**
- * The block rules of a sequence diagram (see `BlockRules`): the blocks and
- * boxes hold statements, and no statement is dropped.
+ * The block rules of a sequence diagram (see `BlockRules`) for the statements
+ * of one block: the blocks and boxes hold statements, and no statement is
+ * dropped.
  */
 function sequenceBlockRules(
   source: Source,
   options: ParserOptions<MermaidAst>,
+  statements: readonly SequenceStatement[],
   depth: number,
 ): BlockRules<SequenceStatement> {
+  const afterIgnored = findStatementsAfterIgnoredCharacters(source, statements)
   return {
+    writtenGapBefore: (statement) => afterIgnored.has(statement),
     indentationAfterTitle: indentationOf(options, depth),
     lineEndStatementOf: (statement) => statement,
     kept: findSequenceKeptLines(source),

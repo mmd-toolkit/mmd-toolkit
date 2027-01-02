@@ -151,6 +151,37 @@ mermaid.js は `;` を改行と同じに読むからです。
 
 [fixture: statements-one-per-line/split]
 
+mermaid.js が読まない文字 `(`、`)`、`/`、`\`、`<` は、
+後ろのメッセージと同じ行に残し、2 つの間のテキストは書かれたままにします。
+`(a)->>B: x` は `(a) ->> B: x` と印字します。
+`((a))` のようにその文字がいくつか続くときは、まとめてその行に残します。
+対象にする版の一部は、その文字と、間のテキストと、後ろの名前を、
+1 つの参加者の名前と読み、その文字だけの行を拒否するからです。
+版は、
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+
+[fixture: statements-one-per-line/ignored-characters-kept-with-message]
+[fixture: statements-one-per-line/ignored-character-gap-before-message-kept]
+[fixture: statements-one-per-line/ignored-character-in-blocks-kept]
+[test: a U+2028 between a character that mermaid.js does not read and a sequence message]
+[test: a U+2029 between a character that mermaid.js does not read and a sequence message]
+
+`title` の文に、最初の `:` より前の `->`、`-x`、`-)` があるときも、
+その行に文字を残します。
+大文字と小文字は問わず、ディレクティブは除いて見ます。
+それらの版は、その行をメッセージと読むからです。
+
+[fixture: statements-one-per-line/ignored-character-kept-with-title-holding-arrow]
+
+ほかの文の前では、その文字を 1 行に分けます。
+`>` と、`;`、改行、`>` のどれかでメッセージから隔てられた文字も同じです。
+それらの版は、この 3 つのどれかを含む名前を読まないからです。
+
+[fixture: statements-one-per-line/ignored-character-before-title-without-arrow-split]
+[fixture: statements-one-per-line/ignored-character-before-semicolon-or-greater-than-split]
+[fixture: statements-one-per-line/ignored-character-on-own-line-split]
+
 mermaid.js の行単位の規則が無視する `;` のように、
 閉じたディレクティブの外にあって残り、文を区切らない `;` がある行は、
 flowchart と同じく、その行の文と、`;` を残します。

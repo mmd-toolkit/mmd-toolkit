@@ -61226,6 +61226,35 @@ describe("the whitespace right after the header of a kept line", () => {
 })
 
 /**
+ * Some versions that count read the character, the text after it, and the name
+ * as one participant name (docs/sequence.md, Statements one per line).
+ */
+describe("the text after a character that mermaid.js does not read", () => {
+  it.each([
+    [
+      "a U+2028 between a character that mermaid.js does not read and a sequence message",
+      "sequenceDiagram\n(\u2028a->>B: x\n",
+      "sequenceDiagram\n  (\u2028a ->> B: x\n",
+    ],
+    [
+      "a U+2029 between a character that mermaid.js does not read and a sequence message",
+      "sequenceDiagram\n(\u2029a->>B: x\n",
+      "sequenceDiagram\n  (\u2029a ->> B: x\n",
+    ],
+  ])("keeps %s", async (_name, input, output) => {
+    await expectKept(input, output)
+  })
+
+  // The parts of the line, nested one in another, would be too deep to print.
+  it("prints many such characters before a message on one line", async () => {
+    const characters = "(".repeat(8000)
+    expect(await format(`sequenceDiagram\n${characters}a->>B: x\n`)).toBe(
+      `sequenceDiagram\n  ${characters}a ->> B: x\n`,
+    )
+  })
+})
+
+/**
  * A `;` that the line rule ignores at the end of a line after a statement that
  * a comment line continues is dropped, with the blanks before it.
  */
