@@ -22631,10 +22631,12 @@ The `%%{` of a comment line is one of its own also where an earlier one passes
 over that line: after `A->>B: a %%{;` and the line `%% c %%{`, a line with only
 `;` stays, since that `;` holds the `%%{` of the comment back. A comment is no
 comment line where a `;` stands before it on its line, also with nothing but
-whitespace and directives besides, and where it ends in a `%%{`, such a `;`
-stays. Without it the comment would have a line of its own, which mermaid.js
-removes, and its `%%{` and an earlier one would be read otherwise. Before any
-other comment, as in `; %% c %%{wrap}%%`, the `;` is left out.
+whitespace and directives besides. Where such a comment starts with `%%` and
+ends in a `%%{`, closed directives after it aside, and a word comes next, also
+one in quotes, the `;` stays. Without it the comment would have a line of its
+own, which mermaid.js removes, and its `%%{` and an earlier one would be read
+otherwise. Before any other comment, as in `; %% c %%{wrap}%%`, the `;` is left
+out unless it holds an earlier `%%{` back.
 
 [fixture:
 sequence/multi-line-values/accdescr-block-percent-brace-before-the-brace-kept]
@@ -22718,6 +22720,16 @@ sequence/statements-one-per-line/semicolons-before-a-comment-that-holds-a-percen
 sequence/statements-one-per-line/semicolon-before-a-directive-and-a-comment-that-holds-a-percent-brace-kept]
 [fixture:
 sequence/statements-one-per-line/semicolon-before-a-comment-that-holds-a-closed-directive-dropped]
+[fixture:
+sequence/statements-one-per-line/semicolon-before-a-number-sign-comment-ending-in-a-percent-brace-dropped]
+[fixture:
+sequence/statements-one-per-line/semicolon-before-a-comment-ending-in-a-percent-brace-at-the-end-of-the-text-dropped]
+[fixture:
+sequence/statements-one-per-line/semicolon-before-a-comment-ending-in-a-percent-brace-and-a-closed-directive-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-before-a-comment-ending-in-a-percent-brace-before-a-directive-line-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-before-another-comment-after-an-earlier-percent-brace-kept]
 [fixture:
 quadrant/quotes/point-name-after-a-directive-after-a-percent-brace-in-a-comment-after-a-semicolon-kept]
 [fixture:

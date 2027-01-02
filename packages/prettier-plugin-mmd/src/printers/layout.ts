@@ -47,6 +47,7 @@ import { isHeldByColonForm } from "./accessibility-form.ts"
 import { holdsKeptMemberText } from "./member-descriptions.ts"
 import type { Source, Trivia } from "./source.ts"
 import {
+  findClosedDirectiveRangeEndingAt,
   findClosedDirectiveRangeStartingAt,
   findDirectiveEndingAt,
   findDirectiveStartingAt,
@@ -1657,12 +1658,21 @@ function skipGaps(source: Source, offset: number): LeftOut {
   return { end, semicolon }
 }
 
-/** Whether the comment ends in a `%%{`, which the text after it can follow. */
+/**
+ * Whether the comment ends in a `%%{`, which the text after it can follow. The
+ * closed directives at its end do not count: mermaid.js 10.9.8 removes them and
+ * then reads the `%%{` again.
+ */
 function endsInOpening(source: Source, comment: Trivia): boolean {
-  return source.text
-    .slice(...comment.range)
-    .trimEnd()
-    .endsWith("%%{")
+  const [start, end] = comment.range
+  let position = end
+  while (position > start) {
+    const directive = findClosedDirectiveRangeEndingAt(source, position)
+    if (directive !== undefined) position = directive[0]
+    else if (source.text[position - 1].trim() === "") position--
+    else break
+  }
+  return source.text.slice(start, position).endsWith("%%{")
 }
 
 /**
@@ -1713,7 +1723,8 @@ const semicolonsBeforeOpeningCommentsBySource = new WeakMap<
 >()
 
 /**
- * The `;` of each comment that ends in a `%%{` and has only whitespace, `;`, and
+ * The `;` of each `%%` comment that ends in a `%%{`, has a word after it that the
+ * `%%{` would take (see `wouldOpenDirective`), and has only whitespace, `;`, and
  * directives before it on its line, which also a U+2028 or U+2029 starts.
  * Without them the comment would have a line of its own, which mermaid.js
  * removes: an earlier `%%{` and the text after the comment would meet.
@@ -1725,7 +1736,9 @@ function findSemicolonsBeforeOpeningComments(
   if (found === undefined) {
     const semicolons = new Set<number>()
     for (const comment of source.root.comments) {
-      if (!endsInOpening(source, comment)) continue
+      // mermaid.js removes no line of a `#` comment before it reads the
+      // directives.
+      if (comment.mark !== "%%" || !endsInOpening(source, comment)) continue
       const start = lineStartOf(source, comment.range[0])
       const before: number[] = []
       let position = comment.range[0]
@@ -1736,8 +1749,16 @@ function findSemicolonsBeforeOpeningComments(
         else if (source.text[position - 1].trim() === "") position--
         else break
       }
-      if (position <= start || isLineSeparator(source.text[position - 1]))
-        for (const at of before) semicolons.add(at)
+      if (
+        before.length === 0 ||
+        (position > start && !isLineSeparator(source.text[position - 1]))
+      )
+        continue
+      // A word in quotes can lose them, so it counts as one.
+      let next = skipLeftOut(source, comment.range[1]).end
+      if (source.text[next] === '"') next = skipLeftOut(source, next + 1).end
+      if (!isWordCharacter(source.text.charAt(next))) continue
+      for (const at of before) semicolons.add(at)
     }
     found = semicolons
     semicolonsBeforeOpeningCommentsBySource.set(source, found)
