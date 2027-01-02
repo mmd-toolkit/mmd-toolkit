@@ -48,6 +48,7 @@ import { holdsKeptMemberText } from "./member-descriptions.ts"
 import type { Source, Trivia } from "./source.ts"
 import {
   findClosedDirectiveRangeStartingAt,
+  findDirectiveStartingAt,
   isInlineWhitespace,
   isLineSeparator,
   findCoveringRange,
@@ -1551,8 +1552,8 @@ const openingRangesBySource = new WeakMap<Source, readonly Range[]>()
 
 /**
  * For each `%%{` of the text, the range from right after it to the first
- * character that is not whitespace, a `;`, or part of a closed directive or of
- * a comment: a printed line or mermaid.js 10.9.8 can leave each of those out,
+ * character that is not whitespace, a `;`, or part of a directive or of a
+ * comment: a printed line or mermaid.js 10.9.8 can leave each of those out,
  * and a word that follows then stands where it makes a directive of the `%%{`.
  * One inside such a range of an earlier `%%{` is none, and neither is one that
  * a directive that is not closed holds as its text.
@@ -1591,16 +1592,18 @@ function isInUnclosedDirective(source: Source, offset: number): boolean {
 }
 
 /**
- * The offset after the whitespace, `;`, closed directives, and comments that
- * start at `offset`. A comment that ends in a `%%{` is not passed over.
+ * The offset after the whitespace, `;`, directives, and comments that start at
+ * `offset`. A directive that is not closed is passed over as far as it extends,
+ * like a closed one: mermaid.js 10.9.8 removes each before it reads a `%%{` with
+ * the word that then follows. A comment that ends in a `%%{` is not passed over.
  */
 function skipLeftOut(source: Source, offset: number): number {
   const { text } = source
   let end = offset
   while (end < text.length) {
-    const directive = findClosedDirectiveRangeStartingAt(source, end)
+    const directive = findDirectiveStartingAt(source, end)
     const trivia = findTriviaAt(source, end)
-    if (directive !== undefined) end = directive[1]
+    if (directive !== undefined) end = directive.range[1]
     else if (
       trivia?.type === "Comment" &&
       trivia.range[0] === end &&

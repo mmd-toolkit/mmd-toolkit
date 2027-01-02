@@ -1726,6 +1726,11 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
     "sequenceDiagram\nloop a  b\u2028c  style:#b;;\nA ->> B: x\nend\n",
     "sequenceDiagram\n  loop a  b\u2028c  style:#b;;\n    A ->> B: x\n  end\n",
   ],
+  [
+    "U+2028 that ends the text of a directive that is not closed, after a semicolon that holds back a percent brace",
+    "sequenceDiagram\nA->>B: a %%{;\n%%{x: {a\u2028\nA->>B: x\n",
+    "sequenceDiagram\n  A ->> B: a %%{;\n  %%{x: {a\u2028\nA->>B: x\n",
+  ],
 ]
 
 /**

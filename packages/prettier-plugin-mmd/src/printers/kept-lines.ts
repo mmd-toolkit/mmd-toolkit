@@ -2138,10 +2138,8 @@ export function isAfterUnclosedDirective(
   while (position > 0) {
     const directive = findDirectiveEndingAt(source, position)
     if (directive !== undefined) {
-      return source.root.directives.some(
-        (candidate) =>
-          candidate.range[0] === directive.range[0] && !candidate.closed,
-      )
+      const found = findDirectiveStartingAt(source, directive.range[0])
+      return found?.closed === false
     }
     const character = source.text[position - 1]
     if (character === "\n" || character === "\r" || !isWhitespace(character)) {
