@@ -28698,7 +28698,7 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
   [
     "c4: ls-percent-brace-comment-after-boundary-opener",
     'C4Context\nBoundary(b,"B")\n{\u2028%%{!\nSystem(a,"A")\n}\n',
-    'C4Context\n  Boundary(b, "B")\n  {\u2028%%{!\n    System(a, "A")\n  }\n',
+    'C4Context\n  Boundary(b, "B") {\n    %%{!\n    System(a, "A")\n  }\n',
   ],
   [
     "c4: empty-block-before-brace-with-comment",
@@ -29128,7 +29128,7 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
   [
     "c4: ls-diagram-comment-after-description-closer",
     'C4Context\naccDescr { d }\u2028%%{!\nSystem(a,"A")\n',
-    'C4Context\n  accDescr { d } %%{!\n  System(a, "A")\n',
+    'C4Context\n  accDescr: d\n  %%{!\n  System(a, "A")\n',
   ],
   [
     "c4: ls-semicolon-after-description-comment",
@@ -29276,6 +29276,46 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
     'C4Context\n  Boundary(b, "B")\n  { %% a\n    %% b\n    System(a, "A")\n  }\n',
   ],
   [
+    "c4: ls-percent-only-at-end-of-text",
+    'C4Context\nSystem(a,"A")\u2028%%\n',
+    'C4Context\n  System(a, "A")\n  %%\n',
+  ],
+  [
+    "c4: ls-percent-brace-before-boundary-brace",
+    'C4Context\nBoundary(b,"B")\u2028%%{!\n{\nSystem(a,"A")\n}\n',
+    'C4Context\n  Boundary(b, "B")\n    %%{!\n  {\n    System(a, "A")\n  }\n',
+  ],
+  [
+    "c4: ls-percent-brace-at-end-of-text",
+    'C4Context\nSystem(a,"A")\u2028%%{!\n',
+    'C4Context\n  System(a, "A")\n  %%{!\n',
+  ],
+  [
+    "c4: ps-percent-only-before-boundary-brace",
+    'C4Context\nBoundary(b,"B")\u2029%%\n{\nSystem(a,"A")\n}\n',
+    'C4Context\n  Boundary(b, "B")\n    %%\n  {\n    System(a, "A")\n  }\n',
+  ],
+  [
+    "c4: ps-percent-only-after-last-boundary",
+    'C4Context\nBoundary(b,"B") {\nSystem(a,"A")\n}\u2029%%\n',
+    'C4Context\n  Boundary(b, "B") {\n    System(a, "A")\n  }\n  %%\n',
+  ],
+  [
+    "c4: ls-percent-only-after-closing-empty-block-at-end",
+    'C4Context\nBoundary(b,"B") {\nSystem(a,"A")\n} accDescr {}\u2028%%\n',
+    'C4Context\n  Boundary(b, "B") {\n    System(a, "A")\n  } accDescr {}\n  %%\n',
+  ],
+  [
+    "c4: ls-percent-only-after-empty-description",
+    'C4Context\naccDescr {}\u2028%%\nSystem(a,"A")\n',
+    'C4Context\n  accDescr {} %%\n  System(a, "A")\n',
+  ],
+  [
+    "c4: ls-percent-only-after-nested-boundary",
+    'C4Context\nBoundary(b,"B") {\nBoundary(b,"B") {\nSystem(a,"A")\n}\u2028%%\n}\n',
+    'C4Context\n  Boundary(b, "B") {\n    Boundary(b, "B") {\n      System(a, "A")\n    } %%\n  }\n',
+  ],
+  [
     "c4: ls-percent-only-before-boundary-brace",
     'C4Context\nBoundary(b,"B")\u2028%%\n{\nSystem(a,"A")\n}\n',
     'C4Context\n  Boundary(b, "B")\n    %%\n  {\n    System(a, "A")\n  }\n',
@@ -29408,12 +29448,12 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
   [
     "c4: ls-comment-and-percent-brace-line-after-boundary-opener",
     'C4Context\nBoundary(b,"B")\n{\u2028%% c\n%%{!\nSystem(a,"A")\n}\n',
-    'C4Context\n  Boundary(b, "B")\n  {\u2028%% c\n%%{!\n    System(a, "A")\n  }\n',
+    'C4Context\n  Boundary(b, "B") {\n    %% c\n    %%{!\n    System(a, "A")\n  }\n',
   ],
   [
     "c4: ls-comment-and-percent-brace-line-after-description-closer",
     'C4Context\naccDescr { d }\u2028%% c\n%%{!\nSystem(a,"A")\n',
-    'C4Context\n  accDescr { d }\u2028%% c\n%%{!\n  System(a, "A")\n',
+    'C4Context\n  accDescr: d\n  %% c\n  %%{!\n  System(a, "A")\n',
   ],
   [
     "c4: no-break-space-after-title-directive",

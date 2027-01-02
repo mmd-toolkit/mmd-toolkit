@@ -49,10 +49,10 @@ import { indentationOf, printAsWritten } from "./lines.ts"
 import { findTouchingCommentSpaces } from "./kept-comment-space.ts"
 import type { Source } from "./source.ts"
 import {
-  commentWithoutDirectives,
+  isCommentLine,
   findFirstIndex,
   findStructuralToken,
-  findStructuralTokenEndingBefore,
+  findTokenAt,
   findTokensBetween,
   isLineSeparator,
 } from "./source.ts"
@@ -204,30 +204,24 @@ export function breakC4DescriptionLines(
   }
 
   visit(diagram)
-  // A line of only `%%` is no comment line, so the gap would leave it on the
-  // line of what stands before it. It is printed on a line of its own after a
-  // `{` or a `}` where the comment lines are, before a `{`, and after the `}`
-  // of a boundary that ends the text (docs/c4.md, Comments).
+  // A line of only `%%`, and one that starts with `%%{`, are no comment lines,
+  // so the gap would leave them on the line of what stands before them. Each is
+  // printed on a line of its own where a comment line is: before a `{`, at the
+  // end of the text, and after a brace where `separatorAfterBrace` breaks the
+  // line (docs/c4.md, Comments).
   for (const { comment, start } of regions) {
     const offset = start - 1
     if (
+      isCommentLine(source.text, source.root, comment) ||
       !isLineSeparator(source.text[offset]) ||
-      commentWithoutDirectives(source.text, source.root, comment) !== "%%"
+      findTokenAt(source, offset) !== undefined
     ) {
       continue
     }
     const next = findStructuralToken(source, comment.range[1])
-    const endsLastBoundary =
-      next === undefined &&
-      diagram.body.some(
-        (statement) =>
-          statement.type === "C4BoundaryStatement" &&
-          statement.range[1] ===
-            findStructuralTokenEndingBefore(source, offset)?.range[1],
-      )
     if (
-      next?.value === "{" ||
-      endsLastBoundary ||
+      next === undefined ||
+      next.value === "{" ||
       c4SeparatorBeforeComment(source, offset, indents) === "breaks-line"
     ) {
       breaks.push(offset)
