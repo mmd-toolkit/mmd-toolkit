@@ -22672,17 +22672,19 @@ word, the first time reads the directive with and without the `;`, which is left
 out. An earlier `%%{` does not keep it: after `A->>B: a %%{`, the lines
 `; %% c %%{` and `; %% e` keep only the second `;`, which holds that `%%{` back.
 Before any other comment, as in `; %% c %%{wrap}%%`, the `;` is left out unless
-it holds an earlier `%%{` back. A line of only directives, comments, and `;`
-that starts with a directive is printed as written where a directive that is not
-closed takes a line break in it or stands right before one of its `;` (see
+it holds an earlier `%%{` back. A line that starts with a directive and holds
+only directives and `;` before a comment is printed as written where a directive
+that is not closed takes a line break in it or stands right before one of its
+`;` (see
 [A line that a directive that is not closed joins](#a-line-that-a-directive-that-is-not-closed-joins)).
 There the `;` stay, and the `%%{` at the end of the comment is read as one of a
 text: `%%{x y`, a line break, and `%%{z}%%; %% c %%{` keep the `;`. On one line,
 `%%{x y %%{z}%%; %% c %%{` is no such line. A `;` after a directive that ends in
 a U+2028 or a U+2029 stays too, as in `; %%{x y`, a U+2028, and `; %% c %%{`. A
-line that starts with the `;` that stays as said above is printed as written for
-the same two reasons, so its other `;` stay too: before a line `%%{z}%%` and a
-message, `; %%{x y`, a line break, and `; %% c %%{` keep both.
+line that starts with the `;` that stays as said above is printed as written in
+the same two cases, and its other `;` stay only there: before a line `%%{z}%%`
+and a message, `; %%{x y`, a line break, and `; %% c %%{` keep both, and
+`; ; %% c %%{` keeps one.
 
 [fixture:
 sequence/multi-line-values/accdescr-block-percent-brace-before-the-brace-kept]
