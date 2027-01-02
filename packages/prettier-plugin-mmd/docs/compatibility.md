@@ -21341,10 +21341,7 @@ out without the `;`: a pie title `a   b style:#x  ;` followed by U+2028 is
 printed `title a b style:#x`. In a C4 diagram, one after the end of a statement
 and its `;` is left out where only whitespace and directives follow it on the
 line, or one space is printed for it before a directive: `Person(a,"style:#x");`
-followed by U+2028 is printed `Person(a, "style:#x");`. Where the line ends
-inside a statement, the character stays as written: `Person(a,"style:#x";`
-followed by U+2028 and a line `,"d")` is printed `Person(a, "style:#x";` with
-the character.
+followed by U+2028 is printed `Person(a, "style:#x");`.
 
 [test: c4: ls-directive-after-block-ignored-semicolon] [test: c4:
 ls-directive-after-call-ignored-semicolon] [test: c4:
@@ -21354,14 +21351,15 @@ ls-directive-at-end-after-call-ignored-semicolon] [test: c4:
 ls-directive-after-multiline-block-ignored-semicolon] [test: c4:
 ls-line-feed-after-multiline-block-ignored-semicolon] [test: c4:
 ls-at-end-after-multiline-block-ignored-semicolon] [test: c4:
-ls-after-multiline-block-in-boundary-ignored-semicolon] [test: c4:
-ls-inside-call-after-ignored-semicolon]
+ls-after-multiline-block-in-boundary-ignored-semicolon]
 
 The `title` of a timeline and a Gantt chart keeps the character, and the line
 stays as written. Any other line that keeps the character without the `;` stays
-as written too.
+as written too, as a line of a C4 diagram that ends inside a statement does:
+`Person(a,"style:#x";` followed by U+2028 and a line `,"d")`.
 
-[test: c4: ls-closing-brace-after-call-ignored-semicolon] [test: c4:
+[test: c4: ls-inside-call-after-ignored-semicolon] [test: c4:
+ls-closing-brace-after-call-ignored-semicolon] [test: c4:
 ls-directive-and-closing-brace-after-call-ignored-semicolon] [test: c4:
 directive-ls-closing-brace-after-call-ignored-semicolon] [test: c4:
 two-ls-closing-brace-after-call-ignored-semicolon] [test: c4:

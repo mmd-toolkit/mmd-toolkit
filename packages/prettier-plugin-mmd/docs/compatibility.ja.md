@@ -21546,9 +21546,6 @@ C4 図では、文の終わりとその `;` の後にあるその文字は、
 行のその後に空白とディレクティブしかなければ印字せず、
 ディレクティブの前では代わりに空白 1 つを印字します。
 `Person(a,"style:#x");` と U+2028 は `Person(a, "style:#x");` と印字します。
-行が文の途中で終わるときは、その文字は書かれたまま残ります。
-`Person(a,"style:#x";`、U+2028、次の行の `,"d")` は、
-`Person(a, "style:#x";` の後にその文字を印字します。
 
 [test: c4: ls-directive-after-block-ignored-semicolon]
 [test: c4: ls-directive-after-call-ignored-semicolon]
@@ -21559,11 +21556,13 @@ C4 図では、文の終わりとその `;` の後にあるその文字は、
 [test: c4: ls-line-feed-after-multiline-block-ignored-semicolon]
 [test: c4: ls-at-end-after-multiline-block-ignored-semicolon]
 [test: c4: ls-after-multiline-block-in-boundary-ignored-semicolon]
-[test: c4: ls-inside-call-after-ignored-semicolon]
 
 timeline 図と Gantt 図の `title` はその文字を残し、行は書かれたままです。
 ほかにも、`;` がないときにその文字を残す行は、書かれたままです。
+C4 図で、文の途中で終わる行もそうです。
+`Person(a,"style:#x";`、U+2028、次の行の `,"d")` がその例です。
 
+[test: c4: ls-inside-call-after-ignored-semicolon]
 [test: c4: ls-closing-brace-after-call-ignored-semicolon]
 [test: c4: ls-directive-and-closing-brace-after-call-ignored-semicolon]
 [test: c4: directive-ls-closing-brace-after-call-ignored-semicolon]

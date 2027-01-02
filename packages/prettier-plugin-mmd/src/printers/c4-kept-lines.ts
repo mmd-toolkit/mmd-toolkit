@@ -20,6 +20,7 @@ import type { TextEdit } from "./layout.ts"
 import { expectToken } from "./layout.ts"
 import type { Source } from "./source.ts"
 import {
+  findCoveringRange,
   findFirstIndex,
   findClosedDirectiveRangeEndingAt,
   findClosedDirectiveRangeStartingAt,
@@ -178,6 +179,58 @@ export function findC4KeptLines(source: Source, indents: boolean): KeptLines {
     verbatim,
     ownIndentation: new Set(),
   }
+}
+
+const c4CallsAndTextsBySource = new WeakMap<Source, readonly Range[]>()
+
+/**
+ * Whether the diagram is a C4 and the line break at `offset` stands inside no
+ * call and no text. The printer leaves out the whitespace at the end of such a
+ * line, a U+2028 or U+2029 included, or prints one space for it before a
+ * directive (docs/compatibility.md, Lines that hold a `;`).
+ */
+export function endsC4StatementLine(source: Source, offset: number): boolean {
+  const diagram = source.root.body
+  if (diagram.type !== "C4Diagram") return false
+  let ranges = c4CallsAndTextsBySource.get(source)
+  if (ranges === undefined) {
+    ranges = findC4CallsAndTexts(source, diagram.body)
+    c4CallsAndTextsBySource.set(source, ranges)
+  }
+  return findCoveringRange(ranges, offset) === undefined
+}
+
+/** The range of each call, that of a boundary up to its `)`, and each text. */
+function findC4CallsAndTexts(
+  source: Source,
+  statements: readonly C4Statement[],
+): readonly Range[] {
+  const found: Range[] = []
+
+  /** Adds the statements, and those that the boundaries hold. */
+  function visit(inner: readonly C4Statement[]): void {
+    for (const statement of inner) {
+      if (statement.type !== "C4BoundaryStatement") {
+        found.push(statement.range)
+        continue
+      }
+      const [start, end] = statement.range
+      // The first `{` opens an empty description block or the body, and stands
+      // after the `)`.
+      const brace = findTokensBetween(source, start, end).find(
+        (token) => token.value === "{" && isStructural(source, token),
+      )
+      const closing = findStructuralTokenEndingBefore(
+        source,
+        statement.beforeBody.at(0)?.range[0] ?? brace?.range[0] ?? end,
+      )
+      found.push([start, closing?.range[1] ?? end])
+      visit(statement.body)
+    }
+  }
+
+  visit(statements)
+  return found
 }
 
 /**

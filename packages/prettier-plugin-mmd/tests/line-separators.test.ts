@@ -29518,7 +29518,7 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
   [
     "c4: ls-inside-call-after-ignored-semicolon",
     'C4Context\nPerson(a,"style:#x";\u2028\n,"d")\nPerson(b,"B")\n',
-    'C4Context\n  Person(a, "style:#x";\u2028\n, "d")\n  Person(b, "B")\n',
+    'C4Context\n  Person(a,"style:#x";\u2028\n    ,"d")\n  Person(b, "B")\n',
   ],
   [
     "c4: ls-directive-ls-comment-and-indented-directive-after-call",
