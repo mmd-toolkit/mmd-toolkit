@@ -22615,6 +22615,12 @@ mermaid.js は、改行を含む空白のあとに単語が続く `%%{` を、
   行末（`accDescr: style:#x %%{;`、`accTitle` や `title` の行）、
   同じ行の 2 つの文の間（`title a %%{;A->>B: x` は 1 行のまま）、
   `;` だけの行がこれに当たります。
+  `%%{` を止める `;` は 1 つで足り、後の `;` はほかの所と同じに扱います。
+  `A->>B: a %%{;` の後の `;` だけの行は省きます。
+  最初の `;` と同じ行の `;` は、
+  その行と一緒に残ります（詳しくは [`;` を含む行](#-を含む行)）。
+  `accDescr: style:#x %%{;` のように、
+  行の規則が最初の `;` の行の `;` を無視するときは、後の `;` も残します。
 - 引用符を外すとその単語になるテキストは、引用符を残します。
   quadrant では、
   `accDescr: a %%{` の後の `"P": [0.1, 0.2]` を書かれたまま印字します。
@@ -22624,6 +22630,7 @@ mermaid.js は、改行を含む空白のあとに単語が続く `%%{` を、
   `section` の行の前の `excludes weekends %%{,` は書かれたまま印字し、
   `excludes %%{,,monday` は `excludes %%{, monday` になります。
 
+`%%{` がコメント行の中にないときは、
 `%%{` と単語の間にディレクティブやコメント行があっても、同じです。
 閉じていないディレクティブでも変わりません。
 mermaid.js 10.9.8 は、それらを除いたあとで `%%{` のディレクティブを読みます。
@@ -22646,6 +22653,15 @@ mermaid.js 10.9.8 は、それらを除いたあとで `%%{` のディレクテ�
 `%%{x: {a` の行の前では、
 そのディレクティブがテキストの残りを取り込むので単語が残らず、
 `accDescr {a %%{}` は `accDescr: a %%{` になります。
+
+コメント行の `%%{` は、mermaid.js が行ごと取り除きます。
+そのため、後ろのディレクティブや別のコメント行が、`%%{` と単語を完全に分けます。
+そこから単語へつながるのは、空白と `;` だけです。
+quadrant では、`%% c %%{` の行の後の `"P": [0.1, 0.2]` は引用符を残し、
+2 つの間に `%%{z}%%` の行があるときは引用符を外します。
+行で文の後ろに続くコメントは、
+mermaid.js がディレクティブを読むテキストに残るので、
+その `%%{` はテキストの `%%{` と同じに読みます。
 
 [fixture:
 sequence/multi-line-values/accdescr-block-percent-brace-before-the-brace-kept]
@@ -22703,7 +22719,26 @@ gantt/lists/comma-after-a-percent-brace-before-an-unclosed-directive-kept]
 [fixture:
 flowchart/directives/accdescr-block-percent-brace-before-a-directive-that-takes-a-word-of-the-next-line-kept]
 [test: U+2028 that ends the text of a directive that is not closed, after a
-semicolon that holds back a percent brace]
+semicolon that holds back a percent brace] [fixture:
+quadrant/quotes/point-name-after-a-directive-after-a-percent-brace-in-a-comment-line-converted]
+[fixture:
+quadrant/quotes/point-name-after-an-unclosed-directive-after-a-percent-brace-in-a-comment-line-converted]
+[fixture:
+quadrant/quotes/point-name-after-a-comment-line-after-a-percent-brace-in-a-comment-line-converted]
+[fixture:
+quadrant/quotes/point-name-after-a-percent-brace-in-a-comment-line-kept]
+[fixture:
+quadrant/quotes/point-name-after-a-directive-after-a-percent-brace-in-a-comment-after-a-statement-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-on-its-own-line-after-a-percent-brace-and-a-semicolon-dropped]
+[fixture:
+sequence/statements-one-per-line/semicolon-before-a-comment-after-a-percent-brace-and-a-semicolon-dropped]
+[fixture:
+sequence/statements-one-per-line/semicolons-on-a-line-after-a-percent-brace-kept]
+[fixture:
+sequence/statements-one-per-line/semicolons-after-a-percent-brace-that-the-line-rule-reads-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-after-a-percent-brace-in-a-comment-line-kept]
 
 ## 閉じていないディレクティブがつなぐ行
 

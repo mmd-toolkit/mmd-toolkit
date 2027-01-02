@@ -1624,9 +1624,16 @@ function followsUnclosedDirectiveOnItsLine(
   offset: number,
   lineStart: number = lineStartOf(source, offset),
 ): boolean {
-  return source.root.directives.some(
-    ({ closed, range }) => !closed && range[1] > lineStart && range[0] < offset,
+  // The directives are in source order, so those of the line are found without
+  // a walk over the earlier ones.
+  const { directives } = source.root
+  for (
+    let index = findFirstIndex(directives, ({ range }) => range[1] > lineStart);
+    index < directives.length && directives[index].range[0] < offset;
+    index++
   )
+    if (!directives[index].closed) return true
+  return false
 }
 
 /** Whether `character` is a `;` or whitespace that ends no line. */
@@ -2049,11 +2056,19 @@ function isSpareAfterUnclosedDirective(
   )
     return false
   if (!isLastOnItsLine(source, offset)) return false
-  const directive = source.root.directives.find(
-    ({ range }) =>
-      range[1] <= offset && source.text.slice(range[1], offset).trim() === "",
+  // The directives are in source order, so the one before `offset` is found
+  // without a walk over them, and the gap to it without a copy of the text.
+  const { directives } = source.root
+  const index = findFirstIndex(directives, ({ range }) => range[1] > offset)
+  const directive = directives[index - 1]
+  if (directive === undefined) return false
+  let position = offset
+  while (
+    position > directive.range[1] &&
+    source.text[position - 1].trim() === ""
   )
-  if (directive === undefined || !hasWordArgument(directive)) return false
+    position--
+  if (position > directive.range[1] || !hasWordArgument(directive)) return false
   if (diagram.type === "VennDiagram")
     return isReadAlikeWithoutLineBreak(source, diagram, offset)
   return (
