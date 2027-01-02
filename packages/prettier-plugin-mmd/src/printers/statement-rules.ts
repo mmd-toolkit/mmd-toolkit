@@ -60,7 +60,6 @@ import {
   findStructuralToken,
   findStructuralTokenEndingBefore,
   findTokensBetween,
-  findClosedDirectiveRangeStartingAt,
   findTriviaAt,
   findTriviaBetween,
   hasTriviaBesidesTrailingDirectives,
@@ -1040,8 +1039,7 @@ export function styleListEdits(
 
 /**
  * The range of the words of a style from `from` to `to`, its ends among the
- * commas, with the U+2028 and U+2029 that only whitespace and directives part
- * from them.
+ * commas, with the U+2028 and U+2029 that only whitespace parts from them.
  */
 function withSeparatorsBeside(
   source: Source,
@@ -1050,23 +1048,13 @@ function withSeparatorsBeside(
   to: number,
 ): Range {
   let first = start
-  for (let at = start - 1; at >= from; at--) {
-    const trivia = findTriviaAt(source, at)
-    if (trivia?.type === "Directive") at = trivia.range[0]
-    else if (!isWhitespace(source.text[at])) break
-    else if (isLineSeparator(source.text[at])) first = at
+  for (let at = start - 1; at >= from && isWhitespace(source.text[at]); at--) {
+    if (isLineSeparator(source.text[at])) first = at
   }
 
   let last = end
-  let at = end
-  while (at < to) {
-    const directive = findClosedDirectiveRangeStartingAt(source, at)
-    if (directive !== undefined) at = directive[1]
-    else if (!isWhitespace(source.text[at])) break
-    else {
-      if (isLineSeparator(source.text[at])) last = at + 1
-      at++
-    }
+  for (let at = end; at < to && isWhitespace(source.text[at]); at++) {
+    if (isLineSeparator(source.text[at])) last = at + 1
   }
 
   return [first, last]
@@ -1079,7 +1067,8 @@ function withSeparatorsBeside(
  * without the directive (docs/flowchart.md, Directives). With `keeps`, the
  * U+2028 and U+2029 of the gap stay for the line rule: of a stretch that holds
  * one, only what stands after the last one, before the `,`, or before the
- * first one, after it, is replaced.
+ * first one, after it, is replaced, and a run of spaces and tabs between a
+ * directive and a character that stays is one space.
  */
 function addGapEdits(
   source: Source,
@@ -1094,11 +1083,28 @@ function addGapEdits(
 
     if (keeps === "after-separators") {
       range = [afterLastSeparator(source, range), end]
+      // The stretch starts at a directive, and characters of it stay.
+      if (start !== from && range[0] !== start) {
+        let runEnd = start
+        while (isSpaceOrTab(source.text[runEnd])) runEnd++
+        collapse(start, runEnd)
+      }
     } else if (keeps === "before-separators") {
       range = [start, firstSeparatorOr(source, range)]
+      // The stretch ends at a directive, and characters of it stay.
+      if (end !== to && range[1] !== end) {
+        let runStart = end
+        while (isSpaceOrTab(source.text[runStart - 1])) runStart--
+        collapse(runStart, end)
+      }
     }
 
     edits.push({ range, replacement })
+  }
+
+  /** Prints the run of spaces and tabs at `[start, end]` as one space. */
+  function collapse(start: number, end: number): void {
+    if (start < end) edits.push({ range: [start, end], replacement: " " })
   }
 
   let at = from
