@@ -296,23 +296,6 @@ export interface ItemLine {
 }
 
 /**
- * Whether the line after `line` stands right after a bare marker (see
- * `ItemLine.bareMarker`): `line` holds one, or `line` itself stands after one
- * (`afterBareMarker`) and holds only directives or only comment lines. A line of
- * only directives there is printed without indentation where the whitespace
- * would be read (see `BlockRules.keepsDirectiveLinesUnindented`).
- */
-export function leadsFromBareMarker(
-  line: ItemLine,
-  afterBareMarker: boolean,
-): boolean {
-  return (
-    line.bareMarker ||
-    (afterBareMarker && (line.directivesOnly || line.commentLinesOnly))
-  )
-}
-
-/**
  * What lies in the source between two printed things, such as two
  * statements: the items, where they stand, and where the source has empty
  * lines. Whitespace, line terminators, and the `;` that separate statements
@@ -937,6 +920,81 @@ function isPrintedAsBarePercents(
   keepsEnd: boolean,
 ): boolean {
   return !keepsEnd && trimsToBarePercents(source, comment, isSpaceOrTab)
+}
+
+const directivesAfterBareMarkersBySource = new WeakMap<
+  Source,
+  ReadonlySet<number>
+>()
+
+/**
+ * Whether the directive at `offset` stands on a line of only directives after a
+ * bare marker (see `ItemLine.bareMarker`), with nothing but comment lines and
+ * such lines between them. In a class diagram and in a C4 diagram, that line is
+ * printed without indentation, and its directives stay touching: mermaid.js
+ * would read the whitespace that they leave as a line of its own and reject it
+ * (see `BlockRules.keepsDirectiveLinesUnindented`).
+ */
+export function followsBareMarker(source: Source, offset: number): boolean {
+  let found = directivesAfterBareMarkersBySource.get(source)
+  if (found === undefined) {
+    found = findDirectivesAfterBareMarkers(source)
+    directivesAfterBareMarkersBySource.set(source, found)
+  }
+  return found.has(offset)
+}
+
+/** The starts of the directives that `followsBareMarker` is true for. */
+function findDirectivesAfterBareMarkers(source: Source): ReadonlySet<number> {
+  const found = new Set<number>()
+  let follows = false
+  let startsLine = true
+  // The directives of the line, as long as nothing else stands on it.
+  let directives: number[] = []
+
+  /** Reads the text between two items, and the end of the text. */
+  function readText(start: number, end: number): void {
+    for (let position = start; position <= end; position++) {
+      const character = source.text.charAt(position)
+      // A `}` goes to the line after the directives before it.
+      if (character === "\n" || character === "}" || character === "") {
+        for (const directive of directives) found.add(directive)
+        directives = []
+      }
+      if (position === end) return
+      if (character === "\n" || isLineSeparator(character)) startsLine = true
+      else if (!isWhitespace(character)) {
+        directives = []
+        startsLine = false
+        follows = false
+      }
+    }
+  }
+
+  let position = 0
+  for (const item of source.trivia) {
+    readText(position, item.range[0])
+    position = item.range[1]
+    if (item.type === "Directive") {
+      if (follows) directives.push(item.range[0])
+      continue
+    }
+    directives = []
+    const endsWithWhitespace = keepsEndWhitespace(
+      source,
+      item,
+      item.range[0],
+      startsLine,
+    )
+    if (
+      startsLine &&
+      !isPrintedCommentLineAtEnd(source, item, endsWithWhitespace)
+    )
+      follows = item.mark === "%%"
+    startsLine = false
+  }
+  readText(position, source.text.length)
+  return found
 }
 
 /**
@@ -2094,18 +2152,14 @@ function spacesRunAt(
     )
       return false
   }
-  if (body.type === "ClassDiagram") {
-    // mermaid.js rejects two spaces after `note`, and a line of whitespace
-    // after a bare `%%` (docs/compatibility.md, Directives that touch each
-    // other).
-    if (keyword === "note") return false
-    const above = source.text.slice(0, lineStart).trimEnd()
-    if (
-      before === "" &&
-      above.slice(above.lastIndexOf("\n") + 1).trim() === "%%"
-    )
-      return false
-  }
+  // mermaid.js rejects two spaces after `note`, and a line of whitespace after
+  // a bare `%%` (docs/compatibility.md, Directives that touch each other).
+  if (body.type === "ClassDiagram" && keyword === "note") return false
+  if (
+    (body.type === "ClassDiagram" || body.type === "C4Diagram") &&
+    followsBareMarker(source, offset)
+  )
+    return false
   let semicolon = last
   while (isSpaceOrTab(source.text[semicolon])) semicolon++
   let after = semicolon
