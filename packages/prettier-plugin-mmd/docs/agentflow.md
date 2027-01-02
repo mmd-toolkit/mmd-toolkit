@@ -190,11 +190,9 @@ A diagram draws lanes with the setting `layout: swimlane`, in lower case, at the
 top level or under `agentflow`, or in the `config` of a directive that stands
 alone, which mermaid.js moves under `agentflow`.
 
-In a title without such a tag, a run at an end is printed as one space, since
-every version that counts draws it as one space. In a title that mermaid.js does
-not wrap and that no declaration reaches, a run at an end that is in the value
-of an attribute of a tag stays. In a markdown string the ends are those inside
-its backquotes.
+In a title without such a tag, a run at an end is printed as one space, also in
+the value of an attribute of a tag, since every version that counts draws it as
+one space. In a markdown string the ends are those inside its backquotes.
 
 A data block is written for the id of a flow. The id of a flow named by a string
 is the text between the quotes, without the whitespace at its ends, and for a
@@ -254,7 +252,8 @@ containers/white-space-longer-property-classdef-flow-title-runs-collapsed]
 containers/white-space-normal-style-flow-title-runs-kept] [fixture:
 containers/flow-title-tag-end-runs-kept] [fixture:
 containers/flow-title-tag-runs-kept] [fixture:
-containers/flow-title-attribute-value-runs-kept]
+containers/flow-title-attribute-value-runs-kept] [fixture:
+containers/flow-title-attribute-value-end-runs-collapsed]
 
 Input (escaped): `"agentflow-beta TB\nglobal\t \nA\nend B"`.
 
