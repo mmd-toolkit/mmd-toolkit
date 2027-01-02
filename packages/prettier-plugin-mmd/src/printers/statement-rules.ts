@@ -60,6 +60,7 @@ import {
   findStructuralToken,
   findStructuralTokenEndingBefore,
   findTokensBetween,
+  findClosedDirectiveRangeStartingAt,
   findTriviaAt,
   findTriviaBetween,
   hasTriviaBesidesTrailingDirectives,
@@ -1039,7 +1040,8 @@ export function styleListEdits(
 
 /**
  * The range of the words of a style from `from` to `to`, its ends among the
- * commas, with the U+2028 and U+2029 that only whitespace parts from them.
+ * commas, with the U+2028 and U+2029 that only whitespace and directives part
+ * from them.
  */
 function withSeparatorsBeside(
   source: Source,
@@ -1048,13 +1050,23 @@ function withSeparatorsBeside(
   to: number,
 ): Range {
   let first = start
-  for (let at = start - 1; at >= from && isWhitespace(source.text[at]); at--) {
-    if (isLineSeparator(source.text[at])) first = at
+  for (let at = start - 1; at >= from; at--) {
+    const trivia = findTriviaAt(source, at)
+    if (trivia?.type === "Directive") at = trivia.range[0]
+    else if (!isWhitespace(source.text[at])) break
+    else if (isLineSeparator(source.text[at])) first = at
   }
 
   let last = end
-  for (let at = end; at < to && isWhitespace(source.text[at]); at++) {
-    if (isLineSeparator(source.text[at])) last = at + 1
+  let at = end
+  while (at < to) {
+    const directive = findClosedDirectiveRangeStartingAt(source, at)
+    if (directive !== undefined) at = directive[1]
+    else if (!isWhitespace(source.text[at])) break
+    else {
+      if (isLineSeparator(source.text[at])) last = at + 1
+      at++
+    }
   }
 
   return [first, last]
