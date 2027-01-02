@@ -3006,6 +3006,12 @@ U+2028 を空白に置き換えても、消しても、
 周りの空白とタブと一緒に除きます。
 除いても図は同じに描かれ、読み手にはその文字が見えないので、
 [ないほうが読みやすい行になります](./printed-form.ja.md#4-どの決まりも形を決めない所)。
+mermaid.js は日付書式の両端の空白を取り除いてから日付を読みます。
+（[`getStartDate`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/gantt/ganttDb.js#L350-L351)、
+[`getEndDate`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/gantt/ganttDb.js#L445-L446)）。
+U+2028 と U+2029 もそこで除かれます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 行の後ろにコメントや別の文が続くときは残します。
 ただし、後に文もディレクティブもないコメント行の前では除き、
 コメント行は単独の行に移します。

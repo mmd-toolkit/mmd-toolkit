@@ -685,9 +685,14 @@ its ends, so a line break there is not made one either. The nodes below keep
 their steps as the rules above say.
 
 The lines of an icon are printed as one line, its words one space apart, as
-`::icon(x`, a line break, and `y)` print `::icon(x y)`: the words are read as a
-list of classes, so a line break draws as one space does, and
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
+`::icon(x`, a line break, and `y)` print `::icon(x y)`. The pinned mermaid.js
+draws no icon: it hands the icon of a node to the layout
+([`getData`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/mindmap/mindmapDb.ts#L269-L295)),
+whose node shapes draw none. 10.9.8 and 11.7.0 write the words as the `class`
+list of an `i` element, where a line break between two words separates them as a
+space does, and every version that counts draws the two forms the same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
+so [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space
 between two words, as for the runs of one line (see
 [Decorations](#decorations)). An icon stays as written where it holds `%%`,
 whose line would become classes of the icon, U+2028, or U+2029, where joining

@@ -529,8 +529,9 @@ documentation of mermaid.js use: they write `tf` 35 times and `timeframe` 18,
 `rf` 8 and `resetframe` 1, `evt` 19 and `event` 7, `cmd` 9 and `command` 6,
 `pcr` 3 and `processor` 2, `rmo` 4 and `readmodel` never, and all 62 numbers
 that they write after a frame keyword have two digits. Every version that counts
-that reads eventmodeling draws the two spellings the same. So
-`timeframe 001 event` is printed `tf 01 evt`, and a source (`->> 1`) and the
+that reads eventmodeling draws the two spellings the same (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+So `timeframe 001 event` is printed `tf 01 evt`, and a source (`->> 1`) and the
 number of a `note` or of a `gwt` take the same form as the number of their
 frame. The Db holds the entity type and the number as written, so this changes
 the Db and not the drawing, an exception of the kind that this section defines.
@@ -1363,10 +1364,16 @@ text. The exceptions are the space after a directive that starts the text of an
 or an `accDescr` on its line are printed as one space, and so are those between
 the `}` of an `accDescr` block and an `accTitle` or `accDescr` that follows it
 on its line, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts
-one space between two things on a line. The padding after the colon of an
-`accTitle` and the runs of spaces and tabs inside its text stay as written,
-since every version that counts draws them in the title that the browser shows
-as a tooltip (see
+one space between two things on a line. mermaid.js takes the whole `accDescr`
+statement, with the spaces and tabs before its keyword, as the description (see
+[Description blocks](#description-blocks)) and writes it into the `desc` element
+([`addSVGa11yTitleDescription`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/accessibility.ts#L55-L59)),
+where a run of spaces and tabs reads as one space, so the drawing and the
+accessible description are those of the text with one space (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+The padding after the colon of an `accTitle` and the runs of spaces and tabs
+inside its text stay as written, since every version that counts draws them in
+the title that the browser shows as a tooltip (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)
 and
 [Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
@@ -1448,7 +1455,11 @@ branch of its
 matches that rule, and draws it as no text of the figure. `accDescr { A   B }`
 and `accDescr { A B }` draw the same figure with 11.15.0, 11.16.1, 11.17.2,
 12.0.0, and 12.3.0, apart from the run in the description, and 11.14.0 and
-earlier versions reject both.
+earlier versions reject both (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
+With `accDescr`, an empty line, and `{ Details }`, the figure and its accessible
+description are those of `accDescr { Details }` (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 
 [fixture:
 eventmodeling/description-blocks/description-whitespace-only-lines-one-break]
