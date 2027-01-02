@@ -2868,6 +2868,11 @@ A U+2028 or U+2029 at the end of a date format whose line ends there is left out
 with the spaces and tabs around it: the chart is drawn the same without it, and
 a reader does not see it, so
 [the line reads better without it](./printed-form.md#4-where-none-of-these-rules-gives-a-form).
+mermaid.js trims the date format before it reads a date with it
+([`getStartDate`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/gantt/ganttDb.js#L350-L351),
+[`getEndDate`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/diagrams/gantt/ganttDb.js#L445-L446)),
+which takes U+2028 and U+2029 too (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
 A directive that ends the line stays, one space after the date format. Where a
 comment or another statement follows it on the line, it stays, except before a
 comment line that no statement or directive follows: there it is left out and

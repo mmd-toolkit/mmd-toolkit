@@ -566,7 +566,10 @@ mermaid.js の文書の例が使う形を与えるためです。
 `pcr` を 3 回と `processor` を 2 回、`rmo` を 4 回書き、
 `readmodel` は 1 度も書きません。
 フレームキーワードの後ろに書く 62 個の番号は、すべて 2 桁です。
-eventmodeling を読む対象の版のすべてが、2 つの綴りを同じに描きます。
+eventmodeling を読む対象の版のすべてが、
+2 つの綴りを同じに描きます（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 そのため `timeframe 001 event` は `tf 01 evt` と印字し、
 参照元（`->> 1`）と `note` や `gwt` の番号も、
 指すフレームの番号と同じ形にします。
@@ -1436,6 +1439,15 @@ tf 01 evt Alpha
 同じ行で続く `accTitle` や `accDescr` の間も含めて、空白 1 つにします。
 行の 2 つのものの間には、
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が空白を 1 つ置くためです。
+mermaid.js は `accDescr` の文の全体を、
+キーワードの前の空白とタブも含めて説明にし、
+`desc` 要素に書きます（詳しくは [説明ブロック](#description-blocks) を参照）。
+（[`addSVGa11yTitleDescription`](https://github.com/mermaid-js/mermaid/blob/2086904e76c692331e34a45d7cc3bc30860d040e/packages/mermaid/src/accessibility.ts#L55-L59)）。
+そこでは空白とタブの連なりが空白 1 つに読まれるので、
+図とアクセシビリティの説明は、
+空白 1 つのテキストのものと同じです（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 `accTitle` のコロンの後の空白と、テキストの中で続く空白やタブは、
 書かれたまま残します。
 対象にするどの版も、
@@ -1533,7 +1545,13 @@ mermaid.js はキーワードと波括弧を含む文の全体を説明にし、
 図の文字としては描きません。
 `accDescr { A   B }` と `accDescr { A B }` は、11.15.0、11.16.1、11.17.2、
 12.0.0、12.3.0 で、説明の中の連なりのほかは同じ図を描き、
-11.14.0 以前の版はどちらも拒否します。
+11.14.0 以前の版はどちらも拒否します（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
+`accDescr`、空の行、`{ Details }` と書いても、
+図とアクセシビリティの説明は `accDescr { Details }` と同じです（詳しくは
+[対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
+を参照）。
 
 [fixture: eventmodeling/description-blocks/description-whitespace-only-lines-one-break]
 
