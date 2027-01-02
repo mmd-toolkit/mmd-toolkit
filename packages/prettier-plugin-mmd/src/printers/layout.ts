@@ -50,6 +50,7 @@ import {
   findDirectiveRangeAt,
   findDirectiveRangesBetween,
   findFirstIndex,
+  findSemicolonOffsets,
   findStructuralToken,
   findTokenEndingBefore,
   findTokenStartingAt,
@@ -2079,20 +2080,12 @@ const findTextSemicolons = readOnceEach(
   (
     source: Source,
     structuralSemicolons: ReadonlySet<number>,
-  ): readonly number[] => {
-    const found: number[] = []
-    for (
-      let at = source.text.indexOf(";");
-      at !== -1;
-      at = source.text.indexOf(";", at + 1)
-    )
-      if (
+  ): readonly number[] =>
+    findSemicolonOffsets(source).filter(
+      (at) =>
         findDirectiveRangeAt(source, at) === undefined &&
-        !structuralSemicolons.has(at)
-      )
-        found.push(at)
-    return found
-  },
+        !structuralSemicolons.has(at),
+    ),
 )
 
 /**

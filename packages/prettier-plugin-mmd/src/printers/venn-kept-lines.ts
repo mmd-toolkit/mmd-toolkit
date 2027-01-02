@@ -1,6 +1,6 @@
 import type { KeptLines } from "./kept-lines.ts"
-import { maxOf } from "./collections.ts"
 import {
+  endOfLastStartingIn,
   findIndentationStart,
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
@@ -10,6 +10,7 @@ import {
 } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import {
+  findFirstIndex,
   findTokensBetween,
   holdsRemoved,
   isCommentLine,
@@ -74,23 +75,18 @@ export function findVennKeptLines(source: Source): KeptLines {
  */
 export function vennDiagramLineEnd(source: Source, offset: number): number {
   let end = lineEndOf(source, offset, true)
+  // The removed ranges are merged, so the last that starts on this stretch ends
+  // last.
+  const removed =
+    source.removed[findFirstIndex(source.removed, ([from]) => from >= end) - 1]
   const protectedEnd = Math.max(
-    offset,
-    maxOf(
-      findTokensBetween(source, offset, end).map((token) => token.range[1]),
-    ),
-    maxOf(
-      source.trivia
-        .filter((item) => offset <= item.range[0] && item.range[0] < end)
-        .map((item) => item.range[1]),
-    ),
+    endOfLastStartingIn(source.root.tokens, offset, end),
+    endOfLastStartingIn(source.trivia, offset, end),
     // The whitespace that a directive that is not closed takes is read with
     // it, so it is no padding.
-    maxOf(
-      source.removed
-        .filter(([from]) => offset <= from && from < end)
-        .map(([, to]) => Math.min(to, end)),
-    ),
+    removed !== undefined && removed[0] >= offset
+      ? Math.min(removed[1], end)
+      : offset,
   )
   while (
     end > protectedEnd &&

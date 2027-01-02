@@ -1911,6 +1911,30 @@ export function isStructural(source: Source, token: Token): boolean {
   )
 }
 
+const semicolonOffsetsBySource = new WeakMap<Source, readonly number[]>()
+
+/**
+ * The offsets of the `;` of the text, found once for a source. A statement that
+ * searches the text itself for one reads on where there is none, to the end of
+ * the text or back to its start, which for each statement takes time in the
+ * square of their number.
+ */
+export function findSemicolonOffsets(source: Source): readonly number[] {
+  let found = semicolonOffsetsBySource.get(source)
+  if (found === undefined) {
+    const offsets: number[] = []
+    for (
+      let at = source.text.indexOf(";");
+      at !== -1;
+      at = source.text.indexOf(";", at + 1)
+    )
+      offsets.push(at)
+    found = offsets
+    semicolonOffsetsBySource.set(source, found)
+  }
+  return found
+}
+
 /**
  * Returns the tokens that start in `[start, end)`.
  */

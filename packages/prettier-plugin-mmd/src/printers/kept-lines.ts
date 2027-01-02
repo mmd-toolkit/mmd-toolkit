@@ -103,6 +103,7 @@ import {
   layoutStateStatement,
 } from "./state-layout.ts"
 import {
+  findSemicolonOffsets,
   findCommentEndingAt,
   findDirectiveEndingAt,
   findDirectiveStartingAt,
@@ -409,6 +410,24 @@ export function findLinesWithOwnSemicolons(
 }
 
 /**
+ * Whether the text that is read of the line that starts at `line` holds a
+ * character of a box drawing after its first description block, found once for
+ * a line: each of its statements asks, and reading the rest of the line for
+ * each takes time in the square of their number.
+ */
+const holdsBoxTextOnBlockLine = readOnceEach(
+  (source: Source, line: number): boolean => {
+    const ends = statementsByLineOf(source).blockEnds.get(line)
+    return (
+      ends !== undefined &&
+      [...textRead(source, ends[0], lineEndOf(source, line))].some(
+        (character) => treeviewBoxCharacters.includes(character),
+      )
+    )
+  },
+)
+
+/**
  * Whether the line that starts at `line`, of a treeView, holds a character of a
  * box drawing after a description block. mermaid.js does not look for these
  * characters on the line of the block, and on a line of its own they are read as
@@ -416,13 +435,9 @@ export function findLinesWithOwnSemicolons(
  * Statements one per line).
  */
 export function holdsBoxTextAfterBlock(source: Source, line: number): boolean {
-  if (source.root.body.type !== "TreeviewDiagram") return false
-  const ends = statementsByLineOf(source).blockEnds.get(line)
   return (
-    ends !== undefined &&
-    [...textRead(source, ends[0], lineEndOf(source, line))].some((character) =>
-      treeviewBoxCharacters.includes(character),
-    )
+    source.root.body.type === "TreeviewDiagram" &&
+    holdsBoxTextOnBlockLine(source, line)
   )
 }
 
@@ -7800,7 +7815,7 @@ export function semicolonSegmentEnd(source: Source, offset: number): number {
  * so that one ends last, and no other is read: a line can hold thousands of
  * statements, each of which asks where its segment ends.
  */
-function endOfLastStartingIn(
+export function endOfLastStartingIn(
   items: readonly { readonly range: Range }[],
   start: number,
   end: number,
@@ -7814,12 +7829,13 @@ function endOfLastStartingIn(
  * before `end`, or -1 where there is none.
  */
 export function lastKeptSemicolonBefore(source: Source, end: number): number {
+  const semicolons = findSemicolonOffsets(source)
   for (
-    let offset = source.text.lastIndexOf(";", end - 1);
-    offset !== -1;
-    offset = offset === 0 ? -1 : source.text.lastIndexOf(";", offset - 1)
+    let index = findFirstIndex(semicolons, (at) => at >= end) - 1;
+    index >= 0;
+    index--
   ) {
-    if (!isDroppedSemicolon(source, offset)) return offset
+    if (!isDroppedSemicolon(source, semicolons[index])) return semicolons[index]
   }
   return -1
 }
