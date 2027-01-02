@@ -186,16 +186,17 @@ as any message: `(end C->>D: y` is printed as `(end C ->> D: y`, and
 `(accDescr{}a->>B: x` as `(accDescr{}a ->> B: x`. After their arrow, a message
 is part of a name or of the text that they draw, as `c->>D: y` is in
 `(accDescr{a->>B: x} c->>D: y`. Where a description block goes on over later
-lines, the line that it ends on is printed as written too, from its start to the
-next `;` after the block or its end. For those versions the message ends at the
-first line break, and that line is a statement of its own from its start: the
-line `title t} c->>D: y` is the title `t} c->>D: y`. The rest of such a line
-stays on it, formatted, with the `;` before it, as in `(else a->>B: x; else z`.
-Only an `end` that no statement follows on its line goes on a line of its own.
-The line of a section or of an `end` stands at the indentation of the statements
-before it, where its first statement stands, as every line does; those versions
-leave the whitespace before a name out of it. A line that they do not read so,
-such as `(else z` or `(title a,b->>C: x`, is not kept for this.
+lines, the whole line that it ends on is printed as written too. For those
+versions the message ends at the first line break, and that line holds
+statements of its own from its start: `title t} c->>D: y` is the title
+`t} c->>D: y`, and `accDescr: t};c->>D: y` is the description `t};c->>D: y`. On
+the line of the character, what follows the `;` stays on the line, formatted,
+with the `;` before it, as in `(else a->>B: x; else z`. Only an `end` that no
+statement follows on its line goes on a line of its own. The line of a section
+or of an `end` stands at the indentation of the statements before it, where its
+first statement stands, as every line does; those versions leave the whitespace
+before a name out of it. A line that they do not read so, such as `(else z` or
+`(title a,b->>C: x`, is not kept for this.
 
 [fixture:
 statements-one-per-line/ignored-character-kept-with-title-holding-arrow]

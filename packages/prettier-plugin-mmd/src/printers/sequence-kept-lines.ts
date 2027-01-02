@@ -195,8 +195,8 @@ interface ReadAsMessages {
    * From the character that mermaid.js ignores to the next `;` or the end of
    * the line, in source order. A message that is formatted is not in them.
    * Where a description block in one of them goes on over later lines, the line
-   * on which it ends is another, up to the next `;` after the block: those
-   * versions read that line from its start, and not as the end of a block.
+   * on which it ends is another, to its end: those versions read that line from
+   * its start, and some of its statements go on past a `;`.
    */
   readonly ranges: readonly Range[]
   /** The ends of the gaps in them, which are printed as written. */
@@ -265,7 +265,7 @@ function findReadAsMessages(
           gapEnds.add(token.range[0])
       const blockEnd = simple[index].range[1]
       if (blockEnd <= end) break
-      end = nextSemicolonOrLineEnd(source, blockEnd)
+      end = lineEndOf(source, blockEnd)
       range = [lineStartOf(source, blockEnd - 1), end]
       index = findLastStartingBefore(simple, index, end)
     }
