@@ -2,5 +2,5 @@
 "prettier-plugin-mmd": patch
 ---
 
-Format a diagram that holds thousands of one-line `accDescr { }` blocks, each on
-a line of its own, much faster.
+Format large diagrams much faster, such as a `treemap` or a `treeView` with
+thousands of rows, or a diagram with thousands of `accDescr { }` blocks.
