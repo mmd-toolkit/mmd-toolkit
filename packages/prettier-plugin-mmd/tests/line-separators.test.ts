@@ -1741,6 +1741,11 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
     "sequenceDiagram\n;\u2029%% c %%{\n;\nA->>B: x\n",
     "sequenceDiagram\n  %% c %%{\n  ;\n  A ->> B: x\n",
   ],
+  [
+    "U+2028 that ends a directive inside a percent brace, before the semicolons of two comments",
+    "sequenceDiagram\nB->>A: y %%%{z:x\u2028%{\n; %% c %%{\n; %% e\nA->>B: x\n",
+    "sequenceDiagram\n  B ->> A: y %%%{z:x\u2028%{\n  ; %% c %%{\n  ; %% e\n  A ->> B: x\n",
+  ],
 ]
 
 /**
