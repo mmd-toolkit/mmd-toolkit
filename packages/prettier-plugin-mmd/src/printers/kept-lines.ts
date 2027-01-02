@@ -1,6 +1,7 @@
 import type {
   ClassDirectionStatement,
   ClassStatement,
+  Comment,
   Directive,
   ErDirectionStatement,
   FlowchartDirectionStatement,
@@ -111,6 +112,7 @@ import {
   isHeldByComment,
   findDirectiveRangeStartingAt,
   findFirstIndex,
+  findIgnoredSemicolonsBetween,
   findTextEndBefore,
   findTriviaAt,
   findStructuralToken,
@@ -1031,7 +1033,7 @@ function visitOwnSemicolons(
   }
   for (const offset of source.ignoredSemicolons) {
     if (!inRange(offset)) continue
-    const comment = root.comments.find((item) => item.range[1] === offset)
+    const comment = findTreeCommentEndingAt(source, offset)
     if (
       rules.kind === "required" ||
       !isLast(offset) ||
@@ -1041,6 +1043,32 @@ function visitOwnSemicolons(
     )
       visit(offset)
   }
+}
+
+/** The comment of the tree that ends at `offset`, if there is one. */
+function findTreeCommentEndingAt(
+  source: Source,
+  offset: number,
+): Comment | undefined {
+  // The comments stand in source order and do not overlap.
+  const { comments } = source.root
+  const index = findFirstIndex(comments, ({ range }) => range[1] >= offset)
+  const comment = comments.at(index)
+  return comment?.range[1] === offset ? comment : undefined
+}
+
+/** The comments of the tree that start in `[start, end)`. */
+function findTreeCommentsBetween(
+  source: Source,
+  start: number,
+  end: number,
+): readonly Comment[] {
+  // The comments stand in source order.
+  const { comments } = source.root
+  return comments.slice(
+    findFirstIndex(comments, ({ range }) => range[0] >= start),
+    findFirstIndex(comments, ({ range }) => range[0] >= end),
+  )
 }
 
 /**
@@ -1344,28 +1372,40 @@ function staysIgnoredAlone(
   if (!endsEntityName(source, semicolon)) return true
   // The entity changes what is read only where its `#` starts the comment: a
   // `;` inside a comment of another mark is a character of the comment.
-  const comment = source.root.comments.find(
-    (item) => item.range[0] === commentStart,
+  const { comments } = source.root
+  const comment = comments.at(
+    findFirstIndex(comments, ({ range }) => range[0] >= commentStart),
   )
-  if (comment?.mark !== "#") return true
+  if (comment?.range[0] !== commentStart || comment.mark !== "#") return true
   const lineStart = lineStartOf(source, semicolon)
   // The item that the printer puts on a line of its own with the comment: the
   // last statement or divider (a section of a block: `else`, `and`, `option`)
   // that starts on the line before the comment, or the closing of a block
   // there.
   let holderStart = -1
-  for (const node of nodesOf(source)) {
-    if (
-      isLineItem(node) &&
-      node.range[0] < commentStart &&
-      lineStartOf(source, node.range[0]) === lineStart
-    )
-      holderStart = Math.max(holderStart, node.range[0])
+  // The nodes stand in the order of their starts, so those of this line before
+  // the comment are walked from the last one back.
+  const heldNodes = heldNodesOf(source)
+  for (
+    let index =
+      findFirstIndex(heldNodes, ({ node }) => node.range[0] >= commentStart) -
+      1;
+    index >= 0 && heldNodes[index].node.range[0] >= lineStart;
+    index--
+  ) {
+    const { node } = heldNodes[index]
+    if (isLineItem(node)) {
+      holderStart = node.range[0]
+      break
+    }
   }
-  for (const closing of findBlockClosings(source)) {
-    if (lineStart <= closing.range[0] && closing.range[1] <= commentStart)
-      holderStart = Math.max(holderStart, closing.range[0])
-  }
+  const closings = findBlockClosings(source)
+  const closing =
+    closings[
+      findFirstIndex(closings, ({ range }) => range[1] > commentStart) - 1
+    ]
+  if (closing !== undefined && closing.range[0] >= lineStart)
+    holderStart = Math.max(holderStart, closing.range[0])
   if (holderStart < 0) return true
   return ignoredSemicolonsIn(
     readSegments(source, holderStart, lineEndOf(source, semicolon)),
@@ -1411,9 +1451,7 @@ export function ignoredSemicolonNeedsItsLine(
   source: Source,
   semicolon: number,
 ): boolean {
-  const comment = source.root.comments.find(
-    (item) => item.range[1] === semicolon,
-  )
+  const comment = findTreeCommentEndingAt(source, semicolon)
   return (
     comment === undefined ||
     !staysIgnoredAlone(source, semicolon, comment.range[0])
@@ -1631,9 +1669,16 @@ function followsUnclosedDirectiveOnItsLine(
   offset: number,
   lineStart: number = lineStartOf(source, offset),
 ): boolean {
-  return source.root.directives.some(
-    ({ closed, range }) => !closed && range[1] > lineStart && range[0] < offset,
+  // The directives are in source order, so those of the line are found without
+  // a walk over the earlier ones.
+  const { directives } = source.root
+  for (
+    let index = findFirstIndex(directives, ({ range }) => range[1] > lineStart);
+    index < directives.length && directives[index].range[0] < offset;
+    index++
   )
+    if (!directives[index].closed) return true
+  return false
 }
 
 /** Whether `character` is a `;` or whitespace that ends no line. */
@@ -1767,25 +1812,27 @@ function endsCommonStatement(source: Source, offset: number): boolean {
         node.type.endsWith("AccDescrStatement") ||
         (node.type.endsWith("AccDescrBlockStatement") &&
           !("closed" in node && node.closed === false)),
-    )
+    ).toSorted((a, b) => a.range[0] - b.range[0])
     commonStatementsBySource.set(source, statements)
   }
-  const line = lineStartOf(source, offset)
-  return statements.some((statement) => {
-    const [start, end] = statement.range
-    if (statement.type.endsWith("AccDescrBlockStatement"))
-      return (
-        start < offset &&
-        offset < end &&
-        !source.text.slice(start, end).includes("\n") &&
-        holdsNoStatement(source, offset, end - 1)
-      )
+  // Only the last one that starts before the `;` can answer: an earlier one has
+  // that statement between itself and the `;`, and none stands in another.
+  const statement =
+    statements[
+      findFirstIndex(statements, ({ range }) => range[0] >= offset) - 1
+    ]
+  if (statement === undefined) return false
+  const [start, end] = statement.range
+  if (statement.type.endsWith("AccDescrBlockStatement"))
     return (
-      start < offset &&
-      lineStartOf(source, start) === line &&
-      holdsNoStatement(source, end, offset)
+      offset < end &&
+      !source.text.slice(start, end).includes("\n") &&
+      holdsNoStatement(source, offset, end - 1)
     )
-  })
+  return (
+    lineStartOf(source, start) === lineStartOf(source, offset) &&
+    holdsNoStatement(source, end, offset)
+  )
 }
 
 /**
@@ -2081,10 +2128,7 @@ export function isAfterUnclosedDirective(
   while (position > 0) {
     const directive = findDirectiveEndingAt(source, position)
     if (directive !== undefined) {
-      return source.root.directives.some(
-        (candidate) =>
-          candidate.range[0] === directive.range[0] && !candidate.closed,
-      )
+      return !isClosedDirective(directive)
     }
     const character = source.text[position - 1]
     if (character === "\n" || character === "\r" || !isWhitespace(character)) {
@@ -4444,9 +4488,21 @@ export function isInsideStyleRuleStretch(
   start: number,
   end: number,
 ): boolean {
-  return findStyleRuleStretches(source).some(
-    ([first, last]) => first < start && end <= last,
-  )
+  const stretches = findStyleRuleStretches(source)
+  return findStretchAround(stretches, start, end) !== undefined
+}
+
+/** The stretch that starts before `start` and reaches `end`, if there is one. */
+function findStretchAround(
+  stretches: readonly (readonly [number, number])[],
+  start: number,
+  end: number,
+): readonly [number, number] | undefined {
+  // The stretches stand in source order and do not overlap, so of those that
+  // reach `end` the first one also starts first.
+  const index = findFirstIndex(stretches, ([, last]) => last >= end)
+  const stretch = stretches.at(index)
+  return stretch !== undefined && stretch[0] < start ? stretch : undefined
 }
 
 const touchingColonHashRunsBySource = new WeakMap<
@@ -4717,7 +4773,8 @@ export function holdsRowOnSharedKeptLine(
  * The lines of `kept` that stay as written: all but those that hold only rows
  * of a treemap or a tree view and can give each row its own line with
  * mermaid.js ignoring the same `;` (docs/treemap.md and docs/treeview.md,
- * Statements one per line).
+ * Statements one per line). `statements` are in source order, and none overlaps
+ * another.
  */
 export function findUnsplittableLines(
   source: Source,
@@ -4727,8 +4784,9 @@ export function findUnsplittableLines(
   return new Set(
     [...kept].filter((line) => {
       const end = lineEndOf(source, line)
-      const onLine = statements.filter(
-        ({ range: [from, to] }) => from < end && to > line,
+      const onLine = statements.slice(
+        findFirstIndex(statements, ({ range }) => range[1] > line),
+        findFirstIndex(statements, ({ range }) => range[0] >= end),
       )
       if (onLine.length === 0 || !onLine.every(({ isRow }) => isRow))
         return true
@@ -4937,13 +4995,9 @@ export function compareEdits(a: TextEdit, b: TextEdit): number {
 function ignoresSemicolonAfter(source: Source, offset: number): boolean {
   const lineEnd = lineEndOf(source, offset)
   return (
-    [...source.ignoredSemicolons].some(
-      (semicolon) => offset <= semicolon && semicolon < lineEnd,
-    ) ||
-    source.root.comments.some(
+    findIgnoredSemicolonsBetween(source, offset, lineEnd).length > 0 ||
+    findTreeCommentsBetween(source, offset, lineEnd).some(
       (comment) =>
-        offset <= comment.range[0] &&
-        comment.range[0] < lineEnd &&
         ignoredSemicolonEndingComment(source, comment.range) !== undefined,
     )
   )
@@ -4962,8 +5016,10 @@ export function followsGapsOfStyleRuleStretch(
   source: Source,
   range: Range,
 ): boolean {
-  const stretch = findSourceStyleRuleStretches(source).find(
-    ([first, last]) => first < range[0] && range[1] <= last,
+  const stretch = findStretchAround(
+    findSourceStyleRuleStretches(source),
+    range[0],
+    range[1],
   )
   if (stretch === undefined || !ignoresSemicolonAfter(source, range[1])) {
     return false
@@ -5490,8 +5546,9 @@ function isSequenceBlock(node: Node): boolean {
 
 /**
  * The closings of the blocks of a sequence diagram, none for another diagram:
- * the last token of each block statement. A closing is judged by the node that
- * it ends and not by its spelling, here and wherever a closing is looked for.
+ * the last token of each block statement, in the order of the text. A closing
+ * is judged by the node that it ends and not by its spelling, here and wherever
+ * a closing is looked for.
  */
 function findBlockClosings(source: Source): readonly Token[] {
   const cached = blockClosingsBySource.get(source)
@@ -5503,6 +5560,9 @@ function findBlockClosings(source: Source): readonly Token[] {
       if (closing !== undefined) closings.push(closing)
     }
   }
+  // A block that holds another closes after it, so they are put in the order of
+  // the text.
+  closings.sort((a, b) => a.range[0] - b.range[0])
   blockClosingsBySource.set(source, closings)
   return closings
 }
@@ -6417,18 +6477,13 @@ function keepsClosingOnItsLine(
         isStructural(source, token) &&
         !closesEnclosingBlock(source, closing, token),
     ) ||
-    [...source.ignoredSemicolons].some(
+    findIgnoredSemicolonsBetween(source, closing.range[1], end).some(
       (semicolon) =>
-        closing.range[1] <= semicolon &&
-        semicolon < end &&
         !isDroppedSemicolon(source, semicolon, reading) &&
         ignoredSemicolonNeedsItsLine(source, semicolon),
     ) ||
-    source.root.comments.some(
-      (comment) =>
-        closing.range[1] <= comment.range[0] &&
-        comment.range[0] < end &&
-        commentHasIgnoredSemicolonThatNeedsItsLine(source, comment.range),
+    findTreeCommentsBetween(source, closing.range[1], end).some((comment) =>
+      commentHasIgnoredSemicolonThatNeedsItsLine(source, comment.range),
     ) ||
     followsGapsOfStyleRuleStretch(source, closing.range) ||
     (findTokensBetween(source, closingLine, closingStart).some(
@@ -6560,9 +6615,18 @@ function findSpacedComment(
   { offsets }: ReadableSegment,
 ): number | undefined {
   if (source.root.body.type !== "AgentflowDiagram") return undefined
-  for (const { range } of source.root.comments) {
-    if (range[0] === 0 || !isWhitespace(source.text[range[0] - 1])) continue
-    const index = offsets.indexOf(range[0])
+  // The offsets of the segment are in source order, so only the comments that
+  // start within it can stand in it.
+  const within = findTreeCommentsBetween(
+    source,
+    offsets[0],
+    offsets[offsets.length - 1] + 1,
+  )
+  for (const {
+    range: [start],
+  } of within) {
+    if (start === 0 || !isWhitespace(source.text[start - 1])) continue
+    const index = offsets.indexOf(start)
     if (index !== -1) return index
   }
   return undefined
