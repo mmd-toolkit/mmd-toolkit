@@ -18009,6 +18009,8 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
 ブロックはコロンの形で印字します（sequence 図の
 `accDescr {x} A->>B: x #a%%{init: {}}%%; %%{init: {}}%%` と
 `accDescr {x} activate A; %% c`、railroad 図の `accDescr {x} r = "a"; %% c`）。
+状態図の `;` は状態の id なので、同じく独立した行に印字します。
+`accDescr {x} ; %% c` は、`accDescr: x` と、次の行の `; %% c` になります。
 枝の文字で描く treeView 図（箱）では、
 キーワードの前とキーワードと `{` の間の描画の文字は、印字せずに描き直すため、
 それらの文字があることは、ブロックを残す理由にならず、
@@ -18036,6 +18038,10 @@ agentflow 図の `accDescr {style:#x} ; %% #a;`）。
 [fixture: railroad/accessibility-lines/block-before-rule-with-semicolon-and-comment-peg]
 [fixture: railroad/accessibility-lines/block-before-rule-with-semicolon-and-comment-ir]
 [fixture: railroad/accessibility-lines/block-before-rule-with-semicolon-and-directive-abnf]
+[fixture:
+state/multi-line-values/accdescr-block-before-a-state-of-a-semicolon-and-comment]
+[fixture:
+state/multi-line-values/accdescr-block-before-a-state-of-a-semicolon-and-directive]
 [fixture: quadrant/titles-and-accessibility-statements/block-followed-by-a-kept-semicolon-and-a-comment]
 [fixture: agentflow/accessibility/block-followed-by-a-kept-semicolon-and-a-comment]
 [fixture: xychart/accessibility-statements/block-followed-by-a-kept-semicolon-and-a-comment]
