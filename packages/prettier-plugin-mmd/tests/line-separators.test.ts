@@ -1726,6 +1726,66 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
     "sequenceDiagram\nloop a  b\u2028c  style:#b;;\nA ->> B: x\nend\n",
     "sequenceDiagram\n  loop a  b\u2028c  style:#b;;\n    A ->> B: x\n  end\n",
   ],
+  [
+    "U+2028 that ends the text of a directive that is not closed, after a semicolon that holds back a percent brace",
+    "sequenceDiagram\nA->>B: a %%{;\n%%{x: {a\u2028\nA->>B: x\n",
+    "sequenceDiagram\n  A ->> B: a %%{;\n  %%{x: {a\u2028\nA->>B: x\n",
+  ],
+  [
+    "U+2028 between a semicolon and a comment that holds a percent brace",
+    "sequenceDiagram\n;\u2028%% c %%{\n;\nA->>B: x\n",
+    "sequenceDiagram\n  %% c %%{\n  ;\n  A ->> B: x\n",
+  ],
+  [
+    "U+2029 between a semicolon and a comment that holds a percent brace",
+    "sequenceDiagram\n;\u2029%% c %%{\n;\nA->>B: x\n",
+    "sequenceDiagram\n  %% c %%{\n  ;\n  A ->> B: x\n",
+  ],
+  [
+    "U+2028 that ends a directive inside a percent brace, before the semicolons of two comments",
+    "sequenceDiagram\nB->>A: y %%%{z:x\u2028%{\n; %% c %%{\n; %% e\nA->>B: x\n",
+    "sequenceDiagram\n  B ->> A: y %%%{z:x\u2028%{\n  %% c %%{\n  ; %% e\n  A ->> B: x\n",
+  ],
+  [
+    "U+2028 before a comment that holds a percent brace and a line that holds a directive",
+    "sequenceDiagram\n;\u2028%% c %%{\n%%{z}%%\nA->>B: x\n",
+    "sequenceDiagram\n  %% c %%{\n  %%{z}%%\n  A ->> B: x\n",
+  ],
+  [
+    "U+2028 that ends a directive inside a percent brace, before a line of only a semicolon",
+    "sequenceDiagram\nB->>A: y %%%{z:x\u2028%{\n;\nA->>B: x\n",
+    "sequenceDiagram\n  B ->> A: y %%%{z:x\u2028%{\n  ;\n  A ->> B: x\n",
+  ],
+  [
+    "U+2028 that ends a directive that is not closed, before a semicolon and a comment that holds a percent brace",
+    "sequenceDiagram\n%%{z:x\u2028; %% c %%{\n%% d\n; %% e\nA->>B: x\n",
+    "sequenceDiagram\n  %%{z:x\u2028; %% c %%{\n  %% d\n  ; %% e\n  A ->> B: x\n",
+  ],
+  [
+    "U+2028 that ends a directive inside a percent brace of a comment line, before a line of only a semicolon",
+    "sequenceDiagram\n%% c %%%{z:x\u2028%{\n;\nA->>B: x\n",
+    "sequenceDiagram\n  %% c %%%{z:x\u2028%{\n  A ->> B: x\n",
+  ],
+  [
+    "U+2028 that ends a directive inside a percent brace at the end of a comment, after a semicolon",
+    "sequenceDiagram\n; %% c %%%{z:x\u2028%{\nA->>B: x\n",
+    "sequenceDiagram\n  ; %% c %%%{z:x\u2028%{\n  A ->> B: x\n",
+  ],
+  [
+    "U+2028 taken by a directive that is not closed, between a semicolon and a comment that holds a percent brace",
+    "sequenceDiagram\n; %%{x y\u2028%% c %%{\n%%{z}%%\nA->>B: x\n",
+    "sequenceDiagram\n  ; %%{x y\u2028%% c %%{\n  %%{z}%%\n  A ->> B: x\n",
+  ],
+  [
+    "U+2028 that ends a directive that is not closed, between the two semicolons before a comment that holds a percent brace",
+    "sequenceDiagram\n; %%{x y\u2028; %% c %%{\n%% d\n; %% e\nA->>B: x\n",
+    "sequenceDiagram\n  %%{x y\u2028; %% c %%{\n  %% d\n  ; %% e\n  A ->> B: x\n",
+  ],
+  [
+    "U+2028 taken by a directive that is not closed, on one line with a closed directive before a semicolon and a comment that holds a percent brace",
+    "sequenceDiagram\n%%{x y\u2028%%{z}%%; %% c %%{\n%%{w}%%\n;A->>B: x\n",
+    "sequenceDiagram\n  %%{x y\u2028%%{z}%% %% c %%{\n  %%{w}%%\n  A ->> B: x\n",
+  ],
 ]
 
 /**
@@ -10430,6 +10490,11 @@ const quadrantLineSeparatorExamples: readonly (readonly [
     "U+2028 after a directive that is not closed and holds another opening, before a name in quotes",
     'quadrantChart\n%%{z %%{\u2028"P": [0.1, 0.2]\n',
     "quadrantChart\n  %%{z %%{\u2028P: [0.1, 0.2]\n",
+  ],
+  [
+    "U+2028 that ends a directive inside a percent brace of a comment line, before a name in quotes",
+    'quadrantChart\n%% c %%%{z:x\u2028%{\n"P": [0.1, 0.2]\n',
+    "quadrantChart\n  %% c %%%{z:x\u2028%{\n  P: [0.1, 0.2]\n",
   ],
   [
     "U+00A0 after the strings of an axis",

@@ -305,8 +305,8 @@ drawing shows that no version that counts needs the form.
 | [user journey](./journey.md#comments)                                                                                        | `title T# c` and `section S# d`                                                                                                                                                                                                                                                                                                                                                        | `title T # c` and `section S # d`                                                                                       | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw the other form differently                                                                      | [fixture: journey/titles-and-sections/value-ends-at-hash]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | [sequence](./sequence.md#comments)                                                                                           | `title T# c`                                                                                                                                                                                                                                                                                                                                                                           | `title T # c`                                                                                                           | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw the other form differently                                                                      | [fixture: sequence/comments/hash-touching-title-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | [sequence](./compatibility.md#a--at-the-end-of-a-line-of-a-description-block)                                                | `accDescr {style:#x %%{;%%{z}%%` or `accDescr {style:#x %%{%%{z}%%;`, a line break, and `x y}`                                                                                                                                                                                                                                                                                         | the same without the `;`                                                                                                | [4](./printed-form.md#forms-decided-under-rule-4)                                          | 10.9.8 gives the description `style:#x` with the other form                                                                                                                | [fixture: sequence/multi-line-values/accdescr-block-semicolon-before-a-closed-directive-kept] [fixture: sequence/multi-line-values/accdescr-block-semicolon-after-a-directive-inside-a-percent-brace-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| [sequence](./compatibility.md#a--that-would-open-a-directive)                                                                | `accDescr {a %%{ %%{z}%%}`, or `accDescr {a %%{}` and a comment line, before `A->>B: x`                                                                                                                                                                                                                                                                                                | `accDescr: a %%{ %%{z}%%` or `accDescr: a %%{`                                                                          | [3](./printed-form.md#3-a-spelling)                                                        | 10.9.8 reads the message as a part of a directive                                                                                                                          | [fixture: sequence/multi-line-values/accdescr-block-percent-brace-before-a-closed-directive-kept] [fixture: sequence/multi-line-values/accdescr-block-percent-brace-before-a-comment-line-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| [sequence](./compatibility.md#a--that-would-open-a-directive)                                                                | `A->>B: a %%{ %%{z}%%;`, a line break, and `A->>B: x`                                                                                                                                                                                                                                                                                                                                  | the same without the `;`                                                                                                | [4](./printed-form.md#forms-decided-under-rule-4)                                          | 10.9.8 reads the second message as a part of a directive                                                                                                                   | [fixture: sequence/statements-one-per-line/semicolon-after-a-percent-brace-and-a-closed-directive-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| [sequence](./compatibility.md#a--that-would-open-a-directive)                                                                | `accDescr {a %%{ %%{z}%%}`, or `accDescr {a %%{}` and a comment line or a line `%%{x y`, before `A->>B: x`                                                                                                                                                                                                                                                                             | `accDescr: a %%{ %%{z}%%` or `accDescr: a %%{`                                                                          | [3](./printed-form.md#3-a-spelling)                                                        | 10.9.8 reads the message as a part of a directive                                                                                                                          | [fixture: sequence/multi-line-values/accdescr-block-percent-brace-before-a-closed-directive-kept] [fixture: sequence/multi-line-values/accdescr-block-percent-brace-before-a-comment-line-kept] [fixture: sequence/multi-line-values/accdescr-block-percent-brace-before-an-unclosed-directive-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| [sequence](./compatibility.md#a--that-would-open-a-directive)                                                                | `A->>B: a %%{ %%{z}%%;`, or `A->>B: a %%{;` and a line `%%{x y`, before `A->>B: x`                                                                                                                                                                                                                                                                                                     | the same without the `;`                                                                                                | [4](./printed-form.md#forms-decided-under-rule-4)                                          | 10.9.8 reads the second message as a part of a directive                                                                                                                   | [fixture: sequence/statements-one-per-line/semicolon-after-a-percent-brace-and-a-closed-directive-kept] [fixture: sequence/statements-one-per-line/semicolon-after-a-percent-brace-and-an-unclosed-directive-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | [sequence](./sequence.md#comments)                                                                                           | `autonumber 5%% c`                                                                                                                                                                                                                                                                                                                                                                     | `autonumber 5 %% c`                                                                                                     | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw the other form differently                                                                      | [fixture: sequence/comments/compat-comment-touching-number-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | [sequence](./sequence.md#comments)                                                                                           | `autonumber 5 2%% c`                                                                                                                                                                                                                                                                                                                                                                   | `autonumber 5 2 %% c`                                                                                                   | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw the other form differently                                                                      | [fixture: sequence/comments/autonumber-step-touching-comment-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | [sequence](./sequence.md#comments)                                                                                           | `)%% c`, a comment that touches a line that holds only `(`, `)`, `/`, `<`, `>`, or `\`                                                                                                                                                                                                                                                                                                 | `) %% c`                                                                                                                | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | 10.9.8 and 11.7.0 reject the other form                                                                                                                                    | [fixture: sequence/comments/ignored-line-touching-comment-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
@@ -22577,8 +22577,8 @@ after any whitespace, line breaks included (the specification's
 `accDescr {a %%{}` no word follows, so the description is `a %%{`. Printed as
 `accDescr: a %%{` before a line that starts with a word, such as `A->>B: x`, the
 `%%{` would open a directive that takes that line and the ones after it. So
-where a text ends in such a `%%{`, with nothing but whitespace, closed
-directives, comments, and `;` after it, and a word comes next:
+where a text ends in such a `%%{`, with nothing but whitespace, directives,
+comments, and `;` after it, and a word comes next:
 
 - A description block stays a block: `accDescr {a %%{}` before `A->>B: x` is
   printed as written, and so it is with a directive before the `{` or before the
@@ -22587,18 +22587,28 @@ directives, comments, and `;` after it, and a word comes next:
   let the `%%{` open the directive: at the end of a line, as in
   `accDescr: style:#x %%{;` and on an `accTitle` or a `title` line, between two
   statements of one line, which stay on it (`title a %%{;A->>B: x`), and on a
-  line of its own.
+  line of its own. One `;` holds the `%%{` back, and a later one is treated as
+  elsewhere: after `A->>B: a %%{;`, a line with only `;` is left out. One on the
+  line of the first stays with it (see
+  [Lines that hold a `;`](#lines-that-hold-a-)), and a later `;` also stays
+  where the line rule ignores one on that line, as in `accDescr: style:#x %%{;`.
 - A text keeps its quotes where it would be that word without them: in a
   quadrant chart, `"P": [0.1, 0.2]` after `accDescr: a %%{` is printed as
-  written, also where a description block before it is printed on one line.
+  written, also where a description block before it is printed on one line. It
+  keeps them also after a `;` that stays and holds the `%%{` back, as in
+  `accDescr: a %%{;` or in a comment line `%% c %%{;`, since whether a `;` stays
+  is decided from the lines as printed, with their quotes.
 - In a list of a gantt chart, the `,` right after the `%%{` stays where a word
   comes next, as the next item or after the list: `excludes weekends %%{,`
   before a `section` line is printed as written, and `excludes %%{,,monday` is
   `excludes %%{, monday`.
 
-A closed directive or a comment line between the `%%{` and the word changes
-nothing: mermaid.js 10.9.8 removes them and then reads the directive, as with
-`accDescr {a %%{ %%{z}%%}` before a message (see
+In a diagram type that 10.9.8 has, where the `%%{` stands in no comment line, a
+directive or a comment line between it and the word changes nothing, also a
+directive that is not closed: mermaid.js 10.9.8 removes them, each directive
+with the argument or the text that it takes, and then reads the directive of the
+`%%{`, as with `accDescr {a %%{ %%{z}%%}`, or `accDescr {a %%{}` and a line
+`%%{x y`, before a message (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 So does a closed directive at the start of a text in quotes: the point name
 `"%%{z}%%P"` keeps them. A `%%{` that a directive which is not closed holds as
@@ -22606,7 +22616,75 @@ its text opens none. Where no word comes next, the forms are printed as
 elsewhere: `accDescr {a %%{}` as the last statement is printed
 `accDescr: a %%{`, the `;` of `accDescr: style:#x %%{;` is left out there, and
 `accDescr {a %%{"}`, where a `"` follows the `%%{`, is printed
-`accDescr: a %%{"`. `excludes %%{,"x"` is `excludes %%{ "x"`.
+`accDescr: a %%{"`. `excludes %%{,"x"` is `excludes %%{ "x"`. Before a line
+`%%{x: {a`, whose directive takes the rest of the text, no word is left, and
+`accDescr {a %%{}` is printed `accDescr: a %%{`.
+
+A `%%{` also forms where mermaid.js takes out a directive: of `%%%%{z}%%{`, the
+`%%` before the closed directive and the `{` after it meet, and of `%%%{z:x`, a
+U+2028, and `%{`, the `%` before and the `%{` after. Only a second removal of
+the directives reads it. In a text it is read as any other `%%{`, and so a `;`
+that holds it back stays. A comment line is removed before then, so one that
+forms in a comment line opens none: after `%% c %%%%{z}%%{`, a line with only
+`;` is left out.
+
+Of the versions that count, only mermaid.js 10.9.8 removes the directives and
+then the comment lines a second time. So in a diagram type that 10.9.8 does not
+have, as agentflow (see
+[Versions of mermaid.js that count](#versions-of-mermaidjs-that-count)), only
+whitespace and `;` lead from a `%%{` to a word, also where it stands in no
+comment line, and one that forms where a directive is taken out opens none:
+there `accDescr {a %%{ %%{z}%%}` is printed `accDescr: a %%{ %%{z}%%`, and no
+`;` before a comment stays on account of a `%%{` that the comment ends in.
+
+The `%%{` of a comment line goes with the line, which mermaid.js removes, so a
+directive or another comment line after it parts it from the word for good: only
+whitespace and `;` can lead from it to one. In a quadrant chart,
+`"P": [0.1, 0.2]` after the line `%% c %%{` keeps its quotes, and loses them
+where a line `%%{z}%%` stands between the two. A comment that follows a
+statement on its line stays in the text that mermaid.js reads the directives of,
+and its `%%{` is read as one of a text.
+
+The `%%{` of a comment line is one of its own also where an earlier one passes
+over that line: after `A->>B: a %%{;` and the line `%% c %%{`, a line with only
+`;` stays, since that `;` holds the `%%{` of the comment back.
+
+In a diagram type where `;` separates statements, a `;` can keep a comment from
+being a comment line: a comment that without its directives starts with `%%` and
+goes on with something other than `{`, with only whitespace and `;` before it on
+its line once the directives are taken out, and no U+2028 or U+2029 between the
+`;` and the comment, since either starts a line for the removal of comment
+lines. mermaid.js takes out the directives before it removes the comment lines,
+also one that is not closed, with the whitespace that it takes, so a line break
+or a U+2028 there starts no line: in `; %%{x y`, a line break, and `%% c %%{`,
+the `;` stands before the comment on its line. Where such a comment ends in a
+`%%{`, its directives aside, the `;` is left out, so that the comment has a line
+of its own and goes with its `%%{`: `; %% c %%{` and the line `; %% e` before a
+message are printed without both `;`. In a diagram type that 10.9.8 has, one
+`;`, the first of the line, stays where a word follows the `%%{` after a
+directive or a comment line, or where the `%%{` forms by removal and a word
+follows it: before a message, `; ; %% c %%{` and a line `%%{z}%%` are printed as
+`; %% c %%{` and that line, and `; %% c %%%%{z}%%{` stays as written. mermaid.js
+10.9.8 removes the directives and then the comment lines, twice: with the `;`,
+the second time reads the directive of that `%%{`, and without it the comment is
+gone before then. Where only whitespace stands between a written `%%{` and the
+word, the first time reads the directive with and without the `;`, which is left
+out. An earlier `%%{` does not keep it: after `A->>B: a %%{`, the lines
+`; %% c %%{` and `; %% e` keep only the second `;`, which holds that `%%{` back.
+Before any other comment, as in `; %% c %%{wrap}%%`, the `;` is left out unless
+it holds an earlier `%%{` back. A line that starts with a directive and holds
+only directives and `;` before a comment is printed as written where a directive
+that is not closed takes a line break in it or stands right before one of its
+`;` (see
+[A line that a directive that is not closed joins](#a-line-that-a-directive-that-is-not-closed-joins)).
+There the `;` stay, and the `%%{` at the end of the comment is read as one of a
+text: `%%{x y`, a line break, and `%%{z}%%; %% c %%{` keep the `;`. On one line,
+`%%{x y %%{z}%%; %% c %%{` is no such line. A `;` after a directive that ends in
+a U+2028 or a U+2029 stays too, as in `; %%{x y`, a U+2028, and `; %% c %%{`. A
+line that starts with the `;` that stays as said above is printed as written in
+the same two cases, and its other `;` stay only there: before a line `%%{z}%%`
+and a message, `; %%{x y`, a line break, and `; %% c %%{` keep both, and
+`; ; %% c %%{` keeps one.
 
 [fixture:
 sequence/multi-line-values/accdescr-block-percent-brace-before-the-brace-kept]
@@ -22651,7 +22729,131 @@ gantt/lists/commas-after-a-percent-brace-first-kept] [fixture:
 gantt/lists/comma-after-a-percent-brace-before-a-quote-left-out] [fixture:
 quadrant/quotes/point-name-starting-with-a-directive-after-a-percent-brace-kept]
 [test: U+2028 after a directive that is not closed and holds another opening,
-before a name in quotes]
+before a name in quotes] [fixture:
+sequence/multi-line-values/accdescr-block-percent-brace-before-an-unclosed-directive-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-after-a-percent-brace-and-an-unclosed-directive-kept]
+[fixture:
+sequence/multi-line-values/accdescr-block-percent-brace-before-an-unclosed-directive-that-takes-the-rest-converted]
+[fixture:
+gantt/lists/comma-after-a-percent-brace-before-an-unclosed-directive-kept]
+[fixture:
+flowchart/directives/accdescr-block-percent-brace-before-a-directive-that-takes-a-word-of-the-next-line-kept]
+[test: U+2028 that ends the text of a directive that is not closed, after a
+semicolon that holds back a percent brace] [fixture:
+quadrant/quotes/point-name-after-a-directive-after-a-percent-brace-in-a-comment-line-converted]
+[fixture:
+quadrant/quotes/point-name-after-an-unclosed-directive-after-a-percent-brace-in-a-comment-line-converted]
+[fixture:
+quadrant/quotes/point-name-after-a-comment-line-after-a-percent-brace-in-a-comment-line-converted]
+[fixture:
+quadrant/quotes/point-name-after-a-percent-brace-in-a-comment-line-kept]
+[fixture:
+quadrant/quotes/point-name-after-a-directive-after-a-percent-brace-in-a-comment-after-a-statement-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-on-its-own-line-after-a-percent-brace-and-a-semicolon-dropped]
+[fixture:
+sequence/statements-one-per-line/semicolon-before-a-comment-after-a-percent-brace-and-a-semicolon-dropped]
+[fixture:
+sequence/statements-one-per-line/semicolons-on-a-line-after-a-percent-brace-kept]
+[fixture:
+sequence/statements-one-per-line/semicolons-after-a-percent-brace-that-the-line-rule-reads-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-after-a-percent-brace-in-a-comment-line-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-after-a-percent-brace-in-a-comment-line-under-a-percent-brace-kept]
+[fixture:
+sequence/statements-one-per-line/semicolons-before-a-comment-that-holds-a-percent-brace-dropped]
+[fixture:
+sequence/statements-one-per-line/semicolons-before-two-comments-the-first-ending-in-a-percent-brace-dropped]
+[test: U+2028 that ends a directive inside a percent brace, before the
+semicolons of two comments] [fixture:
+sequence/statements-one-per-line/semicolon-before-a-directive-and-a-comment-that-holds-a-percent-brace-dropped]
+[fixture:
+sequence/statements-one-per-line/semicolon-before-a-comment-that-holds-a-closed-directive-dropped]
+[fixture:
+sequence/statements-one-per-line/semicolon-before-a-number-sign-comment-ending-in-a-percent-brace-dropped]
+[fixture:
+sequence/statements-one-per-line/semicolon-before-a-comment-ending-in-a-percent-brace-at-the-end-of-the-text-dropped]
+[fixture:
+sequence/statements-one-per-line/semicolon-before-a-comment-ending-in-a-percent-brace-and-a-closed-directive-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-before-a-comment-ending-in-a-percent-brace-before-a-directive-line-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-before-another-comment-after-an-earlier-percent-brace-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-before-a-comment-ending-in-a-percent-brace-before-a-comment-line-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-before-a-comment-ending-in-a-percent-brace-before-a-message-dropped]
+[fixture:
+sequence/statements-one-per-line/semicolons-before-two-comments-after-a-percent-brace-the-first-dropped]
+[fixture:
+sequence/statements-one-per-line/semicolon-before-a-comment-that-starts-and-ends-in-a-percent-brace-dropped]
+[fixture:
+sequence/statements-one-per-line/semicolons-before-a-comment-ending-in-a-percent-brace-before-a-directive-line-the-first-kept]
+[test: U+2028 before a comment that holds a percent brace and a line that holds
+a directive] [test: U+2028 that ends a directive inside a percent brace, before
+a line of only a semicolon] [test: U+2028 that ends a directive that is not
+closed, before a semicolon and a comment that holds a percent brace] [fixture:
+quadrant/quotes/point-name-after-a-directive-after-a-percent-brace-in-a-comment-after-a-semicolon-converted]
+[fixture:
+quadrant/quotes/point-name-after-a-percent-brace-and-a-semicolon-of-an-accessibility-line-kept]
+[fixture:
+quadrant/quotes/point-name-after-a-percent-brace-and-a-semicolon-in-a-comment-line-kept]
+[fixture:
+quadrant/quotes/point-name-after-a-percent-brace-and-a-semicolon-on-a-line-of-its-own-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-before-a-comment-after-a-closed-directive-splits-its-percent-brace-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-before-a-comment-ending-in-a-percent-brace-formed-by-removal-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-before-a-comment-read-with-one-percent-sign-dropped]
+[fixture:
+sequence/statements-one-per-line/semicolon-before-a-directive-that-is-not-closed-and-a-comment-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-before-a-comment-on-a-line-joined-by-a-directive-kept]
+[fixture:
+sequence/statements-one-per-line/semicolons-around-a-directive-that-joins-a-line-before-a-comment-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-after-a-directive-that-is-not-closed-before-a-comment-kept]
+[fixture:
+sequence/statements-one-per-line/semicolons-around-a-comment-line-joined-by-a-directive-dropped]
+[fixture:
+sequence/statements-one-per-line/semicolon-after-a-line-joined-by-a-directive-before-a-comment-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-after-a-line-that-holds-an-empty-line-joined-by-a-directive-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-after-a-directive-that-is-not-closed-on-one-line-before-a-comment-kept]
+[fixture:
+sequence/statements-one-per-line/semicolons-after-a-closed-directive-on-one-line-before-a-comment-dropped]
+[fixture:
+sequence/statements-one-per-line/semicolons-around-a-directive-that-joins-a-line-before-a-comment-dropped]
+[fixture:
+quadrant/statements-one-per-line/semicolon-after-a-line-joined-by-a-directive-before-a-comment-kept]
+[fixture:
+xychart/statements-one-per-line/semicolon-after-a-line-joined-by-a-directive-before-a-comment-kept]
+[test: U+2028 taken by a directive that is not closed, on one line with a closed
+directive before a semicolon and a comment that holds a percent brace] [test:
+U+2028 taken by a directive that is not closed, between a semicolon and a
+comment that holds a percent brace] [test: U+2028 that ends a directive that is
+not closed, between the two semicolons before a comment that holds a percent
+brace] [fixture:
+sequence/statements-one-per-line/semicolon-after-a-percent-brace-formed-around-a-closed-directive-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-after-a-percent-brace-formed-in-a-comment-line-dropped]
+[test: U+2028 that ends a directive inside a percent brace of a comment line,
+before a line of only a semicolon] [test: U+2028 that ends a directive inside a
+percent brace of a comment line, before a name in quotes] [test: U+2028 that
+ends a directive inside a percent brace at the end of a comment, after a
+semicolon] [test: U+2028 between a semicolon and a comment that holds a percent
+brace] [fixture:
+agentflow/accessibility/accdescr-block-percent-brace-before-a-closed-directive-converted]
+[fixture:
+agentflow/semicolons/semicolon-before-a-comment-ending-in-a-percent-brace-before-a-directive-line-dropped]
+[fixture:
+agentflow/semicolons/semicolon-before-a-comment-ending-in-a-percent-brace-before-a-comment-line-dropped]
+[fixture:
+agentflow/semicolons/semicolon-before-a-comment-ending-in-a-percent-brace-formed-by-removal-dropped]
 
 ## A line that a directive that is not closed joins
 

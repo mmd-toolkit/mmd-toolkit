@@ -1220,7 +1220,7 @@ export function readGapElement(
  * A U+2028 or U+2029 in the gap is printed as whitespace, and the `;` after
  * it is dropped with it.
  */
-function isAfterKeptLineSeparator(
+export function isAfterKeptLineSeparator(
   source: Source,
   gapStart: number,
   offset: number,

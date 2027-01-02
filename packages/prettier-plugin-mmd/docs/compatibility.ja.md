@@ -330,8 +330,8 @@ railroad、swimlane、agentflow、use case。
 | [user journey](./journey.ja.md#コメント)                                                                                 | `title T# c` と `section S# d`                                                                                                                                                                                                                                                                                                   | `title T # c` と `section S # d`                                                   | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象にするすべての版（10.9.8、11.7.0、11.17.2、12.0.0、12.3.0）が、もう一方の形を違う形に描く                                                                          | [fixture: journey/titles-and-sections/value-ends-at-hash]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | [sequence](./sequence.ja.md#コメント)                                                                                    | `title T# c`                                                                                                                                                                                                                                                                                                                     | `title T # c`                                                                      | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象にするすべての版（10.9.8、11.7.0、11.17.2、12.0.0、12.3.0）が、もう一方の形を違う形に描く                                                                          | [fixture: sequence/comments/hash-touching-title-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | [sequence](./compatibility.ja.md#説明ブロックの行末の-)                                                                  | `accDescr {style:#x %%{;%%{z}%%` か `accDescr {style:#x %%{%%{z}%%;`、改行、`x y}`                                                                                                                                                                                                                                               | `;` のない同じ形                                                                   | [4](./printed-form.ja.md#規則-4-で決めた形)                                  | 10.9.8 は、もう一方の形では説明が `style:#x` になる                                                                                                                    | [fixture: sequence/multi-line-values/accdescr-block-semicolon-before-a-closed-directive-kept] [fixture: sequence/multi-line-values/accdescr-block-semicolon-after-a-directive-inside-a-percent-brace-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| [sequence](./compatibility.ja.md#ディレクティブを開いてしまう-)                                                          | `%%{ %%{z}%%` の入った `accDescr {a %%{ %%{z}%%}` か、`accDescr {a %%{}` とコメント行が、`A->>B: x` の前にある形                                                                                                                                                                                                                 | `accDescr: a %%{ %%{z}%%` か `accDescr: a %%{`                                     | [3](./printed-form.ja.md#3-綴り)                                             | 10.9.8 は、メッセージをディレクティブの一部と読む                                                                                                                      | [fixture: sequence/multi-line-values/accdescr-block-percent-brace-before-a-closed-directive-kept] [fixture: sequence/multi-line-values/accdescr-block-percent-brace-before-a-comment-line-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
-| [sequence](./compatibility.ja.md#ディレクティブを開いてしまう-)                                                          | `A->>B: a %%{ %%{z}%%;`、改行、`A->>B: x`                                                                                                                                                                                                                                                                                        | `;` のない同じ形                                                                   | [4](./printed-form.ja.md#規則-4-で決めた形)                                  | 10.9.8 は、2 つ目のメッセージをディレクティブの一部と読む                                                                                                              | [fixture: sequence/statements-one-per-line/semicolon-after-a-percent-brace-and-a-closed-directive-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| [sequence](./compatibility.ja.md#ディレクティブを開いてしまう-)                                                          | `%%{ %%{z}%%` の入った `accDescr {a %%{ %%{z}%%}` か、`accDescr {a %%{}` と、コメント行か `%%{x y` の行が、`A->>B: x` の前にある形                                                                                                                                                                                               | `accDescr: a %%{ %%{z}%%` か `accDescr: a %%{`                                     | [3](./printed-form.ja.md#3-綴り)                                             | 10.9.8 は、メッセージをディレクティブの一部と読む                                                                                                                      | [fixture: sequence/multi-line-values/accdescr-block-percent-brace-before-a-closed-directive-kept] [fixture: sequence/multi-line-values/accdescr-block-percent-brace-before-a-comment-line-kept] [fixture: sequence/multi-line-values/accdescr-block-percent-brace-before-an-unclosed-directive-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
+| [sequence](./compatibility.ja.md#ディレクティブを開いてしまう-)                                                          | `A->>B: x` の前の、`A->>B: a %%{ %%{z}%%;` か、`A->>B: a %%{;` と `%%{x y` の行                                                                                                                                                                                                                                                  | `;` のない同じ形                                                                   | [4](./printed-form.ja.md#規則-4-で決めた形)                                  | 10.9.8 は、2 つ目のメッセージをディレクティブの一部と読む                                                                                                              | [fixture: sequence/statements-one-per-line/semicolon-after-a-percent-brace-and-a-closed-directive-kept] [fixture: sequence/statements-one-per-line/semicolon-after-a-percent-brace-and-an-unclosed-directive-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | [sequence](./sequence.ja.md#コメント)                                                                                    | `autonumber 5%% c`                                                                                                                                                                                                                                                                                                               | `autonumber 5 %% c`                                                                | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象にするすべての版（10.9.8、11.7.0、11.17.2、12.0.0、12.3.0）が、もう一方の形を違う形に描く                                                                          | [fixture: sequence/comments/compat-comment-touching-number-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
 | [sequence](./sequence.ja.md#コメント)                                                                                    | `autonumber 5 2%% c`                                                                                                                                                                                                                                                                                                             | `autonumber 5 2 %% c`                                                              | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象にするすべての版（10.9.8、11.7.0、11.17.2、12.0.0、12.3.0）が、もう一方の形を違う形に描く                                                                          | [fixture: sequence/comments/autonumber-step-touching-comment-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | [sequence](./sequence.ja.md#コメント)                                                                                    | `)%% c`。`(`、`)`、`/`、`<`、`>`、`\` だけの行に接するコメント                                                                                                                                                                                                                                                                   | `) %% c`                                                                           | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 10.9.8 と 11.7.0 は別の形を拒否する                                                                                                                                    | [fixture: sequence/comments/ignored-line-touching-comment-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                           |
@@ -22605,8 +22605,7 @@ mermaid.js は、改行を含む空白のあとに単語が続く `%%{` を、
 `A->>B: x` のような単語で始まる行の前で `accDescr: a %%{` と印字すると、
 `%%{` がディレクティブを開き、その行とあとの行が取り込まれます。
 そこで、テキストがそのような `%%{` で終わり（後ろにあるのは、空白、
-閉じたディレクティブ、コメント、`;` だけ）、次に単語が来るときは、
-次のとおりです。
+ディレクティブ、コメント、`;` だけ）、次に単語が来るときは、次のとおりです。
 
 - 説明ブロックはブロックのままにします。
   `A->>B: x` の前の `accDescr {a %%{}` は、書かれたまま印字します。
@@ -22616,18 +22615,31 @@ mermaid.js は、改行を含む空白のあとに単語が続く `%%{` を、
   行末（`accDescr: style:#x %%{;`、`accTitle` や `title` の行）、
   同じ行の 2 つの文の間（`title a %%{;A->>B: x` は 1 行のまま）、
   `;` だけの行がこれに当たります。
+  `%%{` を止める `;` は 1 つで足り、後の `;` はほかの所と同じに扱います。
+  `A->>B: a %%{;` の後の `;` だけの行は省きます。
+  最初の `;` と同じ行の `;` は、
+  その行と一緒に残ります（詳しくは [`;` を含む行](#-を含む行)）。
+  `accDescr: style:#x %%{;` のように、
+  行の規則が最初の `;` の行の `;` を無視するときは、後の `;` も残します。
 - 引用符を外すとその単語になるテキストは、引用符を残します。
   quadrant では、
   `accDescr: a %%{` の後の `"P": [0.1, 0.2]` を書かれたまま印字します。
   前にある説明ブロックを 1 行にするときも同じです。
+  残る `;` がすでに `%%{` を止めているとき（`accDescr: a %%{;` や、
+  コメント行 `%% c %%{;` の後）も、引用符は残します。
+  `;` が残るかは、引用符を含めた印字後の行から決まるためです。
 - gantt の一覧では、次に単語が来るときは、`%%{` のすぐ後の `,` を残します。
   単語は、次の項目でも、一覧の後ろにあるものでも同じです。
   `section` の行の前の `excludes weekends %%{,` は書かれたまま印字し、
   `excludes %%{,,monday` は `excludes %%{, monday` になります。
 
-`%%{` と単語の間に閉じたディレクティブやコメント行があっても、同じです。
-mermaid.js 10.9.8 は、それらを除いたあとでディレクティブを読みます。
-メッセージの前の `accDescr {a %%{ %%{z}%%}` がその例です。
+10.9.8 にある図種では、`%%{` がコメント行の中にないときは、
+`%%{` と単語の間にディレクティブやコメント行があっても、同じです。
+閉じていないディレクティブでも変わりません。
+mermaid.js 10.9.8 は、それらを除いたあとで `%%{` のディレクティブを読みます。
+ディレクティブは、取り込む引数やテキストごと除きます。
+メッセージの前の `accDescr {a %%{ %%{z}%%}` や、
+`accDescr {a %%{}` と `%%{x y` の行がその例です。
 形の一覧は、
 [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
 にあります。
@@ -22641,6 +22653,89 @@ mermaid.js 10.9.8 は、それらを除いたあとでディレクティブを�
 `%%{` の後ろに `"` が続く `accDescr {a %%{"}` は、
 `accDescr: a %%{"` と印字します。
 `excludes %%{,"x"` は `excludes %%{ "x"` になります。
+`%%{x: {a` の行の前では、
+そのディレクティブがテキストの残りを取り込むので単語が残らず、
+`accDescr {a %%{}` は `accDescr: a %%{` になります。
+
+mermaid.js がディレクティブを取り除いた所にも、`%%{` ができます。
+`%%%%{z}%%{` では閉じたディレクティブの前の `%%` と後の `{` が、`%%%{z:x`、
+U+2028、`%{` では前の `%` と後の `%{` がつながります。
+これを読むのは、ディレクティブを 2 回目に取り除くときだけです。
+テキストでは、ほかの `%%{` と同じに読むので、それを止める `;` は残ります。
+コメント行はその前に取り除かれるので、
+コメント行の中にできる `%%{` は何も開きません。
+`%% c %%%%{z}%%{` の後の `;` だけの行は省きます。
+
+対象にする版のうち、
+ディレクティブとコメント行を 2 回目にも取り除くのは mermaid.js 10.9.8 だけです。
+10.9.8 にある図種は、
+[対象にする mermaid.js の版](#対象にする-mermaidjs-の版)にあります。
+そこで、agentflow のように 10.9.8 にない図種では、
+コメント行の中にない `%%{` でも、単語へつながるのは空白と `;` だけで、
+ディレクティブを取り除いてできる `%%{` は何も開きません。
+その図種では、`accDescr {a %%{ %%{z}%%}` は `accDescr: a %%{ %%{z}%%` になり、
+コメントの末尾の `%%{` を理由に、コメントの前の `;` を残すことはありません。
+
+コメント行の `%%{` は、mermaid.js が行ごと取り除きます。
+そのため、後ろのディレクティブや別のコメント行が、`%%{` と単語を完全に分けます。
+そこから単語へつながるのは、空白と `;` だけです。
+quadrant では、`%% c %%{` の行の後の `"P": [0.1, 0.2]` は引用符を残し、
+2 つの間に `%%{z}%%` の行があるときは引用符を外します。
+行で文の後ろに続くコメントは、
+mermaid.js がディレクティブを読むテキストに残るので、
+その `%%{` はテキストの `%%{` と同じに読みます。
+
+コメント行の `%%{` は、前の `%%{` がその行を飛び越える所でも、
+それ自体を 1 つと数えます。
+`A->>B: a %%{;` と `%% c %%{` の行の後の `;` だけの行は、
+コメントの `%%{` を止めるので残します。
+
+`;` で文を区切る図種では、
+`;` があるためにコメント行でなくなるコメントがあります。
+ディレクティブを除くと `%%` で始まって `{` 以外が続き、
+ディレクティブを除いた行で前に空白と `;` しかなく、
+`;` との間に U+2028 や U+2029 がないコメントです。
+U+2028 と U+2029 は、コメント行を取り除くときに行を始めます。
+mermaid.js はコメント行を取り除く前にディレクティブを取り除きます。
+閉じていないディレクティブも、取り込んだ空白ごと取り除くので、
+そこにある改行や U+2028 は行を始めません。
+`; %%{x y`、改行、`%% c %%{` では、`;` は同じ行でコメントの前にあります。
+そのコメントが、ディレクティブを除いて `%%{` で終わるときは、`;` を省きます。
+コメントは独立した行になり、その `%%{` ごと取り除かれます。
+メッセージの前の `; %% c %%{` と `; %% e` の行は、
+`;` を 2 つとも省いて印字します。
+10.9.8 にある図種では、
+`%%{` の後にディレクティブかコメント行があってそのあとに単語が来るときと、
+`%%{` がディレクティブを取り除いてできて単語が続くときは、
+行の最初の `;` を 1 つ残します。
+メッセージの前の `; ; %% c %%{` と `%%{z}%%` の行は `; %% c %%{`
+とその行になり、`; %% c %%%%{z}%%{` は書かれたままです。
+mermaid.js 10.9.8 は、ディレクティブを取り除いてからコメント行を取り除く組を、
+2 回通します。
+`;` があれば 2 回目にその `%%{` のディレクティブが読まれ、
+なければコメントはその前に取り除かれます。
+書かれた `%%{` と単語の間が空白だけのときは、
+`;` があってもなくても 1 回目にディレクティブが読まれるので、`;` を省きます。
+前の `%%{` は、この `;` を残す理由になりません。
+`A->>B: a %%{` の後の `; %% c %%{` と `; %% e` の行では、後ろの `;` だけが残り、
+それが前の `%%{` を止めます。
+ほかのコメントの前の `;` は、`; %% c %%{wrap}%%` のように、
+前の `%%{` を止めるのでなければ省きます。
+ディレクティブで始まり、コメントの前にディレクティブと `;` だけがある行は、
+閉じていないディレクティブがその行で改行を取り込むか、`;` の直前にあるときは、
+書かれたまま印字します。
+この印字は
+[閉じていないディレクティブがつなぐ行](#閉じていないディレクティブがつなぐ行)
+にあります。
+このとき `;` は残り、コメントの末尾の `%%{` はテキストのものとして読みます。
+`%%{x y`、改行、`%%{z}%%; %% c %%{` は `;` を残します。
+1 行の `%%{x y %%{z}%%; %% c %%{` は、この行ではありません。
+U+2028 や U+2029 で終わるディレクティブの後の `;` も残ります。
+`; %%{x y`、U+2028、`; %% c %%{` の後ろの `;` がその例です。
+上で述べた残る `;` で始まる行も、同じ 2 つの場合に書かれたまま印字し、
+その場合だけ、ほかの `;` も残ります。
+`%%{z}%%` の行とメッセージの前の `; %%{x y`、改行、`; %% c %%{` は、
+`;` を 2 つとも残し、`; ; %% c %%{` は 1 つだけ残します。
 
 [fixture:
 sequence/multi-line-values/accdescr-block-percent-brace-before-the-brace-kept]
@@ -22687,6 +22782,133 @@ quadrant/quotes/point-name-after-a-block-ending-in-a-percent-brace-kept]
 [fixture: gantt/lists/comma-after-a-percent-brace-before-a-quote-left-out]
 [fixture: quadrant/quotes/point-name-starting-with-a-directive-after-a-percent-brace-kept]
 [test: U+2028 after a directive that is not closed and holds another opening, before a name in quotes]
+[fixture:
+sequence/multi-line-values/accdescr-block-percent-brace-before-an-unclosed-directive-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-after-a-percent-brace-and-an-unclosed-directive-kept]
+[fixture:
+sequence/multi-line-values/accdescr-block-percent-brace-before-an-unclosed-directive-that-takes-the-rest-converted]
+[fixture:
+gantt/lists/comma-after-a-percent-brace-before-an-unclosed-directive-kept]
+[fixture:
+flowchart/directives/accdescr-block-percent-brace-before-a-directive-that-takes-a-word-of-the-next-line-kept]
+[test: U+2028 that ends the text of a directive that is not closed, after a
+semicolon that holds back a percent brace] [fixture:
+quadrant/quotes/point-name-after-a-directive-after-a-percent-brace-in-a-comment-line-converted]
+[fixture:
+quadrant/quotes/point-name-after-an-unclosed-directive-after-a-percent-brace-in-a-comment-line-converted]
+[fixture:
+quadrant/quotes/point-name-after-a-comment-line-after-a-percent-brace-in-a-comment-line-converted]
+[fixture:
+quadrant/quotes/point-name-after-a-percent-brace-in-a-comment-line-kept]
+[fixture:
+quadrant/quotes/point-name-after-a-directive-after-a-percent-brace-in-a-comment-after-a-statement-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-on-its-own-line-after-a-percent-brace-and-a-semicolon-dropped]
+[fixture:
+sequence/statements-one-per-line/semicolon-before-a-comment-after-a-percent-brace-and-a-semicolon-dropped]
+[fixture:
+sequence/statements-one-per-line/semicolons-on-a-line-after-a-percent-brace-kept]
+[fixture:
+sequence/statements-one-per-line/semicolons-after-a-percent-brace-that-the-line-rule-reads-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-after-a-percent-brace-in-a-comment-line-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-after-a-percent-brace-in-a-comment-line-under-a-percent-brace-kept]
+[fixture:
+sequence/statements-one-per-line/semicolons-before-a-comment-that-holds-a-percent-brace-dropped]
+[fixture:
+sequence/statements-one-per-line/semicolons-before-two-comments-the-first-ending-in-a-percent-brace-dropped]
+[test: U+2028 that ends a directive inside a percent brace, before the semicolons of two comments]
+[fixture:
+sequence/statements-one-per-line/semicolon-before-a-directive-and-a-comment-that-holds-a-percent-brace-dropped]
+[fixture:
+sequence/statements-one-per-line/semicolon-before-a-comment-that-holds-a-closed-directive-dropped]
+[fixture:
+sequence/statements-one-per-line/semicolon-before-a-number-sign-comment-ending-in-a-percent-brace-dropped]
+[fixture:
+sequence/statements-one-per-line/semicolon-before-a-comment-ending-in-a-percent-brace-at-the-end-of-the-text-dropped]
+[fixture:
+sequence/statements-one-per-line/semicolon-before-a-comment-ending-in-a-percent-brace-and-a-closed-directive-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-before-a-comment-ending-in-a-percent-brace-before-a-directive-line-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-before-another-comment-after-an-earlier-percent-brace-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-before-a-comment-ending-in-a-percent-brace-before-a-comment-line-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-before-a-comment-ending-in-a-percent-brace-before-a-message-dropped]
+[fixture:
+sequence/statements-one-per-line/semicolons-before-two-comments-after-a-percent-brace-the-first-dropped]
+[fixture:
+sequence/statements-one-per-line/semicolon-before-a-comment-that-starts-and-ends-in-a-percent-brace-dropped]
+[fixture:
+sequence/statements-one-per-line/semicolons-before-a-comment-ending-in-a-percent-brace-before-a-directive-line-the-first-kept]
+[test:
+U+2028 before a comment that holds a percent brace and a line that holds a directive]
+[test:
+U+2028 that ends a directive inside a percent brace, before a line of only a semicolon]
+[test:
+U+2028 that ends a directive that is not closed, before a semicolon and a comment that holds a percent brace]
+[fixture:
+quadrant/quotes/point-name-after-a-directive-after-a-percent-brace-in-a-comment-after-a-semicolon-converted]
+[fixture:
+quadrant/quotes/point-name-after-a-percent-brace-and-a-semicolon-of-an-accessibility-line-kept]
+[fixture:
+quadrant/quotes/point-name-after-a-percent-brace-and-a-semicolon-in-a-comment-line-kept]
+[fixture:
+quadrant/quotes/point-name-after-a-percent-brace-and-a-semicolon-on-a-line-of-its-own-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-before-a-comment-after-a-closed-directive-splits-its-percent-brace-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-before-a-comment-ending-in-a-percent-brace-formed-by-removal-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-before-a-comment-read-with-one-percent-sign-dropped]
+[fixture:
+sequence/statements-one-per-line/semicolon-before-a-directive-that-is-not-closed-and-a-comment-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-before-a-comment-on-a-line-joined-by-a-directive-kept]
+[fixture:
+sequence/statements-one-per-line/semicolons-around-a-directive-that-joins-a-line-before-a-comment-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-after-a-directive-that-is-not-closed-before-a-comment-kept]
+[fixture:
+sequence/statements-one-per-line/semicolons-around-a-comment-line-joined-by-a-directive-dropped]
+[fixture:
+sequence/statements-one-per-line/semicolon-after-a-line-joined-by-a-directive-before-a-comment-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-after-a-line-that-holds-an-empty-line-joined-by-a-directive-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-after-a-directive-that-is-not-closed-on-one-line-before-a-comment-kept]
+[fixture:
+sequence/statements-one-per-line/semicolons-after-a-closed-directive-on-one-line-before-a-comment-dropped]
+[fixture:
+sequence/statements-one-per-line/semicolons-around-a-directive-that-joins-a-line-before-a-comment-dropped]
+[fixture:
+quadrant/statements-one-per-line/semicolon-after-a-line-joined-by-a-directive-before-a-comment-kept]
+[fixture:
+xychart/statements-one-per-line/semicolon-after-a-line-joined-by-a-directive-before-a-comment-kept]
+[test: U+2028 taken by a directive that is not closed, on one line with a closed directive before a semicolon and a comment that holds a percent brace]
+[test: U+2028 taken by a directive that is not closed, between a semicolon and
+a comment that holds a percent brace]
+[test: U+2028 that ends a directive that is not closed, between the two
+semicolons before a comment that holds a percent brace] [fixture:
+sequence/statements-one-per-line/semicolon-after-a-percent-brace-formed-around-a-closed-directive-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-after-a-percent-brace-formed-in-a-comment-line-dropped]
+[test: U+2028 that ends a directive inside a percent brace of a comment line,
+before a line of only a semicolon] [test: U+2028 that ends a directive inside a
+percent brace of a comment line, before a name in quotes] [test: U+2028 that
+ends a directive inside a percent brace at the end of a comment, after a
+semicolon] [test: U+2028 between a semicolon and a comment that holds a percent
+brace] [fixture:
+agentflow/accessibility/accdescr-block-percent-brace-before-a-closed-directive-converted]
+[fixture:
+agentflow/semicolons/semicolon-before-a-comment-ending-in-a-percent-brace-before-a-directive-line-dropped]
+[fixture:
+agentflow/semicolons/semicolon-before-a-comment-ending-in-a-percent-brace-before-a-comment-line-dropped]
+[fixture:
+agentflow/semicolons/semicolon-before-a-comment-ending-in-a-percent-brace-formed-by-removal-dropped]
 
 ## 閉じていないディレクティブがつなぐ行
 

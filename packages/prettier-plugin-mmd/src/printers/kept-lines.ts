@@ -245,7 +245,7 @@ const semicolonRulesBySource = new WeakMap<Source, SemicolonRules>()
  * scan for each statement (diagrams/railroad.md, Native comments and Layout
  * and metadata; docs/railroad.md, Semicolons).
  */
-function semicolonRulesOf(source: Source): SemicolonRules {
+export function semicolonRulesOf(source: Source): SemicolonRules {
   const cached = semicolonRulesBySource.get(source)
   if (cached !== undefined) return cached
   const body = source.root.body
@@ -1624,9 +1624,16 @@ function followsUnclosedDirectiveOnItsLine(
   offset: number,
   lineStart: number = lineStartOf(source, offset),
 ): boolean {
-  return source.root.directives.some(
-    ({ closed, range }) => !closed && range[1] > lineStart && range[0] < offset,
+  // The directives are in source order, so those of the line are found without
+  // a walk over the earlier ones.
+  const { directives } = source.root
+  for (
+    let index = findFirstIndex(directives, ({ range }) => range[1] > lineStart);
+    index < directives.length && directives[index].range[0] < offset;
+    index++
   )
+    if (!directives[index].closed) return true
+  return false
 }
 
 /** Whether `character` is a `;` or whitespace that ends no line. */
@@ -2049,11 +2056,19 @@ function isSpareAfterUnclosedDirective(
   )
     return false
   if (!isLastOnItsLine(source, offset)) return false
-  const directive = source.root.directives.find(
-    ({ range }) =>
-      range[1] <= offset && source.text.slice(range[1], offset).trim() === "",
+  // The directives are in source order, so the one before `offset` is found
+  // without a walk over them, and the gap to it without a copy of the text.
+  const { directives } = source.root
+  const index = findFirstIndex(directives, ({ range }) => range[1] > offset)
+  const directive = directives[index - 1]
+  if (directive === undefined) return false
+  let position = offset
+  while (
+    position > directive.range[1] &&
+    source.text[position - 1].trim() === ""
   )
-  if (directive === undefined || !hasWordArgument(directive)) return false
+    position--
+  if (position > directive.range[1] || !hasWordArgument(directive)) return false
   if (diagram.type === "VennDiagram")
     return isReadAlikeWithoutLineBreak(source, diagram, offset)
   return (
@@ -2138,10 +2153,8 @@ export function isAfterUnclosedDirective(
   while (position > 0) {
     const directive = findDirectiveEndingAt(source, position)
     if (directive !== undefined) {
-      return source.root.directives.some(
-        (candidate) =>
-          candidate.range[0] === directive.range[0] && !candidate.closed,
-      )
+      const found = findDirectiveStartingAt(source, directive.range[0])
+      return found?.closed === false
     }
     const character = source.text[position - 1]
     if (character === "\n" || character === "\r" || !isWhitespace(character)) {
@@ -8193,16 +8206,62 @@ function holdsLinePrintedAsWritten(
   source: Source,
   statement: PercentDirectionStatement,
 ): boolean {
-  const verbatim =
+  const kept =
     statement.type === "StateDirectionStatement"
-      ? findStateVerbatimLines(source)
-      : findLinesEndedBySemicolon(source)
-  const kept = completeKeptLines(source, {
+      ? completeVerbatimLines(source, findStateVerbatimLines(source))
+      : completeVerbatimLines(source, findLinesEndedBySemicolon(source))
+  return holdsVerbatimLine(source, kept, ...statement.range)
+}
+
+/**
+ * The kept lines of a diagram of which only `verbatim` are kept for its
+ * statements (see `completeKeptLines`).
+ */
+function completeVerbatimLines(
+  source: Source,
+  verbatim: ReadonlySet<number>,
+): KeptLines {
+  return completeKeptLines(source, {
     joined: new Set(),
     verbatim,
     ownIndentation: new Set(),
   })
-  return holdsVerbatimLine(source, kept, ...statement.range)
+}
+
+const verbatimCommentLinesBySource = new WeakMap<Source, ReadonlySet<number>>()
+
+/**
+ * The lines that the printers of the diagram types whose `;` separate
+ * statements print as written whatever their statements: those that a `;`
+ * decides the end of and those that hold a removed line feed.
+ */
+export function findVerbatimCommentLines(source: Source): ReadonlySet<number> {
+  let lines = verbatimCommentLinesBySource.get(source)
+  if (lines === undefined) {
+    lines = completeVerbatimLines(
+      source,
+      findLinesEndedBySemicolon(source),
+    ).verbatim
+    verbatimCommentLinesBySource.set(source, lines)
+  }
+  return lines
+}
+
+/**
+ * Whether the line of comments and directives whose printed run starts at
+ * `start` is printed as written, with the `;` of the run: a verbatim line with
+ * nothing before the run. A `;` that is left out before the run leaves the line
+ * to the rules of the gaps.
+ */
+export function printsCommentLineAsWritten(
+  source: Source,
+  verbatim: ReadonlySet<number>,
+  start: number,
+): boolean {
+  return (
+    verbatim.has(lineStartOf(source, start)) &&
+    findContentStart(source, start) === start
+  )
 }
 
 /**
