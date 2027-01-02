@@ -10,7 +10,7 @@ import {
 } from "./gap.ts"
 import { printAsWritten } from "./lines.ts"
 import { findErTildeBreaks, separatorEndsTildeWord } from "./er-kept-lines.ts"
-import { findTimelineHeaderLineStatements } from "./timeline-header-line.ts"
+import { startsOnTimelineHeaderLine } from "./timeline-header-line.ts"
 import {
   keepsLineTogether,
   findLinesEndedBySemicolon,
@@ -50,6 +50,7 @@ import {
   findDirectiveRangeAt,
   findDirectiveRangesBetween,
   findFirstIndex,
+  findIgnoredSemicolonsBetween,
   findSemicolonOffsets,
   findStructuralToken,
   findTokenEndingBefore,
@@ -903,6 +904,26 @@ function padOneLineDescription(
 }
 
 /**
+ * The `;` of the line that starts at `line` that stand in no directive. A line
+ * is read for them once: each of its description blocks asks, and reading it
+ * for each takes time in the square of their number.
+ */
+const findSemicolonsOutsideDirectives = readOnceEach(
+  (source: Source, line: number): readonly number[] => {
+    const end = lineEndOf(source, line)
+    const directives = findDirectiveRangesBetween(source, line, end)
+    const found: number[] = []
+    for (let offset = line; offset < end; offset++) {
+      if (source.text[offset] !== ";") continue
+      const directive =
+        directives[findFirstIndex(directives, ([, stop]) => stop > offset)]
+      if (directive === undefined || offset < directive[0]) found.push(offset)
+    }
+    return found
+  },
+)
+
+/**
  * Whether every `;` of the line that starts at `line` stands in the text of a
  * block, at `[from, to)`, and is one that the line rule reads.
  */
@@ -911,16 +932,10 @@ function holdsSemicolonsOfTextOnly(
   line: number,
   [from, to]: Range,
 ): boolean {
-  const end = lineEndOf(source, line)
-  const directives = findDirectiveRangesBetween(source, line, end)
-  for (let offset = line; offset < end; offset++)
-    if (
-      source.text[offset] === ";" &&
-      (offset < from || offset >= to || source.ignoredSemicolons.has(offset)) &&
-      !directives.some(([start, stop]) => start <= offset && offset < stop)
-    )
-      return false
-  return true
+  return findSemicolonsOutsideDirectives(source, line).every(
+    (offset) =>
+      from <= offset && offset < to && !source.ignoredSemicolons.has(offset),
+  )
 }
 
 /**
@@ -1002,10 +1017,7 @@ export function dropSeparatorsBesideDirectives(
 
 /** The `;` that the line rule ignores from `from` to the end of its line. */
 function findIgnoredSemicolonsOfLine(source: Source, from: number): number[] {
-  const end = lineEndOf(source, from)
-  return [...source.ignoredSemicolons].filter(
-    (offset) => from <= offset && offset < end,
-  )
+  return findIgnoredSemicolonsBetween(source, from, lineEndOf(source, from))
 }
 
 /**
@@ -1072,7 +1084,9 @@ export function putsBracesOnOwnLines(
   )
   return !(
     touchesUnclosedDirective ||
-    isOnTimelineHeaderLine(source, block) ||
+    // A timeline draws the lines of a block after the direction on its header
+    // line.
+    startsOnTimelineHeaderLine(source, block.range[0]) ||
     (source.root.body.type !== "AgentflowDiagram" &&
       source.text.startsWith("%%", textStart) &&
       findTriviaAt(source, textStart) === undefined) ||
@@ -1109,16 +1123,6 @@ function isOnC4HeaderLine(source: Source, block: AccDescrBlock): boolean {
   return (
     body.type === "C4Diagram" &&
     body.beforeBody.some(({ range }) => range[0] === block.range[0])
-  )
-}
-
-/**
- * Whether the block stands after the direction on the header line of a
- * timeline, which draws its lines.
- */
-function isOnTimelineHeaderLine(source: Source, block: AccDescrBlock): boolean {
-  return findTimelineHeaderLineStatements(source).some(
-    (statement) => statement.range[0] === block.range[0],
   )
 }
 
@@ -1594,7 +1598,7 @@ function findItemsForOwnLine(
         block.value === null ||
         textRead(source, ...block.value.range).trim() === "")) ||
     followsIgnoredSemicolon(source, block, lineStartOf(source, from)) ||
-    isOnTimelineHeaderLine(source, block)
+    startsOnTimelineHeaderLine(source, block.range[0])
   )
     return undefined
   return {

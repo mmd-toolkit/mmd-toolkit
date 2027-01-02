@@ -1990,6 +1990,35 @@ export function findTriviaBetween(
   return source.trivia.slice(first, afterLast)
 }
 
+const ignoredSemicolonLists = new WeakMap<
+  ReadonlySet<number>,
+  readonly number[]
+>()
+
+/**
+ * The `;` from `from` to `to` that the line rule ignores, in order. Those of a
+ * source are listed once: this is asked for every description block over lines
+ * and every line that is split, and listing them for each takes time in the
+ * square of their number.
+ */
+export function findIgnoredSemicolonsBetween(
+  source: Source,
+  from: number,
+  to: number,
+): number[] {
+  let all = ignoredSemicolonLists.get(source.ignoredSemicolons)
+  if (all === undefined) {
+    // The set holds them in the order of their tokens.
+    all = [...source.ignoredSemicolons]
+    ignoredSemicolonLists.set(source.ignoredSemicolons, all)
+  }
+  const first = findFirstIndex(all, (offset) => offset >= from)
+  return all.slice(
+    first,
+    findFirstIndex(all, (offset) => offset >= to),
+  )
+}
+
 /**
  * The ranges of the directives that start in `[start, end)`, also those that a
  * comment or a token holds, which `findTriviaBetween` leaves out (see

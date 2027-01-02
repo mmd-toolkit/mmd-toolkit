@@ -1975,6 +1975,26 @@ function findKeywordBefore(source: Source, offset: number): string {
     : ""
 }
 
+const separatorEndsBySource = new WeakMap<Source, readonly number[]>()
+
+/**
+ * Where the text after the last U+2028 or U+2029 before `offset` starts, also
+ * one that a directive or a comment holds, or 0 without one. Those of a source
+ * are listed once: every run of directives asks, and searching back from each
+ * takes time in the square of their number.
+ */
+function findLastSeparatorEnd(source: Source, offset: number): number {
+  let ends = separatorEndsBySource.get(source)
+  if (ends === undefined) {
+    const found: number[] = []
+    for (let at = 0; at < source.text.length; at++)
+      if (isLineSeparator(source.text[at])) found.push(at + 1)
+    separatorEndsBySource.set(source, (ends = found))
+  }
+  const after = findFirstIndex(ends, (end) => end > offset)
+  return after === 0 ? 0 : ends[after - 1]
+}
+
 /**
  * `isSpacedRun` for the run whose first directive is `first`. A run that ends
  * its line takes the space where its first directive takes one before it, and a
@@ -1992,8 +2012,7 @@ function spacesRunAt(
   // mermaid.js ends a line at a U+2028 or a U+2029 too.
   const lineStart = Math.max(
     lineStartOf(source, offset),
-    source.text.lastIndexOf("\u2028", offset) + 1,
-    source.text.lastIndexOf("\u2029", offset) + 1,
+    findLastSeparatorEnd(source, offset),
   )
   let last = end
   for (;;) {

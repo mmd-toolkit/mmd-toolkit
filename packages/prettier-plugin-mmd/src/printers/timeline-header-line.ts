@@ -55,6 +55,20 @@ export function findTimelineHeaderLineStatements(
 }
 
 /**
+ * Whether one of the statements of `findTimelineHeaderLineStatements` starts
+ * at `offset`.
+ */
+export function startsOnTimelineHeaderLine(
+  source: Source,
+  offset: number,
+): boolean {
+  // They stand in source order, and there can be as many as blocks that ask.
+  const statements = findTimelineHeaderLineStatements(source)
+  const first = findFirstIndex(statements, ({ range }) => range[0] >= offset)
+  return statements[first]?.range[0] === offset
+}
+
+/**
  * Whether a statement stays on a line of the header, with the whitespace of
  * its gap printed as the whitespace of a text that an old version draws
  * (`BlockRules.textGapBefore`).
