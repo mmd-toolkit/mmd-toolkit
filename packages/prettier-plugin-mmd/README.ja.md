@@ -177,7 +177,7 @@ flowchart LR
   mermaid.js は、それらを最後のスタイルの末尾に残します。
   ノーブレークスペースなど、ほかの種類の空白は、
   図が変わる所（class 図や flowchart など）では残します。
-  その隣の空白とタブも残します。
+  class 図や flowchart では、その隣の空白とタブも残します。
 - `eventmodeling` のデータとノートのブロックの中の行は、
   [Data blocks](./docs/eventmodeling.ja.md#data-blocks)
   の規則が許す場合に揃えます。

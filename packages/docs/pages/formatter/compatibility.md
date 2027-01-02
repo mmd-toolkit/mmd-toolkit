@@ -46,9 +46,9 @@ limit, are also outside the plugin's scope.
 ## Trailing whitespace
 
 Spaces and tabs at the end of `style`, `classDef`, and `linkStyle` statements
-are removed, except where mermaid.js draws another figure without them, and
-beside whitespace of another kind that stays, such as a no-break space. This
-changes the style text stored by mermaid.js. See [style trailing
+are removed, except where mermaid.js draws another figure without them, and, in
+some diagram types such as class diagrams and flowcharts, beside a no-break
+space. This changes the style text stored by mermaid.js. See [style trailing
 whitespace][styles].
 
 Prettier removes trailing whitespace from the last line of every Markdown code
