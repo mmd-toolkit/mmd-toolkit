@@ -293,9 +293,10 @@ function findBraceBeforeEmptyBlocks(
 /**
  * The decision of `separatorAfterBrace` for the gap before a comment. An
  * ignored `;` belongs to the printed line. Where the gap after that segment
- * stays as written, the ordinary comment rules apply (docs/c4.md, Comments).
- * Where the next statement takes the directives at the start of its line,
- * `gapEnd` is the start of those directives.
+ * stays as written after a `}`, the ordinary comment rules apply (docs/c4.md,
+ * Comments). The line of a `{` ends at the character in any case (see
+ * `layoutC4Call`). Where the next statement takes the directives at the start
+ * of its line, `gapEnd` is the start of those directives.
  */
 export function c4SeparatorBeforeComment(
   source: Source,
@@ -308,7 +309,7 @@ export function c4SeparatorBeforeComment(
   const after = separatorAfterBrace(source, brace)
   if (after !== "breaks-line") return after
   const gapStart = semicolonSegmentEnd(source, brace.range[1])
-  if (gapStart === brace.range[1]) return after
+  if (brace.value === "{" || gapStart === brace.range[1]) return after
   const next = findStructuralToken(source, brace.range[1])
   // The comments stand after the line break that is printed for the character,
   // so none of them takes the line break of the line before it.
