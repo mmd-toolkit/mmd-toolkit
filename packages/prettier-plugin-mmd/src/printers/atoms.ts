@@ -318,10 +318,12 @@ export interface PrintedAtoms {
 /**
  * The line breaks that a layout that joins its line breaks keeps, those that
  * cannot go: the statement is not kept whole for them (see `findKeptBreaks`).
+ * Without `respells`, the atoms are read as they are written.
  */
 export function findLayoutKeptBreaks(
   source: Source,
   layout: AtomLayout,
+  respells = true,
 ): ReadonlySet<number> {
   return layout.lineBreaks === "joined" && layout.atoms.length > 0
     ? findKeptBreaks(
@@ -333,7 +335,7 @@ export function findLayoutKeptBreaks(
         layout.printedSpaces,
         {
           atoms: layout.atoms,
-          dropped: findDroppedSeparators(source, layout),
+          dropped: findDroppedSeparators(source, layout, respells),
         },
       )
     : new Set()
@@ -349,11 +351,14 @@ export function findLayoutKeptBreaks(
 function findDroppedSeparators(
   source: Source,
   layout: AtomLayout,
+  respells: boolean,
 ): ReadonlySet<number> {
   const dropped = new Set<number>()
   // The atoms that are printed: a link that is written in another form, or
   // kept as written, holds the gaps inside it.
-  const atoms = mergeRespelledAtoms(source, layout.atoms)
+  const atoms = respells
+    ? mergeRespelledAtoms(source, layout.atoms)
+    : layout.atoms
   for (let index = 1; index < atoms.length; index++) {
     const from = atoms[index - 1].end
     const atom = atoms[index]
@@ -363,7 +368,8 @@ function findDroppedSeparators(
       ![...written].every(
         (character) => character === "\n" || isSeparatorGapCharacter(character),
       ) ||
-      (!written.includes("\n") && keepsSeparatorGap(source, layout, from, atom))
+      (!written.includes("\n") &&
+        keepsSeparatorGap(source, layout, from, atom, respells))
     )
       continue
     for (let offset = from; offset < atom.start; offset++)
@@ -484,7 +490,7 @@ export function keepsLineBreakBefore(
     !joinsGapBreak(
       source,
       layout,
-      findLayoutKeptBreaks(source, layout),
+      findLayoutKeptBreaks(source, layout, false),
       atoms[index - 1].end,
       offset,
     )
@@ -1068,6 +1074,7 @@ export function keepsSeparatorGap(
   layout: AtomLayout,
   from: number,
   atom: Atom,
+  respells = true,
 ): boolean {
   return (
     includesLineSeparator(source.text.slice(from, atom.start)) &&
@@ -1081,7 +1088,9 @@ export function keepsSeparatorGap(
           atom.start,
           atom.doc === undefined
             ? removeQuoteMarks(
-                writtenWithRespellings(source, atom.start, atom.end),
+                respells
+                  ? writtenWithRespellings(source, atom.start, atom.end)
+                  : source.text.slice(atom.start, atom.end),
                 source.quoteMarks,
               ).charAt(0)
             : source.text.charAt(atom.start),
