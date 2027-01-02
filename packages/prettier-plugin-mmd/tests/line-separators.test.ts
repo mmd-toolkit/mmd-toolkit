@@ -3722,6 +3722,11 @@ const classLineSeparatorExamples: readonly (readonly [
     "classDiagram\n  class S <<i>>\n",
   ],
   [
+    "class: ls-percent-only-then-indented-touching-directives-after-statement",
+    "classDiagram\nA\u2028%%\n  %%{init: {}}%%%%{wrap}%%\nB\n",
+    "classDiagram\n  A %%\n  %%{init: {}}%% %%{wrap}%%\n  B\n",
+  ],
+  [
     "class: ls-comment-in-namespace-opening",
     "classDiagram\nnamespace Box\u2028%% keep\n {\nclass Node\n}\n",
     "classDiagram\n  namespace Box\u2028%% keep\n {\n    class Node\n  }\n",
@@ -29414,6 +29419,36 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
     "c4: line-start-ls-percent-only-before-boundary-brace",
     'C4Context\nBoundary(x,"X")\n\u2028%%\n{\nPerson(a,"A")\n}\n',
     'C4Context\n  Boundary(x, "X")\n    %%\n  {\n    Person(a, "A")\n  }\n',
+  ],
+  [
+    "c4: ls-percent-only-then-indented-directive-after-statement",
+    'C4Context\nPerson(a,"A")\u2028%%\n  %%{init: {}}%%\nPerson(b,"B")\n',
+    'C4Context\n  Person(a, "A") %%\n  %%{init: {}}%%\n  Person(b, "B")\n',
+  ],
+  [
+    "c4: ls-percent-only-then-indented-touching-directives-after-statement",
+    'C4Context\nPerson(a,"A")\u2028%%\n  %%{init: {}}%%%%{wrap}%%\nPerson(b,"B")\n',
+    'C4Context\n  Person(a, "A") %%\n  %%{init: {}}%% %%{wrap}%%\n  Person(b, "B")\n',
+  ],
+  [
+    "c4: ls-percent-only-then-comment-line-and-indented-directive-after-statement",
+    'C4Context\nPerson(a,"A")\u2028%%\n%% c\n  %%{init: {}}%%\nPerson(b,"B")\n',
+    'C4Context\n  Person(a, "A") %%\n  %% c\n  %%{init: {}}%%\n  Person(b, "B")\n',
+  ],
+  [
+    "c4: ls-percent-only-then-indented-touching-directives-after-header",
+    'C4Context\u2028%%\n  %%{init: {}}%%%%{wrap}%%\nPerson(b,"B")\n',
+    'C4Context %%\n  %%{init: {}}%% %%{wrap}%%\n  Person(b, "B")\n',
+  ],
+  [
+    "c4: ls-percent-only-then-indented-directive-after-closing-brace",
+    'C4Context\nBoundary(x,"X") {\nPerson(a,"A")\n}\u2028%%\n  %%{init: {}}%%\nPerson(b,"B")\n',
+    'C4Context\n  Boundary(x, "X") {\n    Person(a, "A")\n  } %%\n  %%{init: {}}%%\n  Person(b, "B")\n',
+  ],
+  [
+    "c4: ls-percent-only-then-directive-after-empty-block-before-boundary-brace",
+    'C4Context\nBoundary(x,"X")\naccDescr {}\u2028%%\n%%{init: {}}%%\n{\nPerson(a,"A")\n}\n',
+    'C4Context\n  Boundary(x, "X") accDescr {} %%\n    %%{init: {}}%%\n  {\n    Person(a, "A")\n  }\n',
   ],
   [
     "c4: ls-percent-brace-before-indented-directive",

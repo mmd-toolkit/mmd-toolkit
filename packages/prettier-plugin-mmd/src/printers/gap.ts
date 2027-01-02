@@ -962,7 +962,10 @@ function findDirectivesAfterBareMarkers(source: Source): ReadonlySet<number> {
         directives = []
       }
       if (position === end) return
-      if (character === "\n" || isLineSeparator(character)) startsLine = true
+      // A U+2028 or U+2029 starts no line: a comment after one stays on the
+      // line of what stands before it, and where it goes to a line of its own,
+      // this text has a line feed already (`breakC4DescriptionLines`).
+      if (character === "\n") startsLine = true
       else if (!isWhitespace(character)) {
         directives = []
         startsLine = false
