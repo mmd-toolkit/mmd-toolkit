@@ -64,6 +64,7 @@ import {
   findDirectiveRangesBetween,
   findDirectiveEndingAt,
   findFirstIndex,
+  findStructuralToken,
   findTokensBetween,
   isHeldByComment,
   findTriviaBetween,
@@ -883,14 +884,13 @@ function printedColonEdits(
  * and the form with the `:` would read it as a character of the text, which
  * changes the description (docs/compatibility.md, A description block on one
  * line). A `;` that a statement after the block holds is not on the line of the
- * block: that statement is printed on a line of its own, with its `;`.
+ * block: that statement is printed on a line of its own, with its `;`. So is a
+ * `;` of a state diagram, which is the id of a state.
  */
 function holdsKeptSemicolonAfter(source: Source, end: number): boolean {
   const lineEnd = lineEndOf(source, end)
-  const following = findTokensBetween(source, end, lineEnd).find(
-    (token) => token.value !== ";" && token.type !== "Directive",
-  )
-  const limit = following?.range[0] ?? lineEnd
+  const following = findStructuralToken(source, end)?.range[0] ?? lineEnd
+  const limit = Math.min(following, lineEnd)
   return findTokensBetween(source, end, limit).some(
     (token) =>
       token.value === ";" &&

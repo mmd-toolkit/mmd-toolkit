@@ -17971,12 +17971,14 @@ lets that statement move: the statement is printed on a line of its own with its
 `;`, and the block is printed in the form with the colon
 (`accDescr {x} A->>B: x #a%%{init: {}}%%; %%{init: {}}%%` and
 `accDescr {x} activate A; %% c` in a sequence diagram,
-`accDescr {x} r = "a"; %% c` in a railroad diagram). In a treeView diagram drawn
-with branch characters (a box), the characters of the drawing before the keyword
-and between the keyword and the `{` are redrawn, not printed, so they do not
-keep the block: [rule 3](./printed-form.md#3-a-spelling) gives the nonempty
-one-line description the colon spelling used at least twice as often as any
-other in the examples counted above.
+`accDescr {x} r = "a"; %% c` in a railroad diagram). So is a `;` in a state
+diagram, where it is the id of a state: `accDescr {x} ; %% c` is printed
+`accDescr: x` and, on the next line, `; %% c`. In a treeView diagram drawn with
+branch characters (a box), the characters of the drawing before the keyword and
+between the keyword and the `{` are redrawn, not printed, so they do not keep
+the block: [rule 3](./printed-form.md#3-a-spelling) gives the nonempty one-line
+description the colon spelling used at least twice as often as any other in the
+examples counted above.
 
 [fixture: architecture/description-blocks/block-then-comment] [fixture:
 cynefin/description-blocks/block-then-comment] [fixture:
@@ -18009,6 +18011,10 @@ railroad/accessibility-lines/block-before-rule-with-semicolon-and-comment-peg]
 railroad/accessibility-lines/block-before-rule-with-semicolon-and-comment-ir]
 [fixture:
 railroad/accessibility-lines/block-before-rule-with-semicolon-and-directive-abnf]
+[fixture:
+state/multi-line-values/accdescr-block-before-a-state-of-a-semicolon-and-comment]
+[fixture:
+state/multi-line-values/accdescr-block-before-a-state-of-a-semicolon-and-directive]
 [fixture:
 quadrant/titles-and-accessibility-statements/block-followed-by-a-kept-semicolon-and-a-comment]
 [fixture:
