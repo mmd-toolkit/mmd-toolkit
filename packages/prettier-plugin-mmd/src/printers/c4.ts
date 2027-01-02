@@ -163,6 +163,46 @@ export function breakC4DescriptionLines(
     return holdsIgnored ? separator : undefined
   }
 
+  /**
+   * The U+2028 or U+2029 between the statement that ends at `end` and a comment
+   * line, where directives follow that line before the next statement, the `}`
+   * of a boundary, or the end of the text, and the gap is the ordinary one: it
+   * is printed as a line break, so the statement is judged on its own line
+   * (docs/c4.md, Comments).
+   */
+  function separatorBeforeDirectiveGap(end: number): number | undefined {
+    const segmentEnd = semicolonSegmentEnd(source, end - 1)
+    const next = findStructuralToken(source, segmentEnd)
+    // The directives at the start of the line of the next statement go with it.
+    const nextStart =
+      next === undefined
+        ? source.text.length
+        : lineStartOf(source, next.range[0]) > end
+          ? findContentStart(source, next.range[0])
+          : next.range[0]
+    const region = regions[findFirstIndex(regions, (item) => item.start > end)]
+    if (region === undefined || region.comment.range[0] >= nextStart)
+      return undefined
+    const offset = region.start - 1
+    const before = source.text.slice(segmentEnd, offset)
+    return isLineSeparator(source.text[offset]) &&
+      isCommentLine(source.text, source.root, region.comment) &&
+      before.trim() === "" &&
+      !before.includes("\n") &&
+      findTriviaBetween(source, region.comment.range[1], nextStart).some(
+        (item) => item.type === "Directive",
+      ) &&
+      c4KeptGapEnd(
+        source,
+        segmentEnd,
+        nextStart,
+        next !== undefined,
+        indents,
+      ) === undefined
+      ? offset
+      : undefined
+  }
+
   /** Visit the same units and boundary headers that the C4 printer lays out. */
   function visit(parent: C4Diagram | C4BoundaryStatement): void {
     if (parent.type === "C4BoundaryStatement") {
@@ -178,9 +218,14 @@ export function breakC4DescriptionLines(
         if (statement.type === "C4BoundaryStatement") visit(statement)
       }
       const last = unit.statements.at(-1)
-      if (last?.type !== "C4AccDescrBlockStatement" || last.value === null)
-        continue
       const next = units[index + 1]
+      if (last?.type !== "C4AccDescrBlockStatement" || last.value === null) {
+        if (last !== undefined) {
+          const separator = separatorBeforeDirectiveGap(last.range[1])
+          if (separator !== undefined) breaks.push(separator)
+        }
+        continue
+      }
       if (next !== undefined) {
         const separator = separatorAfterBlock(last, next.range[0])
         if (separator !== undefined) breaks.push(separator)
