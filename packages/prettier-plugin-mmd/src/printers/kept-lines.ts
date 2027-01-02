@@ -4683,6 +4683,37 @@ export function editsChangeSemicolons(
 }
 
 /**
+ * Whether a row of a treemap or a tree view starts on a line of `kept` that
+ * holds another statement too.
+ */
+export function holdsRowOnSharedKeptLine(
+  source: Source,
+  statements: readonly { readonly range: Range; readonly isRow: boolean }[],
+  kept: Pick<KeptLines, "joined" | "verbatim">,
+): boolean {
+  // The statements that start or end on each line are counted once: each row
+  // asks about its line, and a diagram can hold thousands of rows.
+  const statementsOnLine = new Map<number, number>()
+  for (const {
+    range: [start, end],
+  } of statements)
+    for (const line of new Set([
+      lineStartOf(source, start),
+      lineStartOf(source, end - 1),
+    ]))
+      statementsOnLine.set(line, (statementsOnLine.get(line) ?? 0) + 1)
+  return statements.some(({ range, isRow }) => {
+    const line = lineStartOf(source, range[0])
+    // The row itself is one of the statements of its line.
+    return (
+      isRow &&
+      statementsOnLine.get(line)! > 1 &&
+      (kept.joined.has(line) || kept.verbatim.has(line))
+    )
+  })
+}
+
+/**
  * The lines of `kept` that stay as written: all but those that hold only rows
  * of a treemap or a tree view and can give each row its own line with
  * mermaid.js ignoring the same `;` (docs/treemap.md and docs/treeview.md,

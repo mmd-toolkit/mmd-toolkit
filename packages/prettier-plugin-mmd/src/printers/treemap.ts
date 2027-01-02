@@ -7,6 +7,7 @@ import {
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
   findUnsplittableLines,
+  holdsRowOnSharedKeptLine,
   lineStartOf,
   withJoinedLines,
 } from "./kept-lines.ts"
@@ -65,6 +66,32 @@ function findLinesJoinedByPrintingBlocks(
   })
 }
 
+/**
+ * Whether text that mermaid.js removes, such as a directive, stands between two
+ * rows of a line: a directive takes the whitespace after it, which is the
+ * indentation of the second row.
+ */
+function holdsRemovedBetweenRows(
+  source: Source,
+  rows: readonly Range[],
+): boolean {
+  // Each row is compared with the first row that is on its line, also one that
+  // only ends there. `rows` are in source order and do not overlap, so what
+  // stands between any two rows of a line also stands between the first row
+  // and the later one. A line can hold thousands of rows.
+  const firstRows = new Map<number, Range>()
+  for (const row of rows)
+    for (const line of [
+      lineStartOf(source, row[0]),
+      lineStartOf(source, row[1] - 1),
+    ])
+      if (!firstRows.has(line)) firstRows.set(line, row)
+  return rows.some((row) => {
+    const first = firstRows.get(lineStartOf(source, row[0]))!
+    return first !== row && holdsRemoved(source, first[1], row[0])
+  })
+}
+
 /** Prints the nested section forest and named gaps in source order. */
 export function printTreemap(
   path: AstPath<MermaidAst>,
@@ -82,22 +109,19 @@ export function printTreemap(
     "the treemap header",
   )
   let lines = treemapLines(source, diagram, keyword.range[1])
+  const items = lines.flatMap((line) => line.statements)
+  const statements = items.map((item) => ({
+    range: treemapStatementRange(item),
+    isRow: item.type === "TreemapSection" || item.type === "TreemapLeaf",
+  }))
   const kept = {
     joined: findUnsplittableLines(
       source,
       new Set([
         ...findLinesWithOwnSemicolons(source),
-        ...findLinesJoinedByPrintingBlocks(
-          source,
-          lines.flatMap((line) => line.statements),
-        ),
+        ...findLinesJoinedByPrintingBlocks(source, items),
       ]),
-      lines
-        .flatMap((line) => line.statements)
-        .map((item) => ({
-          range: treemapStatementRange(item),
-          isRow: item.type === "TreemapSection" || item.type === "TreemapLeaf",
-        })),
+      statements,
     ),
     verbatim: findLinesEndedBySemicolon(source),
     ownIndentation: new Set(
@@ -112,40 +136,12 @@ export function printTreemap(
   // Preserve the body together, rather than fixing some rows and moving others
   // (docs/treemap.md, Semicolons and Directives; diagrams/treemap.md, Headers
   // and indentation). This is a source constraint, not output reparsing.
-  const items = lines.flatMap((line) => line.statements)
-  const protectedRows = items.some(
-    (item) =>
-      (item.type === "TreemapSection" || item.type === "TreemapLeaf") &&
-      items.some(
-        (other) =>
-          other !== item &&
-          (lineStartOf(source, treemapStatementRange(other)[0]) ===
-            lineStartOf(source, treemapStatementRange(item)[0]) ||
-            lineStartOf(source, treemapStatementRange(other)[1] - 1) ===
-              lineStartOf(source, treemapStatementRange(item)[0])) &&
-          (keptWithJoinedLines.joined.has(
-            lineStartOf(source, treemapStatementRange(item)[0]),
-          ) ||
-            keptWithJoinedLines.verbatim.has(
-              lineStartOf(source, treemapStatementRange(item)[0]),
-            ) ||
-            // A directive between two rows of a line takes the whitespace
-            // after it, which is the indentation of the second row.
-            ((other.type === "TreemapSection" ||
-              other.type === "TreemapLeaf") &&
-              holdsRemoved(
-                source,
-                Math.min(
-                  treemapStatementRange(item)[1],
-                  treemapStatementRange(other)[1],
-                ),
-                Math.max(
-                  treemapStatementRange(item)[0],
-                  treemapStatementRange(other)[0],
-                ),
-              ))),
-      ),
-  )
+  const protectedRows =
+    holdsRowOnSharedKeptLine(source, statements, keptWithJoinedLines) ||
+    holdsRemovedBetweenRows(
+      source,
+      statements.filter(({ isRow }) => isRow).map(({ range }) => range),
+    )
   // A description line kept as written can supply the next row's indentation
   // before a comment. Moving it would change the line, and indenting the row
   // again would give it two runs (docs/treemap.md, Carried indentation).
