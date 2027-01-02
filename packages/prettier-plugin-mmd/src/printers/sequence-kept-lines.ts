@@ -1,5 +1,5 @@
 import { appendItems } from "./collections.ts"
-import type { SequenceStatement } from "@mmd-toolkit/ast"
+import type { Range, SequenceStatement } from "@mmd-toolkit/ast"
 import type { KeptLines } from "./kept-lines.ts"
 import {
   findLinesWithOwnSemicolons,
@@ -8,10 +8,302 @@ import {
   lineStartOf,
 } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
-import { findFirstIndex } from "./source.ts"
+import {
+  findCoveringRange,
+  findFirstIndex,
+  findTokensBetween,
+  isWhitespace,
+  readOffset,
+  textRead,
+} from "./source.ts"
+import { toAsciiLowerCase } from "./layout.ts"
 import type { SequenceSimpleStatement } from "./sequence-statements.ts"
 import { classifySequenceStatement } from "./sequence-statements.ts"
 import { readsItsColonWhitespace } from "./sequence-layout.ts"
+
+/**
+ * The statements that are printed on their line after a character that
+ * mermaid.js ignores, with the text between the two as written: a message, and
+ * the ignored characters before it on the line. Some versions that count read
+ * `(`, `)`, `/`, `\`, or `<` and what follows it up to an arrow as the name of
+ * a participant, so a line break after the character would leave them a line
+ * that they reject. They reject `>` anywhere in a name. What else they read as
+ * a message after such a character is found by `findReadAsMessages`
+ * (docs/sequence.md, Statements one per line).
+ */
+export function findStatementsAfterIgnoredCharacters(
+  source: Source,
+  statements: readonly SequenceStatement[],
+): ReadonlySet<SequenceStatement> {
+  const found = new Set<SequenceStatement>()
+  // From the last statement, so that a run of ignored characters asks about
+  // the statement after it first.
+  for (let index = statements.length - 1; index > 0; index--) {
+    const statement = statements[index]
+    const before = statements[index - 1]
+    if (
+      before.type === "SequenceIgnoredStatement" &&
+      before.value !== ">" &&
+      standsOnOneLine(source, before.range[1], statement.range[0]) &&
+      (statement.type === "SequenceIgnoredStatement"
+        ? found.has(statements[index + 1])
+        : statement.type === "SequenceMessageStatement")
+    ) {
+      found.add(statement)
+    }
+  }
+  return found
+}
+
+/**
+ * Whether the gap from `start` to `end` between two statements is part of one
+ * line and holds no `;` of its own, which ends the name as those versions read
+ * it. A `;` of a directive is part of its token.
+ */
+function standsOnOneLine(source: Source, start: number, end: number): boolean {
+  return (
+    lineStartOf(source, start) === lineStartOf(source, end) &&
+    findTokensBetween(source, start, end).every(
+      (token) => source.text.slice(...token.range) !== ";",
+    )
+  )
+}
+
+/** The arrows that hold no `>`, and then all that every version reads. */
+const halfArrows = ["--x", "-x", "--)", "-)"]
+const arrows = ["-->>", "->>", "-->", "->", ...halfArrows]
+
+/** The one of `candidates` that stands at `offset`, in either letter case. */
+function findArrowAt(
+  text: string,
+  offset: number,
+  candidates: readonly string[],
+): string | undefined {
+  return candidates.find(
+    (arrow) =>
+      toAsciiLowerCase(text.slice(offset, offset + arrow.length)) === arrow,
+  )
+}
+
+/** Whether a name ends at `offset`, whatever stands before it. */
+function endsName(text: string, offset: number): boolean {
+  return offset === text.length || ",+>:;\n".includes(text[offset])
+}
+
+/**
+ * Where the name of a participant that starts at `start` ends, as some versions
+ * that count read it: before a `,`, `+`, `>`, `:`, `;`, or line break, and
+ * before a `-` that starts an arrow or that none of the name follows. `text` is
+ * the diagram without its directives.
+ */
+function findNameEnd(text: string, start: number): number {
+  let end = start
+  while (!endsName(text, end)) {
+    let afterHyphens = end
+    while (text[afterHyphens] === "-") afterHyphens++
+    if (
+      afterHyphens > end &&
+      (end === start ||
+        endsName(text, afterHyphens) ||
+        findArrowAt(text, end, halfArrows) !== undefined)
+    )
+      break
+    end = Math.max(afterHyphens, end + 1)
+  }
+  return end
+}
+
+/** The first offset from `start` on that holds no whitespace of its line. */
+function skipWhitespaceOnLine(text: string, start: number): number {
+  let end = start
+  while (end < text.length && text[end] !== "\n" && isWhitespace(text[end]))
+    end++
+  return end
+}
+
+/**
+ * Whether the versions of `findNameEnd` read what stands at `nameEnd`, where a
+ * name ends, as the rest of a message: an arrow, an activation mark or none,
+ * another name, and `:`.
+ */
+function isRestOfMessage(text: string, nameEnd: number): boolean {
+  const arrow = findArrowAt(text, nameEnd, arrows)
+  if (arrow === undefined) return false
+  let start = skipWhitespaceOnLine(text, nameEnd + arrow.length)
+  // A `-x` or a `-)` there is an arrow, and no activation mark.
+  if (
+    text[start] === "+" ||
+    (text[start] === "-" && findArrowAt(text, start, halfArrows) === undefined)
+  )
+    start = skipWhitespaceOnLine(text, start + 1)
+  const end = findNameEnd(text, start)
+  return end > start && text[end] === ":"
+}
+
+/**
+ * The next `;` from `offset` on that is a token of its own, or the end of the
+ * line: the names of a message and its `:` stand before it, so that a line of
+ * many `;` is not read to its end for each of them.
+ */
+function nextSemicolonOrLineEnd(source: Source, offset: number): number {
+  const end = lineEndOf(source, offset)
+  const { tokens } = source.root
+  const first = findFirstIndex(tokens, (token) => token.range[0] >= offset)
+  for (let index = first; index < tokens.length; index++) {
+    const { range, value } = tokens[index]
+    if (range[0] >= end) break
+    if (value === ";") return range[0]
+  }
+  return end
+}
+
+/** The last of `statements` from `index` on that starts before `end`. */
+function findLastStartingBefore(
+  statements: readonly SequenceSimpleStatement[],
+  index: number,
+  end: number,
+): number {
+  let last = index
+  while (last + 1 < statements.length && statements[last + 1].range[0] < end)
+    last++
+  return last
+}
+
+/**
+ * The end of the part that is printed as written of what those versions read as
+ * a message up to `end`. It ends before `last`, the last statement in it, where
+ * that is a message whose arrow is the one that they read, at `arrow` in the
+ * text that the lexer reads. A message that stands after their arrow is part of
+ * a name or of the text that they draw.
+ */
+function findWrittenEnd(
+  source: Source,
+  last: SequenceSimpleStatement,
+  arrow: number,
+  end: number,
+): number {
+  const [start] = last.range
+  return last.type === "SequenceMessageStatement" &&
+    readOffset(source, start) < arrow
+    ? start
+    : end
+}
+
+/** What some versions that count read as messages, and mermaid.js does not. */
+interface ReadAsMessages {
+  /**
+   * From the character that mermaid.js ignores to the next `;` or the end of
+   * the line, in source order. A message that is formatted is not in them.
+   * Where a description block in one of them goes on over later lines, the line
+   * on which it ends is another, to its end: those versions read that line from
+   * its start, and some of its statements go on past a `;`.
+   */
+  readonly ranges: readonly Range[]
+  /** The ends of the gaps in them, which are printed as written. */
+  readonly gapEnds: ReadonlySet<number>
+}
+
+/**
+ * Where a character that mermaid.js ignores starts what some versions that
+ * count read as a message, and no message of the same block follows it there,
+ * but such as a title, a section, a description block, or an `end`. The printer
+ * would break the line before what follows, or print it in a form of its own,
+ * which the name or the text of the message of those versions holds. So it is
+ * printed as written (docs/sequence.md, Statements one per line; see
+ * `findWrittenEnd` for a message of the tree at its end).
+ */
+function findReadAsMessages(
+  source: Source,
+  statements: readonly SequenceStatement[],
+): ReadAsMessages {
+  const ranges: Range[] = []
+  const gapEnds = new Set<number>()
+  const simple = findSimpleStatements(statements)
+  const text = textRead(source, 0, source.text.length)
+  // Every name that starts before `nameEnd` ends there, so what follows it is
+  // read once for all of them.
+  let nameEnd = 0
+  let isMessage = false
+  for (let index = 0; index < simple.length; index++) {
+    if (simple[index].type !== "SequenceIgnoredStatement") continue
+    const [start] = simple[index].range
+    // To the last character of the run on this line.
+    while (
+      simple[index + 1]?.type === "SequenceIgnoredStatement" &&
+      standsOnOneLine(
+        source,
+        simple[index].range[1],
+        simple[index + 1].range[0],
+      )
+    )
+      index++
+    const nameStart = readOffset(source, start)
+    if (nameStart >= nameEnd) {
+      nameEnd = findNameEnd(text, nameStart)
+      isMessage = isRestOfMessage(text, nameEnd)
+    }
+    if (!isMessage) continue
+    const firstEnd = nextSemicolonOrLineEnd(source, simple[index].range[1])
+    const next = simple.at(index + 1)
+    const joinsMessage =
+      next?.type === "SequenceMessageStatement" &&
+      next.range[0] < firstEnd &&
+      findTokensBetween(source, start, next.range[0]).every(
+        ({ type }) => type !== "Keyword",
+      )
+    if (joinsMessage) continue
+    index = findLastStartingBefore(simple, index, firstEnd)
+    let end = firstEnd
+    let range: Range = [
+      start,
+      findWrittenEnd(source, simple[index], nameEnd, firstEnd),
+    ]
+    for (;;) {
+      ranges.push(range)
+      for (const token of findTokensBetween(source, range[0], end))
+        if (token.range[0] > range[0] && token.range[0] <= range[1])
+          gapEnds.add(token.range[0])
+      const blockEnd = simple[index].range[1]
+      if (blockEnd <= end) break
+      end = lineEndOf(source, blockEnd)
+      range = [lineStartOf(source, blockEnd - 1), end]
+      index = findLastStartingBefore(simple, index, end)
+    }
+  }
+  return { ranges, gapEnds }
+}
+
+const readAsMessagesBySource = new WeakMap<Source, ReadAsMessages>()
+
+/** What `findReadAsMessages` gives, found once per source. */
+function readAsMessagesOf(source: Source): ReadAsMessages {
+  let found = readAsMessagesBySource.get(source)
+  if (found === undefined) {
+    const { body } = source.root
+    found = findReadAsMessages(
+      source,
+      body.type === "SequenceDiagram" ? body.body : [],
+    )
+    readAsMessagesBySource.set(source, found)
+  }
+  return found
+}
+
+/**
+ * Where the part that is printed as written ends, of what some versions read as
+ * a message, where `offset` is in one (see `findReadAsMessages`).
+ */
+export function findEndReadInMessage(
+  source: Source,
+  offset: number,
+): number | undefined {
+  return findCoveringRange(readAsMessagesOf(source).ranges, offset)?.[1]
+}
+
+/** Whether what starts at `offset` is in such a part. */
+export function isReadInMessage(source: Source, offset: number): boolean {
+  return findEndReadInMessage(source, offset) !== undefined
+}
 
 /** The kept lines of each source, found once per source. */
 const keptLinesBySource = new WeakMap<Source, KeptLines>()
@@ -29,7 +321,9 @@ const extendedEndsBySource = new WeakMap<Source, ReadonlyMap<number, number>>()
  * as written (see `findLinesEndedBySemicolon`), over the `;` that follow on
  * the lines after it (see `printedEndAfterSemicolons`), and so are the lines
  * of a statement with an empty text whose `:` is followed by whitespace in one
- * of the cases that keep it (see `readsItsColonWhitespace`).
+ * of the cases that keep it (see `readsItsColonWhitespace`). The lines of what
+ * some versions that count read as messages keep their statements too (see
+ * `findReadAsMessages`).
  */
 export function findSequenceKeptLines(source: Source): KeptLines {
   const cached = keptLinesBySource.get(source)
@@ -46,6 +340,7 @@ export function findSequenceKeptLines(source: Source): KeptLines {
       isFollowedByDirectiveAndSemicolon(source, statement.range[1]),
     )
     .map((statement) => lineStartOf(source, statement.range[1]))
+  const readAsMessages = readAsMessagesOf(source)
   const verbatimLines = new Set([
     ...findLinesEndedBySemicolon(source),
     ...findSimpleStatements(root.body.body)
@@ -73,11 +368,13 @@ export function findSequenceKeptLines(source: Source): KeptLines {
   const kept: KeptLines = {
     joined: new Set([
       ...findLinesWithOwnSemicolons(source),
+      ...readAsMessages.ranges.map(([start]) => lineStartOf(source, start)),
       ...linesOfExtendedEnds,
       ...linesAfterUnits.filter((line) => verbatimLines.has(line)),
     ]),
     verbatim: verbatimLines,
     ownIndentation: new Set(),
+    protectedGaps: readAsMessages.gapEnds,
   }
   keptLinesBySource.set(source, kept)
   extendedEndsBySource.set(source, extendedEnds)

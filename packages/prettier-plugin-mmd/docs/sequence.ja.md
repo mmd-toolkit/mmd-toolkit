@@ -151,6 +151,86 @@ mermaid.js は `;` を改行と同じに読むからです。
 
 [fixture: statements-one-per-line/split]
 
+mermaid.js が読まない文字 `(`、`)`、`/`、`\`、`<` は、
+後ろのメッセージと同じ行に残し、2 つの間のテキストは書かれたままにします。
+`(a)->>B: x` は `(a) ->> B: x` と印字します。
+`((a))` のようにその文字がいくつか続くときは、まとめてその行に残します。
+対象にする版の一部は、その文字と、間のテキストと、後ろの名前を、
+1 つの参加者の名前と読み、その文字だけの行を拒否するからです。
+版は、
+[対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
+を参照してください。
+`(a-|\B: x` のようにそれらの版にない矢印のメッセージは、
+どちらの形も拒否されますが、どのメッセージも 1 つの形で印字するように、
+同じくつなげます。
+
+[fixture: statements-one-per-line/ignored-characters-kept-with-message]
+[fixture: statements-one-per-line/ignored-character-gap-before-message-kept]
+[fixture: statements-one-per-line/ignored-character-in-blocks-kept]
+[fixture: statements-one-per-line/ignored-character-kept-with-half-arrow-or-semicolon-message]
+[test: a U+2028 between a character that mermaid.js does not read and a sequence message]
+[test: a U+2029 between a character that mermaid.js does not read and a sequence message]
+
+後ろに続くのが同じブロックのメッセージでなくても、
+それらの版が文字から後ろをメッセージと読む行では、文字を行に残します。
+メッセージと読むのは、名前、矢印、活性化の記号（なくてもよい）、
+もう 1 つの名前、`:` の並びです。
+矢印は `->`、`-x`、`-)` のどれかを含み、大文字と小文字は問いません。
+名前は `,`、`+`、`>`、`;` を含みません。
+ディレクティブは除いて見ます。
+`(title a->>B: x` のような `title` の前、`(else a->>B: x` のような `else`、
+`and`、`option` の前、`(end C->>D: y` のような `end` の前、
+`(accDescr{}a->>B: x` のような説明ブロックの前がこれに当たります。
+それらの版は、キーワードの大文字と小文字、空白、ブロックの書き方と、
+ブロックや `end` の後ろのコメントを、名前やテキストの一部として読みます。
+そのため、それらの版がメッセージと読む所、つまり文字から次の `;` か行末までは、
+書かれたまま印字します。
+ただし、その終わりに図のメッセージがあり、
+それらの版がそのメッセージの矢印を矢印と読むときは、
+そのメッセージをほかのメッセージと同じく整形します。
+`(end C->>D: y` は `(end C ->> D: y` と、
+`(accDescr{}a->>B: x` は `(accDescr{}a ->> B: x` と印字します。
+`(accDescr{a->>B: x} c->>D: y` の `c->>D: y` のように、
+それらの版が読む矢印より後ろにあるメッセージは、
+それらの版が描く名前やテキストの一部なので、整形しません。
+説明ブロックが後の行まで続くときは、ブロックが終わる行も、
+行全体を書かれたまま印字します。
+それらの版では、メッセージは最初の改行で終わり、ブロックが終わる行は、
+行の始まりから別の文になります。
+たとえば `title t} c->>D: y` の行は `t} c->>D: y` という題で、
+`accDescr: t};c->>D: y` の行は `t};c->>D: y` という説明です。
+文字のある行で `;` の後ろに続くものは、`(else a->>B: x; else z` のように、
+`;` と一緒に同じ行に残し、整形します。
+ただし、同じ行に続く文がない `end` は、次の行に置きます。
+区分や `end` の行は、どの行もそうであるように最初の文の位置に置くので、
+前の文と同じ字下げになります。
+それらの版は、名前の前の空白を名前に含めません。
+`(else z` や `(title a,b->>C: x` のようにそう読まれない行は、
+この理由では残しません。
+
+[fixture: statements-one-per-line/ignored-character-kept-with-title-holding-arrow]
+[fixture: statements-one-per-line/ignored-character-before-section-keyword-kept]
+[fixture: statements-one-per-line/ignored-character-before-accessibility-block-kept]
+[fixture: statements-one-per-line/ignored-character-before-end-kept]
+[fixture: statements-one-per-line/ignored-character-before-end-with-title-kept]
+[fixture: statements-one-per-line/statement-after-text-read-as-message-formatted]
+[fixture: statements-one-per-line/message-after-arrow-of-text-read-as-message-kept]
+[fixture: statements-one-per-line/comment-after-end-in-text-read-as-message-kept]
+[fixture: statements-one-per-line/line-that-ends-a-block-read-as-message-kept]
+[test: a U+2028 between a character that mermaid.js does not read and a section keyword]
+[test: a U+2029 between a character that mermaid.js does not read and a section keyword]
+[test: a U+2028 between a block that is read as a message and a sequence message]
+
+それ以外では、行の文をほかの理由で残す場合を除き、その文字を 1 行に分けます。
+`>` と、`;`、改行、`>` のどれかでメッセージから隔てられた文字も同じです。
+それらの版は、この 3 つのどれかを含む名前を読まないからです。
+
+[fixture: statements-one-per-line/ignored-character-before-title-without-arrow-split]
+[fixture: statements-one-per-line/ignored-character-before-title-ending-in-arrow-at-end-of-text-split]
+[fixture: statements-one-per-line/ignored-character-before-section-without-arrow-split]
+[fixture: statements-one-per-line/ignored-character-before-semicolon-or-greater-than-split]
+[fixture: statements-one-per-line/ignored-character-on-own-line-split]
+
 mermaid.js の行単位の規則が無視する `;` のように、
 閉じたディレクティブの外にあって残り、文を区切らない `;` がある行は、
 flowchart と同じく、その行の文と、`;` を残します。
@@ -981,6 +1061,8 @@ Prettier は、`for (let i = 0 ;i < 3 ;i++) {}` の `;` の前を詰め、
 `DESTROY`、`LINK`、`LINKS`、`OVER`、`LEFT`、`RIGHT`、`AS`、`OF` と、
 ブロックの `ALT`、`ELSE`、`OPT`、`PAR`、`AND`、`CRITICAL`、`OPTION`、`BREAK`、
 `RECT`、`LOOP`、`END` は小文字で印字し、`NOTE` は `Note` と印字します。
+ただし、一部の版がメッセージの一部と読むキーワードは、
+大文字と小文字を保ちます（[1 行に 1 文](#1-行に-1-文)）。
 
 [fixture: keyword-case/statements-one-form]
 [fixture: keyword-case/statements-one-form-2]

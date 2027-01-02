@@ -151,6 +151,86 @@ an [ER diagram](./er.md#statements-one-per-line).
 
 [fixture: statements-one-per-line/split]
 
+A character that mermaid.js does not read, `(`, `)`, `/`, `\`, or `<`, stays on
+the line of a message after it, with the text between the two as written:
+`(a)->>B: x` is printed as `(a) ->> B: x`. Several such characters, as in
+`((a))`, stay there together. Some of the versions that count read the
+character, that text, and the name after it as one participant name, and reject
+a line that holds the character alone (see
+[Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+A message whose arrow those versions do not have, such as `(a-|\B: x`, which
+they reject in either form, is joined too, so that every message is printed in
+one form.
+
+[fixture: statements-one-per-line/ignored-characters-kept-with-message]
+[fixture: statements-one-per-line/ignored-character-gap-before-message-kept]
+[fixture: statements-one-per-line/ignored-character-in-blocks-kept] [fixture:
+statements-one-per-line/ignored-character-kept-with-half-arrow-or-semicolon-message]
+[test: a U+2028 between a character that mermaid.js does not read and a sequence
+message] [test: a U+2029 between a character that mermaid.js does not read and a
+sequence message]
+
+The character also stays on its line where what follows it there is no message
+of the same block, but those versions read the line from it on as one: a name,
+an arrow, an activation mark or none, another name, and `:`, where the arrow
+holds `->`, `-x`, or `-)`, in either letter case, no name holds `,`, `+`, `>`,
+or `;`, and the directives are left out. So it is before a `title`, as in
+`(title a->>B: x`, before `else`, `and`, or `option`, as in `(else a->>B: x`,
+before `end`, as in `(end C->>D: y`, and before a description block, as in
+`(accDescr{}a->>B: x`. Those versions read the case of a keyword, the
+whitespace, the form of a block, and a comment after a block or an `end` as part
+of a name or a text. So what they read as the message, from the character to the
+next `;` or the end of the line, is printed as written. Only a message of the
+diagram at its end whose arrow is the one that those versions read is formatted
+as any message: `(end C->>D: y` is printed as `(end C ->> D: y`, and
+`(accDescr{}a->>B: x` as `(accDescr{}a ->> B: x`. After their arrow, a message
+is part of a name or of the text that they draw, as `c->>D: y` is in
+`(accDescr{a->>B: x} c->>D: y`. Where a description block goes on over later
+lines, the whole line that it ends on is printed as written too. For those
+versions the message ends at the first line break, and that line holds
+statements of its own from its start: `title t} c->>D: y` is the title
+`t} c->>D: y`, and `accDescr: t};c->>D: y` is the description `t};c->>D: y`. On
+the line of the character, what follows the `;` stays on the line, formatted,
+with the `;` before it, as in `(else a->>B: x; else z`. Only an `end` that no
+statement follows on its line goes on a line of its own. The line of a section
+or of an `end` stands at the indentation of the statements before it, where its
+first statement stands, as every line does; those versions leave the whitespace
+before a name out of it. A line that they do not read so, such as `(else z` or
+`(title a,b->>C: x`, is not kept for this.
+
+[fixture:
+statements-one-per-line/ignored-character-kept-with-title-holding-arrow]
+[fixture: statements-one-per-line/ignored-character-before-section-keyword-kept]
+[fixture:
+statements-one-per-line/ignored-character-before-accessibility-block-kept]
+[fixture: statements-one-per-line/ignored-character-before-end-kept] [fixture:
+statements-one-per-line/ignored-character-before-end-with-title-kept] [fixture:
+statements-one-per-line/statement-after-text-read-as-message-formatted]
+[fixture:
+statements-one-per-line/message-after-arrow-of-text-read-as-message-kept]
+[fixture:
+statements-one-per-line/comment-after-end-in-text-read-as-message-kept]
+[fixture: statements-one-per-line/line-that-ends-a-block-read-as-message-kept]
+[test: a U+2028 between a character that mermaid.js does not read and a section
+keyword] [test: a U+2029 between a character that mermaid.js does not read and a
+section keyword] [test: a U+2028 between a block that is read as a message and a
+sequence message]
+
+Otherwise the character stands on a line of its own, except on a line that keeps
+its statements for another reason. So does `>`, and a character that a `;`, a
+line break, or a `>` parts from the message: those versions read no name that
+holds one of the three.
+
+[fixture:
+statements-one-per-line/ignored-character-before-title-without-arrow-split]
+[fixture:
+statements-one-per-line/ignored-character-before-title-ending-in-arrow-at-end-of-text-split]
+[fixture:
+statements-one-per-line/ignored-character-before-section-without-arrow-split]
+[fixture:
+statements-one-per-line/ignored-character-before-semicolon-or-greater-than-split]
+[fixture: statements-one-per-line/ignored-character-on-own-line-split]
+
 A line that holds a `;` outside closed directives that stays and separates no
 statements, such as one that the line rule of mermaid.js ignores, keeps its
 statements and its `;`, as in a flowchart, except where it is split at a
@@ -959,7 +1039,9 @@ are printed in the case shown there: `ACTOR`, `AUTONUMBER`, `ACTIVATE`,
 `DEACTIVATE`, `BOX`, `CREATE`, `DESTROY`, `LINK`, `LINKS`, `OVER`, `LEFT`,
 `RIGHT`, `AS`, and `OF` in the statements, and `ALT`, `ELSE`, `OPT`, `PAR`,
 `AND`, `CRITICAL`, `OPTION`, `BREAK`, `RECT`, `LOOP`, and `END` in the blocks
-are printed in lower case, and `NOTE` is printed `Note`.
+are printed in lower case, and `NOTE` is printed `Note`. A keyword that some
+versions read as part of a message keeps its case (see
+[Statements one per line](#statements-one-per-line)).
 
 [fixture: keyword-case/statements-one-form] [fixture:
 keyword-case/statements-one-form-2] [fixture: keyword-case/blocks-one-form]

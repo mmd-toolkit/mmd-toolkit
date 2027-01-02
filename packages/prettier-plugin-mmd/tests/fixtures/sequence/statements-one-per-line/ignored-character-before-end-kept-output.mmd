@@ -1,0 +1,9 @@
+sequenceDiagram
+  (loop a->>B: x
+    A ->> B: z
+    (  END C ->> D: y
+  alt x
+    a ->> B: y
+    (loop a->>B: x;A ->> B: z
+      ((end%%{a: 1}%% C ->> D: y;E ->> F: z
+  end

@@ -541,26 +541,41 @@ export function textReadBeforeLineRule(
   return textWithout(source, source.removedBeforeLineRule, from, to)
 }
 
-const removedLengths = new WeakMap<Source, readonly number[]>()
-
 /**
- * The length of `textReadBeforeLineRule(source, 0, offset)`: where `offset`
- * lies in the text that one removal leaves. The lengths of the removed ranges
- * are added up once for a source: it is asked for every statement that can be a
- * value, and reading up to each of them takes time in the square of their
- * number.
+ * The length of `textRead(source, 0, offset)`: where `offset` lies in the text
+ * that the lexer of the diagram reads.
  */
+export function readOffset(source: Source, offset: number): number {
+  return offsetWithout(source, source.removed, offset)
+}
+
+/** `readOffset` for the text as it is before the line rule is applied. */
 export function readOffsetBeforeLineRule(
   source: Source,
   offset: number,
 ): number {
-  const removed = source.removedBeforeLineRule
-  let lengths = removedLengths.get(source)
+  return offsetWithout(source, source.removedBeforeLineRule, offset)
+}
+
+const removedLengths = new WeakMap<readonly Range[], readonly number[]>()
+
+/**
+ * Where `offset` lies in the text without the ranges `removed`. The lengths of
+ * the ranges are added up once for a list: this is asked for every statement
+ * that can be a value, and reading up to each of them takes time in the square
+ * of their number.
+ */
+function offsetWithout(
+  source: Source,
+  removed: readonly Range[],
+  offset: number,
+): number {
+  let lengths = removedLengths.get(removed)
   if (lengths === undefined) {
     const sums = [0]
     for (const [start, end] of removed) sums.push(sums.at(-1)! + end - start)
     lengths = sums
-    removedLengths.set(source, lengths)
+    removedLengths.set(removed, lengths)
   }
   const index = findFirstIndex(removed, (range) => range[1] > offset)
   const range = removed[index] as Range | undefined

@@ -1,0 +1,15 @@
+sequenceDiagram
+  alt x
+    a ->> B: y
+    (else a->>B: x
+    ((%%{a: 1}%%ELSE  a->>B: x; else z
+    c ->> D: w
+  end
+  par x
+    (and a->>B: x
+    a ->> B: y
+  end
+  critical x
+    a ->> B: y
+    (option a->>B: x
+  end

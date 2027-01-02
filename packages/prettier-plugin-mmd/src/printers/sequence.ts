@@ -7,6 +7,7 @@ import type {
   SequenceStatement,
   Token,
 } from "@mmd-toolkit/ast"
+import { utils } from "prettier/doc"
 import type { MermaidAst } from "../parser.ts"
 import { printedToken } from "./spelling.ts"
 import type { AtomLayout } from "./atoms.ts"
@@ -26,7 +27,10 @@ import type { Line } from "./lines.ts"
 import { indentationOf } from "./lines.ts"
 import {
   findSequenceKeptLines,
+  findStatementsAfterIgnoredCharacters,
   printedEndAfterSemicolons,
+  findEndReadInMessage,
+  isReadInMessage,
 } from "./sequence-kept-lines.ts"
 import type {
   SequenceBodyBlockStatement,
@@ -48,6 +52,8 @@ import {
 } from "./sequence-layout.ts"
 import type { Source } from "./source.ts"
 import { findTokenEndingBefore, findTokenStartingAt } from "./source.ts"
+
+const { replaceEndOfLine } = utils
 
 /**
  * Prints the body of a sequence diagram and the nodes below it, to the end
@@ -91,6 +97,13 @@ export function printSequence(
       )
     case "simple": {
       const { statement } = classified
+      if (isReadInMessage(source, statement.range[0]))
+        return replaceEndOfLine(
+          source.text.slice(
+            statement.range[0],
+            findSequencePrintedEnd(source, statement),
+          ),
+        )
       const depth = depthOf(path)
       return printAtoms(
         source,
@@ -135,7 +148,7 @@ function printDiagram(
     "the header keyword",
   )
   const headerEnd = keyword.range[1]
-  const rules = sequenceBlockRules(source, options, 1)
+  const rules = sequenceBlockRules(source, options, diagram.body, 1)
   const block = printBlock(
     narrowPath(path, diagram.type).map(print, "body"),
     source,
@@ -262,17 +275,22 @@ function openBlock(
     docs,
     source,
     { statements, start: headerEnd, end: opening.end, isTopLevel: false },
-    sequenceBlockRules(source, options, depth + 1),
+    sequenceBlockRules(source, options, statements, depth + 1),
   )
+  // In what some versions read as a message, the keyword and the whitespace
+  // after it are part of that message (docs/sequence.md, Statements one per
+  // line).
   const header = openingLine(
-    printAtoms(
-      source,
-      layoutBlockHeader(source, opening.start, headerEnd, opening.text),
-      {
-        statement: indentationOf(options, depth),
-        continuation: indentationOf(options, depth + 1),
-      },
-    ).doc,
+    isReadInMessage(source, opening.start)
+      ? replaceEndOfLine(source.text.slice(opening.start, headerEnd))
+      : printAtoms(
+          source,
+          layoutBlockHeader(source, opening.start, headerEnd, opening.text),
+          {
+            statement: indentationOf(options, depth),
+            continuation: indentationOf(options, depth + 1),
+          },
+        ).doc,
     block,
     false,
   )
@@ -285,18 +303,25 @@ function holdsStatements(node: MermaidAst): boolean {
 }
 
 /**
- * The block rules of a sequence diagram (see `BlockRules`): the blocks and
- * boxes hold statements, and no statement is dropped.
+ * The block rules of a sequence diagram (see `BlockRules`) for the statements
+ * of one block: the blocks and boxes hold statements, and no statement is
+ * dropped.
  */
 function sequenceBlockRules(
   source: Source,
   options: ParserOptions<MermaidAst>,
+  statements: readonly SequenceStatement[],
   depth: number,
 ): BlockRules<SequenceStatement> {
+  const afterIgnored = findStatementsAfterIgnoredCharacters(source, statements)
+  const kept = findSequenceKeptLines(source)
   return {
+    writtenGapBefore: (statement) => afterIgnored.has(statement),
     indentationAfterTitle: indentationOf(options, depth),
     lineEndStatementOf: (statement) => statement,
-    kept: findSequenceKeptLines(source),
+    kept,
+    keptInlineGapEnd: (start, end) =>
+      Math.min(findEndReadInMessage(source, start) ?? start, end),
     printedEnd: (statement) => findSequencePrintedEnd(source, statement),
     // The whitespace character that stays after a `:` with no text is printed
     // as a space, also where another character is written.

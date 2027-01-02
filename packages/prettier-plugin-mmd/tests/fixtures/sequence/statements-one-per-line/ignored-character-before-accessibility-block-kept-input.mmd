@@ -1,0 +1,21 @@
+sequenceDiagram
+(accDescr{}a->>B: x
+(accDescr { a->>B: x }
+(accDescr %%{a: 1}%% { a->>B: x }
+(accDescr {%%{a: 1}%% a->>B: x }
+(accDescr { a->>B: x };
+(accDescr{}accDescr{}a->>B: x
+(accDescr{a->>B: x
+z->>y: a
+foo}  title  c->>D: y
+(accDescr{a->>B: x
+z->>y: a;foo} c->>D:y
+(accDescr{a->>B: x
+z->>y: style:#a;foo} title q
+(accDescr{a->>B: x
+activate z;foo} title q
+loop y
+((accDescr {t}a->>B: x
+end
+(accDescr{a->>B: x
+c->>D: y}

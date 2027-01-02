@@ -2440,6 +2440,8 @@ export function printBlock<Statement extends Positioned>(
       offset = stretch.end
     }
   }
+  // The parts of the last line to which a statement was attached.
+  let attached: Doc[] = []
   while (next < statements.length) {
     const index = next
     const statement = statements[index]
@@ -2465,23 +2467,27 @@ export function printBlock<Statement extends Positioned>(
               stretch.start === bounds.start &&
                 rules.keepsOpeningLine !== false,
             )
+      // One list for the whole line: a list inside a list for each statement
+      // would be as deep as the line has statements.
+      if (previous === undefined || previous.doc !== attached)
+        attached = [previous?.doc ?? ""]
+      attached.push(
+        keepsGap
+          ? printAsWritten(source, offset, printedStartOf(statement))
+          : printInlineGap(
+              source,
+              offset,
+              printedStartOf(statement),
+              { atLineStart: false, atLineEnd: false },
+              keptInlineGapEnd,
+              rules.inlineGapBefore?.(statement),
+              rules.omittedRanges,
+            ),
+        printed?.doc ?? docs[index],
+      )
       pushLine({
         ...(previous ?? { blankBefore: false }),
-        doc: [
-          previous?.doc ?? "",
-          keepsGap
-            ? printAsWritten(source, offset, printedStartOf(statement))
-            : printInlineGap(
-                source,
-                offset,
-                printedStartOf(statement),
-                { atLineStart: false, atLineEnd: false },
-                keptInlineGapEnd,
-                rules.inlineGapBefore?.(statement),
-                rules.omittedRanges,
-              ),
-          printed?.doc ?? docs[index],
-        ],
+        doc: attached,
         endsWithWhitespace:
           printed?.endsWithWhitespace ??
           endsWithSpaceOrTab(source.text.slice(printedStartOf(statement), end)),

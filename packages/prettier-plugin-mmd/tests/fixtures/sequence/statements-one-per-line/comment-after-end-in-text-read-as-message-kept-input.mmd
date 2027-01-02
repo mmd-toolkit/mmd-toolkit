@@ -1,0 +1,8 @@
+sequenceDiagram
+(loop a->>B: x
+A->>B: z
+(end   %% c->>B: x
+(loop a->>B: x
+A->>B: z
+(end   # c->>B: x
+(accDescr{}   %% c->>B: x
