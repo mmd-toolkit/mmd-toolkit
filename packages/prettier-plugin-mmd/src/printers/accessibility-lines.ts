@@ -13,10 +13,12 @@ import {
 } from "./layout.ts"
 import type { Source } from "./source.ts"
 import {
+  findCoveringRange,
   findStructuralToken,
   findTokensBetween,
   findTriviaBetween,
   isWhitespace,
+  mergeRanges,
   skipRemoved,
   textRead,
 } from "./source.ts"
@@ -278,19 +280,72 @@ export function sharesLinesWithSemicolonOrPercents(
 }
 
 /**
- * Whether the statement is a block whose braces go on lines of their own: its
- * first printed line is `accDescr {` alone, which holds no direction, and the
- * lines after it are text of the block.
+ * The description blocks that take the text beside their `{` to the line below
+ * it: the start of each, by the start of its line. No other block that goes on
+ * over later lines starts on the same line.
  */
-export function startsWithBraceAlone(source: Source, statement: Node): boolean {
-  return (
-    (statement.type === "ErAccDescrBlockStatement" ||
-      statement.type === "RequirementAccDescrBlockStatement") &&
-    // A block of these types that the parser accepts is closed. An ER `end`
-    // after its `}` stays on a line that holds a `;` (`keptClosingJoin`). The
-    // kept lines are being found here, so they are not asked for.
-    putsBracesOnOwnLines(source, { ...statement, closed: true }, () => false)
+export type MovedDescriptions = ReadonlyMap<number, number>
+
+/**
+ * The blocks of `blocks` with a direction beside their `{` that is printed on
+ * the line below it, since the braces go to lines of their own. In a block that
+ * is printed as written, or whose first line is, the direction stays beside the
+ * `{`. `printedWith` says what is printed as written, lines and stretches,
+ * where all of the given blocks move their text.
+ */
+export function findMovedDirections(
+  source: Source,
+  blocks: readonly Omit<AccDescrBlock, "closed">[],
+  printedWith: (moved: MovedDescriptions) => {
+    readonly verbatim: ReadonlySet<number>
+    readonly written: readonly Range[]
+  },
+): MovedDescriptions {
+  const candidates = blocks.filter(
+    (block) =>
+      // A block that the parser accepts here is closed. The `leavesLine` of an
+      // ER `end` after the `}` asks for the kept lines, which are being found.
+      putsBracesOnOwnLines(source, { ...block, closed: true }, () => false) &&
+      holdsDirection(source, {
+        range: [block.range[0], lineEndOf(source, block.range[1])],
+        text: null,
+      }),
   )
+  const moved = new Map(
+    candidates.map(({ range: [start] }) => [lineStartOf(source, start), start]),
+  )
+  if (moved.size === 0) return moved
+  const { verbatim, written } = printedWith(moved)
+  const stretches = mergeRanges(written)
+  const staying = new Set<number>()
+  // A block that stays keeps the statements of its first line together, so a
+  // block that closes on that line stays with it.
+  for (const { range } of candidates.toReversed()) {
+    const line = lineStartOf(source, range[0])
+    if (
+      verbatim.has(line) ||
+      findCoveringRange(stretches, range[0]) !== undefined ||
+      staying.has(lineStartOf(source, range[1]))
+    ) {
+      staying.add(line)
+      moved.delete(line)
+    }
+  }
+  return moved
+}
+
+/**
+ * Where the text ends that `holdsDirection` reads for a statement: before the
+ * block on its line that takes its text to the line below, and otherwise at the
+ * end of the line that the statement ends on.
+ */
+export function findDirectionTextEnd(
+  source: Source,
+  { range: [start, end] }: { readonly range: Range },
+  moved: MovedDescriptions,
+): number {
+  const block = moved.get(lineStartOf(source, start))
+  return block !== undefined && start <= block ? block : lineEndOf(source, end)
 }
 
 /**

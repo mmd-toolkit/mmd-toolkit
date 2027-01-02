@@ -3365,6 +3365,40 @@ er/lex-acc-descr-block-direction] [corpus fixture: er/lex-direction-lower-case]
 [corpus fixture: er/lex-direction-value-glued] [corpus fixture:
 er/lex-direction-value-tab] [corpus fixture: er/lex-direction-value-next-line]
 
+Where the braces of a block go to lines of their own (see
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)), the
+first printed line holds no text of the block, so the block is indented:
+`accDescr { direction LR`, a line break, and `b }` are printed as the four lines
+`accDescr {`, `direction LR`, `b`, and `}`. The direction is not on the line of
+a statement before the block either, so the two statements of
+`accDescr {}accDescr { direction LR` go to lines of their own.
+
+[fixture: accessibility-statements/block-text-moved-off-the-line-indented]
+[fixture:
+accessibility-statements/direction-text-of-a-block-after-an-empty-block-split]
+
+Where the braces stay as written, the line holds the direction, and the block
+keeps the first column. They stay beside a directive that is not closed, in a
+block whose first or last line is printed as written because of a `;` (see
+[A line that a `;` ends](./compatibility.md#a-line-that-a--ends)) or of a
+comment line after a U+2028 or U+2029 (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)),
+and in a block that closes on the line where such a block starts.
+
+[fixture:
+accessibility-statements/direction-text-of-a-block-over-lines-with-an-unclosed-directive-kept]
+[fixture:
+accessibility-statements/direction-text-of-a-block-opening-on-a-line-with-two-semicolons-kept]
+[fixture:
+accessibility-statements/direction-text-of-a-block-closing-on-a-line-with-two-semicolons-kept]
+[fixture:
+accessibility-statements/direction-text-of-a-block-closing-where-a-kept-block-starts]
+[test: U+2028 after an ignored semicolon on the line of a direction beside the
+brace of a description block in an ER diagram] [test: U+2028 before a comment
+line after a direction beside the brace of a description block in an ER diagram]
+[test: U+2028 before a comment line that joins the closing brace to a
+description block with a direction beside its brace in an ER diagram]
+
 An `accTitle:` or `accDescr:` statement that stands after another statement on
 its line takes a line of its own, as every statement does, and where its text
 goes to the `:` and then holds `direction` it starts at the first column, as

@@ -8,12 +8,14 @@ import type { BlockRules } from "./blocks.ts"
 import { findWrittenStretches } from "./blocks.ts"
 import { collectValueNodes, expectToken } from "./layout.ts"
 import { classifyRequirementStatement } from "./requirement-layout.ts"
+import type { MovedDescriptions } from "./accessibility-lines.ts"
 import {
+  findDirectionTextEnd,
+  findMovedDirections,
   holdsDirection,
   holdsDirectionOnlyWhenJoined,
   holdsStatementAfter,
   sharesLinesWithSemicolonOrPercents,
-  startsWithBraceAlone,
 } from "./accessibility-lines.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import {
@@ -85,22 +87,44 @@ function requirementKeptLinesWith(
 ): KeptLines {
   const { body } = diagramOf(source)
   const lines = new Set(percentLines)
-  return {
-    joined: new Set([...findRequirementJoinedLines(source), ...lines]),
-    verbatim: new Set([
-      ...findRequirementVerbatimLines(source),
-      ...findPercentLinesAfterContinuedClass(source, body, lines),
-    ]),
-    ownIndentation: new Set(findAccessibilityLines(source, body)),
+  const joined = [...findRequirementJoinedLines(source), ...lines]
+  const verbatim = new Set([
+    ...findRequirementVerbatimLines(source),
+    ...findPercentLinesAfterContinuedClass(source, body, lines),
+  ])
+
+  /** The kept lines where the blocks of `moved` take their text down. */
+  function keptWith(moved: MovedDescriptions): KeptLines {
+    const ownIndentation = new Set(findAccessibilityLines(source, body, moved))
+    return {
+      joined: new Set([...joined, ...ownIndentation]),
+      verbatim,
+      ownIndentation,
+    }
   }
+
+  const blocks = body.filter(
+    (statement) => statement.type === "RequirementAccDescrBlockStatement",
+  )
+  return keptWith(
+    findMovedDirections(source, blocks, (moved) => {
+      const kept = completeKeptLines(source, keptWith(moved))
+      return {
+        verbatim: kept.verbatim,
+        written: findRequirementWrittenStretches(source, kept),
+      }
+    }),
+  )
 }
 
-/** The joined lines, without those of the direction statements. */
+/**
+ * The joined lines, without those of the accessibility statements and of the
+ * direction statements.
+ */
 function findRequirementJoinedLines(source: Source): ReadonlySet<number> {
   const { body } = diagramOf(source)
   return new Set([
     ...findLinesWithOwnSemicolons(source),
-    ...findAccessibilityLines(source, body),
     ...findContinuedStatements(source, body).map(({ statement }) =>
       lineStartOf(source, statement.range[0]),
     ),
@@ -431,13 +455,13 @@ function endsInStyleContext(statement: RequirementStatement): boolean {
 function findAccessibilityLines(
   source: Source,
   statements: readonly RequirementStatement[],
+  moved: MovedDescriptions,
 ): number[] {
   const lines: number[] = []
   for (const statement of statements) {
     if (
       isAccessibilityStatement(statement) &&
-      !startsWithBraceAlone(source, statement) &&
-      holdsDirection(source, directionStatementOf(source, statement)) &&
+      holdsDirection(source, directionStatementOf(source, statement, moved)) &&
       // A statement that the printer brings to its `:` at the first column
       // of a line of its own needs no line kept as written.
       (!isDirectionBroughtToTheColon(source, statement) ||
@@ -480,9 +504,10 @@ function directionStatementOf(
         | "RequirementAccDescrBlockStatement"
     }
   >,
+  moved: MovedDescriptions = new Map(),
 ): Parameters<typeof holdsDirection>[1] {
   return {
-    range: [statement.range[0], lineEndOf(source, statement.range[1])],
+    range: [statement.range[0], findDirectionTextEnd(source, statement, moved)],
     text:
       statement.type === "RequirementAccDescrBlockStatement" ||
       holdsStatementAfter(source, statement.range[1])

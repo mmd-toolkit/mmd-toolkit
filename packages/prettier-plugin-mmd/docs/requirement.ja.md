@@ -2308,17 +2308,38 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 ブロックの波括弧は、それぞれの行に置くことがあります。
 詳しくは
 [規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
-その場合、印字する最初の行は `accDescr {` で、方向を持たないので、
+その場合、印字する最初の行はブロックのテキストを持たないので、
 ブロックを字下げします。
 `accDescr { direction LR`、改行、`b }` は、`accDescr {`、`direction LR`、`b`、
 `}` の 4 行として印字します。
-閉じていないディレクティブの横のように、波括弧が書かれたまま残る場合は、
-その行が方向を持つので、ブロックは 1 桁目を保ちます。
+方向は、ブロックの前にある文の行にも残りません。
+そのため、`accDescr {}accDescr { direction LR` の 2 つの文は、
+それぞれの行に置きます。
 
 [fixture: accessibility-statements/direction-text-of-a-block-over-lines-indented]
 [fixture: accessibility-statements/direction-text-of-a-block-over-lines-after-a-directive-indented]
 [fixture: accessibility-statements/direction-text-of-a-block-over-lines-with-a-semicolon-indented]
+[fixture: accessibility-statements/direction-text-of-a-block-after-an-empty-block-split]
+
+波括弧が書かれたまま残る場合は、その行が方向を持つので、
+ブロックは 1 桁目を保ちます。
+波括弧は、閉じていないディレクティブの横で残ります。
+ブロックの最初か最後の行を書かれたまま印字する場合も残ります。
+そうするのは、`;` のためか、U+2028 か U+2029 の後のコメント行のためです。
+`;` については、
+[`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)を参照してください。
+コメント行については、
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照してください。
+そのようなブロックが始まる行で閉じるブロックの波括弧も残ります。
+
 [fixture: accessibility-statements/direction-text-of-a-block-over-lines-with-an-unclosed-directive-kept]
+[fixture: accessibility-statements/direction-text-of-a-block-opening-on-a-line-with-two-semicolons-kept]
+[fixture: accessibility-statements/direction-text-of-a-block-closing-on-a-line-with-two-semicolons-kept]
+[fixture: accessibility-statements/direction-text-of-a-block-closing-where-a-kept-block-starts]
+[test: U+2028 after an ignored semicolon on the line of a direction beside the brace of a description block in a requirement diagram]
+[test: U+2028 before a comment line after a direction beside the brace of a description block in a requirement diagram]
+[test: U+2028 before a comment line that joins the closing brace to a description block with a direction beside its brace in a requirement diagram]
 
 後の行に書かれたテキストは `:` の後ろに寄せるので、`accTitle:`、改行、
 `direction LR` は、`accTitle:` が字下げの後に書かれていた場合も、
