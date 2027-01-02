@@ -36,7 +36,13 @@ import { classStatementLines } from "./class-kept-lines.ts"
 import { findMemberBraces, findNamespaceOpening } from "./class-layout.ts"
 import { followingOf, forEachNode } from "./accessibility-form.ts"
 import { findStatementAfter } from "./accessibility-lines.ts"
-import { appendItems, findNodes, minOf, readOnceEach } from "./collections.ts"
+import {
+  appendItems,
+  findNodes,
+  minOf,
+  readOnce,
+  readOnceEach,
+} from "./collections.ts"
 import type { DiagramStatements } from "./data-blocks.ts"
 import {
   findMovedClosing,
@@ -4070,11 +4076,29 @@ export function holdsJoiningRegion(
   end: number,
   only: (region: JoiningRegion) => boolean = () => true,
 ): boolean {
-  return source.joiningRegions.some(
-    (region) =>
-      start <= region.comment.range[0] &&
-      region.comment.range[0] < end &&
-      only(region),
+  const regions = source.joiningRegions
+  // The regions are in source order, and each line of a block can ask: reading
+  // all of them for each takes time in the square of their number.
+  for (
+    let index = findFirstIndex(
+      regions,
+      ({ comment }) => comment.range[0] >= start,
+    );
+    regions[index]?.comment.range[0] < end;
+    index++
+  )
+    if (only(regions[index])) return true
+  return false
+}
+
+/** The regions that join lines and hold the character at `offset`. */
+function findJoiningRegionsAt(source: Source, offset: number): JoiningRegion[] {
+  const regions = source.joiningRegions
+  // Their starts and their ends are both in source order, and each line feed
+  // that mermaid.js removes asks, so they are searched.
+  return regions.slice(
+    findFirstIndex(regions, ({ end }) => end > offset),
+    findFirstIndex(regions, ({ start }) => start > offset),
   )
 }
 
@@ -4159,12 +4183,7 @@ export function withJoinedLines(
     .filter(
       (lineFeed) =>
         joinsByRegions ||
-        !source.joiningRegions.some(
-          (region) =>
-            region.start <= lineFeed &&
-            lineFeed < region.end &&
-            printedByLayout(region),
-        ),
+        !findJoiningRegionsAt(source, lineFeed).some(printedByLayout),
     )
     .map((lineFeed) => lineStartOf(source, lineFeed))
     .filter((line) => kept.unjoined?.has(line) !== true)
@@ -4181,6 +4200,11 @@ export function withJoinedLines(
   }
 }
 
+/** The `accDescr {` blocks of a diagram: each block that is printed asks. */
+const findDescriptionBlocks = readOnce((diagram) =>
+  findNodes(diagram, (node) => node.type.endsWith("AccDescrBlockStatement")),
+)
+
 /**
  * The lines among `joinedLines` that the layout of an `accDescr {` block
  * prints: those that a directive joins after the line where the block starts,
@@ -4195,31 +4219,32 @@ function findLinesPrintedByDescriptionBlocks(
 ): ReadonlySet<number> {
   const printed = new Set<number>()
   if (joinedLines.length === 0) return printed
-  const blocks = findNodes(source.root, (node) =>
-    node.type.endsWith("AccDescrBlockStatement"),
-  )
   const joinedByRegions = new Set(
     [...source.removedLineFeeds]
-      .filter((lineFeed) =>
-        source.joiningRegions.some(
-          (region) => region.start <= lineFeed && lineFeed < region.end,
-        ),
-      )
+      .filter((lineFeed) => findJoiningRegionsAt(source, lineFeed).length > 0)
       .map((lineFeed) => lineStartOf(source, lineFeed)),
   )
-  for (const block of blocks) {
+  // A block takes the lines between its ends, so they are searched: there can be
+  // as many blocks as lines.
+  const inOrder = joinedLines.toSorted((a, b) => a - b)
+  for (const block of findDescriptionBlocks(source.root)) {
     const [start, end] = block.range
     let offset = end
     while (offset < source.text.length && isSpaceOrTab(source.text[offset]))
       offset++
     if (!isAtLineEnd(source, offset)) continue
     const openingLine = lineStartOf(source, start)
-    for (const line of joinedLines)
-      if (openingLine < line && line < end && !joinedByRegions.has(line))
-        printed.add(line)
+    for (
+      let index = findFirstIndex(inOrder, (line) => line > openingLine);
+      inOrder[index] < end;
+      index++
+    )
+      if (!joinedByRegions.has(inOrder[index])) printed.add(inOrder[index])
   }
   return printed
 }
+
+const lastCommentStartsBySource = new WeakMap<Source, readonly number[]>()
 
 /**
  * Where the U+2028 or U+2029 stands that starts a comment line that no
@@ -4231,24 +4256,23 @@ export function findSeparatorBeforeLastComment(
   source: Source,
   offset: number,
 ): number | undefined {
-  const lineEnd = lineEndOf(source, offset)
-  const regions = source.joiningRegions
-  // The regions are in source order: find the first one after `offset` by
-  // halving, since a chart asks this for every section.
-  let low = 0
-  let high = regions.length
-  while (low < high) {
-    const middle = Math.floor((low + high) / 2)
-    if (regions[middle].start <= offset) low = middle + 1
-    else high = middle
+  // The regions that no text follows and that start after a U+2028 or U+2029
+  // are listed once: each block of a line asks, and reading the regions to the
+  // end of the line for each takes time in the square of their number.
+  let starts = lastCommentStartsBySource.get(source)
+  if (starts === undefined) {
+    starts = source.joiningRegions
+      .filter(
+        ({ start, hasTextAfter }) =>
+          !hasTextAfter && isLineSeparator(source.text[start - 1]),
+      )
+      .map(({ start }) => start)
+    lastCommentStartsBySource.set(source, starts)
   }
-  for (let at = low; at < regions.length; at++) {
-    const { start, hasTextAfter } = regions[at]
-    if (start > lineEnd) break
-    if (!hasTextAfter && isLineSeparator(source.text[start - 1]))
-      return start - 1
-  }
-  return undefined
+  const start = starts[findFirstIndex(starts, (other) => other > offset)]
+  return start !== undefined && start <= lineEndOf(source, offset)
+    ? start - 1
+    : undefined
 }
 
 /**
@@ -4297,13 +4321,14 @@ export function findValueLineEnd(
   offset: number,
 ): number | undefined {
   const separator = findSeparatorBeforeLastComment(source, offset)
-  if (
-    !source.joiningRegions.some(
-      (region) => region.endsValueLine && region.start - 1 === separator,
-    )
-  )
-    return undefined
-  let end = separator!
+  if (separator === undefined) return undefined
+  // The one region that can start after it: the regions are in source order,
+  // and each block of a line asks.
+  const regions = source.joiningRegions
+  const region =
+    regions[findFirstIndex(regions, ({ start }) => start > separator)]
+  if (region?.start !== separator + 1 || !region.endsValueLine) return undefined
+  let end = separator
   while (end > offset && isSpaceOrTab(source.text[end - 1])) end--
   return end
 }
@@ -4318,10 +4343,8 @@ function findJoiningLineFeeds(source: Source): number[] {
   const { type } = source.root.body
   const lineFeeds = [...source.removedLineFeeds]
   if (type !== "ClassDiagram" && type !== "StateDiagram") return lineFeeds
-  return lineFeeds.filter((lineFeed) =>
-    source.joiningRegions.some(
-      (region) => region.start <= lineFeed && lineFeed < region.end,
-    ),
+  return lineFeeds.filter(
+    (lineFeed) => findJoiningRegionsAt(source, lineFeed).length > 0,
   )
 }
 
@@ -5885,9 +5908,7 @@ export function partsFromStatementsBefore(
   start: number,
 ): boolean {
   const end = lineEndOf(source, start)
-  const ignored = [...source.ignoredSemicolons].filter(
-    (offset) => start <= offset && offset < end,
-  )
+  const ignored = findIgnoredSemicolonsBetween(source, start, end)
   if (
     ignored.length === 0 ||
     keepsLineTogether(source, lineStartOf(source, start))

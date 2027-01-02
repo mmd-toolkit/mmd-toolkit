@@ -2,7 +2,7 @@ import type { Node, TimelineStatement } from "@mmd-toolkit/ast"
 import { lineStartOf } from "./kept-lines.ts"
 import { expectToken } from "./layout.ts"
 import type { Source } from "./source.ts"
-import { findFirstIndex, findStructuralToken, textRead } from "./source.ts"
+import { findFirstIndex, findStructuralToken, skipRemoved } from "./source.ts"
 
 /** The statements on the lines of the header, found once per source. */
 const headerLineStatementsBySource = new WeakMap<
@@ -35,13 +35,16 @@ export function findTimelineHeaderLineStatements(
       "the direction of the header",
     )
     // The line breaks that count are the ones mermaid.js reads: a line break
-    // inside a directive is removed with it.
+    // inside a directive is removed with it. The first one is found once: a
+    // header line can hold thousands of blocks, and reading from the direction
+    // for each takes time in the square of their number.
+    let lineBreak = skipRemoved(source, direction.range[1])
+    while (lineBreak < source.text.length && source.text[lineBreak] !== "\n")
+      lineBreak = skipRemoved(source, lineBreak + 1)
     let blockEndLine: number | undefined
     for (const statement of body.body) {
       const onLine =
-        !textRead(source, direction.range[1], statement.range[0]).includes(
-          "\n",
-        ) ||
+        statement.range[0] <= lineBreak ||
         (blockEndLine !== undefined &&
           lineStartOf(source, statement.range[0]) === blockEndLine)
       if (!onLine) break
