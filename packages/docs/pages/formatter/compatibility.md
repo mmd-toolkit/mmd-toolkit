@@ -24,18 +24,19 @@ For the latter, formatting may produce text that mermaid.js accepts, or the
 result may still be rejected. The [known divergences][divergences] describe the
 affected inputs.
 
-If the plugin encounters a diagram type it does not support, a standalone file
-is kept as written apart from line-ending normalization. In Markdown, the code
-block is left to Prettier.
+A text whose diagram type the plugin does not support is a syntax error too, so
+a standalone file is left unchanged, and a code block in Markdown is left to
+Prettier.
 
 ## Embedded data
 
-Directive arguments are kept as written. A `@{ ... }` data block keeps its keys
-and values. The whitespace around them, its ends, its indentation, and whether a
-long block stands on one line can change, as [data blocks][data] describes. YAML
-frontmatter is formatted with Prettier's YAML formatter when it can be read and
-formatted safely; otherwise, its YAML is kept as written. See [frontmatter
-compatibility][frontmatter] for the exact conditions.
+Directives are kept as written, apart from the indentation of their lines. A
+`@{ ... }` data block keeps its keys and values. The whitespace around them, the
+whitespace inside the braces, its indentation, and whether a long block stands
+on one line can change, as [data blocks][data] describes. YAML frontmatter is
+formatted with Prettier's YAML formatter when it can be read and formatted
+safely; otherwise, its YAML is kept as written, apart from its indentation. See
+[frontmatter compatibility][frontmatter] for the exact conditions.
 
 The plugin does not check whether embedded data is valid for Mermaid. Malformed
 data, unknown configuration keys, or unknown node shapes can remain in the
@@ -45,7 +46,8 @@ limit, are also outside the plugin's scope.
 ## Trailing whitespace
 
 Spaces and tabs at the end of `style`, `classDef`, and `linkStyle` statements
-are removed, except where mermaid.js draws another figure without them. This
+are removed, except where mermaid.js draws another figure without them, and
+beside whitespace of another kind that stays, such as a no-break space. This
 changes the style text stored by mermaid.js. See [style trailing
 whitespace][styles].
 

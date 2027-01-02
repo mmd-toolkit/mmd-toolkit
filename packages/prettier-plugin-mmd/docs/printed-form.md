@@ -1443,6 +1443,12 @@ are:
   printed `right of`, defined in [Keyword case](./state.md#keyword-case);
 - the length of an arrow of an agentflow and a use case diagram, defined in
   [The length of an arrow](./compatibility.md#the-length-of-an-arrow);
+- the `TD` of a `direction` statement of a flowchart, a swimlane diagram, and an
+  agentflow diagram, which is printed `TB`, defined in
+  [The direction of a header or a `direction` statement](./compatibility.md#the-direction-of-a-header-or-a-direction-statement);
+- the spelling of the coordinates of a point of a quadrant chart, which are
+  printed as the shortest spelling of the same numbers, defined in
+  [Numbers in the shortest form](./compatibility.md#numbers-in-the-shortest-form);
 - the whitespace around the colon of a key and the `,` of styles, the runs of
   spaces and tabs between the words of a style, which become one space, and the
   whitespace at the end of a style, defined in
@@ -1514,4 +1520,10 @@ are:
   attribute selectors, as defined in
   [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same);
 - the whitespace before a directive that a U+2028 or a U+2029 cuts, defined in
-  [Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon).
+  [Directives that hold a line break or a semicolon](./compatibility.md#directives-that-hold-a-line-break-or-a-semicolon);
+- the space between two directives that touch each other after a setting of a
+  Gantt chart, or after a period or an event of a timeline, defined in
+  [Directives that touch each other](./compatibility.md#directives-that-touch-each-other);
+- the space before a directive at the end of a line that touches the text before
+  it, which mermaid.js reads into that text, defined in
+  [Directives at the end of a line](./compatibility.md#directives-at-the-end-of-a-line).
