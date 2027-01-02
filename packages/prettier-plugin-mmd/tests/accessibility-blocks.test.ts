@@ -2135,9 +2135,10 @@ const semicolonBlockTypes: readonly {
 /**
  * A block whose text ends with a `;` that the line rule ignores, as written and
  * as printed (as written where `printed` is missing), in every one of those
- * types: a U+2028 or U+2029 between the `;` and the `}` makes the `;` not end
- * the text, so the block stays as written; the whitespace characters that are
- * no space or tab are dropped beside the `;` as a space is.
+ * types: the `;` is left out where only whitespace, a U+2028 or a U+2029
+ * included, and closed directives stand between it and the `}`, and the
+ * whitespace characters that are no space or tab are dropped beside the `;` as
+ * a space is.
  */
 const semicolonBlockCases: readonly {
   readonly name: string
@@ -2157,10 +2158,12 @@ const semicolonBlockCases: readonly {
   {
     name: "accessibility blocks: U+2028 between an ignored semicolon and a directive",
     written: "accDescr { a   b style:#x  ;\u2028 %%{x}%% }",
+    printed: "accDescr: a b style:#x %%{x}%%",
   },
   {
     name: "accessibility blocks: U+2029 between an ignored semicolon and a directive",
     written: "accDescr { a   b style:#x  ;\u2029 %%{x}%% }",
+    printed: "accDescr: a b style:#x %%{x}%%",
   },
   {
     name: "accessibility blocks: U+2028 after a directive after an ignored semicolon",

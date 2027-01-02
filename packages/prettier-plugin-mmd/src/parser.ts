@@ -164,11 +164,8 @@ function prepareDocument(
   )
   // A separator beside a line feed that is joined after a directive is printed
   // as a space, so the document is read again with it written so
-  // (docs/compatibility.md, Line breaks after a directive). A `;` before such a
-  // separator then ends its line, so the description blocks are read once more.
-  const spaced = withoutLeftOutSemicolons(
-    readAgain(chained, spaceSeparatorsBeforeJoins(chained.source)),
-  )
+  // (docs/compatibility.md, Line breaks after a directive).
+  const spaced = readAgain(chained, spaceSeparatorsBeforeJoins(chained.source))
   // Read the line ends that C4 prints before deciding which descriptions
   // end their line, including those rewritten before layout.
   const broken = readAgain(

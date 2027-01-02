@@ -776,19 +776,20 @@ export function writtenTextKeptUpToSeparators(
   const beforeRoot = parse(written)
   const afterRoot = parse(printed)
   // The formatter reads the text without the `;` that its description blocks
-  // leave out, so the spellings of that text count too (docs/compatibility.md,
-  // A `;` at the end of a line of a description block).
+  // leave out, so the spellings of that text count too, at their offsets in the
+  // written text (docs/compatibility.md, A `;` at the end of a line of a
+  // description block). Which `;` and `,` may be dropped is read from the
+  // written text alone.
   const blocks = accessibilityNodesOf(beforeRoot)
   const droppable = droppableSemicolonsOf(written, beforeRoot)
-  const read = written
-    .split("")
-    .filter(
-      (_, offset) =>
-        !droppable.has(offset) ||
-        !blocks.some(({ range }) => range[0] <= offset && offset < range[1]),
-    )
-    .join("")
-  return [written, read].some((text) => {
+  const offsets = written.split("").map((_, offset) => offset)
+  const kept = offsets.filter(
+    (offset) =>
+      !droppable.has(offset) ||
+      !blocks.some(({ range }) => range[0] <= offset && offset < range[1]),
+  )
+  return [offsets, kept].some((positions) => {
+    const text = positions.map((offset) => written[offset]).join("")
     const root = parse(text)
     const source = createSource(
       text,
@@ -797,17 +798,38 @@ export function writtenTextKeptUpToSeparators(
     )
     // The printer selects one set of spellings for the entire diagram. A mix
     // of the sets of two layouts does not count as keeping the written text.
-    return [source, { ...source, keepsOpenYaml: true }].some(
-      (layout) =>
-        matchesRespellings(layout, printed, afterRoot) ||
-        (respellingsOf(layout).movesOrRemovesQuotes &&
-          matchesRespellings(
-            { ...layout, keepsWrittenQuotes: true },
-            printed,
-            afterRoot,
-          )),
-    )
+    return [source, { ...source, keepsOpenYaml: true }]
+      .flatMap((layout) =>
+        respellingsOf(layout).movesOrRemovesQuotes
+          ? [layout, { ...layout, keepsWrittenQuotes: true }]
+          : [layout],
+      )
+      .some((layout) =>
+        matchesRespellings(
+          written,
+          beforeRoot,
+          respellingsAt(layout, positions),
+          printed,
+          afterRoot,
+        ),
+      )
   })
+}
+
+/**
+ * The spellings of the text of `layout`, whose character at an offset is the one
+ * at `positions[offset]` of the written text, at their offsets there.
+ */
+function respellingsAt(
+  layout: Source,
+  positions: readonly number[],
+): ReturnType<typeof findRespellings> {
+  return new Map(
+    [...findRespellings(layout)].map(([offset, respelling]) => [
+      positions[offset],
+      { ...respelling, end: positions[respelling.end - 1] + 1 },
+    ]),
+  )
 }
 
 /**
@@ -827,12 +849,12 @@ function droppableListCommasOf(
 
 /** Compare the written text with one layout's spellings applied. */
 function matchesRespellings(
-  source: Source,
+  before: string,
+  beforeRoot: Root,
+  spellings: ReturnType<typeof findRespellings>,
   after: string,
   afterRoot: Root,
 ): boolean {
-  const { text: before, root: beforeRoot } = source
-  const spellings = findRespellings(source)
   const accessibility = convertedAccessibilityBlocksOf(beforeRoot, afterRoot)
   const printedFormatted = printedFormattedRespellings(beforeRoot, afterRoot)
   const commented = directionsPrintedAsComments(

@@ -6446,39 +6446,56 @@ The `;` stays in these places:
   flowchart/multi-line-values/accdescr-block-semicolon-after-label-semicolon-kept]
   [fixture: pie/description-blocks/block-two-semicolons-blanks-between]
 
-- Where a U+2028 or a U+2029 follows it and something other than whitespace and
-  the `}` follows that character, such as a line of text, a directive, or a
-  comment, unless the character is printed as a space, as in a flowchart before
-  a directive that ends its line (see
-  [Line breaks after a directive](#line-breaks-after-a-directive)).
+- Where a U+2028 or a U+2029 follows it and something other than whitespace,
+  closed directives, and the `}` follows that character, such as a line of text
+  or a comment.
 
   [test: block semicolon: U+2028 before a line of text keeps the `;`] [test:
-  block semicolon: U+2028 before a directive keeps the `;`] [test: block
-  semicolon: U+2029 before a line of text keeps the `;`] [test: block semicolon:
-  U+2029 before a directive keeps the `;`] [test: block semicolon: U+2028 before
-  a comment keeps the `;`] [test: block semicolon: U+2029 before a comment keeps
-  the `;`] [test: block semicolon: left out after a U+2028 on a line where an
-  earlier one stays] [test: block semicolon: U+2028 before a directive that ends
-  the line is left out] [test: block semicolon: U+2029 before a directive that
-  ends the line is left out]
+  block semicolon: U+2028 before a directive and text keeps the `;`] [test:
+  block semicolon: U+2029 before a line of text keeps the `;`] [test: block
+  semicolon: U+2029 before a directive and text keeps the `;`] [test: block
+  semicolon: U+2028 before a comment keeps the `;`] [test: block semicolon:
+  U+2029 before a comment keeps the `;`] [test: block semicolon: U+2028 before
+  an unclosed directive keeps the `;`] [test: block semicolon: left out after a
+  U+2028 on a line where an earlier one stays]
 
-- Where a directive without `}%%` stands before it and, with the `;` gone, would
-  go on over the whitespace after it, a line break included, or take a `}%%`
-  there (see
+- Where a `%%{` of the block before it has no `}%%` before it, and whitespace, a
+  line break included, or a `}%%` follows the `;`. Without the `;`, a directive
+  could go on over them, or the `%%{` could become one (see
   [Where a directive is](../../spec/docs/common.md#where-a-directive-is)):
-  `style:#x %%{x y;` with `next` on the following line stays as written, while
-  the `;` of `%%{x y;}`, which the `}` follows, is left out.
+  `style:#x %%{x y;` with `next` on the following line stays as written, and so
+  does `style:#x %%{;` with `x y` on the following line, where the `%%{` starts
+  a directive only without the `;`.
 
   [fixture:
   pie/description-blocks/block-semicolon-after-unclosed-directive-kept]
   [fixture:
   pie/description-blocks/block-semicolon-after-unclosed-directive-and-space-kept]
   [fixture:
-  pie/description-blocks/block-semicolon-after-unclosed-directive-before-brace-dropped]
-  [fixture:
   flowchart/multi-line-values/accdescr-block-semicolon-after-unclosed-directive-kept]
   [fixture:
   flowchart/multi-line-values/accdescr-block-two-semicolons-after-unclosed-directive-kept]
+  [fixture: pie/description-blocks/block-semicolon-before-a-directive-name-kept]
+  [fixture:
+  flowchart/multi-line-values/accdescr-block-semicolon-before-a-directive-name-kept]
+  [fixture:
+  sequence/multi-line-values/accdescr-block-semicolon-before-a-directive-name-kept]
+  [fixture:
+  agentflow/multiline-statements-and-values/accdescr-block-semicolon-before-a-directive-name-kept]
+  [fixture:
+  pie/description-blocks/block-semicolon-after-a-percent-brace-and-text-kept]
+  [fixture:
+  pie/description-blocks/block-semicolon-before-brace-and-percents-kept]
+
+  The `;` of `%%{x y;}`, which the `}` follows, is left out, and so is one after
+  a `%%{` that a `}%%` closes, or that stands before the block.
+
+  [fixture:
+  pie/description-blocks/block-semicolon-after-unclosed-directive-before-brace-dropped]
+  [fixture:
+  pie/description-blocks/block-semicolon-after-closed-directive-dropped]
+  [fixture:
+  flowchart/multi-line-values/accdescr-block-semicolon-after-a-percent-brace-before-the-block-dropped]
 
 - In a C4 block between the header or a boundary call and its body, which stays
   as written (see [Description blocks](./c4.md#description-blocks)).
@@ -17188,20 +17205,42 @@ the text holds another `;` that the line rule ignores, before the one that ends
 it, the one that ends it is left out too: `accDescr {classDef:#x;style:#y;}` is
 printed `accDescr: classDef:#x;style:#y`.
 
-Where a U+2028 or a U+2029 follows the `;` that ends the text, and a directive
-or text of the block follows that character, the `;` stays, and the block stays
-as written with the runs of the text and the whitespace before the `;`:
-`accDescr { a   b style:#x  ;`, U+2028, and ` %%{x}%% }`. The line rule reads
-the text up to that character as the line, which ends with that `;`, so that the
+Where a U+2028 or a U+2029 follows a `;` at the end of a line of the text, and
+text of the block or a comment follows that character, the `;` stays, and the
+block stays as written with the runs of the text and the whitespace before the
+`;`: `accDescr { a   b style:#x  ;`, U+2028, and ` z }`. The line rule reads the
+text up to that character as the line, which ends with that `;`, so that the
 character printed as a space would end the line elsewhere (see
-[A line that a `;` ends](#a-line-that-a--ends)). Where only whitespace stands
-between the character and the `}`, the character is dropped with the `;`:
-`accDescr {   a   b style:#x  ;`, U+2028, and `  }` is printed
-`accDescr: a b style:#x`. In a flowchart, a swimlane, and an agentflow diagram,
-such a character before a directive that ends its line is printed as a space, as
-[Line breaks after a directive](#line-breaks-after-a-directive) says, so the `;`
-ends its line and is left out: `accDescr {style:#x;`, U+2028, `%%{x}%%`, a line
-break, and `}` is printed `accDescr: style:#x %%{x}%%`.
+[A line that a `;` ends](#a-line-that-a--ends)). Where only whitespace and
+closed directives stand between the character and the `}`, the `;` is left out
+in every diagram type: the line rule removes it as it stands, and none of them
+is part of the text. `accDescr {   a   b style:#x  ;`, U+2028, and `  }` is
+printed `accDescr: a b style:#x`, and `accDescr {style:#x;`, U+2028, `%%{x}%%`,
+a line break, `%%{y}%%`, a line break, and `}` is printed
+`accDescr: style:#x %%{x}%% %%{y}%%`.
+
+[test: block semicolon: U+2028 before a directive and the `}` is left out]
+[test: block semicolon: U+2028 before a directive and the `}` is left out,
+swimlane] [test: block semicolon: U+2028 before a directive and the `}` is left
+out, agentflow] [test: block semicolon: U+2029 before a directive and the `}` is
+left out] [test: block semicolon: U+2029 before a directive and the `}` is left
+out, swimlane] [test: block semicolon: U+2029 before a directive and the `}` is
+left out, agentflow] [test: block semicolon: U+2028 before two directive lines
+and the `}` is left out, flowchart] [test: block semicolon: U+2028 before two
+directive lines and the `}` is left out, agentflow] [test: block semicolon:
+U+2028 before two directive lines and the `}` is left out, pie] [test: block
+semicolon: U+2028 before two directive lines and the `}` is left out, sequence]
+[test: block semicolon: U+2029 before two directive lines and the `}` is left
+out, flowchart] [test: block semicolon: U+2029 before two directive lines and
+the `}` is left out, agentflow] [test: block semicolon: U+2029 before two
+directive lines and the `}` is left out, pie] [test: block semicolon: U+2029
+before two directive lines and the `}` is left out, sequence] [test: block
+semicolon: U+2028 before a directive and the `}` on one line is left out,
+flowchart] [test: block semicolon: U+2028 before a directive and the `}` on one
+line is left out, agentflow] [test: block semicolon: U+2028 before a directive
+and the `}` on one line is left out, pie] [test: block semicolon: U+2028 before
+a directive and the `}` on one line is left out, sequence] [test: block
+semicolon: U+2028, a line break, a directive, and the `}` leave the `;` out]
 
 [fixture:
 pie/description-blocks/block-directive-before-text-ignored-semicolon-then-directive]

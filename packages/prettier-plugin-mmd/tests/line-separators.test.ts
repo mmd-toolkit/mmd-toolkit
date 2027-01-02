@@ -58862,12 +58862,12 @@ describe("a separator after an ignored `;` of a description block", () => {
       "style:#x;\u2028\n    z\n",
     ],
     [
-      "block semicolon: U+2028 before a directive keeps the `;`",
+      "block semicolon: U+2028 before a directive and text keeps the `;`",
       "\u2028%%{x}%% z\n",
       "style:#x;\u2028%%{x}%% z\n",
     ],
     [
-      "block semicolon: U+2028 before a directive that ends the line is left out",
+      "block semicolon: U+2028 before a directive and the `}` is left out",
       "\u2028%%{x}%%\n",
       "style:#x %%{x}%%\n",
     ],
@@ -58877,12 +58877,12 @@ describe("a separator after an ignored `;` of a description block", () => {
       "style:#x;\u2029\n    z\n",
     ],
     [
-      "block semicolon: U+2029 before a directive keeps the `;`",
+      "block semicolon: U+2029 before a directive and text keeps the `;`",
       "\u2029%%{x}%% z\n",
       "style:#x;\u2029%%{x}%% z\n",
     ],
     [
-      "block semicolon: U+2029 before a directive that ends the line is left out",
+      "block semicolon: U+2029 before a directive and the `}` is left out",
       "\u2029%%{x}%%\n",
       "style:#x %%{x}%%\n",
     ],
@@ -58895,24 +58895,94 @@ describe("a separator after an ignored `;` of a description block", () => {
 
   it.each([
     [
-      "block semicolon: U+2028 before a directive that ends the line is left out, swimlane",
+      "block semicolon: U+2028 before a directive and the `}` is left out, swimlane",
       "swimlane-beta\naccDescr {\ny\nstyle:#x;\u2028%%{x}%%\n}\n",
       "swimlane-beta\n  accDescr {\n    y\n    style:#x %%{x}%%\n  }\n",
     ],
     [
-      "block semicolon: U+2029 before a directive that ends the line is left out, swimlane",
+      "block semicolon: U+2029 before a directive and the `}` is left out, swimlane",
       "swimlane-beta\naccDescr {\ny\nstyle:#x;\u2029%%{x}%%\n}\n",
       "swimlane-beta\n  accDescr {\n    y\n    style:#x %%{x}%%\n  }\n",
     ],
     [
-      "block semicolon: U+2028 before a directive that ends the line is left out, agentflow",
+      "block semicolon: U+2028 before a directive and the `}` is left out, agentflow",
       "agentflow-beta LR\naccDescr {\ny\nstyle:#x;\u2028%%{x}%%\n}\n",
       "agentflow-beta LR\n  accDescr {\n    y\n    style:#x %%{x}%%\n  }\n",
     ],
     [
-      "block semicolon: U+2029 before a directive that ends the line is left out, agentflow",
+      "block semicolon: U+2029 before a directive and the `}` is left out, agentflow",
       "agentflow-beta LR\naccDescr {\ny\nstyle:#x;\u2029%%{x}%%\n}\n",
       "agentflow-beta LR\n  accDescr {\n    y\n    style:#x %%{x}%%\n  }\n",
+    ],
+    [
+      "block semicolon: U+2028 before two directive lines and the `}` is left out, flowchart",
+      "flowchart LR\naccDescr {\nstyle:#x;\u2028%%{x}%%\n%%{y}%%\n}\n",
+      "flowchart LR\n  accDescr: style:#x %%{x}%% %%{y}%%\n",
+    ],
+    [
+      "block semicolon: U+2029 before two directive lines and the `}` is left out, flowchart",
+      "flowchart LR\naccDescr {\nstyle:#x;\u2029%%{x}%%\n%%{y}%%\n}\n",
+      "flowchart LR\n  accDescr: style:#x %%{x}%% %%{y}%%\n",
+    ],
+    [
+      "block semicolon: U+2028 before two directive lines and the `}` is left out, agentflow",
+      "agentflow-beta LR\naccDescr {\nstyle:#x;\u2028%%{x}%%\n%%{y}%%\n}\n",
+      "agentflow-beta LR\n  accDescr: style:#x %%{x}%% %%{y}%%\n",
+    ],
+    [
+      "block semicolon: U+2029 before two directive lines and the `}` is left out, agentflow",
+      "agentflow-beta LR\naccDescr {\nstyle:#x;\u2029%%{x}%%\n%%{y}%%\n}\n",
+      "agentflow-beta LR\n  accDescr: style:#x %%{x}%% %%{y}%%\n",
+    ],
+    [
+      "block semicolon: U+2028 before two directive lines and the `}` is left out, pie",
+      "pie\naccDescr {\nstyle:#x;\u2028%%{x}%%\n%%{y}%%\n}\n",
+      "pie\n  accDescr: style:#x %%{x}%% %%{y}%%\n",
+    ],
+    [
+      "block semicolon: U+2029 before two directive lines and the `}` is left out, pie",
+      "pie\naccDescr {\nstyle:#x;\u2029%%{x}%%\n%%{y}%%\n}\n",
+      "pie\n  accDescr: style:#x %%{x}%% %%{y}%%\n",
+    ],
+    [
+      "block semicolon: U+2028 before two directive lines and the `}` is left out, sequence",
+      "sequenceDiagram\naccDescr {\nstyle:#x;\u2028%%{x}%%\n%%{y}%%\n}\n",
+      "sequenceDiagram\n  accDescr: style:#x %%{x}%% %%{y}%%\n",
+    ],
+    [
+      "block semicolon: U+2029 before two directive lines and the `}` is left out, sequence",
+      "sequenceDiagram\naccDescr {\nstyle:#x;\u2029%%{x}%%\n%%{y}%%\n}\n",
+      "sequenceDiagram\n  accDescr: style:#x %%{x}%% %%{y}%%\n",
+    ],
+    [
+      "block semicolon: U+2028 before a directive and the `}` on one line is left out, flowchart",
+      "flowchart LR\naccDescr {style:#x;\u2028%%{x}%%}\n",
+      "flowchart LR\n  accDescr: style:#x %%{x}%%\n",
+    ],
+    [
+      "block semicolon: U+2028 before a directive and the `}` on one line is left out, agentflow",
+      "agentflow-beta LR\naccDescr {style:#x;\u2028%%{x}%%}\n",
+      "agentflow-beta LR\n  accDescr: style:#x %%{x}%%\n",
+    ],
+    [
+      "block semicolon: U+2028 before a directive and the `}` on one line is left out, pie",
+      "pie\naccDescr {style:#x;\u2028%%{x}%%}\n",
+      "pie\n  accDescr: style:#x %%{x}%%\n",
+    ],
+    [
+      "block semicolon: U+2028 before a directive and the `}` on one line is left out, sequence",
+      "sequenceDiagram\naccDescr {style:#x;\u2028%%{x}%%}\n",
+      "sequenceDiagram\n  accDescr: style:#x %%{x}%%\n",
+    ],
+    [
+      "block semicolon: U+2028, a line break, a directive, and the `}` leave the `;` out",
+      "pie\naccDescr {\nstyle:#x;\u2028\n%%{x}%%\n}\n",
+      "pie\n  accDescr: style:#x %%{x}%%\n",
+    ],
+    [
+      "block semicolon: U+2028 before an unclosed directive keeps the `;`",
+      "pie\naccDescr {style:#x;\u2028%%{x y\n}\n",
+      "pie\n  accDescr {style:#x;\u2028%%{x y\n}\n",
     ],
     [
       "block semicolon: U+2028 before a comment keeps the `;`",
