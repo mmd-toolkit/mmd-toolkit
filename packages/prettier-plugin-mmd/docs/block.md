@@ -939,10 +939,12 @@ spaces and tabs between values that follow one another, as above.
 [fixture: styles/style-hex-escape-run-spaced]
 
 A U+2028 or U+2029 beside the `,` of the styles of a `classDef` goes away with
-the spaces and tabs there: `classDef c fill:red,`, U+2029, `stroke:blue` is
-printed `classDef c fill: red, stroke: blue`. Every version of mermaid.js that
-counts takes the whitespace at the ends of each style of a `classDef` away, so
-both forms draw the same figure, and
+the spaces and tabs there, though one beside the `,` stays where the line rule
+needs it ([Lines that hold a `;`](./compatibility.md#lines-that-hold-a-)):
+`classDef c fill:red,`, U+2029, `stroke:blue` is printed
+`classDef c fill: red, stroke: blue`. Every version of mermaid.js that counts
+takes the whitespace at the ends of each style of a `classDef` away, so both
+forms draw the same figure, and
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives the spacing
 above. One inside a style, as beside the `:`, or beside a `,` in a comment or in
 the parentheses of `url(`, keeps the styles as written, and so does one beside a

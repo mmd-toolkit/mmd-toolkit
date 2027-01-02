@@ -20,6 +20,7 @@ import {
   keepsRuleStretchWhitespace,
   lineEndOf,
   printsSeparatorGapAsSpaces,
+  holdsKeptValueSeparator,
   separatorsDecideLineRule,
   findLineFeedAfterDirective,
 } from "./kept-lines.ts"
@@ -1077,6 +1078,7 @@ export function keepsSeparatorGap(
   from: number,
   atom: Atom,
 ): boolean {
+  if (holdsKeptValueSeparator(source, from, atom.start)) return true
   return (
     includesLineSeparator(source.text.slice(from, atom.start)) &&
     layout.joinedBefore?.has(atom.start) !== true &&

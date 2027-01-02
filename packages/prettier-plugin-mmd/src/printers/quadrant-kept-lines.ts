@@ -8,6 +8,7 @@ import {
 } from "./kept-lines.ts"
 import {
   findDirectiveEndingAt,
+  isLineSeparator,
   findTokensBetween,
   type Source,
 } from "./source.ts"
@@ -33,20 +34,38 @@ export function isBlankAtWordEnd(character: string): boolean {
 }
 
 /**
+ * Whether the character at `position`, at an end of a text or a name, is left
+ * out: one that draws nothing there, but for a U+2028 or U+2029 from
+ * `keptFrom` on (see `findKeptSeparatorStart`).
+ */
+export function isLeftOut(
+  source: Source,
+  position: number,
+  keptFrom: number,
+): boolean {
+  const character = source.text[position]
+  return (
+    isBlankAtWordEnd(character) &&
+    !(position >= keptFrom && isLineSeparator(character))
+  )
+}
+
+/**
  * Where the text or the name from `start` to `end` of a quadrant chart ends
  * without the characters that draw nothing and the directives that only such
- * characters part from its end. The ranges of those directives are added to
- * `directives`, in source order.
+ * characters part from its end. A U+2028 or U+2029 from `keptFrom` on stays.
+ * The ranges of those directives are added to `directives`, in source order.
  */
 export function findQuadrantWordEnd(
   source: Source,
   start: number,
   end: number,
   directives: Range[] = [],
+  keptFrom: number = Number.POSITIVE_INFINITY,
 ): number {
   let position = end
   for (;;) {
-    while (position > start && isBlankAtWordEnd(source.text[position - 1]))
+    while (position > start && isLeftOut(source, position - 1, keptFrom))
       position--
     const directive = findDirectiveEndingAt(source, position)
     if (directive === undefined || directive.range[0] < start) return position

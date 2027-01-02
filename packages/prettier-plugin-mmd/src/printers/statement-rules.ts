@@ -50,6 +50,7 @@ import {
   holdsDirectionLineText,
   joiningChangesIgnoredSemicolon,
   holdsIgnoredSemicolon,
+  findKeptSeparatorStart,
 } from "./kept-lines.ts"
 import { printAsWritten } from "./lines.ts"
 import type { Source, Trivia } from "./source.ts"
@@ -826,6 +827,11 @@ export function styleListEdits(
   const styles = statement.styles.filter((style) => style !== null)
   const first = styles.at(0)
   const last = styles.at(-1)
+  // A U+2028 or U+2029 that stays beside a `,` or before a `;` is not trimmed,
+  // and the styles are formatted around it (see `findKeptSeparatorStart`). The
+  // keyword of the statement stands before all of them.
+  const keepsBesideMarks =
+    trimsSeparators && findKeptSeparatorStart(source) < statement.range[1]
   if (
     styles.length !== statement.styles.length ||
     first === undefined ||
@@ -951,7 +957,11 @@ export function styleListEdits(
       if (collapsesWordGaps) {
         addWordGapEdits(
           source,
-          [wordsStart, wordsEnd],
+          // The runs between the words and a U+2028 or U+2029 that stays
+          // beside them are runs between words.
+          keepsBesideMarks
+            ? withSeparatorsBeside(source, [wordsStart, wordsEnd], start, comma)
+            : [wordsStart, wordsEnd],
           edits,
           keptParentheses,
           joinsFormFeeds,
@@ -995,8 +1005,20 @@ export function styleListEdits(
             labelStyleNames.some((name) =>
               startsReadWith(source, wordsStart, `${name}:`),
             ))
-        addGapEdits(source, edits, [previousWordsEnd, start - 1], "")
-        addGapEdits(source, edits, [start, wordsStart], touchesWord ? "" : " ")
+        addGapEdits(
+          source,
+          edits,
+          [previousWordsEnd, start - 1],
+          "",
+          keepsBesideMarks ? "after-separators" : undefined,
+        )
+        addGapEdits(
+          source,
+          edits,
+          [start, wordsStart],
+          touchesWord ? "" : " ",
+          keepsBesideMarks ? "before-separators" : undefined,
+        )
       }
     }
     previousEnd = core[1]
@@ -1016,23 +1038,90 @@ export function styleListEdits(
 }
 
 /**
+ * The range of the words of a style from `from` to `to`, its ends among the
+ * commas, with the U+2028 and U+2029 that only whitespace parts from them.
+ */
+function withSeparatorsBeside(
+  source: Source,
+  [start, end]: Range,
+  from: number,
+  to: number,
+): Range {
+  let first = start
+  for (let at = start - 1; at >= from && isWhitespace(source.text[at]); at--) {
+    if (isLineSeparator(source.text[at])) first = at
+  }
+
+  let last = end
+  for (let at = end; at < to && isWhitespace(source.text[at]); at++) {
+    if (isLineSeparator(source.text[at])) last = at + 1
+  }
+
+  return [first, last]
+}
+
+/**
  * Adds the edits that print the gap at `[from, to]`, beside the `,` between two
  * styles, with `replacement`. A directive in it stays, and `replacement` is
  * printed on each side of it, as a gap prints as its ordinary rule prints it
- * without the directive (docs/flowchart.md, Directives).
+ * without the directive (docs/flowchart.md, Directives). With `keeps`, the
+ * U+2028 and U+2029 of the gap stay for the line rule: of a stretch that holds
+ * one, only what stands after the last one, before the `,`, or before the
+ * first one, after it, is replaced. Each run of spaces and tabs in the rest of
+ * the stretch is one space: `withSeparatorsBeside` gives the word beside the gap
+ * the ones that no directive parts from it, and the others are edited here.
  */
 function addGapEdits(
   source: Source,
   edits: TextEdit[],
   [from, to]: Range,
   replacement: string,
+  keeps?: "after-separators" | "before-separators",
 ): void {
+  /** Replaces what of one stretch beside the directives is replaced. */
+  function replace(start: number, end: number): void {
+    let range: Range = [start, end]
+
+    if (keeps === "after-separators") {
+      range = [afterLastSeparator(source, range), end]
+      if (start !== from) collapseRuns(start, range[0])
+    } else if (keeps === "before-separators") {
+      range = [start, firstSeparatorOr(source, range)]
+      if (end !== to) collapseRuns(range[1], end)
+    }
+
+    edits.push({ range, replacement })
+  }
+
+  /** Prints each run of spaces and tabs from `start` to `end` as one space. */
+  function collapseRuns(start: number, end: number): void {
+    for (let at = start; at < end; at++) {
+      const runStart = at
+      while (at < end && isSpaceOrTab(source.text[at])) at++
+      if (runStart < at) edits.push({ range: [runStart, at], replacement: " " })
+    }
+  }
+
   let at = from
   for (const { range } of findTriviaBetween(source, from, to)) {
-    edits.push({ range: [at, range[0]], replacement })
+    replace(at, range[0])
     at = range[1]
   }
-  edits.push({ range: [at, to], replacement })
+  replace(at, to)
+}
+
+/** The offset after the last U+2028 or U+2029 of a range, or its start. */
+function afterLastSeparator(source: Source, [start, end]: Range): number {
+  let at = end
+  while (at > start && !isLineSeparator(source.text[at - 1])) at--
+  return at
+}
+
+/** The offset of the first U+2028 or U+2029 of a range, or its end. */
+function firstSeparatorOr(source: Source, [start, end]: Range): number {
+  let at = start
+  while (at < end && !isLineSeparator(source.text[at])) at++
+  return at
 }
 
 /**

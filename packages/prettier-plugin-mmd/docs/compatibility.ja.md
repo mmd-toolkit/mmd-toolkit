@@ -22000,6 +22000,65 @@ style に接するディレクティブでも同じで、この場合、
 [fixture: block/semicolons-at-the-end-of-a-style-statement/style-text-kept]
 [fixture: requirement/semicolons-at-the-end-of-a-style-statement/style-text-kept]
 
+図をディレクティブを除いて読んで、
+U+2028 か U+2029 より前に `style` か `classDef` があり、
+その最初の語より後に `#` がある場合は、
+行の規則のためにその文字を残すことがあります。
+
+[test: radar: U+2028 before a value goes where the `#` stands only before `style`]
+[test: block: U+2028 before a comma stays with a `#` of the styles before it]
+
+flowchart のディレクティブの前と同じく、行ではなく図の全体に尋ねます。
+1 行に何が印字されるかは、ほかの文で変わるためです。
+
+[test: radar: U+2028 before a value on the next printed line stays]
+[test: cynefin: U+2028 before a value on the next printed line stays]
+
+整形は行末の `;` を落とすので、規則の `;` は条件にしません。
+
+[test: block: U+2028 before the comma of a classDef stays although the added space keeps the `;`]
+[test: sequence: U+2028 before a directive stays although the added space keeps the `;`]
+[test: sequence: U+2028 stays before a text that ends with a `;` of its own]
+
+flowchart と違い、数えるのは文字より前の語だけです。
+規則は `style` か `classDef` から始まるので、その前は読まないためです。
+
+[test: sequence: U+2028 before a directive goes where `style` stands only after it]
+[test: sequence: U+2028 before a `;` goes where `style` stands only after it]
+[test: radar: U+2028 before a value goes where `style` stands only after it]
+[test: quadrant: U+2028 before an arrow goes where `style` stands only after it]
+[test: sequence: U+2028 between two statements goes where `style` stands only after it]
+
+両方が成り立つ場合は、下の表の形のように、
+ほかでは落とす所にもこの文字が残ります。
+行のほかの部分はいつもどおり整形します。
+
+[test: sequence: U+2028 between two statements stays with a U+00A0 after its `:`]
+[test: sequence: a part whose `;` the rule ignores keeps its colon as written, so the U+2028 stays]
+[test: block: the `:` of a selector of a classDef is read as written, so the U+2028 stays]
+[test: block: a `style` line that holds a `;` keeps its styles as written, so the U+2028 stays]
+[test: class: a `classDef` line that holds a `;` keeps its styles as written, so the U+2028 stays]
+[test: class: a `style` line that holds a `;` keeps its styles as written, so the U+2028 stays]
+
+| 図                                                 | 場所                                   | fixture                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
+| -------------------------------------------------- | -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| sequence                                           | 同じ行の文の後のディレクティブの前     | [test: sequence: U+2028 before a directive between two statements stays] [test: sequence: U+2028 before a directive that ends a loop]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| sequence                                           | 文を終える `;` の前                    | [test: sequence: U+2028 before a `;` that ends a statement stays]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                   |
+| sequence                                           | 1 行の 2 つの文の間                    | [test: sequence: the U+2028 of two gaps stay]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
+| er                                                 | 属性ブロックを終えるディレクティブの前 | [test: er: U+2028 before a directive that ends an attribute block]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
+| block                                              | ブロックを終えるディレクティブの前     | [test: block: U+2028 before a directive that ends a block]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                          |
+| xychart                                            | 文を終える `;` の前                    | [test: xychart: U+2028 before a `;` that ends a statement stays]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
+| journey, er, requirement, gantt, timeline, xychart | `accTitle:` の後                       | [test: journey: U+2028 before the value of `accTitle:` stays after a description that holds `style`] [test: er: U+2028 before the value of `accTitle:` stays after a description that holds `style`] [test: requirement: U+2028 before the value of `accTitle:` stays after a description that holds `style`] [test: gantt: U+2028 before the value of `accTitle:` stays after a description that holds `style`] [test: timeline: U+2028 before the value of `accTitle:` stays after a description that holds `style`] [test: xychart: U+2028 before the value of `accTitle:` stays after a description that holds `style`]                                         |
+| journey, gantt, timeline                           | キーワード `title` の後                | [test: journey: U+2028 before the value of a title stays after a description that holds `style`] [test: gantt: U+2028 before the value of a title stays after a description that holds `style`] [test: timeline: U+2028 before the value of a title stays after a description that holds `style`] [test: journey: U+2028 before the value of a title before an entity stays after a description that holds `style`]                                                                                                                                                                                                                                                 |
+| journey, radar                                     | `accDescr:` の後                       | [test: journey: U+2028 before the value of `accDescr:` stays after a description that holds `style`] [test: radar: U+2028 after `accDescr:` stays on a style line] [test: radar: U+2028 before a value stays with a U+2029 inside it]                                                                                                                                                                                                                                                                                                                                                                                                                               |
+| block                                              | `classDef` の `,` の前と後             | [test: block: U+2028 before the comma of a classDef stays on a joined line] [test: block: U+2028 after the comma of a classDef stays] [test: block: U+2028 before the comma of a classDef value with two colons stays] [test: block: a directive alone after a U+2028 that follows the comma of a classDef stays as written] [test: block: a style parts from a directive after a U+2028 that follows the comma of a classDef]                                                                                                                                                                                                                                      |
+| quadrant                                           | テキストの端                           | [test: quadrant: U+2028 that the line rule needs stays before an arrow] [test: quadrant: U+2028 after a string that the line rule needs stays] [test: quadrant: U+2029 before spaces that the line rule needs stays] [test: quadrant: U+2028 before a directive that the line rule needs stays] [test: quadrant: U+2028 before a text that the line rule needs stays] [test: quadrant: the U+2028 at two ends of a statement that the line rule needs stay] [test: quadrant: U+2028 before the arrow stays after a U+2029 inside a word] [test: quadrant: the U+2028 of two statements of a line stay] [test: quadrant: the U+2028 of a word end and of a gap stay] |
+
+整形が 2 つの文を別の行に置く所では、改行が文字に代わります。
+
+[test: sequence: U+2028 between two statements goes where the formatter breaks the line]
+[test: sequence: the U+2028 between statements of one line go where the formatter breaks the lines]
+
 ## `;` が終わらせる行
 
 `;` は、行がどこで終わるか、

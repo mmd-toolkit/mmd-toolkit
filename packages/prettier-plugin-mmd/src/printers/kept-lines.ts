@@ -119,6 +119,7 @@ import {
   findCommentEndingAt,
   findDirectiveEndingAt,
   findDirectiveStartingAt,
+  textReadBeforeLineRule,
   findDirectiveRunStart,
   isHeldByComment,
   findDirectiveRangeStartingAt,
@@ -10374,6 +10375,118 @@ function canTakeSemicolonByWord(text: string, word: string): boolean {
   if (first === -1) return false
   const colon = text.indexOf(":", first + word.length)
   return colon !== -1 && colon < text.lastIndexOf("#", text.lastIndexOf(";"))
+}
+
+const keptSeparatorStarts = new WeakMap<Source, number>()
+
+/**
+ * From where on U+2028 and U+2029 stay for the line rule at the places that
+ * ask here: before a directive or a `;`, between two statements of a line,
+ * before the value of an accessibility or a title statement, before a mark
+ * after a style of a block `classDef`, and at the ends of a quadrant text.
+ * That is after the first `style` or `classDef` of a diagram that holds a `#`
+ * after that word, read without the directives, and nowhere in another diagram
+ * (docs/compatibility.md, Lines that hold a `;`). The whole diagram is asked,
+ * not the line, so the answer does not depend on where printed lines end. A
+ * character before both words is not read by the line rule, which starts at
+ * one of them.
+ */
+export function findKeptSeparatorStart(source: Source): number {
+  let start = keptSeparatorStarts.get(source)
+  if (start === undefined) {
+    const [from] = source.root.body.range
+    const text = textReadBeforeLineRule(source, from, source.text.length)
+    let length = Infinity
+    for (const word of ["style", "classDef"]) {
+      const at = text.indexOf(word)
+      if (at !== -1) length = Math.min(length, at + word.length)
+    }
+    start =
+      length < Infinity && text.includes("#", length)
+        ? sourceOffsetAfter(source, from, length)
+        : Infinity
+    keptSeparatorStarts.set(source, start)
+  }
+  return start
+}
+
+/**
+ * The offset of the source right after the first `length` characters that are
+ * read from `from` on (see `textReadBeforeLineRule`).
+ */
+function sourceOffsetAfter(
+  source: Source,
+  from: number,
+  length: number,
+): number {
+  let position = from
+  let left = length
+  for (const [start, end] of source.removedBeforeLineRule) {
+    if (end <= position) continue
+    if (start - position >= left) break
+    left -= Math.max(0, start - position)
+    position = end
+  }
+  return position + left
+}
+
+/**
+ * Whether the gap from `from` to `to` within a line holds a U+2028 or U+2029
+ * that stays (see `findKeptSeparatorStart`): one that something follows on its
+ * line. With `marksOnly`, as after the last statement of a line, what follows
+ * has to be a directive or a `;`.
+ */
+export function holdsKeptSeparator(
+  source: Source,
+  from: number,
+  to: number,
+  marksOnly = false,
+): boolean {
+  const first = Math.max(from, findKeptSeparatorStart(source))
+  for (let at = first; at < to; at++) {
+    if (!isLineSeparator(source.text[at])) continue
+    let next = at + 1
+    while (
+      next < source.text.length &&
+      source.text[next] !== "\n" &&
+      isWhitespace(source.text[next])
+    )
+      next++
+    if (
+      marksOnly
+        ? source.text[next] === ";" ||
+          findDirectiveStartingAt(source, next) !== undefined
+        : next < source.text.length && source.text[next] !== "\n"
+    )
+      return true
+    // The separators up to `next` are followed by the same character.
+    at = next - 1
+  }
+  return false
+}
+
+/** The keywords of the statements whose value follows them. */
+const valueKeywords = new Set(["accTitle", "accDescr", "title"])
+
+/**
+ * Whether the gap from `from` to `to` holds a U+2028 or U+2029 that stays
+ * before the value of an accessibility or a title statement (see
+ * `findKeptSeparatorStart`): one after the keyword or the `:` that follows it.
+ */
+export function holdsKeptValueSeparator(
+  source: Source,
+  from: number,
+  to: number,
+): boolean {
+  let opener = findStructuralTokenEndingBefore(source, from)
+  if (opener?.value === ":")
+    opener = findStructuralTokenEndingBefore(source, opener.range[0])
+  if (opener?.type !== "Keyword" || !valueKeywords.has(opener.value))
+    return false
+  for (let at = Math.max(from, findKeptSeparatorStart(source)); at < to; at++) {
+    if (isLineSeparator(source.text[at])) return true
+  }
+  return false
 }
 
 /**

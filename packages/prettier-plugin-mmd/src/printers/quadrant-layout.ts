@@ -23,13 +23,14 @@ import {
   isInsideStyleRuleStretch,
   lineStartOf,
   spansKeptBreaks,
+  findKeptSeparatorStart,
 } from "./kept-lines.ts"
 import { takesSpaceAtLineEnd } from "./gap.ts"
 import type { Source } from "./source.ts"
 import {
   findQuadrantKeptLines,
   findQuadrantWordEnd,
-  isBlankAtWordEnd,
+  isLeftOut,
   isTextBeforeLoneArrow,
 } from "./quadrant-kept-lines.ts"
 import { writtenWithRespellings } from "./spelling.ts"
@@ -248,7 +249,11 @@ function findPrintedWordRanges(
   const trailing: Range[] = []
   let start = from
   for (;;) {
-    while (start < to && isBlankAtWordEnd(source.text[start])) start++
+    while (
+      start < to &&
+      isLeftOut(source, start, findKeptSeparatorStart(source))
+    )
+      start++
     const trivia = findTriviaBetween(source, start, start + 1).at(0)
     if (trivia?.type !== "Directive" || trivia.range[0] !== start) break
     leading.push(trivia.range)
@@ -260,7 +265,15 @@ function findPrintedWordRanges(
     leading.length = 0
     start = from
   }
-  const end = keepsEnd ? to : findQuadrantWordEnd(source, start, to, trailing)
+  const end = keepsEnd
+    ? to
+    : findQuadrantWordEnd(
+        source,
+        start,
+        to,
+        trailing,
+        findKeptSeparatorStart(source),
+      )
   if (start >= end) return null
   return { leading, word: [start, end], trailing }
 }

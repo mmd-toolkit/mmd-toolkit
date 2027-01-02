@@ -35,6 +35,7 @@ import {
   isPlainPartOfLine,
   keepsLineSemicolons,
   holdsOwnSemicolonIn,
+  holdsKeptSeparator,
   keepsTrailingLineSeparators,
   lineEndOf,
   lineStartOf,
@@ -812,6 +813,11 @@ export function printBlock<Statement extends Positioned>(
   function keptInlineGapEnd(start: number, end: number): number {
     const own = rules.keptInlineGapEnd?.(start, end)
     if (own !== undefined && own > start) return own
+    if (
+      rules.keptInlineGapEnd === undefined &&
+      holdsKeptSeparator(source, start, end)
+    )
+      return end
     return rules.joiningRegionsPrintedAsWritten === true
       ? findJoiningRegionEndInLine(source, start, end)
       : (own ?? start)
@@ -2374,8 +2380,9 @@ export function printBlock<Statement extends Positioned>(
    */
   function keepsWrittenTail(from: number, to: number): boolean {
     return (
-      rules.dropsTrailingLineSeparators !== true &&
-      keepsTrailingLineSeparators(source, from, to)
+      holdsKeptSeparator(source, from, to, true) ||
+      (rules.dropsTrailingLineSeparators !== true &&
+        keepsTrailingLineSeparators(source, from, to))
     )
   }
 
