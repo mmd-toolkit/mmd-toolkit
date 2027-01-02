@@ -1325,19 +1325,19 @@ Prettier は、ブロックを閉じる行を、それを開く行の段に印�
 
 ### キーワードの大文字小文字
 
-キーワード `title`、`x-axis`、`y-axis`、`accTitle`、`accDescr`、
+キーワード `title`、`x-axis`、`y-axis`、`accTitle`、`accDescr`、`classDef`、
 `quadrant-1` から `quadrant-4` は、
 mermaid.js の文書の例が使う大文字小文字で印字します。
 （[同じに描かれる綴り](./compatibility.ja.md#同じに描かれる綴り)）。
 mermaid.js はどれも大文字小文字を問わずに読み、Db は同じです。
 `Title` と `X-Axis` も文を始めます。
-`classDef` は、書かれた大文字小文字のまま印字します。
 （[大文字小文字をそろえるキーワード](./compatibility.ja.md#大文字小文字をそろえるキーワード)）。
 クラスの名前は、大文字小文字も残します。
 
 [fixture: keyword-case/statement-keywords-one-form]
 [fixture: keyword-case/quadrant-3-4-one-form]
 [fixture: keyword-case/accessibility-keywords-one-form]
+[fixture: styles/class-definition-keyword-case-one-form]
 
 入力
 ([keyword-case/statement-keywords-one-form-input.mmd](../tests/fixtures/quadrant/keyword-case/statement-keywords-one-form-input.mmd)):
@@ -1617,7 +1617,7 @@ mermaid.js はそのテキストの後ろに矢印を付けるので、
 テキストの末尾のものと同じに落とします。
 `quadrant-1 "A"` に U+2028 が続けば `quadrant-1 A` と印字します。
 テキストの途中のものを残すのは、
-[テキストの中の空白文字](./printed-form.ja.md#木が丸ごと持つテキスト)は、
+[テキストの中の空白文字](./printed-form.ja.md#3-綴り)は、
 書かれたまま印字するからです。
 その隣の空白とタブの連なりは、ほかの連なりと同じに空白 1 つに印字します。
 詳しくは

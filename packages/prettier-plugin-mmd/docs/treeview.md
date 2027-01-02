@@ -2270,13 +2270,13 @@ U+0085 before the character is no whitespace and stays at the end of the title
 line. A U+0085 after the first U+2028 or U+2029, outside the directives and up
 to the comment, is a character of the text, so the U+2028 or U+2029 stands
 inside the text, where a whitespace character that is no space or tab stays (see
-[A text that the tree holds whole](./printed-form.md#a-text-that-the-tree-holds-whole)),
-and the line is printed as written but for the one space that a comment touching
-the directive gets (with nothing after the line, the run between the directive
-and the comment is printed as that paragraph says). A line of two directives
-with whitespace between them after the comment lines keeps the title as written
-where no statement follows it, and in a diagram of box lines also where one
-does, since a treeView rejects it on a line of its own.
+[A spelling](./printed-form.md#3-a-spelling)), and the line is printed as
+written but for the one space that a comment touching the directive gets (with
+nothing after the line, the run between the directive and the comment is printed
+as that paragraph says). A line of two directives with whitespace between them
+after the comment lines keeps the title as written where no statement follows
+it, and in a diagram of box lines also where one does, since a treeView rejects
+it on a line of its own.
 
 Where the last directive holds a line break or a `;` (`%%{init: {`, a line
 break, and `}}%%`, or `%%{init: {a;b}}%%`), the table gives the forms with

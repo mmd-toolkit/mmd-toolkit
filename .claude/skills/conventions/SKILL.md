@@ -147,7 +147,12 @@ The procedures of a package are in the skill of that package.
   A reason is written as a fact. A sentence that would be false once the work
   moves on is not written, and an instruction that asks another person or agent
   to write one is not given. A changeset and an entry of a `CHANGELOG.md` are
-  records of a release and follow the skill `changesets`.
+  records of a release and follow the skill `changesets`. Two documents of the
+  formatter, with their Japanese versions, are the exception: the list
+  `packages/prettier-plugin-mmd/claude-abandoned-format-decisions.md`, a list of
+  work that holds the forms that the formatter does not print yet as its rules
+  give them, and `packages/prettier-plugin-mmd/docs/printed-form.md`, which says
+  so beside such a form, so that nobody takes it for what the formatter prints.
 
 ## Running tests
 
