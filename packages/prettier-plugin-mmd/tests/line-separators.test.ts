@@ -29296,6 +29296,16 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
     'C4Context\n  Boundary(x, "X") {\n    %%{!\n\n    Person(a, "A")\n  }\n',
   ],
   [
+    "c4: ls-percent-only-before-spaces-line-after-opener-semicolon",
+    'C4Context\nBoundary(x,"style:#x") {;\u2028%%\n \nPerson(a,"A")\n}\n',
+    'C4Context\n  Boundary(x, "style:#x") {;\n    %%\n\n    Person(a, "A")\n  }\n',
+  ],
+  [
+    "c4: ls-percent-brace-before-spaces-line-after-opener-semicolon",
+    'C4Context\nBoundary(x,"style:#x") {;\u2028%%{!\n \nPerson(a,"A")\n}\n',
+    'C4Context\n  Boundary(x, "style:#x") {;\n    %%{!\n\n    Person(a, "A")\n  }\n',
+  ],
+  [
     "c4: ls-percent-only-before-spaces-line-after-description",
     'C4Context\naccDescr { d }\u2028%%\n \nPerson(a,"A")\n',
     'C4Context\n  accDescr: d\n  %%\n\n  Person(a, "A")\n',
