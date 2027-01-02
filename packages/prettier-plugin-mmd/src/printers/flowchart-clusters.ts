@@ -629,6 +629,21 @@ function hasOwnSemicolon(
   )
 }
 
+const hasBlockNamedSemicolonBySource = new WeakMap<Source, boolean>()
+
+/** Whether a subgraph or a flow has the id `;`, found once per source. */
+function hasBlockNamedSemicolon(
+  source: Source,
+  diagram: FlowchartDiagram | AgentflowDiagram,
+): boolean {
+  const cached = hasBlockNamedSemicolonBySource.get(source)
+  if (cached !== undefined) return cached
+  const { clusters } = factsOf(source, diagram, "name")
+  const isNamed = clusters.some(({ id }) => id === ";")
+  hasBlockNamedSemicolonBySource.set(source, isNamed)
+  return isNamed
+}
+
 /**
  * Whether the `;` of an empty statement in a block can show in the figure.
  * mermaid.js lists it among the members of a subgraph or a flow, and draws
@@ -640,8 +655,10 @@ export function drawsSemicolonMembers(source: Source): boolean {
   const { body } = source.root
   if (body.type !== "FlowchartDiagram" && body.type !== "AgentflowDiagram")
     return true
-  const { clusters, vertices } = factsOf(source, body, "name")
-  return vertices.has(";") || clusters.some(({ id }) => id === ";")
+  return (
+    factsOf(source, body, "name").vertices.has(";") ||
+    hasBlockNamedSemicolon(source, body)
+  )
 }
 
 /**
@@ -654,7 +671,7 @@ function drawsSemicolonByStatement(source: Source): boolean {
   return (
     body.type === "FlowchartDiagram" &&
     diagramType !== "swimlane" &&
-    factsOf(source, body, "name").clusters.some(({ id }) => id === ";")
+    hasBlockNamedSemicolon(source, body)
   )
 }
 

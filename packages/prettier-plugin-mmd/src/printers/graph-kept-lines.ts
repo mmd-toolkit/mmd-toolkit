@@ -2097,6 +2097,22 @@ export function readsAsEmptyStatement(
 }
 
 /**
+ * The closings of `splitClosings`, which are in source order, that stand after
+ * `line`, the start of a line, and before `end`, its end. Each line asks, so
+ * they are found by halving.
+ */
+function findClosingsWithin(
+  splitClosings: readonly number[],
+  line: number,
+  end: number,
+): readonly number[] {
+  return splitClosings.slice(
+    findFirstIndex(splitClosings, (start) => start > line),
+    findFirstIndex(splitClosings, (start) => start >= end),
+  )
+}
+
+/**
  * What the line that starts at `line` adds to or takes from the members once
  * `edits` apply to it, the closings that `kept` splits off it start lines of
  * their own, and the line ends after what is printed as written, each of which
@@ -2116,7 +2132,7 @@ export function findMemberEffect(
     return offset > line && offset < end
   }
 
-  const closings = (kept?.splitClosings ?? []).filter(isWithinLine)
+  const closings = findClosingsWithin(kept?.splitClosings ?? [], line, end)
   // What is printed as written can end before its line does. A line break
   // there, or a `;` left out after it, ends the line for the line rule too.
   const written = kept?.writtenRanges ?? []
@@ -2243,10 +2259,11 @@ function protectJoinedLine(
     item.type.endsWith("AccDescrBlockStatement"),
   )
   let blocked = false
-  const lineEnd = lineEndOf(source, line)
   // The closings that start lines of their own, which the line rule reads apart.
-  const starts = kept.splitClosings.filter(
-    (start) => start > line && start < lineEnd,
+  const starts = findClosingsWithin(
+    kept.splitClosings,
+    line,
+    lineEndOf(source, line),
   )
 
   /** Would the members be other than written with these changes? */

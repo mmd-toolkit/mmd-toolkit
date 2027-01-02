@@ -18,6 +18,7 @@ import {
   findLinesWithOwnSemicolons,
   findUnsplittableLines,
   holdsBoxTextAfterBlock,
+  holdsRowOnSharedKeptLine,
   becomesCommentLineOnItsOwnLine,
   lineStartOf,
   withJoinedLines,
@@ -158,23 +159,13 @@ function readTreeviewLayout(
   })
   const protectedRows =
     !singleRootLine &&
-    items.some(
-      (item) =>
-        item.type === "TreeviewNode" &&
-        items.some(
-          (other) =>
-            other !== item &&
-            (lineStartOf(source, treeviewStatementRange(other)[0]) ===
-              lineStartOf(source, treeviewStatementRange(item)[0]) ||
-              lineStartOf(source, treeviewStatementRange(other)[1] - 1) ===
-                lineStartOf(source, treeviewStatementRange(item)[0])) &&
-            (writtenLines.joined.has(
-              lineStartOf(source, treeviewStatementRange(item)[0]),
-            ) ||
-              writtenLines.verbatim.has(
-                lineStartOf(source, treeviewStatementRange(item)[0]),
-              )),
-        ),
+    holdsRowOnSharedKeptLine(
+      source,
+      items.map((item) => ({
+        range: treeviewStatementRange(item),
+        isRow: item.type === "TreeviewNode",
+      })),
+      writtenLines,
     )
   // A node that starts with whitespace and a comment, after another node on
   // its line, stays on its line (docs/treeview.md, Statements one per line).

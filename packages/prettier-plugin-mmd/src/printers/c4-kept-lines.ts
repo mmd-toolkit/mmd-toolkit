@@ -1,6 +1,7 @@
 import type {
   C4BoundaryStatement,
   C4Statement,
+  Comment,
   Range,
   Token,
 } from "@mmd-toolkit/ast"
@@ -364,6 +365,31 @@ function onlyTriviaFollows(source: Source, offset: number): boolean {
   return true
 }
 
+const gapKeepingCommentsBySource = new WeakMap<Source, readonly Comment[]>()
+
+/**
+ * The comments that can keep the gap after them, in source order: all but the
+ * comment lines that only directives precede on their line, which take the
+ * ordinary alignment. A diagram can hold a long run of those and each of its
+ * gaps asks, so they are found once for a source.
+ */
+function findCommentsThatCanKeepGap(source: Source): readonly Comment[] {
+  let found = gapKeepingCommentsBySource.get(source)
+  if (found === undefined) {
+    found = source.root.comments.filter(
+      (comment) =>
+        !isCommentLine(source.text, source.root, comment) ||
+        findTokensBetween(
+          source,
+          lineStartOf(source, comment.range[0]),
+          comment.range[0],
+        ).some((token) => token.type !== "Directive"),
+    )
+    gapKeepingCommentsBySource.set(source, found)
+  }
+  return found
+}
+
 /**
  * Keeps the complete gap after a diagram comment, including recovery lines
  * and terminal gaps. Common standalone comment lines use ordinary alignment
@@ -397,14 +423,16 @@ export function c4KeptGapEnd(
     beforeGap >= 0 ? separatorAfterBrace(source, all[beforeGap]) : undefined
   if (afterBrace === "breaks-line") return undefined
   if (afterBrace === "keeps-gap") return keptEnd
-  const takesBreak = source.root.comments.some((comment) => {
-    if (comment.range[1] > end) return false
-    if (
-      comment.range[0] < start &&
-      (comment.range[1] > start ||
-        source.text.slice(comment.range[1], start).includes("\n"))
-    )
-      return false
+  // The comments of the gap, and those before it on the line where it starts:
+  // no other comment can answer.
+  const comments = findCommentsThatCanKeepGap(source)
+  const lineBreak = source.text.lastIndexOf("\n", start - 1)
+  const candidates = comments.slice(
+    findFirstIndex(comments, (comment) => comment.range[1] > lineBreak),
+    findFirstIndex(comments, (comment) => comment.range[1] > end),
+  )
+  const takesBreak = candidates.some((comment) => {
+    if (comment.range[0] < start && comment.range[1] > start) return false
     const following = source.text.slice(comment.range[1], keptEnd)
     const firstBreak = following.indexOf("\n")
     if (firstBreak === -1) return false
@@ -418,22 +446,20 @@ export function c4KeptGapEnd(
     )
       return false
     const line = lineStartOf(source, comment.range[0])
-    const tokens = findTokensBetween(source, line, comment.range[0])
-    const previous = tokens.findLast((token) => token.type !== "Directive")
+    const previous = findTokensBetween(source, line, comment.range[0]).findLast(
+      (token) => token.type !== "Directive",
+    )
     // The printer can ask up to a directive before the statement, so the text
     // is read up to the next unit of the statement itself.
     const statementStart =
       findStructuralToken(source, end)?.range[0] ?? source.text.length
-    if (
+    return !(
       [...source.text.slice(comment.range[1], statementStart)].every(
         (character) => " \t\r\n".includes(character),
       ) &&
       (!beforeStatement ||
         (previous !== undefined && endsTextBlock(source, previous.range[1])))
     )
-      return false
-    const standalone = tokens.every((token) => token.type === "Directive")
-    return !standalone || !isCommentLine(source.text, source.root, comment)
   })
   return takesBreak && !holdsCommentLines(source, start, keptEnd)
     ? keptEnd

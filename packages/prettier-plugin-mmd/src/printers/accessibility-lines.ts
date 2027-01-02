@@ -19,6 +19,7 @@ import {
   findTokensBetween,
   findTriviaBetween,
   isWhitespace,
+  readDiagramText,
   skipRemoved,
   textRead,
 } from "./source.ts"
@@ -103,6 +104,9 @@ export function holdsDirection(
     const keyword = findStructuralToken(source, start)
     view = `${keyword?.value ?? ""}: ${statement.text}`
   } else {
+    // The range can run to the end of a line that holds thousands of
+    // statements, so it is read only where it can hold a direction.
+    if (!mayHoldDirection(source, start, end)) return false
     view = textRead(source, start, end)
   }
   let headEnd = 0
@@ -137,6 +141,46 @@ export function holdsDirection(
     from = head.indexOf("direction", from + 1)
   }
   return false
+}
+
+const directionStartsBySource = new WeakMap<Source, readonly number[]>()
+
+/**
+ * Whether `[start, end)` can hold a direction that `holdsDirection` finds: a
+ * `direction` starts in it that whitespace and a direction value follow in the
+ * text that the lexer reads, both in any case, on its line or a later one. The
+ * places of the source are found once.
+ */
+function mayHoldDirection(source: Source, start: number, end: number): boolean {
+  let starts = directionStartsBySource.get(source)
+  if (starts === undefined) {
+    starts = findDirectionStarts(source)
+    directionStartsBySource.set(source, starts)
+  }
+  const next = findFirstIndex(starts, (offset) => offset >= start)
+  return next < starts.length && starts[next] < end
+}
+
+/** The offsets of the `direction`s that `mayHoldDirection` looks for. */
+function findDirectionStarts(source: Source): number[] {
+  const { text, offsetOf } = readDiagramText(source)
+  const lowered = toAsciiLowerCase(text)
+  const starts: number[] = []
+  for (
+    let index = lowered.indexOf("direction");
+    index !== -1;
+    index = lowered.indexOf("direction", index + 1)
+  ) {
+    const afterKeyword = index + "direction".length
+    let position = afterKeyword
+    while (position < text.length && isWhitespace(text[position])) position++
+    if (
+      position > afterKeyword &&
+      isDirection(text.slice(position, position + 2), false)
+    )
+      starts.push(offsetOf(index))
+  }
+  return starts
 }
 
 /**
@@ -220,7 +264,10 @@ function isDirection(text: string, caseSensitive: boolean): boolean {
  * The offset of the first character from `offset` on that the lexer reads and
  * that is no whitespace (see `skipRemoved`), or the end of the text.
  */
-function skipWhitespaceAndRemoved(source: Source, offset: number): number {
+export function skipWhitespaceAndRemoved(
+  source: Source,
+  offset: number,
+): number {
   let position = skipRemoved(source, offset)
   while (position < source.text.length && isWhitespace(source.text[position])) {
     position = skipRemoved(source, position + 1)

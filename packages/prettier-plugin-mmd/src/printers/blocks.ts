@@ -91,7 +91,7 @@ import {
 } from "./source.ts"
 import { trimBlanksEnd } from "./padded-text.ts"
 import { writtenWithRespellings } from "./spelling.ts"
-import { findTimelineHeaderLineStatements } from "./timeline-header-line.ts"
+import { startsOnTimelineHeaderLine } from "./timeline-header-line.ts"
 import { isTextLine } from "./text-runs.ts"
 
 const { indent } = builders
@@ -2816,9 +2816,7 @@ export function findDroppedDescriptionLineEnd(
     !statement.type.endsWith("AccDescrBlockStatement") ||
     source.root.body.type === "FlowchartDiagram" ||
     !holdsJoiningRegion(source, ...statement.range) ||
-    findTimelineHeaderLineStatements(source).some(
-      ({ range }) => range[0] === statement.range[0],
-    )
+    startsOnTimelineHeaderLine(source, statement.range[0])
   )
     return []
   const block = statement as DescriptionBlockStatement

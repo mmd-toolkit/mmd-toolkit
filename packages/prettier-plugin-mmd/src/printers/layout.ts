@@ -10,7 +10,7 @@ import {
 } from "./gap.ts"
 import { printAsWritten } from "./lines.ts"
 import { findErTildeBreaks, separatorEndsTildeWord } from "./er-kept-lines.ts"
-import { findTimelineHeaderLineStatements } from "./timeline-header-line.ts"
+import { startsOnTimelineHeaderLine } from "./timeline-header-line.ts"
 import {
   keepsLineTogether,
   findLinesEndedBySemicolon,
@@ -39,7 +39,7 @@ import {
   holdsJoiningRegion,
   partsFromStatementsBefore,
 } from "./kept-lines.ts"
-import { appendItems } from "./collections.ts"
+import { appendItems, readOnceEach } from "./collections.ts"
 import { isHeldByColonForm } from "./accessibility-form.ts"
 import { holdsKeptMemberText } from "./member-descriptions.ts"
 import type { Source, Trivia } from "./source.ts"
@@ -50,6 +50,8 @@ import {
   findDirectiveRangeAt,
   findDirectiveRangesBetween,
   findFirstIndex,
+  findIgnoredSemicolonsBetween,
+  findSemicolonOffsets,
   findStructuralToken,
   findTokenEndingBefore,
   findTokenStartingAt,
@@ -901,6 +903,28 @@ function padOneLineDescription(
   }
 }
 
+/** The set of a caller whose grammar owns no `;`, the same for each call. */
+const noSemicolons: ReadonlySet<number> = new Set()
+
+/**
+ * The offsets of the `;` that stand in no directive and are none of
+ * `structuralSemicolons`, found once for a source and such a set. Each
+ * statement asks for those of its segment, which runs to the end of its line,
+ * and each description block for those of its line: reading the line for them
+ * takes time in the square of the statements of a line.
+ */
+const findTextSemicolons = readOnceEach(
+  (
+    source: Source,
+    structuralSemicolons: ReadonlySet<number>,
+  ): readonly number[] =>
+    findSemicolonOffsets(source).filter(
+      (at) =>
+        findDirectiveRangeAt(source, at) === undefined &&
+        !structuralSemicolons.has(at),
+    ),
+)
+
 /**
  * Whether every `;` of the line that starts at `line` stands in the text of a
  * block, at `[from, to)`, and is one that the line rule reads.
@@ -911,14 +935,16 @@ function holdsSemicolonsOfTextOnly(
   [from, to]: Range,
 ): boolean {
   const end = lineEndOf(source, line)
-  const directives = findDirectiveRangesBetween(source, line, end)
-  for (let offset = line; offset < end; offset++)
-    if (
-      source.text[offset] === ";" &&
-      (offset < from || offset >= to || source.ignoredSemicolons.has(offset)) &&
-      !directives.some(([start, stop]) => start <= offset && offset < stop)
-    )
+  const semicolons = findTextSemicolons(source, noSemicolons)
+  for (
+    let index = findFirstIndex(semicolons, (offset) => offset >= line);
+    semicolons[index] < end;
+    index++
+  ) {
+    const offset = semicolons[index]
+    if (offset < from || offset >= to || source.ignoredSemicolons.has(offset))
       return false
+  }
   return true
 }
 
@@ -1001,10 +1027,7 @@ export function dropSeparatorsBesideDirectives(
 
 /** The `;` that the line rule ignores from `from` to the end of its line. */
 function findIgnoredSemicolonsOfLine(source: Source, from: number): number[] {
-  const end = lineEndOf(source, from)
-  return [...source.ignoredSemicolons].filter(
-    (offset) => from <= offset && offset < end,
-  )
+  return findIgnoredSemicolonsBetween(source, from, lineEndOf(source, from))
 }
 
 /**
@@ -1071,7 +1094,9 @@ export function putsBracesOnOwnLines(
   )
   return !(
     touchesUnclosedDirective ||
-    isOnTimelineHeaderLine(source, block) ||
+    // A timeline draws the lines of a block after the direction on its header
+    // line.
+    startsOnTimelineHeaderLine(source, block.range[0]) ||
     (source.root.body.type !== "AgentflowDiagram" &&
       source.text.startsWith("%%", textStart) &&
       findTriviaAt(source, textStart) === undefined) ||
@@ -1108,16 +1133,6 @@ function isOnC4HeaderLine(source: Source, block: AccDescrBlock): boolean {
   return (
     body.type === "C4Diagram" &&
     body.beforeBody.some(({ range }) => range[0] === block.range[0])
-  )
-}
-
-/**
- * Whether the block stands after the direction on the header line of a
- * timeline, which draws its lines.
- */
-function isOnTimelineHeaderLine(source: Source, block: AccDescrBlock): boolean {
-  return findTimelineHeaderLineStatements(source).some(
-    (statement) => statement.range[0] === block.range[0],
   )
 }
 
@@ -1593,7 +1608,7 @@ function findItemsForOwnLine(
         block.value === null ||
         textRead(source, ...block.value.range).trim() === "")) ||
     followsIgnoredSemicolon(source, block, lineStartOf(source, from)) ||
-    isOnTimelineHeaderLine(source, block)
+    startsOnTimelineHeaderLine(source, block.range[0])
   )
     return undefined
   return {
@@ -2089,16 +2104,17 @@ export function readsIndentationAfterTitle(
  * source does not hold, which the joined lines are read with.
  *
  * Callers can exclude required grammatical terminators, which are separate
- * atoms rather than protected text (docs/railroad.md, Semicolons). A kept range
- * includes source indentation; later lines add none before it (docs/radar.md,
- * Multi-line statements and Semicolons).
+ * atoms rather than protected text (docs/railroad.md, Semicolons), with the one
+ * set that the source has of them: the other `;` are found once for each set. A
+ * kept range includes source indentation; later lines add none before it
+ * (docs/radar.md, Multi-line statements and Semicolons).
  */
 export function protectSemicolonPrefixes(
   source: Source,
   start: number,
   end: number,
   atoms: readonly Atom[],
-  structuralSemicolons: ReadonlySet<number> = new Set(),
+  structuralSemicolons: ReadonlySet<number> = noSemicolons,
   spaced: ReadonlySet<number> = new Set(),
   {
     keepsBreaksBesideTrivia = false,
@@ -2193,16 +2209,14 @@ function findLastKeptSemicolonIn(
   stop: number,
   structuralSemicolons: ReadonlySet<number>,
 ): number {
-  const segment = source.text.slice(position, stop)
-  let index = segment.lastIndexOf(";")
-  while (
-    index !== -1 &&
-    (findDirectiveRangeAt(source, position + index) !== undefined ||
-      structuralSemicolons.has(position + index) ||
-      isDroppedSemicolon(source, position + index))
+  const semicolons = findTextSemicolons(source, structuralSemicolons)
+  for (
+    let index = findFirstIndex(semicolons, (at) => at >= stop) - 1;
+    semicolons[index] >= position;
+    index--
   )
-    index = index === 0 ? -1 : segment.lastIndexOf(";", index - 1)
-  return index === -1 ? -1 : position + index
+    if (!isDroppedSemicolon(source, semicolons[index])) return semicolons[index]
+  return -1
 }
 
 /**

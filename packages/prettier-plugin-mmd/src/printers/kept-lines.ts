@@ -39,7 +39,7 @@ import {
   appendItems,
   findNodes,
   minOf,
-  maxOf,
+  readOnce,
   readOnceEach,
 } from "./collections.ts"
 import type { DiagramStatements } from "./data-blocks.ts"
@@ -109,6 +109,7 @@ import {
   layoutStateStatement,
 } from "./state-layout.ts"
 import {
+  findSemicolonOffsets,
   findCommentEndingAt,
   findDirectiveEndingAt,
   findDirectiveStartingAt,
@@ -116,6 +117,7 @@ import {
   isHeldByComment,
   findDirectiveRangeStartingAt,
   findFirstIndex,
+  findIgnoredSemicolonsBetween,
   findTextEndBefore,
   findTriviaAt,
   findStructuralToken,
@@ -124,6 +126,8 @@ import {
   findTokenBeforeDirectives,
   findTokenEndingBefore,
   findTokenStartingAt,
+  findTreeCommentEndingAt,
+  findTreeCommentsBetween,
   diagramBodiesWithSeparatingSemicolons,
   findClosedDirectiveRangeStartingAt,
   findDirectiveRangeEndingAt,
@@ -415,6 +419,24 @@ export function findLinesWithOwnSemicolons(
 }
 
 /**
+ * Whether the text that is read of the line that starts at `line` holds a
+ * character of a box drawing after its first description block, found once for
+ * a line: each of its statements asks, and reading the rest of the line for
+ * each takes time in the square of their number.
+ */
+const holdsBoxTextOnBlockLine = readOnceEach(
+  (source: Source, line: number): boolean => {
+    const ends = statementsByLineOf(source).blockEnds.get(line)
+    return (
+      ends !== undefined &&
+      [...textRead(source, ends[0], lineEndOf(source, line))].some(
+        (character) => treeviewBoxCharacters.includes(character),
+      )
+    )
+  },
+)
+
+/**
  * Whether the line that starts at `line`, of a treeView, holds a character of a
  * box drawing after a description block. mermaid.js does not look for these
  * characters on the line of the block, and on a line of its own they are read as
@@ -422,13 +444,9 @@ export function findLinesWithOwnSemicolons(
  * Statements one per line).
  */
 export function holdsBoxTextAfterBlock(source: Source, line: number): boolean {
-  if (source.root.body.type !== "TreeviewDiagram") return false
-  const ends = statementsByLineOf(source).blockEnds.get(line)
   return (
-    ends !== undefined &&
-    [...textRead(source, ends[0], lineEndOf(source, line))].some((character) =>
-      treeviewBoxCharacters.includes(character),
-    )
+    source.root.body.type === "TreeviewDiagram" &&
+    holdsBoxTextOnBlockLine(source, line)
   )
 }
 
@@ -1022,7 +1040,7 @@ function visitOwnSemicolons(
   }
   for (const offset of source.ignoredSemicolons) {
     if (!inRange(offset)) continue
-    const comment = root.comments.find((item) => item.range[1] === offset)
+    const comment = findTreeCommentEndingAt(source, offset)
     if (
       rules.kind === "required" ||
       !isLast(offset) ||
@@ -1165,9 +1183,37 @@ export function isIgnoredByLineRule(
   end: number = lineEndOf(source, offset),
   edits: readonly TextEdit[] = [],
 ): boolean {
+  // The rule judges each segment of a line by itself, so the text is read only
+  // between the separators around `offset`: reading the rest of the line for
+  // each `;` takes time in the square of their number. Edits can take a
+  // separator away, so with them the whole text is read.
+  const [from, to] =
+    edits.length === 0
+      ? findSegmentAround(source, offset, [start, end])
+      : [start, end]
   return ignoredSemicolonsIn(
-    readSegments(source, start, end, { edits: edits.toSorted(compareEdits) }),
+    readSegments(source, from, to, { edits: edits.toSorted(compareEdits) }),
   ).includes(offset)
+}
+
+/**
+ * The part of the text from `start` to `end` between the separators of
+ * `lineBreaksOf` around `offset`, which holds the segment of `offset` (see
+ * `readSegments`). A U+2028 or U+2029 of a comment region that is removed is
+ * among these separators and bounds the same segment as the one that the region
+ * follows, as only removed text stands between them.
+ */
+function findSegmentAround(
+  source: Source,
+  offset: number,
+  [start, end]: Range,
+): Range {
+  const { separators } = lineBreaksOf(source)
+  const next = findFirstIndex(separators, (at) => at >= offset)
+  return [
+    Math.max(start, (separators[next - 1] ?? -1) + 1),
+    Math.min(end, separators[next] ?? end),
+  ]
 }
 
 /**
@@ -1335,28 +1381,40 @@ function staysIgnoredAlone(
   if (!endsEntityName(source, semicolon)) return true
   // The entity changes what is read only where its `#` starts the comment: a
   // `;` inside a comment of another mark is a character of the comment.
-  const comment = source.root.comments.find(
-    (item) => item.range[0] === commentStart,
+  const { comments } = source.root
+  const comment = comments.at(
+    findFirstIndex(comments, ({ range }) => range[0] >= commentStart),
   )
-  if (comment?.mark !== "#") return true
+  if (comment?.range[0] !== commentStart || comment.mark !== "#") return true
   const lineStart = lineStartOf(source, semicolon)
   // The item that the printer puts on a line of its own with the comment: the
   // last statement or divider (a section of a block: `else`, `and`, `option`)
   // that starts on the line before the comment, or the closing of a block
   // there.
   let holderStart = -1
-  for (const node of nodesOf(source)) {
-    if (
-      isLineItem(node) &&
-      node.range[0] < commentStart &&
-      lineStartOf(source, node.range[0]) === lineStart
-    )
-      holderStart = Math.max(holderStart, node.range[0])
+  // The nodes stand in the order of their starts, so those of this line before
+  // the comment are walked from the last one back.
+  const heldNodes = heldNodesOf(source)
+  for (
+    let index =
+      findFirstIndex(heldNodes, ({ node }) => node.range[0] >= commentStart) -
+      1;
+    index >= 0 && heldNodes[index].node.range[0] >= lineStart;
+    index--
+  ) {
+    const { node } = heldNodes[index]
+    if (isLineItem(node)) {
+      holderStart = node.range[0]
+      break
+    }
   }
-  for (const closing of findBlockClosings(source)) {
-    if (lineStart <= closing.range[0] && closing.range[1] <= commentStart)
-      holderStart = Math.max(holderStart, closing.range[0])
-  }
+  const closings = findBlockClosings(source)
+  const closing =
+    closings[
+      findFirstIndex(closings, ({ range }) => range[1] > commentStart) - 1
+    ]
+  if (closing !== undefined && closing.range[0] >= lineStart)
+    holderStart = Math.max(holderStart, closing.range[0])
   if (holderStart < 0) return true
   return ignoredSemicolonsIn(
     readSegments(source, holderStart, lineEndOf(source, semicolon)),
@@ -1402,9 +1460,7 @@ export function ignoredSemicolonNeedsItsLine(
   source: Source,
   semicolon: number,
 ): boolean {
-  const comment = source.root.comments.find(
-    (item) => item.range[1] === semicolon,
-  )
+  const comment = findTreeCommentEndingAt(source, semicolon)
   return (
     comment === undefined ||
     !staysIgnoredAlone(source, semicolon, comment.range[0])
@@ -1622,9 +1678,16 @@ function followsUnclosedDirectiveOnItsLine(
   offset: number,
   lineStart: number = lineStartOf(source, offset),
 ): boolean {
-  return source.root.directives.some(
-    ({ closed, range }) => !closed && range[1] > lineStart && range[0] < offset,
+  // The directives are in source order, so those of the line are found without
+  // a walk over the earlier ones.
+  const { directives } = source.root
+  for (
+    let index = findFirstIndex(directives, ({ range }) => range[1] > lineStart);
+    index < directives.length && directives[index].range[0] < offset;
+    index++
   )
+    if (!directives[index].closed) return true
+  return false
 }
 
 /** Whether `character` is a `;` or whitespace that ends no line. */
@@ -1758,25 +1821,27 @@ function endsCommonStatement(source: Source, offset: number): boolean {
         node.type.endsWith("AccDescrStatement") ||
         (node.type.endsWith("AccDescrBlockStatement") &&
           !("closed" in node && node.closed === false)),
-    )
+    ).toSorted((a, b) => a.range[0] - b.range[0])
     commonStatementsBySource.set(source, statements)
   }
-  const line = lineStartOf(source, offset)
-  return statements.some((statement) => {
-    const [start, end] = statement.range
-    if (statement.type.endsWith("AccDescrBlockStatement"))
-      return (
-        start < offset &&
-        offset < end &&
-        !source.text.slice(start, end).includes("\n") &&
-        holdsNoStatement(source, offset, end - 1)
-      )
+  // Only the last one that starts before the `;` can answer: an earlier one has
+  // that statement between itself and the `;`, and none stands in another.
+  const statement =
+    statements[
+      findFirstIndex(statements, ({ range }) => range[0] >= offset) - 1
+    ]
+  if (statement === undefined) return false
+  const [start, end] = statement.range
+  if (statement.type.endsWith("AccDescrBlockStatement"))
     return (
-      start < offset &&
-      lineStartOf(source, start) === line &&
-      holdsNoStatement(source, end, offset)
+      offset < end &&
+      !source.text.slice(start, end).includes("\n") &&
+      holdsNoStatement(source, offset, end - 1)
     )
-  })
+  return (
+    lineStartOf(source, start) === lineStartOf(source, offset) &&
+    holdsNoStatement(source, end, offset)
+  )
 }
 
 /**
@@ -2072,10 +2137,7 @@ export function isAfterUnclosedDirective(
   while (position > 0) {
     const directive = findDirectiveEndingAt(source, position)
     if (directive !== undefined) {
-      return source.root.directives.some(
-        (candidate) =>
-          candidate.range[0] === directive.range[0] && !candidate.closed,
-      )
+      return !isClosedDirective(directive)
     }
     const character = source.text[position - 1]
     if (character === "\n" || character === "\r" || !isWhitespace(character)) {
@@ -4017,11 +4079,29 @@ export function holdsJoiningRegion(
   end: number,
   only: (region: JoiningRegion) => boolean = () => true,
 ): boolean {
-  return source.joiningRegions.some(
-    (region) =>
-      start <= region.comment.range[0] &&
-      region.comment.range[0] < end &&
-      only(region),
+  const regions = source.joiningRegions
+  // The regions are in source order, and each line of a block can ask: reading
+  // all of them for each takes time in the square of their number.
+  for (
+    let index = findFirstIndex(
+      regions,
+      ({ comment }) => comment.range[0] >= start,
+    );
+    regions[index]?.comment.range[0] < end;
+    index++
+  )
+    if (only(regions[index])) return true
+  return false
+}
+
+/** The regions that join lines and hold the character at `offset`. */
+function findJoiningRegionsAt(source: Source, offset: number): JoiningRegion[] {
+  const regions = source.joiningRegions
+  // Their starts and their ends are both in source order, and each line feed
+  // that mermaid.js removes asks, so they are searched.
+  return regions.slice(
+    findFirstIndex(regions, ({ end }) => end > offset),
+    findFirstIndex(regions, ({ start }) => start > offset),
   )
 }
 
@@ -4106,12 +4186,7 @@ export function withJoinedLines(
     .filter(
       (lineFeed) =>
         joinsByRegions ||
-        !source.joiningRegions.some(
-          (region) =>
-            region.start <= lineFeed &&
-            lineFeed < region.end &&
-            printedByLayout(region),
-        ),
+        !findJoiningRegionsAt(source, lineFeed).some(printedByLayout),
     )
     .map((lineFeed) => lineStartOf(source, lineFeed))
     .filter((line) => kept.unjoined?.has(line) !== true)
@@ -4128,6 +4203,11 @@ export function withJoinedLines(
   }
 }
 
+/** The `accDescr {` blocks of a diagram: each block that is printed asks. */
+const findDescriptionBlocks = readOnce((diagram) =>
+  findNodes(diagram, (node) => node.type.endsWith("AccDescrBlockStatement")),
+)
+
 /**
  * The lines among `joinedLines` that the layout of an `accDescr {` block
  * prints: those that a directive joins after the line where the block starts,
@@ -4142,31 +4222,32 @@ function findLinesPrintedByDescriptionBlocks(
 ): ReadonlySet<number> {
   const printed = new Set<number>()
   if (joinedLines.length === 0) return printed
-  const blocks = findNodes(source.root, (node) =>
-    node.type.endsWith("AccDescrBlockStatement"),
-  )
   const joinedByRegions = new Set(
     [...source.removedLineFeeds]
-      .filter((lineFeed) =>
-        source.joiningRegions.some(
-          (region) => region.start <= lineFeed && lineFeed < region.end,
-        ),
-      )
+      .filter((lineFeed) => findJoiningRegionsAt(source, lineFeed).length > 0)
       .map((lineFeed) => lineStartOf(source, lineFeed)),
   )
-  for (const block of blocks) {
+  // A block takes the lines between its ends, so they are searched: there can
+  // be as many blocks as lines.
+  const inOrder = joinedLines.toSorted((a, b) => a - b)
+  for (const block of findDescriptionBlocks(source.root)) {
     const [start, end] = block.range
     let offset = end
     while (offset < source.text.length && isSpaceOrTab(source.text[offset]))
       offset++
     if (!isAtLineEnd(source, offset)) continue
     const openingLine = lineStartOf(source, start)
-    for (const line of joinedLines)
-      if (openingLine < line && line < end && !joinedByRegions.has(line))
-        printed.add(line)
+    for (
+      let index = findFirstIndex(inOrder, (line) => line > openingLine);
+      inOrder[index] < end;
+      index++
+    )
+      if (!joinedByRegions.has(inOrder[index])) printed.add(inOrder[index])
   }
   return printed
 }
+
+const lastCommentStartsBySource = new WeakMap<Source, readonly number[]>()
 
 /**
  * Where the U+2028 or U+2029 stands that starts a comment line that no
@@ -4178,24 +4259,23 @@ export function findSeparatorBeforeLastComment(
   source: Source,
   offset: number,
 ): number | undefined {
-  const lineEnd = lineEndOf(source, offset)
-  const regions = source.joiningRegions
-  // The regions are in source order: find the first one after `offset` by
-  // halving, since a chart asks this for every section.
-  let low = 0
-  let high = regions.length
-  while (low < high) {
-    const middle = Math.floor((low + high) / 2)
-    if (regions[middle].start <= offset) low = middle + 1
-    else high = middle
+  // The regions that no text follows and that start after a U+2028 or U+2029
+  // are listed once: each block of a line asks, and reading the regions to the
+  // end of the line for each takes time in the square of their number.
+  let starts = lastCommentStartsBySource.get(source)
+  if (starts === undefined) {
+    starts = source.joiningRegions
+      .filter(
+        ({ start, hasTextAfter }) =>
+          !hasTextAfter && isLineSeparator(source.text[start - 1]),
+      )
+      .map(({ start }) => start)
+    lastCommentStartsBySource.set(source, starts)
   }
-  for (let at = low; at < regions.length; at++) {
-    const { start, hasTextAfter } = regions[at]
-    if (start > lineEnd) break
-    if (!hasTextAfter && isLineSeparator(source.text[start - 1]))
-      return start - 1
-  }
-  return undefined
+  const start = starts[findFirstIndex(starts, (other) => other > offset)]
+  return start !== undefined && start <= lineEndOf(source, offset)
+    ? start - 1
+    : undefined
 }
 
 /**
@@ -4244,13 +4324,14 @@ export function findValueLineEnd(
   offset: number,
 ): number | undefined {
   const separator = findSeparatorBeforeLastComment(source, offset)
-  if (
-    !source.joiningRegions.some(
-      (region) => region.endsValueLine && region.start - 1 === separator,
-    )
-  )
-    return undefined
-  let end = separator!
+  if (separator === undefined) return undefined
+  // The one region that can start right after it: the regions are in source
+  // order, and each block of a line asks.
+  const regions = source.joiningRegions
+  const region =
+    regions[findFirstIndex(regions, ({ start }) => start > separator)]
+  if (region?.start !== separator + 1 || !region.endsValueLine) return undefined
+  let end = separator
   while (end > offset && isSpaceOrTab(source.text[end - 1])) end--
   return end
 }
@@ -4265,10 +4346,8 @@ function findJoiningLineFeeds(source: Source): number[] {
   const { type } = source.root.body
   const lineFeeds = [...source.removedLineFeeds]
   if (type !== "ClassDiagram" && type !== "StateDiagram") return lineFeeds
-  return lineFeeds.filter((lineFeed) =>
-    source.joiningRegions.some(
-      (region) => region.start <= lineFeed && lineFeed < region.end,
-    ),
+  return lineFeeds.filter(
+    (lineFeed) => findJoiningRegionsAt(source, lineFeed).length > 0,
   )
 }
 
@@ -4435,9 +4514,21 @@ export function isInsideStyleRuleStretch(
   start: number,
   end: number,
 ): boolean {
-  return findStyleRuleStretches(source).some(
-    ([first, last]) => first < start && end <= last,
-  )
+  const stretches = findStyleRuleStretches(source)
+  return findStretchAround(stretches, start, end) !== undefined
+}
+
+/** The stretch that starts before `start` and reaches `end`, if any. */
+function findStretchAround(
+  stretches: readonly (readonly [number, number])[],
+  start: number,
+  end: number,
+): readonly [number, number] | undefined {
+  // The stretches stand in source order and do not overlap, so of those that
+  // reach `end` the first one also starts first.
+  const index = findFirstIndex(stretches, ([, last]) => last >= end)
+  const stretch = stretches.at(index)
+  return stretch !== undefined && stretch[0] < start ? stretch : undefined
 }
 
 const touchingColonHashRunsBySource = new WeakMap<
@@ -4674,10 +4765,42 @@ export function editsChangeSemicolons(
 }
 
 /**
+ * Whether a row of a treemap or a tree view starts on a line of `kept` that
+ * holds another statement too.
+ */
+export function holdsRowOnSharedKeptLine(
+  source: Source,
+  statements: readonly { readonly range: Range; readonly isRow: boolean }[],
+  kept: Pick<KeptLines, "joined" | "verbatim">,
+): boolean {
+  // The statements that start or end on each line are counted once: each row
+  // asks about its line, and a diagram can hold thousands of rows.
+  const statementsOnLine = new Map<number, number>()
+  for (const {
+    range: [start, end],
+  } of statements)
+    for (const line of new Set([
+      lineStartOf(source, start),
+      lineStartOf(source, end - 1),
+    ]))
+      statementsOnLine.set(line, (statementsOnLine.get(line) ?? 0) + 1)
+  return statements.some(({ range, isRow }) => {
+    const line = lineStartOf(source, range[0])
+    // The row itself is one of the statements of its line.
+    return (
+      isRow &&
+      statementsOnLine.get(line)! > 1 &&
+      (kept.joined.has(line) || kept.verbatim.has(line))
+    )
+  })
+}
+
+/**
  * The lines of `kept` that stay as written: all but those that hold only rows
  * of a treemap or a tree view and can give each row its own line with
  * mermaid.js ignoring the same `;` (docs/treemap.md and docs/treeview.md,
- * Statements one per line).
+ * Statements one per line). `statements` are in source order, and none overlaps
+ * another.
  */
 export function findUnsplittableLines(
   source: Source,
@@ -4687,8 +4810,9 @@ export function findUnsplittableLines(
   return new Set(
     [...kept].filter((line) => {
       const end = lineEndOf(source, line)
-      const onLine = statements.filter(
-        ({ range: [from, to] }) => from < end && to > line,
+      const onLine = statements.slice(
+        findFirstIndex(statements, ({ range }) => range[1] > line),
+        findFirstIndex(statements, ({ range }) => range[0] >= end),
       )
       if (onLine.length === 0 || !onLine.every(({ isRow }) => isRow))
         return true
@@ -4897,13 +5021,9 @@ export function compareEdits(a: TextEdit, b: TextEdit): number {
 function ignoresSemicolonAfter(source: Source, offset: number): boolean {
   const lineEnd = lineEndOf(source, offset)
   return (
-    [...source.ignoredSemicolons].some(
-      (semicolon) => offset <= semicolon && semicolon < lineEnd,
-    ) ||
-    source.root.comments.some(
+    findIgnoredSemicolonsBetween(source, offset, lineEnd).length > 0 ||
+    findTreeCommentsBetween(source, offset, lineEnd).some(
       (comment) =>
-        offset <= comment.range[0] &&
-        comment.range[0] < lineEnd &&
         ignoredSemicolonEndingComment(source, comment.range) !== undefined,
     )
   )
@@ -4922,8 +5042,10 @@ export function followsGapsOfStyleRuleStretch(
   source: Source,
   range: Range,
 ): boolean {
-  const stretch = findSourceStyleRuleStretches(source).find(
-    ([first, last]) => first < range[0] && range[1] <= last,
+  const stretch = findStretchAround(
+    findSourceStyleRuleStretches(source),
+    range[0],
+    range[1],
   )
   if (stretch === undefined || !ignoresSemicolonAfter(source, range[1])) {
     return false
@@ -5450,8 +5572,9 @@ function isSequenceBlock(node: Node): boolean {
 
 /**
  * The closings of the blocks of a sequence diagram, none for another diagram:
- * the last token of each block statement. A closing is judged by the node that
- * it ends and not by its spelling, here and wherever a closing is looked for.
+ * the last token of each block statement, in the order of the text. A closing
+ * is judged by the node that it ends and not by its spelling, here and wherever
+ * a closing is looked for.
  */
 function findBlockClosings(source: Source): readonly Token[] {
   const cached = blockClosingsBySource.get(source)
@@ -5463,6 +5586,9 @@ function findBlockClosings(source: Source): readonly Token[] {
       if (closing !== undefined) closings.push(closing)
     }
   }
+  // A block that holds another closes after it, so they are put in the order of
+  // the text.
+  closings.sort((a, b) => a.range[0] - b.range[0])
   blockClosingsBySource.set(source, closings)
   return closings
 }
@@ -5785,9 +5911,7 @@ export function partsFromStatementsBefore(
   start: number,
 ): boolean {
   const end = lineEndOf(source, start)
-  const ignored = [...source.ignoredSemicolons].filter(
-    (offset) => start <= offset && offset < end,
-  )
+  const ignored = findIgnoredSemicolonsBetween(source, start, end)
   if (
     ignored.length === 0 ||
     keepsLineTogether(source, lineStartOf(source, start))
@@ -6377,18 +6501,13 @@ function keepsClosingOnItsLine(
         isStructural(source, token) &&
         !closesEnclosingBlock(source, closing, token),
     ) ||
-    [...source.ignoredSemicolons].some(
+    findIgnoredSemicolonsBetween(source, closing.range[1], end).some(
       (semicolon) =>
-        closing.range[1] <= semicolon &&
-        semicolon < end &&
         !isDroppedSemicolon(source, semicolon, reading) &&
         ignoredSemicolonNeedsItsLine(source, semicolon),
     ) ||
-    source.root.comments.some(
-      (comment) =>
-        closing.range[1] <= comment.range[0] &&
-        comment.range[0] < end &&
-        commentHasIgnoredSemicolonThatNeedsItsLine(source, comment.range),
+    findTreeCommentsBetween(source, closing.range[1], end).some((comment) =>
+      commentHasIgnoredSemicolonThatNeedsItsLine(source, comment.range),
     ) ||
     followsGapsOfStyleRuleStretch(source, closing.range) ||
     (findTokensBetween(source, closingLine, closingStart).some(
@@ -6520,9 +6639,18 @@ function findSpacedComment(
   { offsets }: ReadableSegment,
 ): number | undefined {
   if (source.root.body.type !== "AgentflowDiagram") return undefined
-  for (const { range } of source.root.comments) {
-    if (range[0] === 0 || !isWhitespace(source.text[range[0] - 1])) continue
-    const index = offsets.indexOf(range[0])
+  // The offsets of the segment are in source order, so only the comments that
+  // start within it can stand in it.
+  const within = findTreeCommentsBetween(
+    source,
+    offsets[0],
+    offsets[offsets.length - 1] + 1,
+  )
+  for (const {
+    range: [start],
+  } of within) {
+    if (start === 0 || !isWhitespace(source.text[start - 1])) continue
+    const index = offsets.indexOf(start)
     if (index !== -1) return index
   }
   return undefined
@@ -7791,32 +7919,28 @@ export function printedEndOf(
  * ranges protect whitespace belonging to values (docs/c4.md, Trailing whitespace).
  */
 export function semicolonSegmentEnd(source: Source, offset: number): number {
-  const end = lineEndOf(source, offset)
-  // Search only this segment: an absent separator must not scan the remaining
-  // diagram again for every line (the same bounds apply to its semicolons).
-  const text = source.text.slice(offset, end)
-  const separators = ["\u2028", "\u2029"].map((character) => {
-    let index = text.indexOf(character)
-    // As in kanban's comment-end decision, trivia ranges are indivisible:
-    // a separator inside a comment or directive does not end that item.
-    while (index !== -1) {
-      const at = offset + index
-      const item = findTriviaAt(source, at)
-      if (item === undefined || item.range[0] === at) break
-      index = text.indexOf(character, item.range[1] - offset)
-    }
-    return index === -1 ? end : offset + index
-  })
-  let stop = Math.min(end, minOf(separators))
+  let stop = lineEndOf(source, offset, true)
   const protectedEnd = Math.max(
-    offset,
-    maxOf(
-      findTokensBetween(source, offset, stop).map((token) => token.range[1]),
-    ),
-    maxOf(findTriviaBetween(source, offset, stop).map((item) => item.range[1])),
+    endOfLastStartingIn(source.root.tokens, offset, stop),
+    endOfLastStartingIn(source.trivia, offset, stop),
   )
   while (stop > protectedEnd && isWhitespace(source.text[stop - 1])) stop--
   return stop
+}
+
+/**
+ * Where the last of `items` that starts in `[start, end)` ends, or `start`
+ * where none starts there. The items stand in source order and do not overlap,
+ * so that one ends last, and no other is read: a line can hold thousands of
+ * statements, each of which asks where its segment ends.
+ */
+export function endOfLastStartingIn(
+  items: readonly { readonly range: Range }[],
+  start: number,
+  end: number,
+): number {
+  const last = items[findFirstIndex(items, (item) => item.range[0] >= end) - 1]
+  return last !== undefined && last.range[0] >= start ? last.range[1] : start
 }
 
 /**
@@ -7824,12 +7948,13 @@ export function semicolonSegmentEnd(source: Source, offset: number): number {
  * before `end`, or -1 where there is none.
  */
 export function lastKeptSemicolonBefore(source: Source, end: number): number {
+  const semicolons = findSemicolonOffsets(source)
   for (
-    let offset = source.text.lastIndexOf(";", end - 1);
-    offset !== -1;
-    offset = offset === 0 ? -1 : source.text.lastIndexOf(";", offset - 1)
+    let index = findFirstIndex(semicolons, (at) => at >= end) - 1;
+    index >= 0;
+    index--
   ) {
-    if (!isDroppedSemicolon(source, offset)) return offset
+    if (!isDroppedSemicolon(source, semicolons[index])) return semicolons[index]
   }
   return -1
 }

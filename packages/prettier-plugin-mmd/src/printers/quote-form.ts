@@ -2543,20 +2543,35 @@ function findStatementStarts(source: Source): ReadonlySet<number> {
   return starts
 }
 
+const linesOfHiddenFormsBySource = new WeakMap<Source, ReadonlySet<number>>()
+
 /**
  * Whether a hidden form keeps the line that starts at `line` in a gitGraph, an
  * architecture diagram, or a Wardley map, so that the printer leaves a first
- * statement on the line of the header. The forms of the top level are those
- * that `createFlatHiddenDiagramPrinter` gives `findHiddenKeptLines`.
+ * statement on the line of the header.
  */
 function keptByHiddenForm(source: Source, line: number): boolean {
+  let lines = linesOfHiddenFormsBySource.get(source)
+  if (lines === undefined) {
+    lines = findLinesOfHiddenForms(source)
+    linesOfHiddenFormsBySource.set(source, lines)
+  }
+  return lines.has(line)
+}
+
+/**
+ * The lines that the hidden forms of `keptByHiddenForm` keep. The forms of the
+ * top level are those that `createFlatHiddenDiagramPrinter` gives
+ * `findHiddenKeptLines`.
+ */
+function findLinesOfHiddenForms(source: Source): ReadonlySet<number> {
   const { body } = source.root
   if (
     body.type !== "GitgraphDiagram" &&
     body.type !== "ArchitectureDiagram" &&
     body.type !== "WardleyDiagram"
   )
-    return false
+    return new Set()
 
   /** The forms that the printer of these diagrams collects from `items`. */
   function formsOf(items: readonly FlatHiddenStatement[]): Node[] {
@@ -2570,7 +2585,7 @@ function keptByHiddenForm(source: Source, line: number): boolean {
   }
 
   const forms = findFormsKeepingLines(source, formsOf(body.body))
-  return findHiddenKeptLines(source, forms).joined.has(line)
+  return findHiddenKeptLines(source, forms).joined
 }
 
 /**

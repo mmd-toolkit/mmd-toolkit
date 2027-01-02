@@ -1911,6 +1911,30 @@ export function isStructural(source: Source, token: Token): boolean {
   )
 }
 
+const semicolonOffsetsBySource = new WeakMap<Source, readonly number[]>()
+
+/**
+ * The offsets of the `;` of the text, found once for a source. A statement that
+ * searches the text itself for one reads on where there is none, to the end of
+ * the text or back to its start, which for each statement takes time in the
+ * square of their number.
+ */
+export function findSemicolonOffsets(source: Source): readonly number[] {
+  let found = semicolonOffsetsBySource.get(source)
+  if (found === undefined) {
+    const offsets: number[] = []
+    for (
+      let at = source.text.indexOf(";");
+      at !== -1;
+      at = source.text.indexOf(";", at + 1)
+    )
+      offsets.push(at)
+    found = offsets
+    semicolonOffsetsBySource.set(source, found)
+  }
+  return found
+}
+
 /**
  * Returns the tokens that start in `[start, end)`.
  */
@@ -1964,6 +1988,35 @@ export function findTriviaBetween(
     (item) => item.range[0] >= end,
   )
   return source.trivia.slice(first, afterLast)
+}
+
+const ignoredSemicolonLists = new WeakMap<
+  ReadonlySet<number>,
+  readonly number[]
+>()
+
+/**
+ * The `;` from `from` to `to` that the line rule ignores, in order. Those of a
+ * source are listed once: this is asked for every description block over lines
+ * and every line that is split, and listing them for each takes time in the
+ * square of their number.
+ */
+export function findIgnoredSemicolonsBetween(
+  source: Source,
+  from: number,
+  to: number,
+): number[] {
+  let all = ignoredSemicolonLists.get(source.ignoredSemicolons)
+  if (all === undefined) {
+    // The set holds them in the order of their tokens.
+    all = [...source.ignoredSemicolons]
+    ignoredSemicolonLists.set(source.ignoredSemicolons, all)
+  }
+  const first = findFirstIndex(all, (offset) => offset >= from)
+  return all.slice(
+    first,
+    findFirstIndex(all, (offset) => offset >= to),
+  )
 }
 
 /**
@@ -2147,6 +2200,36 @@ export function findCommentEndingAt(
   const ends = findCommentLineEnds(source)
   const found = ends[findFirstIndex(ends, (end) => end.offset >= offset)]
   return found?.offset === offset ? found.comment : undefined
+}
+
+/**
+ * The comment of the tree that ends at `offset`, if there is one. Of a comment
+ * that a comment line cuts, the tree holds the parts, where
+ * `findCommentEndingAt` finds the whole (see `TriviaComment`).
+ */
+export function findTreeCommentEndingAt(
+  source: Source,
+  offset: number,
+): Comment | undefined {
+  // The comments stand in source order and do not overlap.
+  const { comments } = source.root
+  const index = findFirstIndex(comments, ({ range }) => range[1] >= offset)
+  const comment = comments.at(index)
+  return comment?.range[1] === offset ? comment : undefined
+}
+
+/** The comments of the tree that start in `[start, end)`. */
+export function findTreeCommentsBetween(
+  source: Source,
+  start: number,
+  end: number,
+): readonly Comment[] {
+  // The comments stand in source order.
+  const { comments } = source.root
+  return comments.slice(
+    findFirstIndex(comments, ({ range }) => range[0] >= start),
+    findFirstIndex(comments, ({ range }) => range[0] >= end),
+  )
 }
 
 /**

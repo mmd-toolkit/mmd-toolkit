@@ -1,5 +1,6 @@
 import type {
   Node,
+  Range,
   TimelineAccDescrStatement,
   TimelineAccTitleStatement,
   TimelineEventStatement,
@@ -449,6 +450,11 @@ function layoutEvents(
 ): AtomLayout {
   const start = statement.range[0]
   const continued = findContinuedEvents(source, statement)
+  // From the start of each event that is continued on a later line to its text.
+  const beforeTexts = Array.from(continued, ([from, textStart]): Range => [
+    from,
+    textStart,
+  ])
   const atoms = collectAtoms(
     source,
     start,
@@ -463,13 +469,12 @@ function layoutEvents(
   ).filter(
     // A directive that starts such a text leaves the indentation before it as
     // a token of the value, which the printed line has of its own.
-    (atom) =>
-      !statement.events.some(
-        (event) =>
-          continued.has(event.range[0]) &&
-          atom.start < continued.get(event.range[0])! &&
-          isIndentation(source, atom, event.range[0]),
-      ),
+    (atom) => {
+      const beforeText = findCoveringRange(beforeTexts, atom.start)
+      return (
+        beforeText === undefined || !isIndentation(source, atom, beforeText[0])
+      )
+    },
   )
   const rules = new Map<number, GapRule>()
   const joinedBefore = new Set<number>()

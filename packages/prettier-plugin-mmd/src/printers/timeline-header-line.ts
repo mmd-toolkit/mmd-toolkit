@@ -2,7 +2,7 @@ import type { Node, TimelineStatement } from "@mmd-toolkit/ast"
 import { lineStartOf } from "./kept-lines.ts"
 import { expectToken } from "./layout.ts"
 import type { Source } from "./source.ts"
-import { findStructuralToken, textRead } from "./source.ts"
+import { findFirstIndex, findStructuralToken, skipRemoved } from "./source.ts"
 
 /** The statements on the lines of the header, found once per source. */
 const headerLineStatementsBySource = new WeakMap<
@@ -35,13 +35,16 @@ export function findTimelineHeaderLineStatements(
       "the direction of the header",
     )
     // The line breaks that count are the ones mermaid.js reads: a line break
-    // inside a directive is removed with it.
+    // inside a directive is removed with it. The first one is found once: a
+    // header line can hold thousands of blocks, and reading from the direction
+    // for each takes time in the square of their number.
+    let lineBreak = skipRemoved(source, direction.range[1])
+    while (lineBreak < source.text.length && source.text[lineBreak] !== "\n")
+      lineBreak = skipRemoved(source, lineBreak + 1)
     let blockEndLine: number | undefined
     for (const statement of body.body) {
       const onLine =
-        !textRead(source, direction.range[1], statement.range[0]).includes(
-          "\n",
-        ) ||
+        statement.range[0] <= lineBreak ||
         (blockEndLine !== undefined &&
           lineStartOf(source, statement.range[0]) === blockEndLine)
       if (!onLine) break
@@ -55,6 +58,20 @@ export function findTimelineHeaderLineStatements(
 }
 
 /**
+ * Whether one of the statements of `findTimelineHeaderLineStatements` starts
+ * at `offset`.
+ */
+export function startsOnTimelineHeaderLine(
+  source: Source,
+  offset: number,
+): boolean {
+  // They stand in source order, and there can be as many as blocks that ask.
+  const statements = findTimelineHeaderLineStatements(source)
+  const first = findFirstIndex(statements, ({ range }) => range[0] >= offset)
+  return statements[first]?.range[0] === offset
+}
+
+/**
  * Whether a statement stays on a line of the header, with the whitespace of
  * its gap printed as the whitespace of a text that an old version draws
  * (`BlockRules.textGapBefore`).
@@ -63,7 +80,12 @@ export function staysOnTimelineHeaderLine(
   source: Source,
   statement: Node,
 ): boolean {
-  return findTimelineHeaderLineStatements(source).some(
-    (found) => found === statement,
+  // Those statements are the first of the body, in source order, and each
+  // statement of a header line asks, so the one of the same start is searched.
+  const found = findTimelineHeaderLineStatements(source)
+  const index = findFirstIndex(
+    found,
+    (other) => other.range[0] >= statement.range[0],
   )
+  return found[index] === statement
 }

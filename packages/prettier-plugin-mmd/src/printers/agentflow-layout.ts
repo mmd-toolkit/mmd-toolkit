@@ -78,6 +78,7 @@ import {
   findDirectiveEndingAt,
   findDirectiveRangesBetween,
   findFirstIndex,
+  findIgnoredSemicolonsBetween,
   findSeparatorGapAround,
   findTokensBetween,
   findTriviaAt,
@@ -1535,14 +1536,16 @@ export function findSemicolonsReadFrom(
   lineEnd: number = lineEndOf(source, from),
 ): number[] {
   const last = Math.min(end, lineEnd)
-  return [...source.ignoredSemicolons].filter(
+  const taken = findIgnoredSemicolonsBetween(source, start, last).filter(
     (offset) =>
-      start <= offset &&
-      offset < last &&
       (endsEntityName(source, endOfTextBefore(source, offset)) ||
         joinsClickName(source, offset)) &&
-      !isHeldByComment(source, offset) &&
-      !isIgnoredByLineRule(source, offset, from, lineEnd),
+      !isHeldByComment(source, offset),
+  )
+  // Asked for each `;`: the rule ignores at most two in a segment, one for
+  // `style` and one for `classDef`, and only the segment of the `;` is read.
+  return taken.filter(
+    (offset) => !isIgnoredByLineRule(source, offset, from, lineEnd),
   )
 }
 

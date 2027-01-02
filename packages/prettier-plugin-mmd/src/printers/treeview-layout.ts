@@ -31,6 +31,7 @@ import { gapKeepsLineBreak, lineStartOf } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
 import {
   findCoveringRange,
+  findDirectiveEndingAt,
   findStructuralToken,
   findTriviaAt,
   findTriviaBetween,
@@ -344,10 +345,7 @@ export function treeviewLines(
         (source.text[from - 1] === " " || source.text[from - 1] === "\t")
       )
         from--
-      const boundary = from
-      const directive = source.trivia.findLast(
-        (trivia) => trivia.type === "Directive" && trivia.range[1] === boundary,
-      )
+      const directive = findDirectiveEndingAt(source, from)
       if (directive === undefined || directive.range[0] < previousEnd) break
       from = directive.range[0]
     }
