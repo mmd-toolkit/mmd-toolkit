@@ -3899,10 +3899,15 @@ export function movesFromRightAfterHeader(
   start: number,
 ): boolean {
   const line = lineStartOf(source, start)
-  const before = findTokensBetween(source, line, start)
-    .filter((token) => token.type !== "Directive")
-    .at(-1)
-  if (before === undefined || before.range[1] !== findHeaderEnd(source))
+  const { tokens } = source.root
+  let index = findFirstIndex(tokens, (token) => token.range[0] >= start) - 1
+  while (tokens[index]?.type === "Directive") index--
+  const before = tokens[index] as Token | undefined
+  if (
+    before === undefined ||
+    before.range[0] < line ||
+    before.range[1] !== findHeaderEnd(source)
+  )
     return false
   const { type } = source.root.body
   const kept =

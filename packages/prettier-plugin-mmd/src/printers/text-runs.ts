@@ -40,6 +40,7 @@ import {
   findDirectiveRangeStartingAt,
   findDirectiveRangesBetween,
   findFirstIndex,
+  findTokensBetween,
   findTriviaAt,
   findTriviaBetween,
   isInlineWhitespace,
@@ -912,10 +913,10 @@ function holdsRemovedBesidesSemicolons(
   to: number,
 ): boolean {
   let position = from
-  for (const semicolon of source.ignoredSemicolons) {
-    if (semicolon < position || semicolon >= to) continue
-    if (holdsRemoved(source, position, semicolon)) return true
-    position = semicolon + 1
+  for (const token of findTokensBetween(source, from, to)) {
+    if (token.type !== "IgnoredSemicolon") continue
+    if (holdsRemoved(source, position, token.range[0])) return true
+    position = token.range[1]
   }
   return holdsRemoved(source, position, to)
 }

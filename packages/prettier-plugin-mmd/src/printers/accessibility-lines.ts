@@ -13,6 +13,8 @@ import {
 } from "./layout.ts"
 import type { Source } from "./source.ts"
 import {
+  findFirstIndex,
+  findReadStart,
   findStructuralToken,
   findTokensBetween,
   findTriviaBetween,
@@ -39,16 +41,17 @@ export function findStatementAfter(
   source: Source,
   end: number,
 ): number | undefined {
-  const lineEnd = lineEndOf(source, end)
-  let position = end
-  for (const item of findTriviaBetween(source, end, lineEnd)) {
-    if (![...textRead(source, position, item.range[0])].every(isWhitespace))
-      return position
-    position = Math.max(position, item.range[1])
+  // The reading stops at the first character that is read: a line can hold
+  // thousands of statements.
+  let first = end
+  for (;;) {
+    const next = skipRemoved(source, findReadStart(source, first))
+    if (next === first) break
+    first = next
   }
-  return [...textRead(source, position, lineEnd)].every(isWhitespace)
-    ? undefined
-    : position
+  if (first >= lineEndOf(source, end)) return undefined
+  const after = findFirstIndex(source.trivia, (item) => item.range[1] > first)
+  return after === 0 ? end : Math.max(end, source.trivia[after - 1].range[1])
 }
 
 /**
