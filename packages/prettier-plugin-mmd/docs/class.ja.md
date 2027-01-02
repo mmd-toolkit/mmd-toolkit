@@ -2815,8 +2815,8 @@ classDiagram
 行の何かの後ろのコメントの前に空白 1 つを置くのと同じです。
 U+2028 と U+2029 はテキストの行を終わらせないので、本文の途中にあるものは、
 同じ行でその前にある本文との間の空白とタブとともに、書かれたまま残ります。
-U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、行末の空白、
-タブ、フォームフィードを残します。
+印字に残る U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
+行末の空白、タブ、フォームフィードを残します。
 ただし、独立した行の `}` まで空白しか続かないところは除きます。
 詳しくは
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
@@ -3232,11 +3232,6 @@ mermaid.js が行の最後の `direction` を取るからです。
 空白 2 つも変わりません（`note "a %%{init: {}}%% b"` のテキストは、`a`、
 空白 2 つ、`b`）。
 残す行の行末には空白とタブを置きません。
-コメントで結合される領域では、文全体を原文のまま残します。
-ただし、
-ブロックの開始行の `{` までの部分を
-[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
-が整形する場合は除きます。
 class では文の区切りに `;` を使えません。
 向きの指定のほかの文は、最初の行にキーワードしかないので、行をつないでも、
 行の規則が無視する `;` は変わらず、`;` があってもつなぎます。
@@ -3248,7 +3243,7 @@ class では文の区切りに `;` を使えません。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が、この形を与えます。
 値の中の `;` は、値の文字として残ります。
 
-[test: class: a block opening before a comment region]
+[test: a comment beside a separator: a class block opening that stays is formatted up to its brace]
 [fixture: multi-line-statements/comment-line-after-direction-trimmed]
 [fixture: multi-line-statements/semicolon-value-joined]
 [fixture: multi-line-statements/direction-value-where-one-line-changes-the-ignored-semicolon-kept]
@@ -3257,19 +3252,22 @@ class では文の区切りに `;` を使えません。
 [fixture: multi-line-statements/comment-inside-title-kept]
 [corpus fixture: class/lex-directive-in-string-spaces]
 
-U+2028 か U+2029 の後のコメント行を含む文は、結合される領域です。
-mermaid.js はそのコメント行を除き、
-前後のテキストを 1 行として読むので（詳しくは、
+mermaid.js は、文の中の U+2028 か U+2029 の後のコメント行を除き、
+前後のテキストを 1 行として読みます。
+そのため整形ツールは、mermaid.js が同じに読むときだけ、
+この文字を改行として書きます（詳しくは、
 [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
-を参照）、その文は、
+を参照）。
+この文字が残り、名前や値がこの文字を持たないときは、文は、
 各部分の間隔と後の行のインデントも含めて書かれたまま残します。
 ただし、ここでリンクした節が整形する、ブロックの開始行の部分は除きます。
-その文字を改行にすると、対象にするどの版も、`class A`、U+2028、コメント行、
+この文字を改行にすると、対象にするどの版も、`class A`、U+2028、コメント行、
 `B` を `AB` ではなくクラス `A` と読みます。
 ラベルが次の行に立つ関係は、
 対象にするどの版も拒否します（詳しくは
 [対象にする版で描いた記録](./compatibility.ja.md#対象にする版で描いた記録)
 を参照）。
+そのため、どちらもこの文字が残ります。
 `A --> B`、U+2029、`%% keep`、改行、`: x` の U+2029 を空白にすると、
 対象にするどの版も同じに描きますが、
 関係の後のコメントが改行を取ります（既知の差異 `comment-takes-line-break`。

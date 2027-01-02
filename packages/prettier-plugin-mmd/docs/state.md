@@ -2700,9 +2700,9 @@ space, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one
 space before a comment after something on its line. A U+2028 or a U+2029 does
 not end a line of the text, so one between parts of the text stays as written,
 with the spaces and tabs between it and the text before it on its line. A line
-of text that a comment line after U+2028 or U+2029 joins to the line before it
-keeps the spaces, tabs, and form feeds at its end, except where only whitespace
-follows up to a `}` on a line of its own (see
+of text that a comment line after a kept U+2028 or U+2029 joins to the line
+before it keeps the spaces, tabs, and form feeds at its end, except where only
+whitespace follows up to a `}` on a line of its own (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
@@ -3360,9 +3360,10 @@ multi-line-statements/classdef-runs-after-directive-at-line-start-formatted]
 
 [fixture: notes/payment-prose]
 
-The first gap-line tails are retained; joining regions and the composite-state
-exceptions above keep the whole statement as written, apart from the part of a
-composite state's opening line up to its `{` where
+The first gap-line tails are retained; joining regions whose U+2028 or U+2029
+stays and the composite-state exceptions above keep the whole statement as
+written, apart from the part of a composite state's opening line up to its `{`
+where
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
 formats it.
 
@@ -3490,20 +3491,14 @@ so a U+2028 or U+2029 does not end it. It removes the directives and a `%%`
 comment that follow the character before it reads that line, so they are printed
 as on a line after a line feed, with one space between them, also where they
 were written touching: `# c`, U+2028, `%%{x}%%`, two spaces, and `%% c` print
-`# c` and `%%{x}%% %% c` on two lines. The line stays as written where, after
-the `%%` comment lines and the directives before them, the next line holds a
-statement, a `#` comment, a directive, or a `;`, with no empty line between. A
-statement there is a part of the `#` comment, since mermaid.js removes the `%%`
-comment with its line break, so with the line split in two it would be read (see
+`# c` and `%%{x}%% %% c` on two lines. The line stays as written where a line
+break in place of the character would change how mermaid.js reads the text:
+where, after the `%%` comment lines and the directives before them, the next
+line holds a statement, a `;`, or a `#` comment with a `direction` line, with no
+empty line between. Such a statement is a part of the `#` comment, since
+mermaid.js removes the `%%` comment with its line break, so with the line split
+in two it would be read (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
-Where the `#` comment stands at the start of its line, after whitespace and
-directives at most, the lines are printed apart all the same in two cases: where
-that next line is a `#` comment that holds no `direction` in any case, no `;`,
-no `%%`, and no U+2028 or U+2029, and where nothing but closed directives and
-whitespace follows to the end of the text. There is nothing in those lines that
-mermaid.js could read another way once the lines are apart. A `#` comment that
-holds one of those could be read as a direction line or another statement on a
-line of its own.
 
 [test: state: a hash comment after a statement and a directive with a line
 break, U+2028, a comment, and a hash comment line after it] [test: state: a hash
@@ -3631,15 +3626,15 @@ the line of an empty state body after a comment] [test: state: U+2028 before a
 state name stays] [test: state: U+2028 between a name and a `{` on one line
 stays]
 
-A comment line that stands after a U+2028 or U+2029, with nothing after it but
-`%%` comment lines, directive lines, and lines of whitespace, is the exception:
-it goes to a line of its own, and the character before it is left out, as
+A comment line that stands after a U+2028 or U+2029 is an exception too: it goes
+to a line of its own, and the character before it is left out, as
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
-says. `A --> B : x`, a U+2028, and `%% c` at the end of the text are printed
-`A --> B : x` and, on the next line, `%% c`. A line that a `;` keeps stays as
-written. A closed directive between the character and the comment line stands on
-a line of its own too: once the directives are removed, the comment line starts
-right after the character
+says, but where a line break would change how mermaid.js reads the text, as
+after a `#` comment above. `A --> B : x`, a U+2028, and `%% c` at the end of the
+text are printed `A --> B : x` and, on the next line, `%% c`; `A;`, U+2028,
+`%% c`, and a line `C` are printed `A;`, `%% c`, and `C`. A closed directive
+between the character and the comment line stands on a line of its own too: once
+the directives are removed, the comment line starts right after the character
 ([Comment lines](../../spec/docs/common.md#comment-lines)), so a line ends at
 the character, and it is printed as a line break, as
 [section 4 of the printed-form document](./printed-form.md#4-where-none-of-these-rules-gives-a-form)
@@ -3886,9 +3881,9 @@ one level deeper than its opening line.
 [test: U+2028 on the closing lines of a composite statement and of one in its
 body] [test: U+2028 on the closing lines of three nested composite statements]
 
-A composite statement whose closing line keeps one, as where a comment line or a
-`;` that another rule keeps follows the character (see
-[A line that a `;` ends](./compatibility.md#a-line-that-a--ends) and
+A composite statement whose closing line keeps one, as where a `;` that another
+rule keeps follows the character, or a comment line before which the character
+stays (see [A line that a `;` ends](./compatibility.md#a-line-that-a--ends) and
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)),
 is printed as written as a whole, and its body is not indented again.
 

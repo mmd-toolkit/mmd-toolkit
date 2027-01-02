@@ -9,7 +9,11 @@ import {
   takesSpaceBetweenDirectives,
 } from "./gap.ts"
 import type { KeptLines } from "./kept-lines.ts"
-import { lineStartOf, takesDirectivesOnOwnLine } from "./kept-lines.ts"
+import {
+  holdsJoiningRegion,
+  lineStartOf,
+  takesDirectivesOnOwnLine,
+} from "./kept-lines.ts"
 import { significantIndentationWidth } from "./lines.ts"
 import { replaceInAtoms } from "./layout.ts"
 import type { TextEdit } from "./layout.ts"
@@ -376,7 +380,10 @@ export function readColonRow<Statement extends Task>(
   const spaced = withDirectiveSpaces(source, written, from, colon)
   const lastLine = printed === undefined ? spaced : respellName(spaced, printed)
   const nameWidth = widthBefore + util.getStringWidth(lastLine) - indentWidth
-  const staysAsWritten = stays.verbatim.has(lineStartOf(source, task.range[0]))
+  // A task that goes on over a comment line is printed as written too.
+  const staysAsWritten =
+    stays.verbatim.has(lineStartOf(source, task.range[0])) ||
+    holdsJoiningRegion(source, task.range[0], task.range[1], () => true)
   return {
     task,
     nameWidth,

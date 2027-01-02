@@ -1578,9 +1578,9 @@ directives or the `}` of the block follow on its line becomes one space, as
 before a comment after something on its line. A U+2028 or a U+2029 does not end
 a line of the text, so one between parts of the text stays as written, with the
 spaces and tabs between it and the text before it on its line. A line of text
-that a comment line after U+2028 or U+2029 joins to the line before it keeps the
-whitespace at its end, except where only whitespace follows up to a `}` on a
-line of its own (see
+that a comment line after a kept U+2028 or U+2029 joins to the line before it
+keeps the whitespace at its end, except where only whitespace follows up to a
+`}` on a line of its own (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
@@ -1971,15 +1971,15 @@ comment, which stays as written (see above). Where a U+2028 or U+2029 follows
 it, the line after the comment lines that follow the character decides, since
 mermaid.js removes them and reads that line with the line of the `;` (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
-Where it is empty, holds only whitespace, or is not there, the printer starts
-the comment lines on lines of their own, and the `;` keeps the spaces and tabs
-written after it: `;`, a space, U+2028, `%% c`, an empty line, and a rule are
-printed with `; ` and `%% c` on two lines. The space after the `;` stays,
-although [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) would drop
-it as a space at the end of a line, as Prettier prints `a = 1; ` as `a = 1;`:
-without it the `;` is a bare `;`, as said below. Where no whitespace stood
-between the `;` and the character, one space stands after the `;`, the one space
-of a separated gap above. A bare `;` is punctuation, and every version of
+Where it is empty, holds only whitespace or directives, or is not there, the
+printer starts the comment lines on lines of their own, and the `;` keeps the
+spaces and tabs written after it: `;`, a space, U+2028, `%% c`, an empty line,
+and a rule are printed with `; ` and `%% c` on two lines. The space after the
+`;` stays, although [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+would drop it as a space at the end of a line, as Prettier prints `a = 1; ` as
+`a = 1;`: without it the `;` is a bare `;`, as said below. Where no whitespace
+stood between the `;` and the character, one space stands after the `;`, the one
+space of a separated gap above. A bare `;` is punctuation, and every version of
 mermaid.js that counts rejects it where a comment is meant, so a `;` printed
 without that whitespace would give a text that the second formatting cannot read
 (see
@@ -1989,13 +1989,19 @@ nothing is added. This holds also where the comment line ends with a `;`
 (`%% style:#x;`, `%% c;`), and where the comment stands inside a rule, after an
 atom or on a line of its own.
 
-Where a rule, a directive line, or a `;` stands on the line after the comment
-lines, the `;`, the character, and the comment lines stay as written. They stay
-also where they stand in a statement that is kept as written to its end because
-a line of it ends with a `;` (see Semicolons): `r=("x" ; `, U+2028,
-`%% style:#x;`, an empty line, and `"y");` stay as they are, and so does an
-ignored `;` before the character. Where a directive follows the character and no
-comment line, closed or not, they stay as written too.
+Where a rule or a `;` stands on the line after the comment lines, mermaid.js
+reads it as a part of the comment line of the `;`, so the `;`, the character,
+and the comment lines stay as written: a line break would make it a rule or a
+`;` of its own. Where a directive follows the character and no comment line,
+closed or not, they stay as written too.
+
+A `;;` with whitespace after it, on a line whose last `;` mermaid.js ignores
+(see Semicolons), keeps that whitespace too, since the `;` that stays is a bare
+`;` without it: `accDescr{style:#x};; ` is printed `accDescr {style:#x} ;; `.
+
+[test: railroad/comments/abnf-semicolon-pair-on-a-style-line] [test:
+railroad/comments/abnf-semicolon-pair-on-a-style-line-eot] [test:
+railroad/comments/abnf-semicolon-pair-and-a-tab-on-a-style-line]
 
 [test: railroad/comments/abnf-semicolon-sp-comment-bl-ls] [test:
 railroad/comments/abnf-semicolon-tight-comment-bl-ls] [test:

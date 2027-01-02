@@ -433,7 +433,6 @@ drawing shows that no version that counts needs the form.
 | [flowchart](./compatibility.md#the-quotes-of-a-text)                                                                         | `subgraph "1end"`                                                                                                                                                                                                                                                                                                                                                                      | `subgraph 1end`                                                                                                         | [3](./printed-form.md#3-a-spelling)                                                        | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw another figure with the other form                                                              | [fixture: flowchart/quotes/subgraph-names-with-a-keyword-unit-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | [flowchart](./compatibility.md#the-quotes-of-a-text)                                                                         | `subgraph "1call"`                                                                                                                                                                                                                                                                                                                                                                     | `subgraph 1call`                                                                                                        | [3](./printed-form.md#3-a-spelling)                                                        | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                                                | [fixture: flowchart/quotes/subgraph-names-with-a-keyword-unit-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | [flowchart](./compatibility.md#the-quotes-of-a-text)                                                                         | `subgraph "xdirection"` before `TB --> C`                                                                                                                                                                                                                                                                                                                                              | the name without the quotes                                                                                             | [3](./printed-form.md#3-a-spelling)                                                        | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                                                | [fixture: flowchart/quotes/subgraph-names-next-to-a-direction-line]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| [flowchart](./compatibility.md#a-comment-line-after-u2028-or-u2029)                                                          | `subgraph S;`, U+2028 or U+2029, and a comment line                                                                                                                                                                                                                                                                                                                                    | `subgraph S` without the `;`                                                                                            | [4](./printed-form.md#forms-decided-under-rule-4)                                          | every version that counts: 10.9.8 rejects the other form; 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw the other form differently                                               | [test: U+2028 after the semicolon of a subgraph line without a title, then a comment, in a flowchart] [test: U+2029 after the semicolon of a subgraph line without a title, then a comment, in a flowchart]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | [flowchart](./compatibility.md#lines-that-hold-a-direction-text)                                                             | ` accTitle: t;direction TB` with `tabWidth: 0`                                                                                                                                                                                                                                                                                                                                         | the same line at column one                                                                                             | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw different accessible text                                                                      | [fixture: flowchart/indentation/zero-direction-title]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | [flowchart](./flowchart.md#semicolons)                                                                                       | `style A fill:red %%{wrap foo;` and `classDef c fill:red %%{wrap foo;`, also with `fill:#f00`, before a line that holds a statement                                                                                                                                                                                                                                                    | the `;` removed, so that the next line goes on the statement                                                            | [4](./printed-form.md#forms-decided-under-rule-4)                                          | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw the other form differently                                                                      | [fixture: flowchart/semicolons/unclosed-directive-argument-style-before-line-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | [flowchart](./flowchart.md#semicolons)                                                                                       | `accTitle: t %%{wrap foo;`, `subgraph S %%{wrap foo;`, and `direction LR %%{wrap foo;` in a subgraph, each before a line that holds a statement                                                                                                                                                                                                                                        | the `;` removed, so that the next line goes on the statement                                                            | [4](./printed-form.md#forms-decided-under-rule-4)                                          | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw the other form differently                                                                      | [fixture: flowchart/semicolons/unclosed-directive-argument-title-subgraph-direction-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
@@ -676,8 +675,6 @@ drawing shows that no version that counts needs the form.
 | [requirement](./compatibility.md#requirement-lines-that-the-place-or-the-whitespace-decides)                                 | a statement over lines, the last with the following statement’s `;`                                                                                                                                                                                                                                                                                                                    | the statement on one line                                                                                               | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw differently                                                                                                                        | [fixture: requirement/multi-line-statements/relationship-last-line-semicolon-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | [requirement](./requirement.md#relationship-spacing)                                                                         | `\n` inside a relationship whose joining changes the drawing                                                                                                                                                                                                                                                                                                                           | the relationship on one line                                                                                            | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw another figure                                                                                                                     | [fixture: multi-line-statements/relationship-last-line-semicolon-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | [requirement](./requirement.md#accessibility-statements)                                                                     | `accTitle: direction LR` at the first column                                                                                                                                                                                                                                                                                                                                           | `  accTitle: direction LR`                                                                                              | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw different accessible text                                                                                                          | [fixture: accessibility-statements/first-column-kept] [fixture: accessibility-statements/first-column-text-brought-to-the-colon-from-indentation]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| [requirement](./requirement.md#line-separators)                                                                              | a string following a `style`, `classDef`, or `class` and `\n` after a U+2028 or U+2029 comment                                                                                                                                                                                                                                                                                         | the string on a line of its own                                                                                         | [2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have)                       | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                                                                                   | [test: requirement: U+2028, a directive, a comment, and an empty line after the string and the class of a style statement]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| [requirement](./requirement.md#line-separators)                                                                              | `id: "1"`, U+2028, `%% c`, and a statement after the comment                                                                                                                                                                                                                                                                                                                           | `id: 1`                                                                                                                 | [3](./printed-form.md#3-a-spelling)                                                        | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                                                | [test: U+2028 and a comment after a value in quotes, with a statement after the comment]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | [requirement](./compatibility.md#the-quotes-of-a-text)                                                                       | `text: "risk high"`                                                                                                                                                                                                                                                                                                                                                                    | `text: risk high`                                                                                                       | [3](./printed-form.md#3-a-spelling)                                                        | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0 and 12.3.0 reject the other form                                                                                | [fixture: requirement/fields/plain-values-without-quotes]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | [requirement](./compatibility.md#requirement-lines-that-the-place-or-the-whitespace-decides)                                 | `accDescr: direction TB` or `accDescr: direction RL` at column one                                                                                                                                                                                                                                                                                                                     | the line indented by two spaces                                                                                         | [1](./printed-form.md#1-the-whitespace-beside-a-mark)                                      | 11.7.0, 11.17.2, 12.0.0 and 12.3.0 draw different accessible text                                                                                                          | [fixture: requirement/accessibility-statements/first-column-description-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | [sequence](./sequence.md#comments)                                                                                           | `accDescr {style:#x;} A->>B: x #a;`                                                                                                                                                                                                                                                                                                                                                    | `accDescr {style:#x;}`, then the message on a line of its own                                                           | [4](./printed-form.md#forms-decided-under-rule-4)                                          | every version that counts: 10.9.8, 11.7.0, 11.17.2, 12.0.0, and 12.3.0 draw another description with the other form                                                        | [fixture: sequence/statements-one-per-line/comment-entity-after-a-block-with-its-own-semicolon-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
@@ -5991,8 +5988,8 @@ whitespace character there too, but U+2028 and U+2029, for the same reason:
 mermaid.js removes all of that whitespace from the value, so the Db holds none
 of it. Some C4 blocks that hold a `;` stay as written, though (see
 [Description blocks](./c4.md#description-blocks)). A line of text that a comment
-line after U+2028 or U+2029 joins to the line before it keeps them, except where
-only whitespace follows up to a `}` on a line of its own (see
+line after a kept U+2028 or U+2029 joins to the line before it keeps them,
+except where only whitespace follows up to a `}` on a line of its own (see
 [A comment line after U+2028 or U+2029](#a-comment-line-after-u2028-or-u2029)).
 A flowchart and a swimlane diagram keep the whole block as written there, so
 they keep them before such a `}` too (see
@@ -6001,8 +5998,9 @@ before the first text of a block, on a line after that of the `{`, joins no line
 of text to another, since the whitespace before it is left out. A timeline with
 a direction keeps the blocks that start on its header line, or on the line where
 such a block ends, as written, spaces and tabs at the ends of their lines
-included, where such a comment line joins lines of the statements on these lines
-(see [Header and direction](./timeline.md#header-and-direction)). A text of each
+included, where the U+2028 or U+2029 before such a comment line stays outside
+every text and joins lines of the statements on these lines (see
+[Header and direction](./timeline.md#header-and-direction)). A text of each
 diagram type below, `accDescr {`, a line break, `x` and two spaces, a line
 break, a line of two spaces, a line break, `y` and two spaces, a line break, and
 `}`, was drawn in Chromium by each version that counts for the diagram type,
@@ -15717,18 +15715,15 @@ printer prints as written has these spellings in one form too:
 `NOTE OVER A:%%{init: {}}%%  ;ACTOR B` is printed
 `Note over A:%%{init: {}}%%  ;actor B`, the whitespace, the `;`, and the
 directive staying as they are, except that the quotes of a text stay as written
-on a line that mermaid.js reads with the next one, because a comment after the
-text removes its line feed: a U+2028 or U+2029 may stand between the text and
-the comment, and a quote that comes between them makes the comment a part of the
-text, or a name without quotes goes on over the character.
+on a line that a U+2028 or U+2029 before a comment line joins to the next one,
+because a comment after the text removes its line feed: the character may stand
+between the text and the comment, and a quote that comes between them makes the
+comment a part of the text, or a name without quotes goes on over the character.
 
 [test: usecase: U+2028, a space, and a comment after a label text] [test:
 usecase: U+2028, a directive, and a comment after a label text] [test: usecase:
 U+2028, a space, and a comment after a note text that holds a percent mark]
-[test: U+2028 and a comment after the target in quotes of a relationship, with a
-statement after the comment] [test: U+2028 and a comment after a value in
-quotes, with a statement after the comment] [fixture:
-sequence/keyword-case/kept-line-in-one-form] [fixture:
+[fixture: sequence/keyword-case/kept-line-in-one-form] [fixture:
 gantt/keyword-case/kept-line-in-one-form]
 
 The examples are the 541 fenced `mermaid-example` and `mermaid` blocks of the
@@ -21202,10 +21197,8 @@ directives, its statements are split as those of a line without a `;` are, since
 mermaid.js removes the directive before it reads the line. Where the line holds
 another `;` too, or a U+2028 or U+2029, a `;` inside a closed directive can make
 the line keep its statements and its `;`. It does in
-`style A fill:#f00; %%{a;}%%`, in `a %%{a;}%% classDef k fill:#f00; %%{b}%%` in
-a block diagram, and in a flowchart where the line that holds
-`accDescr {x} A[b] %%{a;}%%`, U+2028, and `%% c` stands before an empty line and
-a statement after it.
+`style A fill:#f00; %%{a;}%%` and in `a %%{a;}%% classDef k fill:#f00; %%{b}%%`
+in a block diagram.
 
 [fixture: xychart/statements-one-per-line/semicolon-inside-a-directive-split]
 [fixture:
@@ -21216,11 +21209,8 @@ state/composite-states/closing-brace-before-ignored-semicolon-kept-beside-a-dire
 treemap/semicolons/ignored-semicolon-after-a-directive-with-a-semicolon-kept]
 [fixture:
 block/semicolons-at-the-end-of-a-style-statement/directive-semicolon-before-a-class-definition-kept]
-[test: flowchart: two statements before a comment line that an empty line
-follows stay on their line] [test: flowchart: two statements before a U+2029 and
-a comment line that an empty line follows stay on their line] [test: flowchart:
-a description block and a style statement that a directive holding U+2028 ends
-stay on their line]
+[test: flowchart: a description block and a style statement that a directive
+holding U+2028 ends stay on their line]
 
 What follows a `;` that the line rule ignores, up to the end of its line, does
 not decide how the text before it is printed, whether it is whitespace, a closed
@@ -23549,10 +23539,8 @@ U+2028 or U+2029 kept as written does not start a new printed line.
 
 [test: agentflow: U+2028 before a blank comment] [test: eventmodeling: U+2028
 before a blank comment] [test: er: U+2028 before a blank comment] [test: venn:
-U+2028 before a blank comment] [test: ishikawa: U+2028 before a blank comment]
-[test: timeline: U+2028 before a blank comment] [test: treeview: U+2028 before a
-blank comment] [test: state: a semicolon keeps U+2028 before a blank comment]
-[test: mindmap: U+2028 and a directive before a blank comment] [fixture:
+U+2028 before a blank comment] [test: timeline: U+2028 before a blank comment]
+[test: treeview: U+2028 before a blank comment] [fixture:
 sequence/comments/percent-line-spaces-kept-after-inline-semicolon]
 
 Of the lines that stay together or as they are for a `;` on them (see
@@ -25528,22 +25516,301 @@ er/lex-quoted-name-line-separator-comment-line] [corpus fixture:
 quadrant/lex-classdef-name-line-separator-comment-line] [corpus fixture:
 quadrant/db-classdef-name-starts-with-line-separator-comment-line]
 
+An editor shows a U+2028 or U+2029 as nothing or as a line break, so a comment
+after one, on the line of a statement, stands where a reader does not look for a
+comment; on a line of its own, it reads as the comment line it is. So the
+formatter writes the character as a line break where it stands before a comment
+line, and where it ends a comment that text follows. The comment line and each
+line after it then stand as on a plain line: `A`, U+2028, `%% c`, and a line
+`--> B` of a flowchart are printed `A`, `%% c`, and `--> B` on three lines.
+Where only spaces, tabs, and such characters follow the character on its line,
+or only spaces and tabs stand before it there, it is left out, so that no empty
+line is added, and so is one before it with only spaces, tabs, and such
+characters between. In an ishikawa diagram, a kanban board, and a mindmap, where
+the indentation of a line decides the depth of a node, the character, also one
+that is left out, counts as one character of the indentation of what follows it
+past comment lines, so a space stands for it there. This form corrects the form
+of keeping such a line as written, as AGENTS.md (item 4) says of a rule whose
+form reads worse than another form that draws the same.
+
+[test: a comment beside a separator: a kanban line that ends with the character
+keeps the depth of the node after the comment line] [test: a comment beside a
+separator: a mindmap line that ends with the character keeps the depth of the
+node after the comment line] [test: ishikawa:
+ls-comment-line-after-separator-next-line] [test: a comment beside a separator:
+one at the start of its line is left out] [test: class: a block closed on the
+line that the comment region joins] [test: class: a closing brace right after
+the comment region] [test: U+2028 before a comment line and a directive] [test:
+U+2028 after a comment on the header line] [test: ishikawa:
+joining-region-does-not-count-indentation] [test: ishikawa:
+ls-comment-line-after-separator] [test:
+block/shapes/comment-region-in-the-directions-of-a-block-arrow] [test:
+er/accessibility-statements/comment-region-before-the-text] [test:
+block/indentation/comment-region-between-statements] [test:
+block/indentation/comment-region-between-statements-in-a-composite] [test:
+class/member-bodies/comment-region-indents-the-member-after-a-joined-line]
+[test: class/empty-description-blocks/comment-region-before-a-member] [test:
+flowchart/indentation/comment-region-indents-the-statement-after-a-joined-line]
+[test: flowchart/subgraph-header/comment-region-in-a-title] [test:
+swimlane/indentation/comment-region-indents-the-statement-after-a-joined-line]
+[test:
+gantt/indentation/comment-region-indents-the-statement-after-a-joined-line]
+[test: ishikawa/root-on-header-line/comment-region-after-the-header] [test:
+ishikawa/root-indentation/comment-region-before-the-root] [test:
+journey/indentation/comment-region-indents-the-statement-after-a-joined-line]
+[test: mindmap/indentation/comment-region-before-the-root] [test:
+mindmap/root-on-header-line/comment-region-after-the-header] [test:
+requirement/indentation/comment-region-indents-the-statement-after-a-joined-line]
+[test: requirement/accessibility-statements/comment-region-before-the-text]
+[test:
+sequence/indentation/comment-region-indents-the-statement-after-a-joined-line-in-a-block]
+[test:
+state/indentation/comment-region-indents-the-statement-after-a-joined-line-in-a-composite]
+[test: state/composite-states/comment-region-in-an-opening-line] [test:
+timeline/indentation/comment-region-after-the-header] [test:
+xychart/indentation/comment-region-indents-the-statement-after-a-joined-line]
+[test: a mindmap puts a comment line after U+2028 that ends a comment of the
+header on a line of its own] [test: a mindmap puts a comment line after U+2029
+that ends a comment of the header on a line of its own] [test: a mindmap puts
+each comment line after U+2028 that ends a comment of the header on a line of
+its own] [test: a mindmap puts a comment line after U+2028 that ends a comment
+after a node on a line of its own] [test: a mindmap puts a comment line after
+U+2029 that ends a comment after a node on a line of its own] [test: kanban: a
+section with a `;` in its text, U+2028, a comment, and an empty line] [test:
+kanban: a section with a `;` in its text, U+2028, and a comment at the end of
+the text] [test: kanban: a card with a `;` in its text, U+2028, and a comment of
+`%%` and a space at the end of the text] [test: kanban: a section with a `;` in
+its text, U+2029, and a comment of `%%` and a tab at the end of the text] [test:
+kanban: a section with a `;` in its text, U+2028, a comment of `%%` and a space,
+and an empty line] [test: kanban: a section with a `;` in its text, U+2028, a
+comment of `%%` and a space, and a comment line] [test: flowchart: a node,
+U+2028, a comment line, and a directive line at the end of the text: the U+2028
+is dropped] [test: flowchart: a node, U+2028, two comment lines, and a directive
+line at the end of the text: the U+2028 is dropped] [test: class: a node,
+U+2028, a comment line, and a directive line at the end of the text: the U+2028
+is dropped] [test: class: a node, U+2028, two comment lines, and a directive
+line at the end of the text: the U+2028 is dropped] [test: flowchart: a node,
+U+2028, a comment line, and a line of a space and a tab before a node: the
+U+2028 is dropped] [test: flowchart: a node, U+2028, a comment line, and an
+empty line before a node: the U+2028 is dropped] [test: class: a class
+statement, U+2028, a comment line, and an empty line before a class statement:
+the U+2028 is dropped] [test: block: a node, U+2028, a comment line, and an
+empty line before a node: the U+2028 is dropped] [test: block: a node, U+2028, a
+comment line, a directive line, and an empty line before a node: the U+2028 is
+dropped] [test: flowchart: a comment line after U+2028, a directive with a `;`,
+and a line of a semicolon: the `;` is dropped] [test: flowchart: a comment line
+after U+2029, a directive with a `;`, and a line of a semicolon: the `;` is
+dropped] [test: flowchart: a comment line after U+2028, two directives, and a
+line of a semicolon: the `;` is dropped] [test: flowchart: a comment line after
+U+2028, a directive with a `;` over two lines, and a line of a semicolon: the
+`;` is dropped] [test: swimlane: a comment line after U+2028, a directive with a
+`;`, and a line of a semicolon: the `;` is dropped] [test: flowchart: a comment
+line after U+2028, then a directive with a `;` and a semicolon on one line]
+[test: flowchart: a statement, U+2028, a comment, and a line of a semicolon
+right after it] [test: flowchart: a comment line after U+2028, a directive with
+a `;` over two lines, and a `;` after its close: the `;` is dropped]
+
+The character stays where a line break would change how mermaid.js reads the
+text:
+
+- Where a name or a value holds it, as one that goes on over the comment line or
+  ends with the character: the line break would be a part of the name or the
+  value. There the statement can be formatted, with the name or the value as
+  written: `class   B`, U+2028, `%% keep`, and a line `  C` are printed
+  `class B`, U+2028, `%% keep`, and `  C`. A state diagram keeps such a
+  statement as written, except an `accDescr` block, which can be formatted there
+  too (see [Line separators](./state.md#line-separators)). A `title` of a user
+  journey stays as written there: the spaces and tabs at the end of a title are
+  removed, and here they can make up a line of their own.
+- Where a version that counts reads a line break otherwise than the pinned
+  version reads the character: after the `:` of a sequence message, note,
+  `link`, `links`, `properties`, or `details` statement with no text, `wrap:`,
+  or `nowrap:` after it, which 10.9.8 rejects; after the `end` of an ER
+  subgraph, which 11.7.0, without subgraphs, reads with the character as one
+  name; on the header line of a timeline with a direction, also on the line that
+  closes a description block of it, which 10.9.8 and 11.7.0 read as periods;
+  after a directive that follows the header keyword on the header line of an
+  ishikawa diagram, or of a mindmap whose root stays on that line, where a line
+  break is rejected (where the root of a mindmap moves to a line of its own, the
+  directive touches the keyword and the character is printed as a line break:
+  see [Root on header line](./mindmap.md#root-on-header-line)); and after a
+  `style`, `classDef`, or `linkStyle` statement on its line that no `;` ends
+  before the character, in an agentflow, block, class, or flowchart diagram, or
+  after a backtick that nothing closes in a class diagram, which mermaid.js
+  reads over the character. A block diagram leaves the character out after a
+  style where the line holds no `;` and no statement follows (see
+  [Line separators](./block.md#line-separators)).
+- Where nothing but directives stands between the one whitespace character that
+  follows the keyword of a section or of a date format and the U+2028 or U+2029,
+  as in `section`, one space, and U+2028: mermaid.js rejects the statement
+  without it. With a second space or tab there, it is left out.
+- Where a diagram comment, which is no comment line, goes on past the comment
+  line with text that starts no comment of its own, as a line `x` after `# c`,
+  U+2028, and `%% d` in a state diagram. Outside the braces of a state, a line
+  of a state diagram that holds a direction starts none.
+- Where what stands before the character takes what follows it: a `direction`
+  statement of a class, ER, flowchart, requirement, or state diagram, which
+  takes the rest of its line; a statement of a state diagram that `state`
+  starts, after which mermaid.js reads names of states up to a `{` or a mark as
+  `<<fork>>`; a list of styles that has started in a `classDef` or `style`
+  statement of a state diagram; the targets of a `class` statement of a block or
+  state diagram, which the class name follows; and the `:` of a sequence
+  message, note, `link`, `links`, `properties`, or `details` statement, or the
+  `wrap:` or `nowrap:` after it, whose text starts on a later line, which
+  mermaid.js reads as that text.
+- After the `:` of a sequence `title:` statement whose text starts on a later
+  line: mermaid.js takes one whitespace character after the `:` and reads the
+  rest, the indentation of that line included, as the title.
+- After the `title` of a quadrant chart whose text starts on a later line, as in
+  `title`, U+2028, `%% c`, and a line `x-axis L --> R`: mermaid.js reads that
+  line as the title, and after a line break there it reads the title as empty
+  and that line as a statement of its own.
+- Between the header keyword of a flowchart and the direction on its line, which
+  on a line of its own is a node.
+- Before a `;` in a subgraph of a flowchart, which at the start of a line is a
+  node `;` of the subgraph.
+
+The other such characters of a text are written as line breaks all together or
+not at all: where writing one of them so would have the text rejected, each of
+them stays. So it is where `classDef`, U+2028, `%% c`, and `c fill:red` are one
+statement of an ER diagram, and where the label of a relation stands after a
+comment line that follows the relation in a class diagram: `A --> B`, U+2028,
+`%% c`, and a line `: x` keep their U+2028, and so does every other such
+character of that text. A block comment ends at its mark and never at the
+character, so the character after it is whitespace like any other.
+
+[test: a comment beside a separator: a quadrant title whose text is on a later
+line keeps it] [test: a comment beside a separator: a comment that goes on with
+a statement keeps it, of a state diagram] [test: a comment beside a separator: a
+comment that goes on with a direction keeps it, of a state diagram] [test: a
+comment beside a separator: the line of a direction keeps it, of a flowchart]
+[test: a comment beside a separator: the line of a direction keeps it, of a
+state diagram] [test: a comment beside a separator: the line of a direction
+keeps it, of a class diagram] [test: a comment beside a separator: the line of a
+direction keeps it, of an ER diagram] [test: a comment beside a separator: the
+names of states go on past a comment line] [test: a comment beside a separator:
+a fork mark ends the names of states] [test: a comment beside a separator: the
+targets of a class statement of a state diagram keep one before the class name]
+[test: a comment beside a separator: a composite head with a region after its
+colon, before a class statement that keeps one, of a block diagram] [test: a
+comment beside a separator: a `;` after the comment line in a subgraph keeps it]
+[test: a comment line after U+2028 in a flowchart header] [test: a comment
+beside a separator: a journey title that goes on over the comment line stays as
+written] [test: a comment beside a separator: a journey accessibility title that
+goes on over the comment line is formatted up to its text] [test: a comment
+beside a separator: a journey accessibility description that goes on over the
+comment line is formatted up to its text] [test: a comment beside a separator: a
+class name that goes on over the comment line keeps it] [test: a comment beside
+a separator: a mindmap header after a directive on an earlier line] [test: a
+comment beside a separator: an ishikawa header after a directive on an earlier
+line] [test: a comment beside a separator: a mindmap header after a directive
+before its keyword] [test: a comment beside a separator: a state style whose
+value goes on over the comment line stays as written] [test: a comment beside a
+separator: a state accessibility description block whose value goes on over the
+comment line is formatted around it] [test: a comment beside a separator: a
+title that holds one does not keep the accessibility title after it] [test: a
+comment beside a separator: a message with an empty text keeps it] [test: a
+comment beside a separator: the end of an ER subgraph keeps it] [test: a comment
+beside a separator: the header line of a timeline with a direction keeps it]
+[test: a comment beside a separator: a mindmap header with a directive over two
+lines keeps it] [test: a comment beside a separator: an ishikawa header with a
+directive over two lines keeps it] [test: a comment beside a separator: the
+header line of a timeline with a directive over two lines keeps it] [test: a
+comment beside a separator: a title on the line that closes a block of a
+timeline header line keeps it] [test: a comment beside a separator: a section on
+the line that closes a block of a timeline header line keeps it] [test: a
+comment beside a separator: the end of an ER subgraph before an ignored `;`
+keeps it] [test: a comment beside a separator: the end of an ER subgraph before
+a space and an ignored `;` keeps it] [test: a comment beside a separator: a
+message with an empty text before an ignored `;` keeps it] [test: a comment
+beside a separator: the header line of a timeline before an ignored `;` keeps
+it] [test: mindmap: a directive spaced from the header keyword before U+2028, a
+comment line, and a root with a node below it] [test: a comment beside a
+separator: an ishikawa header with a directive keeps it] [test: mindmap: a
+directive on the header line before U+2028, a comment line, and the root] [test:
+a comment beside a separator: a line with a backtick that nothing closes keeps
+it] [test: flowchart: a style, U+2028, a comment line, and a line of U+00A0
+before a node: the U+2028 stays] [test: flowchart: a style, U+2028, a comment
+line, and a line of U+2028 before a node: the U+2028 stays] [test: class: a
+style, U+2028, a comment line, and a line of U+00A0 before a class statement:
+the U+2028 stays] [test: flowchart: a style, U+2028, a comment line, and a line
+of a space before a node: the U+2028 stays] [test: flowchart: a class
+definition, U+2028, a comment line, and a line of a space before a node: the
+U+2028 stays] [test: flowchart: a link style, U+2028, a comment line, and a line
+of a space before a node: the U+2028 stays] [test: class: a style, U+2028, a
+comment line, and a line of a space before a class statement: the U+2028 stays]
+[test: class: a class definition, U+2028, a comment line, and a line of a space
+before a class statement: the U+2028 stays] [test: flowchart: a style, U+2028, a
+comment line, and a line of a tab before a node: the U+2028 stays] [test:
+flowchart: a class definition, U+2028, a comment line, and a line of a tab
+before a node: the U+2028 stays] [test: flowchart: a link style, U+2028, a
+comment line, and a line of a tab before a node: the U+2028 stays] [test: class:
+a style, U+2028, a comment line, and a line of a tab before a class statement:
+the U+2028 stays] [test: class: a class definition, U+2028, a comment line, and
+a line of a tab before a class statement: the U+2028 stays] [test: flowchart: a
+subgraph header, U+2028, a comment line, and an empty line before its node: the
+U+2028 stays] [test: does not count a quote in a comment line after U+2028]
+[test: a comment beside a separator: one that would be rejected keeps them all,
+of an er diagram] [test: a comment beside a separator: a relation whose label
+would be rejected keeps them all, of a class diagram] [test: U+2028 after a
+comment inside a type tag, before its next part, of an eventmodeling diagram]
+[test: U+2029 after a comment inside a type tag, before its next part, of an
+eventmodeling diagram]
+
+[test: a comment beside a separator: the line of a direction keeps it, of a
+requirement diagram] [test: a comment beside a separator: a note with an empty
+text keeps it] [test: a comment beside a separator: a message with an empty text
+at the end of the text keeps it] [test: a comment beside a separator: a link
+statement with an empty text keeps it] [test: a comment beside a separator: a
+links statement with an empty text keeps it] [test: a comment beside a
+separator: a properties statement with an empty text keeps it] [test: a comment
+beside a separator: a details statement with an empty text keeps it] [test: a
+comment beside a separator: a message with a wrap mark and no text keeps none]
+[test: a comment beside a separator: a message whose text follows a wrap mark on
+a later line keeps it] [test: a comment beside a separator: a message whose text
+follows a nowrap mark on a later line keeps it] [test: a comment beside a
+separator: a note whose text is on a later line keeps it] [test: a comment
+beside a separator: a link statement whose text is on a later line keeps it]
+[test: a comment beside a separator: a links statement whose text is on a later
+line keeps it] [test: a comment beside a separator: a properties statement whose
+text is on a later line keeps it] [test: a comment beside a separator: a details
+statement whose text is on a later line keeps it] [test: a comment beside a
+separator: a message with a nowrap mark and no text keeps none] [test: a comment
+beside a separator: a title whose text is on a later line keeps it] [test: a
+comment beside a separator: a message whose text ends with `:` keeps none]
+[test: a comment beside a separator: an accessibility title with an empty text
+keeps none] [test: a comment beside a separator: an accessibility description
+with an empty text keeps none] [test: a comment beside a separator: an alias
+that ends with `:` keeps none] [test: a comment beside a separator: a loop line
+that ends with `:` keeps none] [test: a comment beside a separator: a style that
+a `;` ends keeps none] [test: a comment beside a separator: a class definition
+that a `;` ends keeps none] [test: a comment beside a separator: a link style
+that a `;` ends keeps none] [test: a comment beside a separator: a default link
+style that a `;` ends keeps none] [test: a comment beside a separator: a
+statement after a style that a `;` ends keeps none] [test: a comment beside a
+separator: a second style on the line of one that a `;` ends keeps it] [test: a
+comment beside a separator: a style with a `;` that the line rule ignores keeps
+it] [test: a comment beside a separator: a style of a block diagram reads a `;`
+and keeps it]
+
 A line that mermaid.js reads this way runs over several lines of the source.
-Where something other than whitespace and directives follows the comment region
-on such a line, the formatter keeps the whitespace and the line breaks of the
-line as written, from its first line to its end, with the statements that stand
-on it: it does not format the whitespace between them. A line after the comment
-line that starts a statement is indented as any statement is, since mermaid.js
-reads the whitespace there as the space between two statements, except in an ER
-diagram, an ishikawa diagram, a kanban board, a mindmap, a timeline, a treemap,
-and a treeView, where it reads that whitespace as something else. No other line
-after the comment line is indented. Where a comment line also joins the line
-that closes a block to the line before it or to the line after it, the block is
-kept as written, with the statements in it. Where the line after the comment
-line is indented, the spaces and tabs at the end of the comment line are
-dropped, as on a comment line that is formatted. In a sequence diagram, a
-message or a note whose text holds the comment line is formatted up to its text,
-unless the same line holds a comment line that is in no such text (see
+Where the U+2028 or U+2029 before the comment line stays, no name or value holds
+it, and something other than whitespace and directives follows the comment
+region on such a line, the formatter keeps the whitespace and the line breaks of
+the line as written, from its first line to its end, with the statements that
+stand on it: it does not format the whitespace between them. A line after the
+comment line that starts a statement is indented as any statement is, since
+mermaid.js reads the whitespace there as the space between two statements,
+except in an ER diagram, an ishikawa diagram, a kanban board, a mindmap, a
+timeline, a treemap, and a treeView, where it reads that whitespace as something
+else. No other line after the comment line is indented. Where the U+2028 or
+U+2029 also stays before a comment line that joins the line closing a block to
+the line before it or to the line after it, the block is kept as written, with
+the statements in it. Where the line after the comment line is indented, the
+spaces and tabs at the end of the comment line are dropped, as on a comment line
+that is formatted. In a sequence diagram, a message or a note whose text holds
+the comment line is formatted up to its text, unless the same line holds a
+comment line that is in no such text (see
 [Line separators](./sequence.md#line-separators)). The exception is a `#`
 comment of a state diagram that what follows can stand apart from, which is
 printed on lines of its own (see [Line separators](./state.md#line-separators)).
@@ -25569,17 +25836,18 @@ exceptions that follow. Where such a line holds the `{` of a class, a namespace,
 a composite state, or an entity before the comment region, and the `}` of the
 block stands on a later line that mermaid.js reads apart from it, the part of
 the line up to the `{` is formatted as the opening line of any block is:
-`class   A {`, U+2028, `%% c`, a line break, `   +x`, a line break, and `}` is
-printed `class A {`, with the rest of the line as written but for the
-indentation of a statement that starts a line after the comment line. In an ER
-diagram, the gap before the `{` of an entity's block is one space on such a
-line, also where the comment region stands before the entity on it (see
-[Multi-line statements](./er.md#multi-line-statements)). The spaces and tabs at
-the end of the last line of text of an accessibility description block are
-dropped on such a line too where only whitespace follows up to a `}` on a line
-of its own, except in a flowchart and a swimlane diagram, in a C4 diagram for a
-block that holds a `;`, and in a timeline with a direction for a block that
-starts on the header line or on the line where such a block ends (see
+`class   A {`, U+2028, `%% c`, a line break, `   +x`, a line break, and `}`,
+before `note`, U+2028, `%% c`, and `"x"`, is printed `class A {`, with the rest
+of the line as written but for the indentation of a statement that starts a line
+after the comment line. In an ER diagram, the gap before the `{` of an entity's
+block is one space on such a line, also where the comment region stands before
+the entity on it (see [Multi-line statements](./er.md#multi-line-statements)).
+The spaces and tabs at the end of the last line of text of an accessibility
+description block are dropped on such a line too where only whitespace follows
+up to a `}` on a line of its own, except in a flowchart and a swimlane diagram,
+in a C4 diagram for a block that holds a `;`, and in a timeline with a direction
+for a block that starts on the header line or on the line where such a block
+ends (see
 [Whitespace at the end of a line of a description block](#whitespace-at-the-end-of-a-line-of-a-description-block)
 and [Header and direction](./timeline.md#header-and-direction)). A mindmap root
 on the line of the header moves to a line of its own where keeping it there
@@ -25665,11 +25933,13 @@ composite state inside one closed by `};`] [test: indents two composite states
 that are both closed by `};`] [test: indents the closing line of a subgraph
 whose header line a comment line joins] [test: indents such a subgraph after
 U+2029] [test: indents such a subgraph of a swimlane diagram] [test: indents the
-body of a subgraph whose closing line holds a statement] [test: keeps a block
-whose closing line a comment line joins] [test: keeps a block whose closing line
-a comment line joins to the next] [test: keeps the line that also holds a
-comment line outside a text] [test: c4:
-ls-comment-in-empty-block-before-inline-child] [test: c4:
+body of a subgraph whose closing line holds a statement] [test: formats a block
+whose closing line a comment line joins] [test: formats a block whose closing
+line a comment line joins to the next] [test: keeps a block whose closing line a
+comment line joins to the line before, where the characters stay] [test: keeps a
+block whose closing line a comment line joins to the next, where the characters
+stay] [test: keeps the line that also holds a comment line outside a text]
+[test: c4: ls-comment-in-empty-block-before-inline-child] [test: c4:
 ps-comment-in-second-empty-block-before-inline-child] [test: c4:
 ls-comment-after-description-with-leading-directive] [test: c4:
 ls-comment-after-description-text-on-next-line] [test: c4:
@@ -25681,15 +25951,15 @@ ls-empty-block-after-comment-line] [test: c4:
 ls-empty-block-after-directive-line] [test: c4:
 ls-empty-block-after-call-end-directive] [test: c4:
 ls-empty-block-after-call-end-comment] [test: c4:
-ls-empty-block-before-body-opener-comment] [test: class: a block opening before
-a comment region] [test: class: a namespace opening before a comment region]
-[test: state: a composite state opening before a comment region] [test: er: an
-entity opening before a comment region] [test: class: a block closed on the line
-that the comment region joins] [test: class: a closing brace right after the
-comment region] [test: accessibility blocks: quadrant line joined by a comment
-line before the brace] [test: accessibility blocks: flowchart line joined by a
-comment line before the brace] [test: accessibility blocks: a timeline block on
-the header line that a comment line joins before the brace]
+ls-empty-block-before-body-opener-comment] [test: accessibility blocks: quadrant
+line joined by a comment line before the brace] [test: accessibility blocks:
+flowchart line joined by a comment line before the brace] [test: accessibility
+blocks: a timeline block on the header line that a comment line joins before the
+brace] [test: a comment beside a separator: a class opening line kept beside
+another that stays] [test: a comment beside a separator: a namespace opening
+line kept beside another that stays] [test: a comment beside a separator: a
+composite state opening line kept beside another that stays] [test: a comment
+beside a separator: an entity opening line kept beside another that stays]
 
 Where an agentflow diagram is printed in its ordinary layout (see
 [Default size branches](./agentflow.md#default-size-branches)), it is below the
@@ -25705,33 +25975,26 @@ the U+2028 or U+2029 before the comment line as one space, but in the value of a
 [Comments](./eventmodeling.md#comments)), and stands the line after the comment
 line one level deeper where it goes on the statement before it, as any later
 line of a statement, and at the level of the statements where it starts a
-statement (see [Long lines](./eventmodeling.md#long-lines)). In a mindmap, where
-the U+2028 or U+2029 ends a diagram comment, after a node or after the header,
-the comment line after it and each comment line that follows stand on lines of
-their own, and the line of a node follows them (see
-[Line separators](./mindmap.md#line-separators)); elsewhere, also where `%%` is
-a character of a node text, a mindmap follows the rule. In an ishikawa diagram,
-the spaces and tabs at the end of such a line are left out, as at the end of any
-line (see [Trailing whitespace](./ishikawa.md#trailing-whitespace)). A diagram
-comment that such a comment line cuts is printed as written as well (see
-[Line separators](./sequence.md#line-separators)). The same holds where the
-region lies inside a name, in an ER diagram and in a quadrant chart. In an ER
-diagram, the block of an entity on such a line is the one part whose whitespace
-is not kept as written to its end: the line up to the `{` stays as written,
-apart from the gap before the `{`, as does what follows the `{` on its line in a
-nonempty block, and the attributes after it and the `}` stand as those of any
-entity, unless the `}` stands on a line that holds the start of such a comment
-line (see [ER](./er.md#multi-line-statements)). For the attributes and closing
-line that are printed normally,
-[rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the attributes
-one level deeper than the entity line and its closing `}` at that line's level,
-as Prettier prints the lines inside a block. In a use case diagram, where the
-line after the region holds text, which the region joins to what stands before
-it, the whitespace of the statement outside the region and the text of the
-values that hold it is printed as in a statement without a region (see
-[Comments](./usecase.md#comments)). Where the comment line is inside the value
-of an actor's or a use case's stereotype, the whitespace between the U+2028 or
-U+2029 and the comment line is printed as one space (see
+statement (see [Long lines](./eventmodeling.md#long-lines)). In an ishikawa
+diagram, the spaces and tabs at the end of such a line are left out, as at the
+end of any line (see [Trailing whitespace](./ishikawa.md#trailing-whitespace)).
+A diagram comment that such a comment line cuts is printed as written as well
+(see [Line separators](./sequence.md#line-separators)). In an ER diagram, the
+block of an entity on such a line is the one part whose whitespace is not kept
+as written to its end: the line up to the `{` stays as written, apart from the
+gap before the `{`, as does what follows the `{` on its line in a nonempty
+block, and the attributes after it and the `}` stand as those of any entity,
+unless the `}` stands on a line that holds the start of such a comment line (see
+[ER](./er.md#multi-line-statements)). For the attributes and closing line that
+are printed normally, [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+puts the attributes one level deeper than the entity line and its closing `}` at
+that line's level, as Prettier prints the lines inside a block. In a use case
+diagram, where the line after the region holds text, which the region joins to
+what stands before it, the whitespace of the statement outside the region and
+the text of the values that hold it is printed as in a statement without a
+region (see [Comments](./usecase.md#comments)). Where the comment line is inside
+the value of an actor's or a use case's stereotype, the whitespace between the
+U+2028 or U+2029 and the comment line is printed as one space (see
 [Stereotypes](./usecase.md#stereotypes)). In an ishikawa diagram, the
 indentation of a node on such a line is decided as that of any node, counted
 with the U+2028 or U+2029, since it decides the parent of the node (see
@@ -25741,70 +26004,35 @@ with the U+2028 or U+2029, since it decides the parent of the node (see
 eventmodeling/long-lines/comment-region-continuation-one-level-deeper] [test:
 eventmodeling/statements-one-per-line/comment-region-joined-statement-at-the-statement-level]
 [test: U+2028 before a `%%` comment after the text of the title of the header
-line of an eventmodeling diagram stays as written] [test: U+2028 before a
-comment line and a directive] [test: U+2028 after a comment on the header line]
-[test: usecase: U+2028 with two spaces after it in the stereotype of an actor,
-before a comment line] [test: usecase: a comment region in a list of actors,
-spaces around it] [test: ishikawa: joining-region-does-not-count-indentation]
-[test: ishikawa: ls-comment-line-after-separator]
-
-[test: block/shapes/comment-region-keeps-the-directions-of-a-block-arrow] [test:
-er/accessibility-statements/comment-region-keeps-the-text-line] [test:
-block/indentation/comment-region-indents-the-statement-after-a-joined-line]
-[test:
-block/indentation/comment-region-indents-the-statement-after-a-joined-line-in-a-composite]
-[test: er/indentation/comment-region-keeps-a-joined-statement-line] [test:
+line of an eventmodeling diagram stays as written] [test: usecase: U+2028 with
+two spaces after it in the stereotype of an actor, before a comment line] [test:
+usecase: a comment region in a list of actors, spaces around it] [test:
+er/indentation/comment-region-keeps-a-joined-statement-line] [test:
 er/indentation/comment-region-keeps-a-joined-line-in-a-subgraph] [test:
 c4/indentation/comment-region-indents-the-statement-after-a-joined-line] [test:
 class/indentation/comment-region-indents-the-statement-after-a-joined-line]
 [test:
-class/member-bodies/comment-region-indents-the-member-after-a-joined-line]
-[test:
 class/whitespace-between-tokens/comment-region-indents-the-name-after-a-joined-line]
-[test: class/empty-description-blocks/comment-region-keeps-a-joined-member-line]
-[test:
-flowchart/indentation/comment-region-indents-the-statement-after-a-joined-line]
 [test: flowchart/direction/comment-region-keeps-a-joined-direction-statement]
-[test: flowchart/subgraph-header/comment-region-keeps-a-joined-header-line]
-[test:
-swimlane/indentation/comment-region-indents-the-statement-after-a-joined-line]
-[test:
-gantt/indentation/comment-region-indents-the-statement-after-a-joined-line]
 [test: gantt/accessibility-statements/comment-region-keeps-a-joined-line] [test:
 ishikawa/indentation/comment-region-keeps-a-joined-line] [test:
-ishikawa/root-on-header-line/comment-region-keeps-a-joined-line] [test:
-ishikawa/root-indentation/comment-region-keeps-a-joined-line] [test:
-journey/indentation/comment-region-indents-the-statement-after-a-joined-line]
-[test: journey/accessibility-statements/comment-region-keeps-a-joined-line]
-[test: kanban/indentation/comment-region-keeps-a-joined-line] [test:
+journey/accessibility-statements/comment-region-keeps-a-joined-line] [test:
+kanban/indentation/comment-region-keeps-a-joined-line] [test:
 kanban/header/comment-region-keeps-a-joined-line] [test:
 kanban/nodes-one-per-line/comment-region-keeps-a-joined-line] [test:
-mindmap/indentation/comment-region-keeps-a-joined-line] [test:
-mindmap/root-on-header-line/comment-region-keeps-a-joined-line] [test:
 quadrant/titles-and-accessibility-statements/comment-region-keeps-a-joined-description-line]
 [test:
 quadrant/empty-description-blocks/comment-region-keeps-a-joined-closing-line]
-[test:
-requirement/indentation/comment-region-indents-the-statement-after-a-joined-line]
 [test: requirement/bodies/comment-region-keeps-a-joined-opening-line] [test:
 requirement/empty-description-blocks/comment-region-keeps-a-joined-closing-line]
+[test: timeline/periods-and-events/comment-region-keeps-a-joined-event-line]
+[test: timeline/event-statements/comment-region-keeps-a-joined-peer-event-line]
 [test:
-requirement/accessibility-statements/comment-region-keeps-a-joined-text-line]
-[test:
-sequence/indentation/comment-region-indents-the-statement-after-a-joined-line-in-a-block]
-[test:
-state/indentation/comment-region-indents-the-statement-after-a-joined-line-in-a-composite]
-[test: state/composite-states/comment-region-keeps-a-joined-opening-line] [test:
-timeline/indentation/comment-region-keeps-a-joined-statement-line] [test:
-timeline/periods-and-events/comment-region-keeps-a-joined-event-line] [test:
-timeline/event-statements/comment-region-keeps-a-joined-peer-event-line] [test:
 timeline/header-and-direction/comment-region-keeps-a-joined-event-line-after-the-header]
 [test:
 timeline/accessibility-statements/comment-region-keeps-a-joined-description-line]
 [test: treeview/indentation/comment-region-keeps-a-joined-node-line] [test:
 treeview/carried-indentation/comment-region-keeps-a-joined-node-line] [test:
-xychart/indentation/comment-region-indents-the-statement-after-a-joined-line]
-[test:
 xychart/accessibility-statements/comment-region-keeps-a-joined-description-line]
 [test:
 xychart/empty-description-blocks/comment-region-keeps-a-joined-closing-line]
@@ -25813,21 +26041,14 @@ line after U+2028 at its ordinary depth] [test: an agentflow diagram keeps
 U+2028 before a comment line in the body of a description block] [test: an
 eventmodeling diagram keeps U+2028 before a comment line in the value of
 accTitle on the header line] [test: an eventmodeling diagram keeps U+2028 before
-a comment line in the value of accDescr on the header line] [test: a mindmap
-puts a comment line after U+2028 that ends a comment of the header on a line of
-its own] [test: an agentflow diagram keeps U+2029 before a comment line in the
-body of a description block] [test: an eventmodeling diagram keeps U+2029 before
-a comment line in the value of accTitle on the header line] [test: an
-eventmodeling diagram keeps U+2029 before a comment line in the value of
-accDescr on the header line] [test: a mindmap puts a comment line after U+2029
-that ends a comment of the header on a line of its own] [test: a mindmap puts
-each comment line after U+2028 that ends a comment of the header on a line of
-its own] [test: a mindmap puts a comment line after U+2028 that ends a comment
-after a node on a line of its own] [test: a mindmap puts a comment line after
-U+2029 that ends a comment after a node on a line of its own] [test: a mindmap
-keeps a line that a comment line after U+2029 joins where the separator ends no
-diagram comment] [test: a mindmap keeps a line that a comment line after U+2028
-joins after a node text that holds %%]
+a comment line in the value of accDescr on the header line] [test: an agentflow
+diagram keeps U+2029 before a comment line in the body of a description block]
+[test: an eventmodeling diagram keeps U+2029 before a comment line in the value
+of accTitle on the header line] [test: an eventmodeling diagram keeps U+2029
+before a comment line in the value of accDescr on the header line] [test: a
+mindmap keeps a line that a comment line after U+2029 joins where the separator
+ends no diagram comment] [test: a mindmap keeps a line that a comment line after
+U+2028 joins after a node text that holds %%]
 
 A title, an `accTitle:` line, and an `accDescr:` line of an architecture,
 cynefin, gitGraph, info, packet, pie, radar, railroad, treemap, treeView, use
@@ -25892,161 +26113,61 @@ follows: a comment that ends in a `;`] [test: a title or an accessibility line
 before a comment line that no text follows: a treeView keeps the line before two
 directives with whitespace between them]
 
-A line that a `;` of its text keeps together, as the text of a kanban section
-`S[x;]`, is printed as written with the comment line after a U+2028 or U+2029,
-whatever follows the comment line: a line of a statement, an empty line, or the
-end of the text. The comment line gets no line of its own there. On a line that
-no `;` keeps, and that is none of the title and accessibility lines above, it
-goes to a line of its own where an empty line follows it, or where only comment
-lines, directive lines, and lines of whitespace follow it to the end of the
-text, and stays as written where a statement follows it with no empty line
-between (see [Title](./treemap.md#title)). A header, a block opening, and a
-statement that goes on past the comment line keep the U+2028 or U+2029 also
-where an empty line follows it, as the head of a composite block does in
-`block:G`, U+2028, `%% c`, an empty line, `b`, and `end`. Right before or after
-an arrow of a flowchart and a swimlane statement, where the statement may go on
-over lines, the comment line stands on a line of its own wherever the statement
-goes: `A`, U+2028, `%% c`, and `--> B` are printed `A`, `%% c`, and `--> B` on
-three lines, as with a line break in place of the character (see
+Right before or after an arrow of a flowchart and a swimlane statement, where
+the statement may go on over lines, the comment line stands on a line of its own
+wherever the statement goes: `A`, U+2028, `%% c`, and `--> B` are printed `A`,
+`%% c`, and `--> B` on three lines, as with a line break in place of the
+character (see
 [section 4 of the printed-form document](./printed-form.md#4-where-none-of-these-rules-gives-a-form)).
-Every version that counts draws the two the same. A line that another rule keeps
-as written is not split, and the character stays. Such a line holds, for
-example, a `;` that [Lines that hold a `;`](#lines-that-hold-a-) keeps with its
-statements on it (`A`, U+2028, `%% c`, and `--> B["#65;"]`), or a second comment
-line that stands right before or after no arrow (`A`, U+2028, `%% c`, `--> B`,
-U+2028, `%% d`, and then `e2@--> C` or `& C`, and `A[x`, U+2028, `%% d`, `y]`,
-U+2028, `%% c`, and `--> B`). With `useTabs`, a statement with a data block
-written over lines is kept in the same way (`A@{`, `label: A`, `}`, U+2028,
-`%% c`, and `--> B`). The formatter does not stop. An empty line here is a line
-of only spaces and tabs. A line of another character, such as U+00A0, is none.
-After a line that ends with a value that is written as text, such as the styles
-of a `style`, only a line with no character is an empty line: mermaid.js can
-read the characters of the next line, spaces and tabs too, as part of the value.
+Every version that counts draws the two the same. The statements that
+[Lines that hold a `;`](#lines-that-hold-a-) keeps on one line stay on one line
+there: `A`, U+2028, `%% c`, and `--> B["#65;"];C` are printed `A`, `%% c`, and
+`--> B["#65;"];C` on three lines. As a line break before the id of a link or
+before `&` is rejected, each such character of the text stays in `A`, U+2028,
+`%% c`, `--> B`, U+2028, `%% d`, and then `e2@--> C` or `& C`.
 
-[test: kanban: a section with a `;` in its text, U+2028, a comment, and an empty
-line] [test: kanban: a section with a `;` in its text, U+2028, and a comment at
-the end of the text] [test: kanban: a card with a `;` in its text, U+2028, and a
-comment of `%%` and a space at the end of the text] [test: kanban: a section
-with a `;` in its text, U+2029, and a comment of `%%` and a tab at the end of
-the text] [test: kanban: a section with a `;` in its text, U+2028, a comment of
-`%%` and a space, and an empty line] [test: kanban: a section with a `;` in its
-text, U+2028, a comment of `%%` and a space, and a comment line] [test: kanban:
-a section name that holds a `;`, U+2028, and a comment of `%%` and a space]
-[test: a radar chart: a title, U+2028 or U+2029, a comment, an empty line, and a
-statement] [test: a radar chart: a title, U+2028 or U+2029, a comment, and a
-statement with no empty line between] [test: a radar chart: a title that ends
-with a `;`, U+2028 or U+2029, a comment, and a statement with no empty line
-between]
+[test: flowchart: a node, U+2028, a comment line, an empty line, and the arrow
+that goes on the statement: the U+2028 is dropped] [test: flowchart: a comment
+line after the label after an arrow] [test: flowchart: a comment line before the
+id of a link] [test: flowchart: a comment line before the id of a link after a
+chain] [test: flowchart: a comment line before the id of a link with a text]
+[test: swimlane: a comment line after the label after an arrow] [test:
+flowchart: a comment line before an arrow on a line that holds a `;` in a label]
+[test: flowchart: a comment line before an arrow and another before the id of a
+link] [test: flowchart: a comment line before an arrow and another before `&`]
+[test: flowchart: a comment line in a label and another before an arrow] [test:
+flowchart: a comment line before an arrow after a data block over lines, with
+tabs] [test: flowchart: a comment line before an arrow, the statements that a
+`;` keeps on one line] [test: swimlane link before U+2028 and a comment line]
+[test: a directive line after a comment line after U+2028, and the rest of an
+edge on the next line, in a flowchart] [test: flowchart: a comment line between
+the id of a link and its arrow] [test: flowchart: a comment line between an
+arrow and the label after it] [test: flowchart: two comment lines before an
+arrow] [test: flowchart: a comment line between the opening arrow of a link and
+its text] [test: flowchart: a comment line between the text of a link and its
+closing arrow] [test: swimlane: a comment line after an arrow and U+2029] [test:
+does not count a quote in a comment line after U+2028]
 
-[test: flowchart: a node, U+2028, a comment line, and a directive line at the
-end of the text: the U+2028 is dropped] [test: flowchart: a node, U+2028, two
-comment lines, and a directive line at the end of the text: the U+2028 is
-dropped] [test: class: a node, U+2028, a comment line, and a directive line at
-the end of the text: the U+2028 is dropped] [test: class: a node, U+2028, two
-comment lines, and a directive line at the end of the text: the U+2028 is
-dropped]
-
-[test: flowchart: a style, U+2028, a comment line, and a line of U+00A0 before a
-node: the U+2028 stays] [test: flowchart: a style, U+2028, a comment line, and a
-line of U+2028 before a node: the U+2028 stays] [test: class: a style, U+2028, a
-comment line, and a line of U+00A0 before a class statement: the U+2028 stays]
-[test: flowchart: a style, U+2028, a comment line, and a line of a space before
-a node: the U+2028 stays] [test: flowchart: a class definition, U+2028, a
-comment line, and a line of a space before a node: the U+2028 stays] [test:
-flowchart: a link style, U+2028, a comment line, and a line of a space before a
-node: the U+2028 stays] [test: class: a style, U+2028, a comment line, and a
-line of a space before a class statement: the U+2028 stays] [test: class: a
-class definition, U+2028, a comment line, and a line of a space before a class
-statement: the U+2028 stays] [test: flowchart: a style, U+2028, a comment line,
-and a line of a tab before a node: the U+2028 stays] [test: flowchart: a class
-definition, U+2028, a comment line, and a line of a tab before a node: the
-U+2028 stays] [test: flowchart: a link style, U+2028, a comment line, and a line
-of a tab before a node: the U+2028 stays] [test: class: a style, U+2028, a
-comment line, and a line of a tab before a class statement: the U+2028 stays]
-[test: class: a class definition, U+2028, a comment line, and a line of a tab
-before a class statement: the U+2028 stays] [test: flowchart: a node, U+2028, a
-comment line, and a line of a space and a tab before a node: the U+2028 is
-dropped] [test: flowchart: a node, U+2028, a comment line, and an empty line
-before a node: the U+2028 is dropped] [test: class: a class statement, U+2028, a
-comment line, and an empty line before a class statement: the U+2028 is dropped]
-[test: block: a node, U+2028, a comment line, and an empty line before a node:
-the U+2028 is dropped] [test: block: a node, U+2028, a comment line, a directive
-line, and an empty line before a node: the U+2028 is dropped] [test: flowchart:
-a subgraph header, U+2028, a comment line, and an empty line before its node:
-the U+2028 stays] [test: flowchart: a node, U+2028, a comment line, an empty
-line, and the arrow that goes on the statement: the U+2028 is dropped] [test:
-flowchart: a comment line after the label after an arrow] [test: flowchart: a
-comment line before the id of a link] [test: flowchart: a comment line before
-the id of a link after a chain] [test: flowchart: a comment line before the id
-of a link with a text] [test: swimlane: a comment line after the label after an
-arrow] [test: flowchart: a comment line before an arrow on a line that holds a
-`;` in a label] [test: flowchart: a comment line before an arrow and another
-before the id of a link] [test: flowchart: a comment line before an arrow and
-another before `&`] [test: flowchart: a comment line in a label and another
-before an arrow] [test: flowchart: a comment line before an arrow after a data
-block over lines, with tabs] [test: swimlane link before U+2028 and a comment
-line] [test: does not count a quote in a comment line after U+2028] [test: a
-directive line after a comment line after U+2028, and the rest of an edge on the
-next line, in a flowchart] [test: flowchart: a comment line between the id of a
-link and its arrow] [test: flowchart: a comment line between an arrow and the
-label after it] [test: flowchart: two comment lines before an arrow] [test:
-flowchart: a comment line between the opening arrow of a link and its text]
-[test: flowchart: a comment line between the text of a link and its closing
-arrow] [test: swimlane: a comment line after an arrow and U+2029]
-
-In a flowchart and a swimlane diagram, a `;` that stands on a later line than
-the one right after the comment lines, at the end of the text, keeps no line:
-formatting drops it, and places the comment line as where the text holds no such
-`;`. A `;` outside a directive on the line right after the comment lines keeps
-them as written. A line here is a line as written, which a line break inside a
-directive ends too.
-
-[test: flowchart: a comment line after U+2028, a directive with a `;`, and a
-line of a semicolon: the `;` is dropped] [test: flowchart: a comment line after
-U+2029, a directive with a `;`, and a line of a semicolon: the `;` is dropped]
-[test: flowchart: a comment line after U+2028, two directives, and a line of a
-semicolon: the `;` is dropped] [test: flowchart: a comment line after U+2028, a
-directive with a `;` over two lines, and a line of a semicolon: the `;` is
-dropped] [test: swimlane: a comment line after U+2028, a directive with a `;`,
-and a line of a semicolon: the `;` is dropped] [test: flowchart: a comment line
-after U+2028, then a directive with a `;` and a semicolon on one line: the line
-stays] [test: flowchart: a statement, U+2028, a comment, and a line of a
-semicolon right after it] [test: flowchart: a comment line after U+2028, a
-directive with a `;` over two lines, and a `;` after its close: the `;` is
-dropped]
-
-Where the comment line goes to a line of its own, the U+2028 or U+2029 before it
-is left out, and the comment line and each line after it stand as on a plain
-line: `style a fill:#F00`, a U+2028, and `%% c` at the end of a block diagram
-are printed `style a fill: #f00` and, on the next line, `%% c`. Where nothing
-but directives stands between the one whitespace character that follows the
-keyword of a section or of a date format and the U+2028 or U+2029, as in
-`section`, one space, and U+2028, the character stays, since mermaid.js rejects
-the statement without it; with a second space or tab there, it is left out. An
-editor shows a U+2028 or U+2029 as nothing or as a line break, so a comment
-after one, on the line of a statement, stands where a reader does not look for a
-comment; on a line of its own, it reads as the comment line it is. This form
-corrects the form of keeping such a line as written, as AGENTS.md (item 4) says
-of a rule whose form reads worse than another form that draws the same. At the
-end of the title of a Gantt chart or of a Venn diagram, and at the end of the
-value of `axisFormat` or of `todayMarker` of a Gantt chart, U+2028 and U+2029
-stay because a line break or a space in their place changes the drawing in every
-version that counts. At the end of the value of `tickInterval` of a Gantt chart,
-they stay because mermaid.js reads the character as a part of the value, which
-is then no interval: a line break in their place gives the chart that interval,
-which changes the drawing in every version that counts. At the end of the text
-of `accDescription` of a C4 diagram, they stay because a line break or a space
-in their place changes the accessible description of the figure in every version
-that counts: the description keeps the U+2028 or U+2029 at its end, and with a
-space it holds the comment too. At the end of the name of a section of a user
-journey they stay where an empty line and a statement follow the comment line,
-because a line break or a space in their place changes the drawing in every
-version that counts; in a Gantt chart they stay there where an earlier section
-has the name that the line break leaves, as `section S` after `section S`, for
-the same reason; in a timeline they stay for the same reason at the end of the
-text where an earlier section has that name, and where an empty line and a
-statement follow a name that is a word wider than the line, as twenty `W` are
-(see
+Some names and values end with the character, and these are the reasons it stays
+there. At the end of the title of a Gantt chart or of a Venn diagram, and at the
+end of the value of `axisFormat` or of `todayMarker` of a Gantt chart, U+2028
+and U+2029 stay because a line break or a space in their place changes the
+drawing in every version that counts. At the end of the value of `tickInterval`
+of a Gantt chart, they stay because mermaid.js reads the character as a part of
+the value, which is then no interval: a line break in their place gives the
+chart that interval, which changes the drawing in every version that counts. At
+the end of the text of `accDescription` of a C4 diagram, they stay because a
+line break or a space in their place changes the accessible description of the
+figure in every version that counts: the description keeps the U+2028 or U+2029
+at its end, and with a space it holds the comment too. At the end of the name of
+a section of a user journey they stay where an empty line and a statement follow
+the comment line, because a line break or a space in their place changes the
+drawing in every version that counts; in a Gantt chart they stay there where an
+earlier section has the name that the line break leaves, as `section S` after
+`section S`, for the same reason; in a timeline they stay for the same reason at
+the end of the text where an earlier section has that name, and where an empty
+line and a statement follow a name that is a word wider than the line, as twenty
+`W` are (see
 [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
 U+2028 and U+2029 stay at the end of the title, a period, or an event of a
 timeline because a space in their place changes the drawing in every version
@@ -26308,7 +26429,9 @@ or after a space or a tab, but for the colors that
 [Colors that are drawn the same](#colors-that-are-drawn-the-same) keeps as
 written: the `classDef` of a class diagram and the `style` of a state diagram
 whose styles hold no second `:`. `classDef k fill:#FFF,stroke:#ABC` in a class
-diagram and `style A fill:#F00,x` in a state diagram keep the color.
+diagram and `style A fill:#F00,x` in a state diagram keep the color. What else
+the formatter prints on a statement of such a line in a block diagram, as the
+colors of a style, is stated in [block](./block.md#line-separators).
 
 [test: a color before a comma in a style statement that a comment line after
 U+2028 joins in a flowchart is printed in lower case] [test: a color before a
@@ -26397,18 +26520,10 @@ a name in quotes] [test: a comment line after U+2028 inside the name of a class]
 
 The printers of kanban, treemap, treeView, and of the diagram types pie, info,
 gitgraph, packet, architecture, radar, wardley, railroad, and cynefin lay a line
-out themselves. They print the gap before a comment line that follows U+2028 or
-U+2029 as written, from the end of the statement to the end of the comment,
-where the line holds a `;` that the printer keeps: a `;` in a text, or the `;`
-that ends the comment (see [Lines that hold a `;`](#lines-that-hold-a-)). One or
-two of U+2028 and U+2029, the whitespace around them, and a directive before,
-between, or after them stay as written: `title T`, U+2028, three spaces, and
-`%% d;` is printed with its three spaces. Where the line holds no such `;`, the
-layout of the diagram type decides, and it does where a directive stands before
-the gap on the line and the comment does not end in a `;`: the title of an
-architecture diagram, of a radar chart, and of a Wardley map prints the
-whitespace between its last directive and the comment as its own rule says (see
-[Accessibility lines](./radar.md#accessibility-lines)).
+out themselves. Where a name or a value ends with the U+2028 or U+2029 before a
+comment line, they print what stands after it up to the end of the comment as
+written: `title T`, U+2028, three spaces, and `%% d;` on a kanban board is
+printed with its three spaces.
 
 [test: kanban title: two separators before a comment that ends in a semicolon]
 [test: kanban title: a U+2028 before a comment that ends in a semicolon] [test:
@@ -26427,190 +26542,16 @@ end the comment] [test: kanban title: a directive before the separators] [test:
 kanban title: a directive between the separators] [test: kanban title: a
 directive after the separators and before the comment] [test: kanban title: a
 semicolon in the text and a comment without a semicolon] [test: kanban title: a
-comment without a semicolon after two separators] [test: treemap title: two
-separators before a comment that ends in a semicolon] [test: treemap title: a
-U+2028 before a comment that ends in a semicolon] [test: treemap title: a U+2029
-before a comment that ends in a semicolon] [test: treemap title: a U+2029 and a
-U+2028 before a comment that ends in a semicolon] [test: treemap title: three
-spaces between a U+2028 and a comment that ends in a semicolon] [test: treemap
-title: a tab between a U+2028 and a comment that ends in a semicolon] [test:
-treemap title: a comment that ends in a semicolon touches the U+2028] [test:
-treemap title: spaces after a comment that ends in a semicolon] [test: treemap
-title: a space between the two separators before a comment that ends in a
-semicolon] [test: treemap title: a comment line after the comment] [test:
-treemap title: a directive line after the comment] [test: treemap title: a
-statement after the comment] [test: treemap title: the end of the text with no
-line break after the comment] [test: treemap title: two semicolons that end the
-comment] [test: treemap title: a directive before the separators] [test: treemap
-title: a directive between the separators] [test: treemap title: a directive
-after the separators and before the comment] [test: treemap title: a semicolon
-in the text and a comment without a semicolon] [test: treemap title: a comment
-without a semicolon after two separators] [test: treeview title: two separators
-before a comment that ends in a semicolon] [test: treeview title: a U+2028
-before a comment that ends in a semicolon] [test: treeview title: a U+2029
-before a comment that ends in a semicolon] [test: treeview title: a U+2029 and a
-U+2028 before a comment that ends in a semicolon] [test: treeview title: three
-spaces between a U+2028 and a comment that ends in a semicolon] [test: treeview
-title: a tab between a U+2028 and a comment that ends in a semicolon] [test:
-treeview title: a comment that ends in a semicolon touches the U+2028] [test:
-treeview title: spaces after a comment that ends in a semicolon] [test: treeview
-title: a space between the two separators before a comment that ends in a
-semicolon] [test: treeview title: a comment line after the comment] [test:
-treeview title: a directive line after the comment] [test: treeview title: a
-statement after the comment] [test: treeview title: the end of the text with no
-line break after the comment] [test: treeview title: two semicolons that end the
-comment] [test: treeview title: a directive before the separators] [test:
-treeview title: a directive between the separators] [test: treeview title: a
-directive after the separators and before the comment] [test: treeview title: a
-semicolon in the text and a comment without a semicolon] [test: treeview title:
-a comment without a semicolon after two separators] [test: pie title: two
-separators before a comment that ends in a semicolon] [test: pie title: a U+2028
-before a comment that ends in a semicolon] [test: pie title: a U+2029 before a
-comment that ends in a semicolon] [test: pie title: a U+2029 and a U+2028 before
-a comment that ends in a semicolon] [test: pie title: three spaces between a
-U+2028 and a comment that ends in a semicolon] [test: pie title: a tab between a
-U+2028 and a comment that ends in a semicolon] [test: pie title: a comment that
-ends in a semicolon touches the U+2028] [test: pie title: spaces after a comment
-that ends in a semicolon] [test: pie title: a space between the two separators
-before a comment that ends in a semicolon] [test: pie title: a comment line
-after the comment] [test: pie title: a directive line after the comment] [test:
-pie title: a statement after the comment] [test: pie title: the end of the text
-with no line break after the comment] [test: pie title: two semicolons that end
-the comment] [test: pie title: a directive before the separators] [test: pie
-title: a directive between the separators] [test: pie title: a directive after
-the separators and before the comment] [test: pie title: a semicolon in the text
-and a comment without a semicolon] [test: pie title: a comment without a
-semicolon after two separators] [test: kanban column: two separators before a
-comment that ends in a semicolon] [test: kanban card: a U+2028 before a comment
-that ends in a semicolon] [test: kanban card: three spaces between a U+2028 and
-a comment that ends in a semicolon] [test: treemap classDef: two separators
-before a comment that ends in a semicolon] [test: treemap classDef: three spaces
-between a U+2028 and a comment that ends in a semicolon] [test: treemap
-classDef: a tab between a U+2028 and a comment that ends in a semicolon] [test:
-treemap classDef two styles: two separators before a comment that ends in a
-semicolon] [test: treemap classDef without a style: two separators before a
+comment without a semicolon after two separators] [test: treemap title: a
+statement after the comment] [test: treeview title: a statement after the
+comment] [test: pie title: a statement after the comment] [test: kanban column:
+two separators before a comment that ends in a semicolon] [test: treemap
+classDef: two separators before a comment that ends in a semicolon] [test:
+treemap classDef: three spaces between a U+2028 and a comment that ends in a
+semicolon] [test: treemap classDef: a tab between a U+2028 and a comment that
+ends in a semicolon] [test: treemap classDef two styles: two separators before a
 comment that ends in a semicolon] [test: treemap classDef: a statement after the
-comment] [test: treemap classDef: a directive before the separators] [test: pie
-accTitle: two separators before a comment that ends in a semicolon] [test: pie
-title: a directive, a U+2028, two spaces, and a comment that ends in a
-semicolon] [test: architecture title: two separators before a comment that ends
-in a semicolon] [test: cynefin title: two separators before a comment that ends
-in a semicolon] [test: gitgraph title: two separators before a comment that ends
-in a semicolon] [test: radar title: two separators before a comment that ends in
-a semicolon] [test: info title: two separators before a comment that ends in a
-semicolon] [test: packet title: two separators before a comment that ends in a
-semicolon] [test: wardley title: two separators before a comment that ends in a
-semicolon] [test: railroad title: two separators before a comment that ends in a
-semicolon] [test: a `;` before the U+2028 between two directives, a comment
-follows the last directive after two spaces, the text ends, in a title of a
-radar chart]
-
-A block diagram has two exceptions to the rule above. The gap after the colon of
-the head of a composite block is printed as on a plain head where a name stands
-on the line of the colon, and stays as written where the comment region follows
-the colon at once (see
-[Multi-line statements](./block.md#multi-line-statements)). In `block:`, three
-spaces, U+2028, `%% keep`, and `G:2` on the next line, removing that gap makes
-mermaid.js draw another figure: the composite id is read as `%%` instead of `G`,
-its width as one instead of two, and `keep` and `G` as children before `A`. The
-gap stays to keep the drawn figure.
-
-[test: block: composite colon followed by a U+2028 comment region and a name at
-column one]
-
-In a statement, a U+2028 or U+2029 before a comment line is dropped where no
-statement follows, the last line that is not blank holds a comment, and the line
-before it holds no `;`, and the comment line stands on a line of its own (see
-[Line separators](./block.md#line-separators)). What else the formatter prints
-on a statement of such a line in a block diagram, as the colors of a style, is
-stated there too.
-
-[test: a directive line and then a comment line, to the end of the text, after a
-style statement and a U+2028] [test: a comment line, a directive line, and a
-comment line, to the end of the text, after a style statement and a U+2028: the
-U+2028 is dropped] [test: an empty line, a directive line, and a comment line,
-to the end of the text, after a style statement and a U+2028: the U+2028 is
-dropped] [test: a directive line, an empty line, and a comment line, to the end
-of the text, after a style statement and a U+2028: the U+2028 is dropped] [test:
-two directive lines and a comment line, to the end of the text, after a style
-statement and a U+2028: the U+2028 is dropped] [test: a node and no semicolon,
-to the end of the text, after a U+2028: the U+2028 is dropped] [test: a node
-with a label and no semicolon, to the end of the text, after a U+2028: the
-U+2028 is dropped] [test: an edge and no semicolon, to the end of the text,
-after a U+2028: the U+2028 is dropped] [test: a width and no semicolon, to the
-end of the text, after a U+2028: the U+2028 is dropped] [test: a node and a
-semicolon, to the end of the text, after a U+2028: the U+2028 stays] [test: a
-node with a semicolon in its label, to the end of the text, after a U+2028: the
-U+2028 stays] [test: an edge and a semicolon, to the end of the text, after a
-U+2028: the U+2028 stays] [test: a width and a semicolon, to the end of the
-text, after a U+2028: the U+2028 stays] [test: a node and a semicolon, to the
-end of the text, after a U+2029: the U+2029 stays] [test: the end of a composite
-block and a semicolon, to the end of the text, after a U+2028: the whole
-composite stays as written] [test: the end of a composite block and a semicolon,
-to the end of the text, after a U+2029: the whole composite stays as written]
-[test: the end of a composite block, a statement follows the comment line, after
-a U+2028: the whole composite stays as written] [test: the end of a composite
-block and no semicolon, to the end of the text, after a U+2028: the U+2028 is
-dropped and the composite is formatted] [test: a node and no semicolon, to the
-end of the text, after a U+2029: the U+2029 is dropped] [test: a node and no
-semicolon, a statement follows the comment line, after a U+2028: the U+2028
-stays] [test: a node and a semicolon, a statement follows the comment line,
-after a U+2029: the U+2029 stays] [test: a node and a semicolon in a comment, to
-the end of the text, after a U+2028: the U+2028 stays] [test: a node and a
-comment that a space separates from it, to the end of the text, after a U+2028:
-the U+2028 is dropped] [test: an edge and a comment that a space separates from
-it, a statement follows the comment line, after a U+2029: the U+2029 stays]
-[test: a node and a comment that touches it, to the end of the text, after a
-U+2028: the U+2028 is dropped] [test: the end of a composite block and a comment
-that touches it, to the end of the text, after a U+2028: the U+2028 is dropped
-and the composite is formatted] [test: the end of a composite block and a
-comment after a space, to the end of the text, after a U+2028: the U+2028 is
-dropped and the composite is formatted] [test: the end of a composite block and
-a directive and a comment after a space, to the end of the text, after a U+2028:
-the U+2028 is dropped and the composite is formatted] [test: the end of a
-composite block and a directive that touches it, to the end of the text, after a
-U+2028: the U+2028 is dropped and the composite is formatted] [test: the end of
-a composite block and a directive after a space, to the end of the text, after a
-U+2028: the U+2028 is dropped and the composite is formatted] [test: a width and
-a comment after a space, to the end of the text, after a U+2028: the U+2028 is
-dropped] [test: a width and a comment that touches it, to the end of the text,
-after a U+2028: the U+2028 is dropped] [test: a width and a directive, to the
-end of the text, after a U+2028: the U+2028 is dropped] [test: an empty block
-and a comment after a space, to the end of the text, after a U+2028: the U+2028
-is dropped] [test: an empty block and a comment that touches it, to the end of
-the text, after a U+2028: the U+2028 is dropped] [test: a block arrow and a
-comment after a space, to the end of the text, after a U+2028: the U+2028 is
-dropped] [test: a block arrow and a comment that touches it, to the end of the
-text, after a U+2028: the U+2028 is dropped] [test: a node with a label and a
-comment that touches it, to the end of the text, after a U+2028: the U+2028 is
-dropped] [test: an edge and a comment that touches it, to the end of the text,
-after a U+2028: the U+2028 is dropped] [test: a node and a directive after a
-space, to the end of the text, after a U+2028: the U+2028 is dropped] [test: an
-edge and a directive after a space, to the end of the text, after a U+2028: the
-U+2028 is dropped] [test: a node, a directive, and a comment after a space, to
-the end of the text, after a U+2028: the U+2028 is dropped] [test: a node, a
-directive after a space and a comment that touches the directive, to the end of
-the text, after a U+2028: the U+2028 is dropped] [test: an edge, a directive
-after a space and a comment that touches the directive, to the end of the text,
-after a U+2028: the U+2028 is dropped] [test: an edge and a directive that
-touches it, to the end of the text, after a U+2028: the U+2028 is dropped]
-[test: a node with a width and a comment after a space, to the end of the text,
-after a U+2028: the U+2028 is dropped] [test: a node with a width and a comment
-that touches it, to the end of the text, after a U+2028: the U+2028 is dropped]
-[test: a node with a width and a directive that touches it, to the end of the
-text, after a U+2028: the U+2028 is dropped] [test: an edge with a width and a
-comment that touches it, to the end of the text, after a U+2028: the U+2028 is
-dropped] [test: a node and a tab before the comment, to the end of the text,
-after a U+2028: the U+2028 is dropped] [test: a node and a run of spaces before
-the comment, to the end of the text, after a U+2028: the U+2028 is dropped]
-[test: a node and a no-break space before the comment, to the end of the text,
-after a U+2028: the U+2028 is dropped] [test: a node and U+3000 before the
-comment, to the end of the text, after a U+2028: the U+2028 is dropped] [test: a
-node and a vertical tab before the comment, to the end of the text, after a
-U+2028: the U+2028 is dropped] [test: a node and a form feed before the comment,
-to the end of the text, after a U+2028: the U+2028 is dropped] [test: a node and
-U+FEFF before the comment, to the end of the text, after a U+2028: the U+2028 is
-dropped]
+comment] [test: treemap classDef: a directive before the separators]
 
 What the line holds, and where it ends, follow from what mermaid.js removes. The
 documents of the diagram types say what is theirs:
@@ -26625,23 +26566,17 @@ documents of the diagram types say what is theirs:
 - The line ends at the first line break that no region removes. What stands on
   the line after the comment lines is part of it: the statements that stand on
   its first line before the region and on its last line after the text, and a
-  second comment line after text. Removing a `;` there from a `subgraph` line
-  without a title gives a text that every version that counts draws differently
-  or rejects, so it stays where it is (see
-  [Forms kept for versions of mermaid.js that count](#forms-kept-for-versions-of-mermaidjs-that-count)).
-  The CRLF line breaks of such a line are printed as LF, as everywhere (see
-  [Line endings](#line-endings)).
+  second comment line after text. The CRLF line breaks of such a line are
+  printed as LF, as everywhere (see [Line endings](#line-endings)).
 
-[test: U+2028 after the semicolon of a subgraph line without a title, then a
-comment, in a flowchart] [test: U+2029 after the semicolon of a subgraph line
-without a title, then a comment, in a flowchart] [test: a statement on the line
-after a comment line after U+2028 inside the name of an ER entity] [test: a
-statement before a name on its line, with a comment line after U+2028 inside the
-name of an ER entity] [test: two comment lines with text between them after
-U+2028 inside the name of an ER entity] [test: two comment lines with text
-between them after U+2028 inside the name of a class] [test: a comment line
-after U+2028 inside the name of an ER entity, with CRLF line breaks] [test: a
-comment line after U+2028 inside the name of a class, with CRLF line breaks]
+  [test: a statement on the line after a comment line after U+2028 inside the
+  name of an ER entity] [test: a statement before a name on its line, with a
+  comment line after U+2028 inside the name of an ER entity] [test: two comment
+  lines with text between them after U+2028 inside the name of an ER entity]
+  [test: two comment lines with text between them after U+2028 inside the name
+  of a class] [test: a comment line after U+2028 inside the name of an ER
+  entity, with CRLF line breaks] [test: a comment line after U+2028 inside the
+  name of a class, with CRLF line breaks]
 
 - An empty line, a line of only whitespace, and a directive on a line of its own
   belong to the region when a comment line follows them: they are removed with
@@ -26979,13 +26914,15 @@ complete segments, whitespace, comments, and directives. Kanban keeps `;`,
 including ignored semicolons, since none is a statement separator, but the one
 after a `}` that [Lines that hold a `;`](#lines-that-hold-a-) drops. Removing a
 semicolon or moving its inline comment can select a different last semicolon.
-Unicode segment boundaries and comment endings remain characters; configured
-CR/LF conversion is shared with the other diagrams.
+Unicode segment boundaries remain characters, a U+2028 or U+2029 that ends a
+comment is written as a line break (see
+[A comment line after U+2028 or U+2029](#a-comment-line-after-u2028-or-u2029)),
+and configured CR/LF conversion is shared with the other diagrams.
 
 [fixture: kanban/line-rule-and-kept-lines/line-rule-comment-to-own-line]
 [fixture: kanban/line-rule-and-kept-lines/line-rule-classdef-and-style]
 [fixture: kanban/semicolons/values] [test: kanban: line-rule-ls-segment] [test:
-kanban: comment-ls-split-count] [test: a kanban diagram with other line endings]
+a kanban diagram with other line endings]
 
 ## C4 argument units and physical lines
 

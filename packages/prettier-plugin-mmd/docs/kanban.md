@@ -871,20 +871,23 @@ that [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps between
 two things. A separator counts only where it ends the comment or stands before
 the last line feed of the gap; one after that line feed, in the indentation of
 the statement, does not make the gap a kept one (see [Comments](#comments)). A
-comment line takes the whitespace before it, a line of a separator or an empty
-line included, out of the text that mermaid.js reads, so one of those that
-stands before a comment line does not keep the gap either: the separator goes,
-and the gap is printed as any gap, with one empty line where the source holds a
-line of a separator or an empty line, and none right after the header line (see
-[Comments](#comments)). A gap with only comment lines (`S`, `%% note`, an empty
-line, `A`) is formatted as usual, and the comment line is aligned (see
-[Comments](#comments)). A common comment after a directive containing a line
-feed, or after a native `%%` comment, is still removed before this decision and
-aligned as usual; a U+2028 or U+2029 inside that common comment is removed too
-and cannot make the gap stay as written.
+U+2028 or U+2029 that ends a comment with text after it on its line is written
+as a line break first (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)),
+so it does not keep the gap. A comment line takes the whitespace before it, a
+line of a separator or an empty line included, out of the text that mermaid.js
+reads, so one of those that stands before a comment line does not keep the gap
+either: the separator goes, and the gap is printed as any gap, with one empty
+line where the source holds a line of a separator or an empty line, and none
+right after the header line (see [Comments](#comments)). A gap with only comment
+lines (`S`, `%% note`, an empty line, `A`) is formatted as usual, and the
+comment line is aligned (see [Comments](#comments)). A common comment after a
+directive containing a line feed, or after a native `%%` comment, is still
+removed before this decision and aligned as usual; a U+2028 or U+2029 inside
+that common comment is removed too and cannot make the gap stay as written.
 
-[test: kanban: comment-line-ls-taken] [test: kanban: ls-ends-comment-kept]
-[test: kanban: ls-own-line-after-comment-kept] [test: kanban:
+[test: kanban: comment-line-ls-taken] [test: kanban: ls-ends-comment] [test:
+kanban: ls-own-line-after-comment-kept] [test: kanban:
 ls-indentation-after-comment] [fixture:
 blank-lines/common-comment-after-multiline-directive] [fixture:
 blank-lines/native-then-common-comment] [test: kanban: separator line before a
@@ -1010,16 +1013,16 @@ line feed ends is one character of that indentation (see
 `S[x]  %% c`, a line feed, a U+2028, and three spaces and `A` print `S[x] %% c`
 and `A` with the indentation of its place, and so do a comment after the header,
 after the shape of a card, after an icon, and after a data block. A separator
-that ends the comment keeps the gap as written, because removing it changes the
-drawing; one on a line of its own after the comment and an empty line after the
-comment also keep the gap as written, unless a comment line follows the last
-two, which removes the whitespace before it, the line of the separator or the
-empty line included: `S[x]  %% c`, a line feed, a U+2028, a line feed, `%% d`,
-and `  A` print `S[x] %% c`, an empty line, `%% d`, and `A`, the last two with
-the indentation of their place, and a separator in the indentation of the
-comment line, or before its `%%`, is dropped. A comment line before the
-separator line takes nothing with it: `S[x]  %% c`, `%% d`, a line of a U+2028,
-and `A` stay as written.
+that ends a comment with no text after it on its line keeps the gap as written,
+because removing it changes the drawing; one on a line of its own after the
+comment and an empty line after the comment also keep the gap as written, unless
+a comment line follows the last two, which removes the whitespace before it, the
+line of the separator or the empty line included: `S[x]  %% c`, a line feed, a
+U+2028, a line feed, `%% d`, and `  A` print `S[x] %% c`, an empty line, `%% d`,
+and `A`, the last two with the indentation of their place, and a separator in
+the indentation of the comment line, or before its `%%`, is dropped. A comment
+line before the separator line takes nothing with it: `S[x]  %% c`, `%% d`, a
+line of a U+2028, and `A` stay as written.
 
 [test: kanban: ls-indentation-after-comment-after-closed-directive] [test:
 kanban: ls-indentation-after-unclosed-directive-kept] [test: kanban:
@@ -1033,8 +1036,8 @@ ls-indentation-after-comment] [test: kanban: ps-indentation-after-comment-tab]
 [test: kanban: ls-indentation-after-comment-header] [test: kanban:
 ls-indentation-after-comment-card-shape] [test: kanban:
 ls-indentation-after-comment-icon] [test: kanban:
-ls-indentation-after-comment-data-block] [test: kanban: ls-ends-comment-kept]
-[test: kanban: ls-own-line-after-comment-kept] [test: kanban:
+ls-indentation-after-comment-data-block] [test: kanban: ls-ends-comment] [test:
+kanban: ls-own-line-after-comment-kept] [test: kanban:
 ls-indentation-after-comment-and-blank-line-kept] [test: kanban:
 ls-line-then-comment-line-header] [test: kanban: ls-line-then-comment-line]
 [test: kanban: ps-line-then-comment-line-card-shape] [test: kanban:
@@ -1518,17 +1521,18 @@ Where only whitespace follows the label of a column or a card, or an icon, on
 its line, that whitespace is dropped, U+2028 and U+2029 among it, and the line
 is formatted as the line without it. For a label of spaces after an id, `a[   ]`
 followed by a U+2028 or a no-break space is printed `a[ ]`. An icon
-`::icon( fa )` followed by one is printed `::icon(fa)`. Unless the line is kept
-as written, a comment line that starts after the U+2028 or U+2029 is printed on
-a line of its own, and the line before it is formatted as without it.
+`::icon( fa )` followed by one is printed `::icon(fa)`. Where no label or value
+holds the character, a comment line that starts after the U+2028 or U+2029 is
+printed on a line of its own, and the line before it is formatted as without it.
 
 [test: kanban: U+2028 after a blank label] [test: kanban: U+00A0 after a blank
 label] [test: kanban: U+2028 after a padded icon] [test: kanban: U+2028 between
 a blank label and a comment] [test: kanban: U+2028 between an icon and a
 comment]
 
-For example, `S[   ]`, a U+2028, and `%%{x}%% %% c` stay as written, and so do
-`S[x;]`, a U+2028, and `%% c`.
+For example, `S[   ]`, a U+2028, and `%%{x}%% %% c` print `S[ ]` and, on the
+next line, `%%{x}%% %% c`, and `S[x;]`, a U+2028, and `%% c` print `S[x;]` and
+`%% c`.
 
 [test: kanban: U+2028 before a directive and a comment after a blank label]
 [test: kanban: a section with a `;` in its text, U+2028, and a comment at the
@@ -1538,18 +1542,14 @@ end of the text]
 ls-is-value] [test: kanban: ps-is-value] [test: kanban: ls-bare-value] [test:
 kanban: ls-data-value] [test: kanban: ps-icon-value] [test: kanban: leading-bom]
 
-A diagram comment ends at a U+2028 or a U+2029 as at a line feed, and the
-separator and the whitespace after it count as the indentation of the next node
-(`S[x]%% c\u2028   A`: `A` is indented by 4 characters, the separator and 3
-spaces). The printer keeps such a comment and the separator as written, and
-writes after the separator the whitespace that makes up the indentation of the
-node (see [Indentation](#indentation)). The printer keeps the separator because
-it is one character of the indentation of the next node and keeping it rebuilds
-no comment region. The same holds on a line that holds a `;`: the node after the
-separator is a line of its own, so `S[x]%% c;`, U+2028, and ` T` print the
-comment, the separator, and `T` as an item, and the `;` in the comment does not
-join `T` to the line. A comment line (`%% c\u2029   A`) is removed with the text
-up to the line feed, so `A` there is part of the comment; the printer aligns the
+A diagram comment ends at a U+2028 or a U+2029 as at a line feed. Where text
+follows the character on its line, the formatter writes it as a line break (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)),
+so the comment stays on its line and the node after it has a line of its own:
+`S[x]%% c`, U+2028, and `   A` print `S[x] %% c` and `A` as an item. So it is on
+a line that holds a `;`: `S[x]%% c;`, U+2028, and ` T` print `S[x] %% c;` and
+`T` as an item. A comment line (`%% c\u2029   A`) is removed with the text up to
+the line feed, so `A` there is part of the comment; the printer aligns the
 comment line and keeps its text. A separator after a class text and before the
 line feed ends the class outside its value and is dropped (`:::c\u2028`).
 
@@ -1573,15 +1573,12 @@ semicolon-in-a-comment-with-text-after-it]
 
 mermaid.js removes a comment line that follows the separator, with the
 whitespace and the directives before it, and the line of the node goes on after
-it (common.md, Comment). So the indentation of the node is the separator and the
-whitespace after the comment line, and a directive after the comment line starts
-the line of the node, as in [Directives](#directives). The printer keeps the
-separator, the comment line, and what stands before it as written, except that a
-comment touching a node gets one space (see [Comments](#comments)), and prints
-the line of the node with the indentation of its role, less the separator. In a
-section, the gap after the directive is shortened when it does not fit, down to
-nothing with `useTabs`: `%%{x}%%C`. A directive and a comment on the line of the
-separator, with the node on the next line, are such a comment line too.
+it (common.md, Comment). The formatter writes the separator as a line break, so
+the comment line stands on a line of its own, and the line of the node is
+printed with the indentation of its role; a directive after the comment line
+starts the line of the node, as in [Directives](#directives). A directive and a
+comment on the line of the separator, with the node on the next line, are such a
+comment line too.
 
 [test: kanban: comment-line-then-directive-item] [test: kanban:
 comment-line-then-indented-directive-item] [test: kanban:

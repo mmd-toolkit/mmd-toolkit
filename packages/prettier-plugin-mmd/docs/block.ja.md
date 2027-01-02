@@ -1932,21 +1932,15 @@ block-arrow の方向は、`,` の後の空白を除いて原文のままです�
 [test: block: a-tab-after-a-comma-in-a-classdef-that-whitespace-and-a-comment-line-break-stays]
 [test: block: a-color-that-characters-follow-after-whitespace-in-a-classdef-that-whitespace-and-a-comment-line-break-is-lower-case]
 
-物理行を結ぶコメント領域は、元の配置を保ちます。
-`block: G` と `%% c` の間の U+2028 は、書かれたまま保ちます。
-
-[test: block: ls-comment-after-composite-head-name]
-
 U+2028 か U+2029 の後のコメント領域があると、
 mermaid.js は前後の行を 1 行として読みます。
 整形がその行をどう印字するか、別に印字する場合は、
 [U+2028 または U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
 にあります。
-複合ヘッドはもう 1 つの場合です。
-コロンの行に名前があるときは、その間の隙間を普通のヘッドと同じに印字します。
-`block:G`、U+2028、`%% c` は `block: G`、U+2028、`%% c` に、
+そうしたコメント行の前の複合ヘッドは、もう 1 つの場合です。
+コロンの行に名前があるときは、普通のヘッドと同じに印字します。
+`block:G`、U+2028、`%% c` はコメント行の前を `block: G` に、
 `block:   G` は `block: G` に印字します。
-名前の後の空白は残ります（`block:G`、空白、U+2028、`%% c`）。
 コメント領域がコロンにすぐ続くときは、ヘッドを書かれたまま残します。
 コロンの後に空白があっても同じです。
 `block:`、U+2028、`%% keep`、改行、`group:2` と、
@@ -1956,9 +1950,9 @@ U+2028 の前にコロンの後の空白が 3 つの `block:` がその例です
 [test: block: ps-comment-in-composite-head]
 [test: block: ls-comment-after-composite-head-name]
 [test: block: ps-comment-after-composite-head-name]
-[test: block: composite-head-name-after-the-comment-line-stays-as-written]
+[test: block: composite-head-name-after-the-comment-line]
 [test: block: composite-head-spaces-after-the-colon-before-a-ls-comment-line-stay]
-[test: block: composite-head-space-after-the-name-before-a-ls-comment-line-stays]
+[test: block: composite-head-space-after-the-name-before-a-ls-comment-line]
 [test: block: composite-head-spaces-before-the-name-before-a-ls-comment-line-are-one-space]
 
 改行を空白 1 つか何も挟まずにつなぐと、
@@ -2567,47 +2561,35 @@ U+2028 と U+2029 は、ブロック図の単位の間の空白で、空白と�
 | `;` だけの行（`;b`、`%%{y}%%;` も）                                                         | 残す。その行はコメント行の次の行に、書かれたまま残る                     | `#F00` |
 | 空行、`;` だけの行                                                                          | 落とす。コメント行は自分の行に置き、`;` の行は普通の行と同じく離して置く | `#f00` |
 
-U+2028 や U+2029 は、コメント行の前の行に `;` がなく、文が続かないか、
+`style` か `classDef` の文がある行では、U+2028 や U+2029 は、
+コメント行の前の行に `;` がなく、文が続かないか、
 コメント行と後に続くものの間に空行か空白だけの行があるときに落とします。
 その行に `;` があるとき、またはそうした行を挟まずに文が続くときは残します。
 mermaid.js はディレクティブの行を取り除くので、
 ディレクティブの行は文ではありません。
 `;` だけの行、`;` と文字の行、ディレクティブと `;` の行は、ここでは文です。
-これは `style` と `classDef` に限らず、ブロック図のどの文でも同じです。
-`b`、`b["x"]`、`b-->c`、`columns 2` は、
-テキストの末尾のコメント行の前の U+2028 や U+2029 を落とし、`b;`、`b["x;y"]`、
-`b-->c;`、`columns 2;` は残します。
+そうした文のない行では、
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+が述べるとおり、この文字を改行として書きます。
+`b`、U+2028、`%% c` は `b` と次の行の `%% c` に印字し、`b;` も同じです。
 `;` は、行のどこにあっても数え、ラベルやディレクティブの中でも、
 スタイルの `%%` のテキストの後ろでも同じです（`style a fill:#F00 %%{x;y}%%` と
 `style a fill:#F00 %% x;`、U+2028、`%% c` は、
 U+2028 を残して `#f00` と印字します）。
 行に `;` がなければ、文と U+2028 や U+2029 の間に何があっても落とします。
 何もない、`%%` のテキスト、ディレクティブ、
-その両方のどれでも同じです（`b %% x`、`b%% x`、`b["x"]%% x`、`space%% x`、
-`columns 2 %% x`、`style a fill:#F00 %% x`、`class a k %%{x}%% %% x`）。
+その両方のどれでも同じです（`style a fill:#F00 %% x` がその例です）。
 `%%` のテキストは文の行に残り、
 mermaid.js は U+2028 の前にあるときと同じに読みます。
-複合ブロックの `end` も、ほかの文と同じ文です。
-`end;` のように U+2028 が残るとき、または文がコメント行の次の行に続くときは、
-複合ブロック全体を書かれたままにし、頭も本体も字下げしません（`block:G`、`  b`、
-`end;`、U+2028、`%% c`）。
-落とすとき（`end`、`end %% x`、`end %%{x}%%`）は、
-複合ブロックを通常どおり整形します。
-複合ブロックの頭は、後ろに必ず文（少なくとも `end`）が続くので、
-コメント行の後に空行があるときも、前に `%%` があるときも、
-`%%` が頭に接するときも空白を挟んで続くときも、U+2028 や U+2029 を残し、
-通常どおり整形します（`block:G%% x`、U+2028、`%% c` は `block: G%% x`、U+2028、
-`%% c` になり、`block:G %% x` は `block: G %% x` になります）。
 コメント行にある 2 つ目の U+2028 や U+2029（`b`、U+2028、`%% c`、U+2028、
 `%% d`）は、次の改行までのコメントの一部なので、後ろに何が続いても（何もない、
 コメント、文のテキスト）書かれたまま残ります。
-1 つ目は、上の規則のとおり落とすか残し、
-落とすときはコメント行を行として独立させます（`b`、改行、`%% c`、U+2028、
-`%% d` になります。`b;`、U+2028、`%% d`、U+2028、`%% d` は変わりません）。
+1 つ目は改行として書くか、style の文の行では上のとおり落とすか残し、
+残らないときはコメント行を行として独立させます（`b`、改行、`%% c`、U+2028、
+`%% d` になります）。
 コメントの前に 2 つ続く U+2028（`b`、U+2028、U+2028、`%% c`）は、
-1 つのときと同じく上の規則に従い、U+2029 が 2 つのときも同じです。
-1 つ目を落とすときは両方を落とし、改行が 1 つ残り、1 つ目が残るときは（`b;`、
-コメント行の次の行に文がある `b`）両方が残ります。
+1 つのときと同じに扱い、U+2029 が 2 つのときも同じです。
+改行が 1 つ残るか、1 つ目が残るときは両方が残ります。
 文が続くときの色は、文がコメント行のすぐ後の行にあれば書かれたまま残り、空行、
 空白だけの行、ディレクティブの行が文のすぐ前にあれば小文字になります。
 これらの行の色の大文字小文字は、色の規則が与えるとおりです。
@@ -2617,18 +2599,9 @@ mermaid.js は U+2028 の前にあるときと同じに読みます。
 文を終える `;` が続くとき）小文字になり、
 スタイルのテキストの文字が接するときは書かれたまま残ります。
 行の規則が残す `;` は、その文字です。
-flowchart、class、state、ER は、ブロック図が落とすどの行でも、
-その行を書かれたまま残します（ER は空白だけの行を拒否します）。
-ノードか辺の後に U+2028 か U+2029 とコメント行が続くときは、
-図種の間で形が一致しません。
-flowchart と class は、ブロック図と同じくコメント行を自分の行に置き、
-state と ER は、その行を書かれたまま残します（`b`、U+2028、`%% c`）。
-コメント行の後に文が続かないとき、または後に続く文の前に空行があるときは、
-[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
-が、U+2028 か U+2029 を除いてコメント行を自分の行に置く形を与えます。
-上の表でそれを落とす行の形です。
-それ以外では、上の条件のとおり、U+2028 か U+2029 を残すか落とし、
-行を別々に置くか一緒に残します。
+flowchart と class は、ブロック図が落とすどの行でも、
+そうした行の U+2028 や U+2029 を残し、state と ER は、
+ほかの行と同じく改行として書きます。
 そのような行で、その行でコンマが続く色（空白、タブ、
 フォームフィードを挟んでもです）と、行の規則が無視する `;` が続かない、
 最後の行の最後の色は、小文字にします。
@@ -2825,11 +2798,11 @@ Db がその 2 つをスタイルに持たず、Db が普通の行と違うの�
 [test: a node with a label and no semicolon, to the end of the text, after a U+2028: the U+2028 is dropped]
 [test: an edge and no semicolon, to the end of the text, after a U+2028: the U+2028 is dropped]
 [test: a width and no semicolon, to the end of the text, after a U+2028: the U+2028 is dropped]
-[test: a node and a semicolon, to the end of the text, after a U+2028: the U+2028 stays]
-[test: a node with a semicolon in its label, to the end of the text, after a U+2028: the U+2028 stays]
-[test: an edge and a semicolon, to the end of the text, after a U+2028: the U+2028 stays]
-[test: a width and a semicolon, to the end of the text, after a U+2028: the U+2028 stays]
-[test: a node and a semicolon, to the end of the text, after a U+2029: the U+2029 stays]
+[test: a node and a semicolon, to the end of the text, after a U+2028: a line break]
+[test: a node with a semicolon in its label, to the end of the text, after a U+2028: a line break]
+[test: an edge and a semicolon, to the end of the text, after a U+2028: a line break]
+[test: a width and a semicolon, to the end of the text, after a U+2028: a line break]
+[test: a node and a semicolon, to the end of the text, after a U+2029: a line break]
 [test: a semicolon inside a directive after a style, to the end of the text, after a U+2028: the comment goes to a line of its own]
 [test: a semicolon inside a comment after a style, to the end of the text, after a U+2028: the U+2028 stays]
 [test: a semicolon inside a comment after a directive after a style, to the end of the text, after a U+2028: the U+2028 stays]
@@ -2856,16 +2829,16 @@ Db がその 2 つをスタイルに持たず、Db が普通の行と違うの�
 [test: spaces and a directive after a semicolon, a statement follows, the color is in lower case]
 [test: a directive and spaces after a semicolon, a statement follows, the color is in lower case]
 [test: a semicolon after a color and a comment after spaces, to the end of the text, the color is in lower case]
-[test: the end of a composite block and a semicolon, to the end of the text, after a U+2028: the whole composite stays as written]
-[test: the end of a composite block and a semicolon, to the end of the text, after a U+2029: the whole composite stays as written]
-[test: the end of a composite block, a statement follows the comment line, after a U+2028: the whole composite stays as written]
+[test: the end of a composite block and a semicolon, to the end of the text, after a U+2028: a line break]
+[test: the end of a composite block and a semicolon, to the end of the text, after a U+2029: a line break]
+[test: the end of a composite block, a statement follows the comment line, after a U+2028: a line break]
 [test: the end of a composite block and no semicolon, to the end of the text, after a U+2028: the U+2028 is dropped and the composite is formatted]
 [test: a node and no semicolon, to the end of the text, after a U+2029: the U+2029 is dropped]
-[test: a node and no semicolon, a statement follows the comment line, after a U+2028: the U+2028 stays]
-[test: a node and a semicolon, a statement follows the comment line, after a U+2029: the U+2029 stays]
-[test: a node and a semicolon in a comment, to the end of the text, after a U+2028: the U+2028 stays]
+[test: a node and no semicolon, a statement follows the comment line, after a U+2028: a line break]
+[test: a node and a semicolon, a statement follows the comment line, after a U+2029: a line break]
+[test: a node and a semicolon in a comment, to the end of the text, after a U+2028: a line break]
 [test: a node and a comment that a space separates from it, to the end of the text, after a U+2028: the U+2028 is dropped]
-[test: an edge and a comment that a space separates from it, a statement follows the comment line, after a U+2029: the U+2029 stays]
+[test: an edge and a comment that a space separates from it, a statement follows the comment line, after a U+2029: a line break]
 [test: a node and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped]
 [test: the end of a composite block and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped and the composite is formatted]
 [test: the end of a composite block and a comment after a space, to the end of the text, after a U+2028: the U+2028 is dropped and the composite is formatted]
@@ -2891,8 +2864,8 @@ Db がその 2 つをスタイルに持たず、Db が普通の行と違うの�
 [test: a style statement, a directive, and a comment, to the end of the text, after a U+2028: the U+2028 is dropped]
 [test: a semicolon, a directive, and a semicolon after a color, to the end of the text, after a U+2028: the U+2028 stays and the color stays as written]
 [test: a semicolon, a vertical tab, and a comment after a color, to the end of the text, after a U+2028: the U+2028 stays and the color stays as written]
-[test: the head of a composite block and a comment that touches it, a statement follows the comment line, after a U+2028: the U+2028 stays and the head is formatted]
-[test: the head of a composite block and a comment after a space, a statement follows the comment line, after a U+2028: the U+2028 stays and the head is formatted]
+[test: the head of a composite block and a comment that touches it, a statement follows the comment line, after a U+2028: a line break]
+[test: the head of a composite block and a comment after a space, a statement follows the comment line, after a U+2028: a line break]
 [test: a class definition and nothing, to the end of the text, after a U+2028: the U+2028 is dropped]
 [test: a class definition and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped]
 [test: a class definition and a directive after a space, to the end of the text, after a U+2028: the U+2028 is dropped]
@@ -2924,7 +2897,7 @@ Db がその 2 つをスタイルに持たず、Db が普通の行と違うの�
 [test: a style statement, a comment line, and a second U+2028 and a comment, to the end of the text: the first U+2028 or U+2029 is dropped and the second stays]
 [test: a node and a comment that touches it, a comment line that holds a U+2028, to the end of the text: the first U+2028 or U+2029 is dropped and the second stays]
 [test: a node and a comment after a space, a comment line that holds a U+2028, to the end of the text: the first U+2028 is dropped and the second stays]
-[test: a node and a semicolon, a comment line, and a second U+2028 and a comment, to the end of the text: the first U+2028 stays]
+[test: a node and a semicolon, a comment line, and a second U+2028 and a comment, to the end of the text: the second U+2028 stays]
 [test: a node and two U+2028 before a comment line, to the end of the text: both are dropped]
 [test: a style statement and two U+2028 before a comment line, to the end of the text: both are dropped]
 [test: an edge to a node with a label and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped]
@@ -2936,8 +2909,8 @@ Db がその 2 つをスタイルに持たず、Db が普通の行と違うの�
 [test: an edge with a label to a node and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped]
 [test: two nodes in a row and a comment that touches the last, to the end of the text, after a U+2028: the U+2028 is dropped]
 [test: a node and a comment after a space, two U+2028 before a comment line, to the end of the text: both are dropped]
-[test: a node and a semicolon, two U+2028 before a comment line, to the end of the text: both stay]
-[test: a node, two U+2028 before a comment line, a statement follows: both stay]
+[test: a node and a semicolon, two U+2028 before a comment line, to the end of the text]
+[test: a node, two U+2028 before a comment line, a statement follows]
 [test: a node and two U+2029 before a comment line, to the end of the text: both are dropped]
 [test: a node and a comment after a space, two U+2029 before a comment line, to the end of the text: both are dropped]
 [test: a node and a comment that touches it, two U+2028 before a comment line, to the end of the text: both are dropped]

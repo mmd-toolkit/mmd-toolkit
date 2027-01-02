@@ -1331,23 +1331,26 @@ where the printed `{}` would join the lines, and a blank line in it stays as one
 The statements after the `}` stay on its line, one after another, and the gaps
 between them are printed in the same form: the closing brace already marks the
 end of the block, so a wider gap before the following period adds no boundary.
-Where a comment line after U+2028 or U+2029 joins lines of the statements on the
-header line or on a line where a block among them ends, the events of a period
-there included, every block among them stays as written instead (see
+Where a comment line after U+2028 or U+2029 follows a statement that starts on
+the header line, as a block there, the character stays, and every block among
+the statements on that line stays as written instead (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
-A comment line that joins lines after these statements leaves the blocks
-formatted.
+Where a text holds the character, as that of a period, an event, a title, a
+section, or an `accTitle`, the blocks are formatted, with that text as written,
+and a block whose own text holds it stays as written. A comment line that joins
+lines after these statements leaves the blocks formatted.
 
 [test: accessibility blocks: a timeline block on the header line that a comment
-line joins before the brace] [test: accessibility blocks: a timeline block on
-the header line that a comment line after U+2028 on its closing line joins]
+line joins before the brace] [test: a comment beside a separator: a block on the
+header line of a timeline with a direction stays as written] [test:
+accessibility blocks: a timeline block on the header line that a comment line
+after U+2028 on its closing line joins] [test: accessibility blocks: a timeline
+block on the header line that a comment line after U+2029 on its closing line
+joins] [test: accessibility blocks: a timeline block on the header line before a
+later line that a comment line joins] [test: accessibility blocks: a timeline
+block on the header line that a comment line joins where a later block ends]
 [test: accessibility blocks: a timeline block on the header line that a comment
-line after U+2029 on its closing line joins] [test: accessibility blocks: a
-timeline block on the header line before a later line that a comment line joins]
-[test: accessibility blocks: a timeline block on the header line that a comment
-line joins where a later block ends] [test: accessibility blocks: a timeline
-block on the header line that a comment line joins on an event line after it]
-[fixture:
+line joins on an event line after it] [fixture:
 header-and-direction/description-block-over-lines-on-the-header-line-formatted]
 [fixture:
 header-and-direction/description-block-over-lines-then-period-on-the-header-line-formatted]
@@ -1366,6 +1369,12 @@ header-and-direction/description-block-empty-over-lines-blank-line-on-the-header
 [test: U+00A0 after the closing brace of a description block over lines on the
 header line] [test: U+2028 after the closing brace of a description block over
 lines on the header line]
+
+[test: a comment beside a separator: a timeline title that holds one leaves the
+block of the header line formatted] [test: a comment beside a separator: a
+timeline section that holds one leaves the block of the header line formatted]
+[test: a comment beside a separator: a timeline accessibility title that holds
+one leaves the block of the header line formatted]
 
 A block after a header without a direction goes to a line of its own, as any
 text there does.
@@ -1666,7 +1675,11 @@ multi-line-statements/comment-line-before-indented-event] [fixture:
 multi-line-statements/comment-line-before-directive-event-indented] [fixture:
 multi-line-statements/comment-line-before-event-white-space-indented] [fixture:
 multi-line-statements/comment-line-inside-title-white-space-kept] [fixture:
-multi-line-statements/comment-line-inside-title-whitespace-kept] [fixture:
+multi-line-statements/comment-line-inside-title-whitespace-kept] [test: a
+comment beside a separator: a timeline title after a comment line is indented
+once] [test: a comment beside a separator: a timeline title on a later line than
+its keyword is joined to it] [test: a comment beside a separator: a timeline
+title that starts with a directive on a later line is indented once] [fixture:
 titles-and-sections/title-comment-line-before-hash-kept] [fixture:
 titles-and-sections/title-comment-line-before-line-start-hash-kept] [fixture:
 titles-and-sections/title-comment-line-before-hash-at-end-of-text-kept]
@@ -1816,9 +1829,9 @@ space, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one
 space before a comment after something on its line. A U+2028 or a U+2029 does
 not end a line of the text, so one between parts of the text stays as written,
 with the spaces and tabs between it and the text before it on its line. A line
-of text that a comment line after U+2028 or U+2029 joins to the line before it
-keeps the spaces, tabs, and form feeds at its end, except where only whitespace
-follows up to a `}` on a line of its own (see
+of text that a comment line after a kept U+2028 or U+2029 joins to the line
+before it keeps the spaces, tabs, and form feeds at its end, except where only
+whitespace follows up to a `}` on a line of its own (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 Where such a comment line joins lines of the statements on the header line of a
 timeline that has a direction, or on a line where a description block among them
@@ -2068,14 +2081,17 @@ before the `%%` would change the text they draw (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 After a period, the spaces and tabs before the `#` are part of the period and
 are printed as one space too (see [Periods and events](#periods-and-events)). A
-comment after a U+2028 or U+2029 on the line of the header is a comment line,
-which joins the next line to it, so the line stays as written (see
+comment after a U+2028 or U+2029 on the line of the header is a comment line.
+Where the header has no direction, the character is written as a line break. On
+a header with a direction, which 10.9.8 and 11.7.0 read as periods, it stays,
+and the line stays as written (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 
 [test: timeline: a header that a comment line after U+2028 joins to a period]
-[fixture: comments/after-header] [fixture: comments/after-header-glued]
-[fixture: comments/after-header-percent] [fixture: comments/after-period]
-[fixture: comments/after-description-block] [fixture:
+[test: a comment beside a separator: the header line of a timeline with a
+direction keeps it] [fixture: comments/after-header] [fixture:
+comments/after-header-glued] [fixture: comments/after-header-percent] [fixture:
+comments/after-period] [fixture: comments/after-description-block] [fixture:
 comments/after-statement-under-a-section] [fixture:
 comments/after-direction-kept] [fixture:
 comments/after-direction-and-directive-kept] [fixture:
@@ -2386,8 +2402,8 @@ the gap between two of them is printed as one space, and stays as written where
 a space would change which `;` the line rule ignores or where it holds a
 directive. A line that is printed as written keeps its gaps too:
 `accDescr {style:#x;}` followed by U+2028 and `section s` stays as it is. A
-comment line after U+2028 or U+2029 can join its line to the next, and those
-lines are kept as written (see
+comment line after U+2028 or U+2029 can join its line to the next, and where the
+character stays, those lines are kept as written (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 On the line of a header with a direction, however, the statements stay where
 they are, and U+2028 and U+2029 stay there as written (see
@@ -2433,10 +2449,12 @@ spaces at the end of a timeline title] [test: U+2028 at the end of the last
 event of a line after one space of a run] [test: U+2029 at the end of the last
 event of a line after one space of a run]
 
-A comment line after U+2028 or U+2029 joins the next line to its line, and where
-a statement stands on the next line, the line stays as written to its end, also
-after the `}` of a description block that starts on the line of the header, and
-before a period (see
+A comment line after U+2028 or U+2029 joins the next line to its line. Where a
+text holds the character, as that of a period, an event, a title, a section, or
+an `accTitle`, the statements are printed as any, with that text as written;
+where the character stays otherwise, as after the `}` of a description block
+that starts on the line of the header, before a period, the line stays as
+written to its end (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 After such a block, a line break or a space in place of the character puts the
 statement that follows the comment line on a line of its own, and some of the
@@ -2447,7 +2465,7 @@ the text of periods, then draw another figure (see
 [test: a line separator and a comment line after the closing brace of a
 description block that starts on the line of the timeline header, before a
 period] [test: timeline: an event that a comment after U+2028 joins to the next
-event line stays as written]
+event line]
 
 A directive after a comment line that follows a U+2028 or U+2029 inside a period
 is on the line of the event, since the comment line joins the next line to its
@@ -2456,7 +2474,12 @@ start of its line stays there, and where whitespace is written before it, it is
 one space, as in any text. The directive is not printed at the indentation of
 the other lines of the statement: it stands inside the line of the event, and
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) keeps the text of a
-line, as Prettier does not indent within a text.
+line, as Prettier does not indent within a text. Where a line of only whitespace
+follows the comment line, the directive line after it is not on the line of the
+event, and it is indented as a directive line there.
+
+[test: timeline: an event that a comment after U+2028 joins to a line of
+whitespace and a directive line, with an event after it]
 
 [test: timeline: an event that a comment after U+2028 joins to a directive line,
 with an event after it] [test: timeline: an event that a comment alone after
@@ -2471,13 +2494,11 @@ comment line and a directive line, with an event after it] [test: timeline: an
 event that a comment after U+2029 joins to a comment line and a directive line,
 with an event after it] [test: timeline: an event that a comment after U+2028
 joins to a directive that is not closed, with an event after it] [test:
-timeline: an event that a comment after U+2028 joins to a line of whitespace and
-a directive line, with an event after it] [test: timeline: an event with an
-ignored semicolon that a comment after U+2028 joins to a directive line, with an
-event after it] [test: timeline: an event that a comment after U+2028 joins to a
-directive line at the end of the text] [test: timeline: an event that a comment
-after U+2028 joins to an empty line and a directive line, with an event after
-it]
+timeline: an event with an ignored semicolon that a comment after U+2028 joins
+to a directive line, with an event after it] [test: timeline: an event that a
+comment after U+2028 joins to a directive line at the end of the text] [test:
+timeline: an event that a comment after U+2028 joins to an empty line and a
+directive line, with an event after it]
 
 mermaid.js reads a comment line that starts with `#` or `%` up to the next line
 feed, so a U+2028 or U+2029 does not end it. It removes the directives and a

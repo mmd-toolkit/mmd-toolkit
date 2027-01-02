@@ -2546,9 +2546,9 @@ space, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one
 space before a comment after something on its line. A U+2028 or a U+2029 does
 not end a line of the text, so one between parts of the text stays as written,
 with the spaces and tabs between it and the text before it on its line. A line
-of text that a comment line after U+2028 or U+2029 joins to the line before it
-keeps the spaces, tabs, and form feeds at its end, except where only whitespace
-follows up to a `}` on a line of its own (see
+of text that a comment line after a kept U+2028 or U+2029 joins to the line
+before it keeps the spaces, tabs, and form feeds at its end, except where only
+whitespace follows up to a `}` on a line of its own (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
@@ -3005,23 +3005,20 @@ spaces and tabs in the text of `accDescr`, which is printed as one space where
 no directive stands in the text (see [Labels](#labels)). A run inside the text
 of `accTitle` or of a note stays, including the two spaces of a note
 (`note "a %%{init: {}}%% b"` has the text `a`, two spaces, and `b`). The line
-that stays ends without spaces and tabs; joining regions keep the whole
-statement as written, apart from the part of a block's opening line up to its
-`{` where
-[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
-formats it. No `;` separates statements in a class diagram, and the first line
-of a statement other than a direction statement holds only its keyword, so
-joining its lines cannot change which `;` the line rule ignores: a `;` does not
-keep them from being joined. The first line of a direction statement can hold a
-`;` before its end, as said above, so its line break stays where one line would
-change which `;` the line rule ignores: `style:#a direction;`, a line break, and
-`LR style:#b x;%%{x}%%` stays on two lines. The colon after `accTitle` or
-`accDescr` gives a key its value, so
+that stays ends without spaces and tabs. No `;` separates statements in a class
+diagram, and the first line of a statement other than a direction statement
+holds only its keyword, so joining its lines cannot change which `;` the line
+rule ignores: a `;` does not keep them from being joined. The first line of a
+direction statement can hold a `;` before its end, as said above, so its line
+break stays where one line would change which `;` the line rule ignores:
+`style:#a direction;`, a line break, and `LR style:#b x;%%{x}%%` stays on two
+lines. The colon after `accTitle` or `accDescr` gives a key its value, so
 [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) joins an ordinary
 next-line value with one space after that colon. A `;` inside the value remains
 part of it.
 
-[test: class: a block opening before a comment region] [fixture:
+[test: a comment beside a separator: a class block opening that stays is
+formatted up to its brace] [fixture:
 multi-line-statements/comment-line-after-direction-trimmed] [fixture:
 multi-line-statements/semicolon-value-joined] [fixture:
 multi-line-statements/direction-value-where-one-line-changes-the-ignored-semicolon-kept]
@@ -3030,21 +3027,21 @@ multi-line-statements/directive-inside-kept] [fixture:
 multi-line-statements/comment-inside-title-kept] [corpus fixture:
 class/lex-directive-in-string-spaces]
 
-A statement with a comment line after U+2028 or U+2029 inside it is a joining
-region: mermaid.js removes the comment line and reads the text on both sides as
-one line (see
-[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)),
-so the statement is kept as written, with the spacing of its parts and the
-indentation of its later lines, apart from the part of a block's opening line
-that the section linked here formats. With a line break in place of the
-character, every version that counts reads `class A`, U+2028, a comment line,
-and `B` as the class `A` instead of `AB`, and rejects a relation whose label
-stands on the next line (see
-[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)).
-With a space in place of the U+2029 in `A --> B`, U+2029, `%% keep`, a line
-break, and `: x`, every version that counts draws the same, but the comment
-after the relation then takes the line break (the known divergence
-`comment-takes-line-break`, see
+mermaid.js removes a comment line after U+2028 or U+2029 inside a statement and
+reads the text on both sides as one line, so the formatter writes the character
+as a line break only where mermaid.js reads that the same (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
+Where the character stays and no name or value holds it, the statement is kept
+as written, with the spacing of its parts and the indentation of its later
+lines, apart from the part of a block's opening line that the section linked
+here formats. With a line break in place of the character, every version that
+counts reads `class A`, U+2028, a comment line, and `B` as the class `A` instead
+of `AB`, and rejects a relation whose label stands on the next line (see
+[Records of drawings by the versions that count](./compatibility.md#records-of-drawings-by-the-versions-that-count)),
+so the character stays in both. With a space in place of the U+2029 in
+`A --> B`, U+2029, `%% keep`, a line break, and `: x`, every version that counts
+draws the same, but the comment after the relation then takes the line break
+(the known divergence `comment-takes-line-break`, see
 [A line of only whitespace after a comment](./compatibility.md#a-line-of-only-whitespace-after-a-comment)),
 which the parser does not read, so the formatter prints no such form.
 

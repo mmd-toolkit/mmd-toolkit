@@ -26,24 +26,24 @@ describe("structural trivia boundaries", () => {
         "erDiagram\n  A {\n    int\n%% ordinary\n a\u2028%% joined\n PK\n  }\n",
     },
     {
-      name: "block/shapes/comment-region-keeps-the-directions-of-a-block-arrow",
+      name: "block/shapes/comment-region-in-the-directions-of-a-block-arrow",
       input: 'block-beta\na<["x"]>(right,\u2028%% c\n   down)\n',
-      output: 'block-beta\n  a<["x"]>(right,\u2028%% c\n   down)\n',
+      output: 'block-beta\n  a<["x"]>(right,\n    %% c\n    down)\n',
     },
     {
-      name: "er/accessibility-statements/comment-region-keeps-the-text-line",
+      name: "er/accessibility-statements/comment-region-before-the-text",
       input: "erDiagram\naccTitle:\u2028%% c\n   T\n",
-      output: "erDiagram\n  accTitle:\u2028%% c\n   T\n",
+      output: "erDiagram\n  accTitle:\n    %% c\n    T\n",
     },
     {
-      name: "block/indentation/comment-region-indents-the-statement-after-a-joined-line",
+      name: "block/indentation/comment-region-between-statements",
       input: "block-beta\nA\u2028%% c\n   B\n",
-      output: "block-beta\n  A\u2028%% c\n  B\n",
+      output: "block-beta\n  A\n  %% c\n  B\n",
     },
     {
-      name: "block/indentation/comment-region-indents-the-statement-after-a-joined-line-in-a-composite",
+      name: "block/indentation/comment-region-between-statements-in-a-composite",
       input: "block-beta\nblock:G\nA\u2028%% c\n   B\nend\n",
-      output: "block-beta\n  block: G\n    A\u2028%% c\n    B\n  end\n",
+      output: "block-beta\n  block: G\n    A\n    %% c\n    B\n  end\n",
     },
     {
       name: "er/indentation/comment-region-keeps-a-joined-statement-line",
@@ -61,9 +61,14 @@ describe("structural trivia boundaries", () => {
       output: "erDiagram\n  A {\n    int a\u2028%% c\n   string b\n  }\n",
     },
     {
-      name: "requirement/relationship-spacing/comment-region-continuation-kept",
+      name: "requirement/relationship-spacing/comment-region-before-an-arrow",
       input: "requirementDiagram\na - satisfies \u2029%% c\n -> b\n",
-      output: "requirementDiagram\n  a - satisfies \u2029%% c\n -> b\n",
+      output: "requirementDiagram\n  a - satisfies \n    %% c\n    -> b\n",
+    },
+    {
+      name: "requirement/relationship-spacing/comment-region-after-the-word-of-a-relationship-kept",
+      input: "requirementDiagram\na - satisfies\u2029%% c\n -> b\n",
+      output: "requirementDiagram\n  a - satisfies\u2029%% c\n -> b\n",
     },
     {
       name: "xychart/multi-line-statements/bare-title-comment-region-kept",
@@ -98,7 +103,7 @@ describe("structural trivia boundaries", () => {
     {
       name: "class/member-bodies/comment-region-indents-the-member-after-a-joined-line",
       input: "classDiagram\nclass A {\u2028%% c\n   +x\n}\n",
-      output: "classDiagram\n  class A {\u2028%% c\n    +x\n  }\n",
+      output: "classDiagram\n  class A {\n    %% c\n    +x\n  }\n",
     },
     {
       name: "class/whitespace-between-tokens/comment-region-indents-the-name-after-a-joined-line",
@@ -106,14 +111,14 @@ describe("structural trivia boundaries", () => {
       output: "classDiagram\n  accDescr {}\u2028%% c\n  A\n",
     },
     {
-      name: "class/empty-description-blocks/comment-region-keeps-a-joined-member-line",
+      name: "class/empty-description-blocks/comment-region-before-a-member",
       input: "classDiagram\naccDescr {} class A {\u2028%% c\n   +x\n}\n",
-      output: "classDiagram\n  accDescr {} class A {\u2028%% c\n   +x\n}\n",
+      output: "classDiagram\n  accDescr {} class A {\n    %% c\n    +x\n  }\n",
     },
     {
       name: "flowchart/indentation/comment-region-indents-the-statement-after-a-joined-line",
       input: "flowchart TD\naccDescr {}\u2028%% c\n   A\n",
-      output: "flowchart TD\n  accDescr {}\u2028%% c\n  A\n",
+      output: "flowchart TD\n  accDescr {}\n  %% c\n  A\n",
     },
     {
       name: "flowchart/direction/comment-region-keeps-a-joined-direction-statement",
@@ -122,19 +127,19 @@ describe("structural trivia boundaries", () => {
         "flowchart TD\n  subgraph S\n    direction\u2028%% c\n   LR\n    A\n  end\n",
     },
     {
-      name: "flowchart/subgraph-header/comment-region-keeps-a-joined-header-line",
+      name: "flowchart/subgraph-header/comment-region-in-a-title",
       input: "flowchart TD\nsubgraph S[T\u2028%% c\n   ]\nA\nend\n",
-      output: "flowchart TD\n  subgraph S[T\u2028%% c\n   ]\n    A\n  end\n",
+      output: "flowchart TD\n  subgraph S[T\n    %% c\n  ]\n    A\n  end\n",
     },
     {
       name: "swimlane/indentation/comment-region-indents-the-statement-after-a-joined-line",
       input: "swimlane-beta TD\naccDescr {}\u2028%% c\n   A --> B\n",
-      output: "swimlane-beta TB\n  accDescr {}\u2028%% c\n  A --> B\n",
+      output: "swimlane-beta TB\n  accDescr {}\n  %% c\n  A --> B\n",
     },
     {
       name: "gantt/indentation/comment-region-indents-the-statement-after-a-joined-line",
       input: "gantt\u2028%% c\n   dateFormat YYYY-MM-DD\n",
-      output: "gantt\u2028%% c\n  dateFormat YYYY-MM-DD\n",
+      output: "gantt\n  %% c\n  dateFormat YYYY-MM-DD\n",
     },
     {
       name: "gantt/accessibility-statements/comment-region-keeps-a-joined-line",
@@ -147,19 +152,19 @@ describe("structural trivia boundaries", () => {
       output: "ishikawa\n  Root\n    Cause\u2028%% c\n   Detail\n",
     },
     {
-      name: "ishikawa/root-on-header-line/comment-region-keeps-a-joined-line",
+      name: "ishikawa/root-on-header-line/comment-region-after-the-header",
       input: "ishikawa\u2028%% c\n   Root\n",
-      output: "ishikawa\u2028%% c\n   Root\n",
+      output: "ishikawa\n  %% c\n  Root\n",
     },
     {
-      name: "ishikawa/root-indentation/comment-region-keeps-a-joined-line",
+      name: "ishikawa/root-indentation/comment-region-before-the-root",
       input: "ishikawa\u2028%% c\n   Root\n",
-      output: "ishikawa\u2028%% c\n   Root\n",
+      output: "ishikawa\n  %% c\n  Root\n",
     },
     {
       name: "journey/indentation/comment-region-indents-the-statement-after-a-joined-line",
       input: "journey\u2028%% c\n   title T\n",
-      output: "journey\u2028%% c\n  title T\n",
+      output: "journey\n  %% c\n  title T\n",
     },
     {
       name: "journey/accessibility-statements/comment-region-keeps-a-joined-line",
@@ -182,14 +187,14 @@ describe("structural trivia boundaries", () => {
       output: "kanban\n  S\n    A\u2028%% c\n   B\n",
     },
     {
-      name: "mindmap/indentation/comment-region-keeps-a-joined-line",
+      name: "mindmap/indentation/comment-region-before-the-root",
       input: "mindmap\u2028%% c\n   root\n",
-      output: "mindmap\u2028%% c\n   root\n",
+      output: "mindmap\n  %% c\n  root\n",
     },
     {
-      name: "mindmap/root-on-header-line/comment-region-keeps-a-joined-line",
+      name: "mindmap/root-on-header-line/comment-region-after-the-header",
       input: "mindmap\u2028%% c\n   root\n",
-      output: "mindmap\u2028%% c\n   root\n",
+      output: "mindmap\n  %% c\n  root\n",
     },
     {
       name: "quadrant/titles-and-accessibility-statements/comment-region-keeps-a-joined-description-line",
@@ -206,7 +211,7 @@ describe("structural trivia boundaries", () => {
       input:
         "requirementDiagram\nrequirement r {\n}\u2028%% c\n   direction LR\n",
       output:
-        "requirementDiagram\n  requirement r {\n}\u2028%% c\n  direction LR\n",
+        "requirementDiagram\n  requirement r {\n  }\n  %% c\n  direction LR\n",
     },
     {
       name: "requirement/bodies/comment-region-keeps-a-joined-opening-line",
@@ -219,31 +224,31 @@ describe("structural trivia boundaries", () => {
       output: "requirementDiagram\n  accDescr {\u2028%% c\n   }\n",
     },
     {
-      name: "requirement/accessibility-statements/comment-region-keeps-a-joined-text-line",
+      name: "requirement/accessibility-statements/comment-region-before-the-text",
       input: "requirementDiagram\naccTitle:\u2028%% c\n   A\n",
-      output: "requirementDiagram\n  accTitle:\u2028%% c\n   A\n",
+      output: "requirementDiagram\n  accTitle:\n    %% c\n    A\n",
     },
     {
       name: "sequence/indentation/comment-region-indents-the-statement-after-a-joined-line-in-a-block",
       input:
         "sequenceDiagram\nloop x\naccDescr {}\u2028%% c\n   A->>B: y\nend\n",
       output:
-        "sequenceDiagram\n  loop x\n    accDescr {}\u2028%% c\n    A->>B: y\n  end\n",
+        "sequenceDiagram\n  loop x\n    accDescr {}\n    %% c\n    A ->> B: y\n  end\n",
     },
     {
       name: "state/indentation/comment-region-indents-the-statement-after-a-joined-line-in-a-composite",
       input: "stateDiagram-v2\nstate A {\u2028%% c\n   B\n}\n",
-      output: "stateDiagram-v2\n  state A {\u2028%% c\n    B\n  }\n",
+      output: "stateDiagram-v2\n  state A {\n    %% c\n    B\n  }\n",
     },
     {
-      name: "state/composite-states/comment-region-keeps-a-joined-opening-line",
+      name: "state/composite-states/comment-region-in-an-opening-line",
       input: "stateDiagram-v2\nstate A\u2028%% c\n   {\nB\n}\n",
-      output: "stateDiagram-v2\n  state A\u2028%% c\n   {\n    B\n  }\n",
+      output: "stateDiagram-v2\n  state A\n    %% c\n  {\n    B\n  }\n",
     },
     {
-      name: "timeline/indentation/comment-region-keeps-a-joined-statement-line",
+      name: "timeline/indentation/comment-region-after-the-header",
       input: "timeline\u2028%% c\n   A : x\n",
-      output: "timeline\u2028%% c\n   A : x\n",
+      output: "timeline\n  %% c\n  A : x\n",
     },
     {
       name: "timeline/periods-and-events/comment-region-keeps-a-joined-event-line",
@@ -278,7 +283,7 @@ describe("structural trivia boundaries", () => {
     {
       name: "xychart/indentation/comment-region-indents-the-statement-after-a-joined-line",
       input: "xychart\u2028%% c\n   bar [1]\n",
-      output: "xychart\u2028%% c\n  bar [1]\n",
+      output: "xychart\n  %% c\n  bar [1]\n",
     },
     {
       name: "xychart/accessibility-statements/comment-region-keeps-a-joined-description-line",

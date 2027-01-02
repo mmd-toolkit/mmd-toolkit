@@ -608,7 +608,7 @@ export const treemapCases: readonly TreemapCase[] = [
   {
     name: "treemap/style-gaps/class-definition-line-separator-comment-at-end-of-text",
     input: "treemap\nclassDef zz \u2028 %% c",
-    output: "treemap\n  classDef zz \u2028 %% c\n",
+    output: "treemap\n  classDef zz\n  %% c\n",
     options: {},
   },
 ]

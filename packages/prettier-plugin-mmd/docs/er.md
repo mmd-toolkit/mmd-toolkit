@@ -192,14 +192,16 @@ as elsewhere, the directive staying as written, except where an attribute block
 or a subgraph opens on the joined line: the block then keeps its two lines,
 since with `{}` the body that opens there would be laid out only by the next
 formatting. Where a comment after a U+2028 or U+2029 on the closing line joins
-the next line, the block keeps its two lines too, since such lines stay as
-written (see
-[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
-The joined line also holds the next line, so they stay apart too where the line
-rule would ignore another `;` in it: `A["style:#x"] {`, a line break,
-`} %%{x y`, a line break, and `B["a;b"]` keep their lines, since with `{}` the
-rule would ignore the `;` of `a;b`. They stay apart too where `{}` would make a
-`~` word of an attribute before the block run on (see
+the next line, and no name or text holds the character, the block keeps its two
+lines too, since such lines stay as written (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)):
+`A {`, a line break, `} B `, U+2028, `%% c`, and a line `C` keep their lines.
+Without the space after `B`, the character and `C` are a part of the name, and
+the block is `{}`. The joined line also holds the next line, so they stay apart
+too where the line rule would ignore another `;` in it: `A["style:#x"] {`, a
+line break, `} %%{x y`, a line break, and `B["a;b"]` keep their lines, since
+with `{}` the rule would ignore the `;` of `a;b`. They stay apart too where `{}`
+would make a `~` word of an attribute before the block run on (see
 [Multi-line statements](#multi-line-statements)). Where the lines stay apart and
 only whitespace other than U+2028 and U+2029 stands between the braces, which
 mermaid.js skips in a block, the line up to its `{` is printed as the opening
@@ -253,7 +255,9 @@ attribute-blocks/written-line-empty-block-before-an-unclosed-directive-in-a-subg
 attribute-blocks/written-line-empty-block-kept-before-a-block-on-the-joined-line]
 [fixture:
 attribute-blocks/written-line-empty-block-kept-before-a-subgraph-on-the-joined-line]
-[fixture:
+[test: the lines of an empty ER block before a statement and a comment after
+U+2028 that joins the next line] [test: an empty ER block before a name that
+goes on over a comment line after U+2028 as `{}`] [fixture:
 attribute-blocks/written-line-empty-block-kept-before-an-uppercase-subgraph-on-the-joined-line]
 [fixture:
 attribute-blocks/written-line-empty-block-before-an-unclosed-directive-and-an-accessibility-block]
@@ -761,9 +765,10 @@ attribute that holds a `;` in a string is aligned as any other.
 
 [fixture: attribute-spacing/semicolon-continuation-aligned]
 
-Comment regions that join physical lines retain their original layout. A comment
-region after U+2028 or U+2029 makes mermaid.js read the lines around it as one,
-and the formatter keeps the whitespace and the line breaks of such a line as
+Comment regions that join physical lines retain their original layout where the
+U+2028 or U+2029 stays and no name or value holds it. A comment region after
+U+2028 or U+2029 makes mermaid.js read the lines around it as one, and the
+formatter then keeps the whitespace and the line breaks of such a line as
 written, from the start of its first statement to its end, apart from the block
 of an entity and the gap before its `{` (see
 [Multi-line statements](#multi-line-statements) and
@@ -783,9 +788,8 @@ line: where more text of the style follows the color, the U+2028 or U+2029 that
 the text of the style keeps after the color makes it a word that the character
 touches (see
 [Colors that are drawn the same](./compatibility.md#colors-that-are-drawn-the-same)).
-The whitespace inside the styles stays as written
-(`style A fill:#F00,   stroke:#ABC`, U+2028, and `%% c` keep the run after the
-comma).
+The whitespace inside the styles of such a line stays as written (`classDef`,
+U+2028, `%% c`, and `c fill:#F00,   stroke:#ABC` keep the run after the comma).
 
 [test: er/attribute-spacing/comment-region-continuation-kept] [test:
 er/attribute-spacing/comment-region-keeps-the-whole-attribute] [test: ER the
@@ -818,68 +822,69 @@ characters follow after whitespace after a comment line after U+2028 in a style]
 [test: a color that characters follow after whitespace in a style on a line that
 a comment line after U+2028 joins with the next line] [test: the last color of
 the last line of a style that a comment line after U+2028 cuts, where a
-statement follows it] [test: a run of spaces after a comma in a style on a line
-that a comment line after U+2028 joins stays as written] [test: a color before a
-semicolon after whitespace in a style statement that a comment line after U+2028
-cuts] [test: a color before a semicolon followed by a second semicolon in a
+statement follows it] [test: a color before a semicolon after whitespace in a
 style statement that a comment line after U+2028 cuts] [test: a color before a
-semicolon followed by a space and a second semicolon in a style statement that a
-comment line after U+2028 cuts] [test: a color before a semicolon that touches
-it in a style statement that a comment line after U+2028 cuts] [test: no
-whitespace between the last color and the semicolon that the line rule ignores,
-before a comment line after U+2028, in a style: the color stays as written]
-[test: no whitespace between the last color and the semicolon that the line rule
-ignores, before a comment line after U+2028, in a class definition: the color
-stays as written] [test: a space between the last color and the semicolon that
-the line rule ignores, before a comment line after U+2028, in a style: the color
-stays as written] [test: a space between the last color and the semicolon that
-the line rule ignores, before a comment line after U+2028, in a class
-definition: the color stays as written] [test: two spaces between the last color
-and the semicolon that the line rule ignores, before a comment line after
-U+2028, in a style: the color stays as written] [test: two spaces between the
+semicolon followed by a second semicolon in a style statement that a comment
+line after U+2028 cuts] [test: a color before a semicolon followed by a space
+and a second semicolon in a style statement that a comment line after U+2028
+cuts] [test: a color before a semicolon that touches it in a style statement
+that a comment line after U+2028 cuts] [test: no whitespace between the last
+color and the semicolon that the line rule ignores, before a comment line after
+U+2028, in a style: the color stays as written] [test: no whitespace between the
 last color and the semicolon that the line rule ignores, before a comment line
-after U+2028, in a class definition: the color stays as written] [test: a tab
+after U+2028, in a class definition: the color stays as written] [test: a space
 between the last color and the semicolon that the line rule ignores, before a
-comment line after U+2028, in a style: the color stays as written] [test: a tab
-between the last color and the semicolon that the line rule ignores, before a
-comment line after U+2028, in a class definition: the color stays as written]
-[test: a vertical tab between the last color and the semicolon that the line
-rule ignores, before a comment line after U+2028, in a style: the color stays as
-written] [test: a vertical tab between the last color and the semicolon that the
-line rule ignores, before a comment line after U+2028, in a class definition:
-the color stays as written] [test: a form feed between the last color and the
-semicolon that the line rule ignores, before a comment line after U+2028, in a
-style: the color stays as written] [test: a form feed between the last color and
-the semicolon that the line rule ignores, before a comment line after U+2028, in
-a class definition: the color stays as written] [test: a no-break space between
-the last color and the semicolon that the line rule ignores, before a comment
-line after U+2028, in a style: the color stays as written] [test: a no-break
+comment line after U+2028, in a style: the color stays as written] [test: a
 space between the last color and the semicolon that the line rule ignores,
 before a comment line after U+2028, in a class definition: the color stays as
-written] [test: U+2003 between the last color and the semicolon that the line
-rule ignores, before a comment line after U+2028, in a style: the color stays as
-written] [test: U+2003 between the last color and the semicolon that the line
-rule ignores, before a comment line after U+2028, in a class definition: the
-color stays as written] [test: U+3000 between the last color and the semicolon
-that the line rule ignores, before a comment line after U+2028, in a style: the
-color stays as written] [test: U+3000 between the last color and the semicolon
+written] [test: two spaces between the last color and the semicolon that the
+line rule ignores, before a comment line after U+2028, in a style: the color
+stays as written] [test: two spaces between the last color and the semicolon
 that the line rule ignores, before a comment line after U+2028, in a class
-definition: the color stays as written] [test: a color before a comma in a class
-definition that a comment line after U+2028 joins is printed in lower case]
-[test: a color before a comma after a space in a class definition that a comment
-line after U+2028 joins is printed in lower case] [test: a color before a comma
-after a tab in a class definition that a comment line after U+2028 joins is
-printed in lower case] [test: the last color of a class definition before a
-comment line after U+2028 stays as written] [test: a semicolon that touches the
-last color of a class definition before a comment line after U+2028: the color
-stays as written] [test: two semicolons that touch the last color of a class
-definition before a comment line after U+2028: the color stays as written]
-[test: a color before a comma and a semicolon that touches the last color in a
-class definition before a comment line after U+2028] [test: the last color of
-the last line of a class definition that a comment line after U+2028 cuts, where
-a statement follows it, is printed in lower case] [test: a color before a comma
-on the first line of a class definition that a comment line after U+2028 cuts is
-printed in lower case]
+definition: the color stays as written] [test: a tab between the last color and
+the semicolon that the line rule ignores, before a comment line after U+2028, in
+a style: the color stays as written] [test: a tab between the last color and the
+semicolon that the line rule ignores, before a comment line after U+2028, in a
+class definition: the color stays as written] [test: a vertical tab between the
+last color and the semicolon that the line rule ignores, before a comment line
+after U+2028, in a style: the color stays as written] [test: a vertical tab
+between the last color and the semicolon that the line rule ignores, before a
+comment line after U+2028, in a class definition: the color stays as written]
+[test: a form feed between the last color and the semicolon that the line rule
+ignores, before a comment line after U+2028, in a style: the color stays as
+written] [test: a form feed between the last color and the semicolon that the
+line rule ignores, before a comment line after U+2028, in a class definition:
+the color stays as written] [test: a no-break space between the last color and
+the semicolon that the line rule ignores, before a comment line after U+2028, in
+a style: the color stays as written] [test: a no-break space between the last
+color and the semicolon that the line rule ignores, before a comment line after
+U+2028, in a class definition: the color stays as written] [test: U+2003 between
+the last color and the semicolon that the line rule ignores, before a comment
+line after U+2028, in a style: the color stays as written] [test: U+2003 between
+the last color and the semicolon that the line rule ignores, before a comment
+line after U+2028, in a class definition: the color stays as written] [test:
+U+3000 between the last color and the semicolon that the line rule ignores,
+before a comment line after U+2028, in a style: the color stays as written]
+[test: U+3000 between the last color and the semicolon that the line rule
+ignores, before a comment line after U+2028, in a class definition: the color
+stays as written] [test: a color before a comma in a class definition that a
+comment line after U+2028 joins is printed in lower case] [test: a color before
+a comma after a space in a class definition that a comment line after U+2028
+joins is printed in lower case] [test: a color before a comma after a tab in a
+class definition that a comment line after U+2028 joins is printed in lower
+case] [test: the last color of a class definition before a comment line after
+U+2028 stays as written] [test: a semicolon that touches the last color of a
+class definition before a comment line after U+2028: the color stays as written]
+[test: two semicolons that touch the last color of a class definition before a
+comment line after U+2028: the color stays as written] [test: a color before a
+comma and a semicolon that touches the last color in a class definition before a
+comment line after U+2028] [test: the last color of the last line of a class
+definition that a comment line after U+2028 cuts, where a statement follows it,
+is printed in lower case] [test: a color before a comma on the first line of a
+class definition that a comment line after U+2028 cuts is printed in lower case]
+[test: a comment beside a separator: a class definition that stays keeps the run
+after its comma, of an er diagram] [test: a run of spaces after a comma in a
+style before U+2028 and a comment line becomes one space]
 
 A directive between the parts of an attribute is placed as under
 [Directives](./flowchart.md#directives): mermaid.js removes a directive before
@@ -1728,14 +1733,12 @@ with %% where a space gives another value to the line before] [test: ER: keeps a
 direction line that starts with %% that a line break beside a directive splits]
 [test: ER: puts a direction line that starts with %% and holds a directive with
 a line break on a line of its own] [test: ER: keeps a direction line that starts
-with %% where the line before is printed as written] [test: ER: keeps a
-direction line that starts with %% that a comment line after its value splits]
-[test: ER: keeps a direction line that starts with %% where a comment joins the
-line of the value before] [test: ER: keeps a direction line that starts with %%
-where a comment in the block before keeps the line before] [test: ER: keeps a
-direction line that starts with %% where the line rule keeps the block before
-the line before] [test: ER: puts a direction line that starts with %% on a line
-of its own where an ignored `;` stands on a line before] [fixture:
+with %% that a comment line after its value splits] [test: ER: keeps a direction
+line that starts with %% where a comment in the block before keeps the line
+before] [test: ER: keeps a direction line that starts with %% where the line
+rule keeps the block before the line before] [test: ER: puts a direction line
+that starts with %% on a line of its own where an ignored `;` stands on a line
+before] [fixture:
 statements-one-per-line/percent-direction-directive-over-lines-split] [fixture:
 statements-one-per-line/percent-direction-over-lines-after-a-description-block]
 [fixture:
@@ -1777,7 +1780,11 @@ direction/value-that-a-tilde-word-keeps-before-a-percent-line-with-its-value-kep
 [test: ER: keeps a direction line that starts with %% where the direction line
 before stands on a line that starts with U+2028] [test: ER: puts a direction
 line that starts with %% on a line of its own where it gives the value of a
-direction line on a line that starts with U+2028]
+direction line on a line that starts with U+2028] [test: ER: puts a direction
+line that starts with %% on a line of its own after a description block, below a
+direction line with a comment line] [test: ER: puts a direction line that starts
+with %% on a line of its own after a description block, below a direction value
+on its own line]
 
 ### Blank lines
 
@@ -3556,9 +3563,9 @@ space, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one
 space before a comment after something on its line. A U+2028 or a U+2029 does
 not end a line of the text, so one between parts of the text stays as written,
 with the spaces and tabs between it and the text before it on its line. A line
-of text that a comment line after U+2028 or U+2029 joins to the line before it
-keeps the spaces, tabs, and form feeds at its end, except where only whitespace
-follows up to a `}` on a line of its own (see
+of text that a comment line after a kept U+2028 or U+2029 joins to the line
+before it keeps the spaces, tabs, and form feeds at its end, except where only
+whitespace follows up to a `}` on a line of its own (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
@@ -4866,13 +4873,13 @@ keeps the two characters of a style that holds a semicolon before a comment with
 a semicolon] [test: ER a classDef that no semicolon ends keeps two U+2028 or
 U+2029 that a comment with a semicolon follows on its line] [test: ER a style
 that no semicolon ends is printed with its color in lower case once the U+2028
-is dropped] [test: ER a style that no semicolon ends keeps the runs between its
-parts as written where a comment follows the U+2028 on its line and a statement
-follows] [test: ER a style that no semicolon ends keeps the runs between its
-parts as written where a comment line stands between the directive after the
-U+2028 and a statement] [test: ER a style that no semicolon ends prints the runs
-between its parts as one space where a directive follows the U+2028 on its line
-and a statement follows]
+is dropped] [test: ER a style that no semicolon ends prints the runs between its
+parts as one space where a directive follows the U+2028 on its line and a
+statement follows] [test: ER a style that no semicolon ends prints the runs
+between its parts as one space where a comment follows the U+2028 on its line
+and a statement follows] [test: ER a style that no semicolon ends prints the
+runs between its parts as one space where a comment line stands between the
+directive after the U+2028 and a statement]
 
 mermaid.js keeps a U+2028 or U+2029 that directly follows the last style in the
 text of that style. The printer drops it only where nothing but whitespace
@@ -5034,9 +5041,10 @@ lines as part of the same statement. In some places another rule also keeps the
 layout as written (where moving a line changes what mermaid.js draws, where it
 makes mermaid.js reject the text, and the like). Where mermaid.js draws the same
 and only the Db holds the text with its whitespace, the layout is kept as
-written unless a kind of exception covers the change. A joining region keeps the
-line that it joins as written (see below), apart from the part of an entity's
-opening line up to its `{` where
+written unless a kind of exception covers the change. A joining region whose
+U+2028 or U+2029 stays, and that no name or value holds, keeps the line that it
+joins as written (see below), apart from the part of an entity's opening line up
+to its `{` where
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
 formats it. A line break stays where joining it, with one space or with nothing,
 could change which `;` the line rule ignores, and where a `;` ends the last
@@ -5051,8 +5059,9 @@ touches stays as written (see [Colors](#colors)).
 
 [fixture: multi-line-statements/semicolon-spaced-colon-joined] [fixture:
 multi-line-statements/colon-in-value-kept] [fixture:
-multi-line-statements/semicolon-joined-styles-formatted] [test: er: an entity
-opening before a comment region]
+multi-line-statements/semicolon-joined-styles-formatted] [test: a comment beside
+a separator: an entity block opening that stays keeps its first attribute on its
+line, of an er diagram]
 
 A statement also stays as written where joining its lines would make a direction
 line of the first one. mermaid.js reads the styles of the later lines of a
@@ -5268,11 +5277,12 @@ definition that whitespace and a comment line break is printed as one space]
 line break is printed as one space] [test: U+FEFF after a comma in a class
 definition that whitespace and a comment line break is printed as one space]
 
-A name that goes on across a joining region is part of such a statement: `A`,
-U+2028, `%% c`, and a line `Bar` are the one name `A`, U+2028, `Bar`. It makes
-no difference where the name stands: in an entity, at an end of a relationship,
-as the name or the type of an attribute, as the name or the title of a subgraph,
-or in a `class`, `classDef`, or `style` statement.
+A name that goes on across a comment line after U+2028 or U+2029 holds the
+character, so its statement is formatted as any statement is, with the name as
+written: `A`, U+2028, `%% c`, and a line `Bar` are the one name `A`, U+2028,
+`Bar`. It makes no difference where the name stands: in an entity, at an end of
+a relationship, as the name or the type of an attribute, as the name or the
+title of a subgraph, or in a `class`, `classDef`, or `style` statement.
 
 [test: a comment line after U+2028 inside the name of an ER entity] [test: a
 comment line after U+2029 inside the name of an ER entity] [test: two comment
@@ -5294,9 +5304,39 @@ attribute] [test: a comment line after U+2028 inside the name of an ER subgraph]
 [test: a comment line after U+2028 inside the title of an ER subgraph] [test: a
 comment line after U+2028 inside the name of an ER class statement] [test: a
 comment line after U+2028 inside the name of an ER class definition] [test: a
-comment line after U+2028 inside the name of an ER style statement]
+comment line after U+2028 inside the name of an ER style statement] [test: a
+semicolon that ends an ER style statement, after a comment line after U+2028
+inside its name] [test: a semicolon that ends an ER class definition, after a
+comment line after U+2028 inside its name] [test: an attribute on the line of
+the opening brace after a comment line after U+2028 inside the name of an ER
+entity] [test: two attributes, the first on the line of the opening brace, after
+a comment line after U+2028 inside the name of an ER entity] [test: an attribute
+that starts on the line of the opening brace and goes on over the next line,
+after a comment line after U+2028 inside the name of an ER entity] [test: an
+attribute that starts on the line of the opening brace and goes on over an empty
+line, after a comment line after U+2028 inside the name of an ER entity] [test:
+an attribute that starts on the line of the opening brace and goes on over a
+directive line, after a comment line after U+2028 inside the name of an ER
+entity] [test: an attribute that starts on the line of the opening brace and
+goes on over two lines, after a comment line after U+2028 inside the name of an
+ER entity] [test: an attribute that goes on over a line, and an attribute after
+it, after a comment line after U+2028 inside the name of an ER entity] [test: an
+attribute block of an entity that follows another entity on the line, after a
+comment line after U+2028] [test: an attribute block of an entity after a
+statement on its line, with a comment line after U+2028 inside its name] [test:
+an empty attribute block of an entity that follows another entity on the line,
+after a comment line after U+2028] [test: an attribute and a closing brace with
+other indentation of an entity that follows another entity on the line, after a
+comment line after U+2028] [test: a statement after the closing brace of an
+entity that follows another entity on the line, after a comment line after
+U+2028] [test: an attribute block on one line of an entity that follows another
+entity on the line, after a comment line after U+2028] [test: an attribute block
+inside a subgraph, of an entity that follows another entity on the line, after a
+comment line after U+2028] [test: two attribute blocks of entities that follow a
+name that a comment line cuts, with a comment line after U+2028 between them]
 
-What the line holds and where it ends follow
+Where the character stays and no name or value holds it, what the line holds and
+where it ends follow
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029).
 Where it ends, the next line is a statement of its own (an attribute of its own,
 in an attribute block), which is indented. Where the statement goes on after a
@@ -5309,99 +5349,143 @@ entity] [test: a line of only whitespace after a comment line after U+2028
 inside the name of an ER entity] [test: a directive line after a comment line
 after U+2028 inside the name of an ER entity] [test: a comment line after U+2028
 at the end of the text of an ER diagram] [test: an empty line after a comment
-line after U+2028 after the colon of accTitle, and the rest of the statement on
-the next line] [test: a directive line after a comment line after U+2028 after
-the colon of accTitle, and the rest of the statement on the next line] [test: an
-empty line after a comment line after U+2028 after the colon of accDescr, and
-the rest of the statement on the next line] [test: a directive line after a
-comment line after U+2028 after the colon of accDescr, and the rest of the
-statement on the next line] [test: an empty line after a comment line after
-U+2028 after direction, and the rest of the statement on the next line] [test: a
-directive line after a comment line after U+2028 after direction, and the rest
-of the statement on the next line] [test: an empty line after a comment line
-after U+2028 after a style that a comma ends, and the rest of the statement on
-the next line] [test: a directive line after a comment line after U+2028 after a
-style that a comma ends, and the rest of the statement on the next line] [test:
-an empty line after a comment line after U+2028 after the keyword of classDef,
-and the rest of the statement on the next line] [test: a directive line after a
-comment line after U+2028 after the keyword of classDef, and the rest of the
-statement on the next line] [test: an empty line after a comment line after
-U+2029 after the colon of accTitle, and the rest of the statement on the next
+line after U+2028 after direction, and the rest of the statement on the next
+line] [test: a directive line after a comment line after U+2028 after direction,
+and the rest of the statement on the next line] [test: an empty line after a
+comment line after U+2028 after a style that a comma ends, and the rest of the
+statement on the next line] [test: a directive line after a comment line after
+U+2028 after a style that a comma ends, and the rest of the statement on the
+next line] [test: an empty line after a comment line after U+2028 after the
+keyword of classDef, and the rest of the statement on the next line] [test: a
+directive line after a comment line after U+2028 after the keyword of classDef,
+and the rest of the statement on the next line] [test: an empty line after a
+comment line after U+2028 before the colon of a style, and the rest of the
+statement on the next line] [test: a directive line after a comment line after
+U+2028 before the colon of a style, and the rest of the statement on the next
 line] [test: an empty line after a comment line after U+2028 after the colon of
-accDescr, with CRLF line breaks] [test: an empty line after a comment line after
-U+2028 before the colon of accTitle, and the rest of the statement on the next
-line] [test: a directive line after a comment line after U+2028 before the colon
-of accTitle, and the rest of the statement on the next line] [test: an empty
-line after a comment line after U+2028 before the colon of accDescr, and the
-rest of the statement on the next line] [test: a directive line after a comment
-line after U+2028 before the colon of accDescr, and the rest of the statement on
-the next line] [test: an empty line after a comment line after U+2028 before the
-opening brace of accDescr, and the rest of the statement on the next line]
-[test: a directive line after a comment line after U+2028 before the opening
-brace of accDescr, and the rest of the statement on the next line] [test: an
-empty line after a comment line after U+2028 after the opening brace of
-accDescr, and the rest of the statement on the next line] [test: a directive
-line after a comment line after U+2028 after the opening brace of accDescr, and
-the rest of the statement on the next line] [test: an empty line after a comment
-line after U+2028 after the keyword of style, and the rest of the statement on
-the next line] [test: a directive line after a comment line after U+2028 after
-the keyword of style, and the rest of the statement on the next line] [test: an
-empty line after a comment line after U+2028 after a name that a comma ends in a
-style statement, and the rest of the statement on the next line] [test: a
-directive line after a comment line after U+2028 after a name that a comma ends
-in a style statement, and the rest of the statement on the next line] [test: an
-empty line after a comment line after U+2028 after the name of a style
-statement, and the rest of the statement on the next line] [test: a directive
-line after a comment line after U+2028 after the name of a style statement, and
-the rest of the statement on the next line] [test: an empty line after a comment
-line after U+2028 before the colon of a style, and the rest of the statement on
-the next line] [test: a directive line after a comment line after U+2028 before
-the colon of a style, and the rest of the statement on the next line] [test: an
-empty line after a comment line after U+2028 after the colon of a style, and the
-rest of the statement on the next line] [test: a directive line after a comment
-line after U+2028 after the colon of a style, and the rest of the statement on
-the next line] [test: an empty line after a comment line after U+2028 between
-the type and the name of an attribute, and the rest of the statement on the next
-line] [test: a directive line after a comment line after U+2028 between the type
-and the name of an attribute, and the rest of the statement on the next line]
-[test: an empty line after a comment line after U+2028 between the name and the
-key of an attribute, and the rest of the statement on the next line] [test: a
-directive line after a comment line after U+2028 between the name and the key of
-an attribute, and the rest of the statement on the next line]
+a style, and the rest of the statement on the next line] [test: a directive line
+after a comment line after U+2028 after the colon of a style, and the rest of
+the statement on the next line] [test: an empty line after a comment line after
+U+2028 between the type and the name of an attribute, and the rest of the
+statement on the next line] [test: a directive line after a comment line after
+U+2028 between the type and the name of an attribute, and the rest of the
+statement on the next line] [test: an empty line after a comment line after
+U+2028 between the name and the key of an attribute, and the rest of the
+statement on the next line] [test: a directive line after a comment line after
+U+2028 between the name and the key of an attribute, and the rest of the
+statement on the next line]
 
-A `;` on that line stays where it is where it ends a `style` or `classDef`
-statement (`Bar fill:red;`) or a character entity (`Bar fill:#f00;`). One that
-the line rule ignores because the line after the comment line has `style` and
-`:#` (`style fill:#f00;`) is dropped, as at the end of any line.
+Where the character is written as a line break, the statement and the comment
+line are printed as any are.
+
+[test: an empty line after a comment line after U+2028 after the colon of
+accTitle, and the rest of the statement on the next line] [test: a directive
+line after a comment line after U+2028 after the colon of accTitle, and the rest
+of the statement on the next line] [test: an empty line after a comment line
+after U+2028 after the colon of accDescr, and the rest of the statement on the
+next line] [test: a directive line after a comment line after U+2028 after the
+colon of accDescr, and the rest of the statement on the next line] [test: an
+empty line after a comment line after U+2029 after the colon of accTitle, and
+the rest of the statement on the next line] [test: an empty line after a comment
+line after U+2028 after the colon of accDescr, with CRLF line breaks] [test: an
+empty line after a comment line after U+2028 before the colon of accTitle, and
+the rest of the statement on the next line] [test: a directive line after a
+comment line after U+2028 before the colon of accTitle, and the rest of the
+statement on the next line] [test: an empty line after a comment line after
+U+2028 before the colon of accDescr, and the rest of the statement on the next
+line] [test: a directive line after a comment line after U+2028 before the colon
+of accDescr, and the rest of the statement on the next line] [test: an empty
+line after a comment line after U+2028 before the opening brace of accDescr, and
+the rest of the statement on the next line] [test: a directive line after a
+comment line after U+2028 before the opening brace of accDescr, and the rest of
+the statement on the next line] [test: an empty line after a comment line after
+U+2028 after the opening brace of accDescr, and the rest of the statement on the
+next line] [test: a directive line after a comment line after U+2028 after the
+opening brace of accDescr, and the rest of the statement on the next line]
+[test: an empty line after a comment line after U+2028 after the keyword of
+style, and the rest of the statement on the next line] [test: a directive line
+after a comment line after U+2028 after the keyword of style, and the rest of
+the statement on the next line] [test: an empty line after a comment line after
+U+2028 after a name that a comma ends in a style statement, and the rest of the
+statement on the next line] [test: a directive line after a comment line after
+U+2028 after a name that a comma ends in a style statement, and the rest of the
+statement on the next line] [test: an empty line after a comment line after
+U+2028 after the name of a style statement, and the rest of the statement on the
+next line] [test: a directive line after a comment line after U+2028 after the
+name of a style statement, and the rest of the statement on the next line]
+[test: an attribute block of an entity that follows a name that a comment line
+cuts, and a comment line after U+2028 after its closing brace] [test: an empty
+attribute block of an entity that follows a name that a comment line cuts, and a
+comment line after U+2028 after its closing brace] [test: an empty attribute
+block with an empty line before its closing brace, of an entity that follows a
+name that a comment line cuts, and a comment line after U+2028 after its closing
+brace] [test: an attribute block of an entity that follows a name that a comment
+line cuts, and a comment line after U+2028 at the end of the text] [test: an
+attribute block of an entity that follows a name that a comment line cuts, and
+two comment lines after U+2028 after its closing brace] [test: an attribute
+block of an entity that follows a name that a comment line cuts, and a comment
+line after U+2029 after its closing brace] [test: an attribute block of an
+entity that follows a name that a comment line cuts, and a statement touching
+its closing brace] [test: an attribute block of an entity that follows a name
+that a comment line cuts, with an indented closing brace and a comment line
+after U+2028] [test: an attribute that starts on the line of the opening brace
+and goes on over the next line, of an entity that follows a name that a comment
+line cuts] [test: one space before the opening brace, written as three spaces,
+of an entity that follows a name that a comment line cuts] [test: one space
+before the opening brace, written as three spaces, of an empty attribute block
+of an entity that follows a name that a comment line cuts] [test: one space
+before the opening brace, written as a tab, of an entity that follows a name
+that a comment line cuts] [test: an alias, with one space before the opening
+brace, of an entity that follows a name that a comment line cuts] [test: CSS
+classes, with one space before the opening brace, of an entity that follows a
+name that a comment line cuts] [test: one space between a directive and the
+opening brace of an entity that follows a name that a comment line cuts] [test:
+one space before the opening brace, written as three spaces, of an attribute
+block on one line of an entity that follows a name that a comment line cuts]
+[test: one space before the opening brace, written as three spaces, of an empty
+block on one line of an entity that follows a name that a comment line cuts]
+[test: one space before the opening brace of an empty block that stays over two
+lines, of an entity that follows a name that a comment line cuts] [test: one
+space before the opening brace, written as three spaces, of an entity that
+follows a name that a comment line after U+2029 cuts]
+
+On a line that stays as written, a `;` keeps its place where it ends a `style`
+or `classDef` statement (`classDef d fill:red;`) or a character entity
+(`Bar fill:#f00;`). One that the line rule ignores because the line after the
+comment line has `style` and `:#` (`style fill:#f00;`) is dropped, as at the end
+of any line.
 
 [test: a character entity at the end of an ER style statement, after a comment
-line after U+2028 inside its name] [test: a semicolon that ends an ER style
-statement, after a comment line after U+2028 inside its name] [test: a semicolon
-that ends an ER class definition, after a comment line after U+2028 inside its
-name] [test: no semicolon that the line rule ignores, after a comment line after
-U+2028 inside the name of an ER style statement] [test: no semicolon that the
-line rule ignores, after a comment line after U+2028 inside the name of an ER
-class definition]
+line after U+2028 inside its name] [test: no semicolon that the line rule
+ignores, after a comment line after U+2028 inside the name of an ER style
+statement] [test: no semicolon that the line rule ignores, after a comment line
+after U+2028 inside the name of an ER class definition] [test: a comment beside
+a separator: a semicolon of a class definition stays on a line that stays, of an
+er diagram] [test: a comment beside a separator: a semicolon that the line rule
+ignores is dropped on a line that stays, of an er diagram]
 
-Of an entity with a nonempty attribute block over several lines, what is printed
-as written is the line that opens the block, with what follows the `{` on it,
-and the lines that an attribute that starts there goes on over.
-[Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) puts the later
-attributes one level deeper than the statement's line and the separate `}` at
-that line's level, as Prettier prints the lines inside a block. The attributes
-after it and the `}` are printed as usual, one level deeper and at the level of
-the statement, unless the `}` stands on a line that holds the start of a comment
-line after U+2028 or U+2029: the block then stays as written with that line, as
-it does where the `}` stands on any other line that keeps its block as written
-(see [Attribute blocks](#attribute-blocks)). Where its lines can join, an empty
-block over several lines is printed `{}` (`{;}` with a `;` that is kept, see
-[Attribute blocks](#attribute-blocks)) at the end of that line, whatever stands
-after the `{` (spaces, a tab, a U+2028), as any other empty block is; an empty
-block on one line stays as written with its line. An empty block written on one
-line, on a line that a comment region after U+2028 or U+2029 joins with the
-lines around it, stays as written with that line, apart from the gap before its
-`{` (see
+Of an entity on a line that stays as written, with a nonempty attribute block
+over several lines, what is printed as written is the line that opens the block,
+with what follows the `{` on it, and the lines that an attribute that starts
+there goes on over. [Rule 1](./printed-form.md#1-the-whitespace-beside-a-mark)
+puts the later attributes one level deeper than the statement's line and the
+separate `}` at that line's level, as Prettier prints the lines inside a block.
+The attributes after it and the `}` are printed as usual, one level deeper and
+at the level of the statement, unless the `}` stands on a line that holds the
+start of a comment line after U+2028 or U+2029: the block then stays as written
+with that line, as it does where the `}` stands on any other line that keeps its
+block as written (see [Attribute blocks](#attribute-blocks)). Where its lines
+can join, an empty block over several lines is printed `{}` (`{;}` with a `;`
+that is kept, see [Attribute blocks](#attribute-blocks)) at the end of that
+line, whatever stands after the `{` (spaces, a tab, a U+2028), as any other
+empty block is; an empty block on one line stays as written with its line. An
+empty block written on one line, on a line that a comment region after U+2028 or
+U+2029 joins with the lines around it, stays as written with that line, apart
+from the gap before its `{` (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
+
+[test: a comment beside a separator: an entity block opening that stays keeps
+its first attribute on its line, of an er diagram]
 
 Where a comment line after U+2028 or U+2029 joins a line of an entity statement
 with a block to another line, the gap before its `{` is not part of what is
@@ -5414,108 +5498,48 @@ another reason, such as a `;` on a line where the line rule can ignore one,
 stays so whole.
 
 [test: one space before the opening brace, written as three spaces, of an entity
-that follows a name that a comment line cuts] [test: one space before the
-opening brace, written as three spaces, of an empty attribute block of an entity
-that follows a name that a comment line cuts] [test: one space before the
-opening brace, written as a tab, of an entity that follows a name that a comment
-line cuts] [test: an alias as written, with one space before the opening brace,
-of an entity that follows a name that a comment line cuts] [test: CSS classes as
-written, with one space before the opening brace, of an entity that follows a
-name that a comment line cuts] [test: one space between a directive and the
-opening brace of an entity that follows a name that a comment line cuts] [test:
-one space before the opening brace, written as three spaces, of an entity that
-starts the line, after a comment line after U+2028] [test: a comment line after
-U+2028 in an ER entity header] [test: an empty attribute block of an entity
-after a statement on its line, after a comment line after U+2028 and a space]
-[test: one space before the opening brace, written as three spaces, of an
-attribute block on one line of an entity that follows a name that a comment line
-cuts] [test: one space before the opening brace, written as three spaces, of an
-empty block on one line of an entity that follows a name that a comment line
-cuts] [test: one space before the opening brace of an empty block that stays
-over two lines, of an entity that follows a name that a comment line cuts]
-[test: one space before the opening brace of an empty block whose closing line a
-comment line after U+2028 joins with the next line] [test: one space before the
-opening brace, written as three spaces, of an entity that follows a name that a
-comment line after U+2029 cuts] [test: an attribute block on one line, on a line
-that a comment line after U+2028 joins and that holds a semicolon, stays as
-written]
+that starts the line, after a comment line after U+2028] [test: a comment line
+after U+2028 in an ER entity header] [test: an empty attribute block of an
+entity after a statement on its line, after a comment line after U+2028 and a
+space] [test: one space before the opening brace of an empty block whose closing
+line a comment line after U+2028 joins with the next line] [test: an attribute
+block on one line, on a line that a comment line after U+2028 joins and that
+holds a semicolon, stays as written]
 
 [test: a comment line after U+2028 inside the name of an ER entity with an
-attribute block over several lines] [test: an attribute on the line of the
-opening brace after a comment line after U+2028 inside the name of an ER entity]
-[test: two attributes, the first on the line of the opening brace, after a
-comment line after U+2028 inside the name of an ER entity] [test: an empty
-attribute block over several lines after a comment line after U+2028 inside the
-name of an ER entity] [test: an empty attribute block with an indented closing
-brace after a comment line after U+2028 inside the name of an ER entity] [test:
-an empty attribute block with an empty line before its closing brace after a
-comment line after U+2028 inside the name of an ER entity] [test: an empty
-attribute block on one line after a comment line after U+2028 inside the name of
-an ER entity] [test: an empty attribute block on one line after a comment line
-after U+2029 inside the name of an ER entity] [test: an empty attribute block
-over several lines after a comment line after U+2028 and a space] [test: an
-empty attribute block with spaces after its opening brace after a comment line
+attribute block over several lines] [test: an empty attribute block over several
+lines after a comment line after U+2028 inside the name of an ER entity] [test:
+an empty attribute block with an indented closing brace after a comment line
 after U+2028 inside the name of an ER entity] [test: an empty attribute block
-with a tab after its opening brace after a comment line after U+2028 inside the
-name of an ER entity] [test: an empty attribute block with U+2028 after its
-opening brace after a comment line after U+2028 inside the name of an ER entity]
-[test: an attribute block of an entity that starts the line, and a comment line
-after U+2028 after its closing brace] [test: an empty attribute block of an
-entity that starts the line, and a comment line after U+2028 after its closing
-brace] [test: an attribute that starts on the line of the opening brace and goes
-on over the next line, after a comment line after U+2028 inside the name of an
-ER entity] [test: an attribute that starts on the line of the opening brace and
-goes on over an empty line, after a comment line after U+2028 inside the name of
-an ER entity] [test: an attribute that starts on the line of the opening brace
-and goes on over a directive line, after a comment line after U+2028 inside the
-name of an ER entity] [test: an attribute that starts on the line of the opening
-brace and goes on over a comment line after U+2028, after a comment line after
-U+2028 inside the name of an ER entity] [test: an attribute that starts on the
-line of the opening brace and goes on over two lines, after a comment line after
-U+2028 inside the name of an ER entity] [test: an attribute that goes on over a
-line, and an attribute after it, after a comment line after U+2028 inside the
-name of an ER entity]
+with an empty line before its closing brace after a comment line after U+2028
+inside the name of an ER entity] [test: an empty attribute block on one line
+after a comment line after U+2028 inside the name of an ER entity] [test: an
+empty attribute block on one line after a comment line after U+2029 inside the
+name of an ER entity] [test: an empty attribute block over several lines after a
+comment line after U+2028 and a space] [test: an empty attribute block with
+spaces after its opening brace after a comment line after U+2028 inside the name
+of an ER entity] [test: an empty attribute block with a tab after its opening
+brace after a comment line after U+2028 inside the name of an ER entity] [test:
+an empty attribute block with U+2028 after its opening brace after a comment
+line after U+2028 inside the name of an ER entity] [test: an attribute block of
+an entity that starts the line, and a comment line after U+2028 after its
+closing brace] [test: an empty attribute block of an entity that starts the
+line, and a comment line after U+2028 after its closing brace] [test: an
+attribute that starts on the line of the opening brace and goes on over a
+comment line after U+2028, after a comment line after U+2028 inside the name of
+an ER entity]
 
-An entity that stands after another statement on that line, or after a name that
-the line goes on with, is printed so too: the line up to the end of its name,
-alias, or classes is printed as written, with the gap before the entity, and its
-attributes and its `}` stand as those of any entity, unless its `}` stands on a
-line that keeps its block as written, as for an entity that starts the line.
+An entity that stands after another statement on such a line is printed so too:
+the line up to the end of its name, alias, or classes is printed as written,
+with the gap before the entity, and its attributes and its `}` stand as those of
+any entity, unless its `}` stands on a line that keeps its block as written, as
+for an entity that starts the line.
 
-[test: an attribute block of an entity that follows another entity on the line,
-after a comment line after U+2028] [test: an attribute block of an entity after
-a statement on its line, with a comment line after U+2028 inside its name]
 [test: an attribute block of an entity after a name in quotes, with a comment
 line after U+2028 inside its name] [test: an empty attribute block of an entity
-that follows another entity on the line, after a comment line after U+2028]
-[test: an empty attribute block of an entity after a statement on its line,
-after a comment line after U+2028 and a space] [test: an attribute and a closing
-brace with other indentation of an entity that follows another entity on the
-line, after a comment line after U+2028] [test: a statement after the closing
-brace of an entity that follows another entity on the line, after a comment line
-after U+2028] [test: an attribute block on one line of an entity that follows
-another entity on the line, after a comment line after U+2028] [test: an
-attribute block inside a subgraph, of an entity that follows another entity on
-the line, after a comment line after U+2028] [test: an attribute block of an
-entity that follows a name that a comment line cuts, and a comment line after
-U+2028 after its closing brace] [test: an empty attribute block of an entity
-that follows a name that a comment line cuts, and a comment line after U+2028
-after its closing brace] [test: an empty attribute block with an empty line
-before its closing brace, of an entity that follows a name that a comment line
-cuts, and a comment line after U+2028 after its closing brace] [test: an
-attribute block of an entity that follows a name that a comment line cuts, and a
-comment line after U+2028 at the end of the text] [test: an attribute block of
-an entity that follows a name that a comment line cuts, and two comment lines
-after U+2028 after its closing brace] [test: an attribute block of an entity
-that follows a name that a comment line cuts, and a comment line after U+2029
-after its closing brace] [test: an attribute block of an entity that follows a
-name that a comment line cuts, and a statement touching its closing brace]
-[test: an attribute block of an entity that follows a name that a comment line
-cuts, with an indented closing brace and a comment line after U+2028] [test: two
-attribute blocks of entities that follow a name that a comment line cuts, with a
-comment line after U+2028 between them] [test: an attribute that starts on the
-line of the opening brace and goes on over the next line, of an entity that
-follows a name that a comment line cuts]
+after a statement on its line, after a comment line after U+2028 and a space]
+[test: a comment beside a separator: an entity after other statements on a line
+that stays keeps the line up to its brace, of an er diagram]
 
 Input
 ([multi-line-statements/accessibility-text-joined-input.mmd](../tests/fixtures/er/multi-line-statements/accessibility-text-joined-input.mmd)):

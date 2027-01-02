@@ -975,6 +975,10 @@ U+2028 か U+2029 が続く隙間は、書かれたまま、全体を残しま�
 隙間の最後の改行より前にある区切りだけです。
 最後の改行より後の、文の字下げにある区切りは、
 隙間を書かれたまま残す理由になりません（[コメント](#コメント)を参照）。
+コメントを終え、同じ行に後ろのテキストがある U+2028 か U+2029 は、
+先に改行として書くので（詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照）、隙間を保つ理由になりません。
 コメント行は、その前の空白を、区切りだけの行や空行も含めて、
 mermaid.js が読むテキストから取り除くので、
 コメント行の前にある区切りの行や空行も、隙間を書かれたまま残しません。
@@ -991,8 +995,7 @@ mermaid.js が読むテキストから取り除くので、
 [test: kanban: comment-line-ls-taken]
 [test: kanban: separator line before a comment line is dropped, one empty line stays]
 [test: kanban: separator line before a comment line after the header leaves no empty line]
-[test: kanban: ls-ends-comment-kept]
-[test: kanban: ls-own-line-after-comment-kept]
+[test: kanban: ls-ends-comment] [test: kanban: ls-own-line-after-comment-kept]
 [test: kanban: ls-indentation-after-comment]
 [fixture: blank-lines/common-comment-after-multiline-directive]
 [fixture: blank-lines/native-then-common-comment]
@@ -1121,7 +1124,8 @@ Prettier がブロックの中の行をそう印字するためです。
 `S[x]  %% c`、改行、U+2028、空白 3 つと `A` は、`S[x] %% c` と、
 その場所の字下げの `A` を印字します。
 ヘッダー、カードの形、アイコン、データブロックの後のコメントも同じです。
-コメントを終える区切りがあるときは、隙間を書かれたまま残します。
+コメントを終え、同じ行の後ろにテキストがない区切りがあるときは、
+隙間を書かれたまま残します。
 その区切りを除くと、図が変わります。
 コメントの後の行が区切りだけのときと、コメントの後に空行があるときも、
 隙間を書かれたまま残します。
@@ -1147,8 +1151,7 @@ Prettier がブロックの中の行をそう印字するためです。
 [test: kanban: ls-indentation-after-comment-card-shape]
 [test: kanban: ls-indentation-after-comment-icon]
 [test: kanban: ls-indentation-after-comment-data-block]
-[test: kanban: ls-ends-comment-kept]
-[test: kanban: ls-own-line-after-comment-kept]
+[test: kanban: ls-ends-comment] [test: kanban: ls-own-line-after-comment-kept]
 [test: kanban: ls-indentation-after-comment-and-blank-line-kept]
 [test: kanban: ls-line-then-comment-line-header]
 [test: kanban: ls-line-then-comment-line]
@@ -1685,7 +1688,7 @@ U+2028 や U+2029 を含めてその空白を落とし、それがない行と�
 id の後に空白だけのラベルがある `a[   ]` に U+2028 か no-break space が続くと、
 `a[ ]` と印字します。
 `::icon( fa )` にそのどちらかが続くと、`::icon(fa)` と印字します。
-行を書かれたまま残す場合を除き、
+ラベルや値がその文字を持つときを除き、
 U+2028 か U+2029 の後ろから始まるコメント行は次の行に印字し、その前の行は、
 コメント行がないときと同じように整形します。
 
@@ -1695,8 +1698,9 @@ U+2028 か U+2029 の後ろから始まるコメント行は次の行に印字�
 [test: kanban: U+2028 between a blank label and a comment]
 [test: kanban: U+2028 between an icon and a comment]
 
-たとえば、`S[   ]` と `%%{x}%% %% c` の間に U+2028 がある行も、
-`S[x;]` と `%% c` の間に U+2028 がある行も、U+2028 ごと書かれたまま残します。
+たとえば、`S[   ]`、U+2028、`%%{x}%% %% c` は、`S[ ]` と、
+次の行の `%%{x}%% %% c` を印字し、`S[x;]`、U+2028、`%% c` は、
+`S[x;]` と `%% c` を印字します。
 
 [test: kanban: U+2028 before a directive and a comment after a blank label]
 [test: kanban: a section with a `;` in its text, U+2028, and a comment at the end of the text]
@@ -1706,17 +1710,14 @@ U+2028 か U+2029 の後ろから始まるコメント行は次の行に印字�
 [test: kanban: ls-bare-value] [test: kanban: ls-data-value]
 [test: kanban: ps-icon-value] [test: kanban: leading-bom]
 
-図のコメントは、改行と同じく U+2028 か U+2029 で終わり、区切りとその後の空白は、
-次のノードの字下げと数えます（`S[x]%% c\u2028   A` では `A` の字下げは 4
-文字で、区切りと空白 3 つです）。
-印字は、そのようなコメントと区切りを書かれたまま残し、区切りの後に、
-ノードの字下げになる空白を書きます（[インデント](#インデント)を参照）。
-印字は区切りを残します。
-区切りは次のノードの字下げの 1 文字で、
-残してもコメントの領域を作り直さずに済むからです。
-`;` を持つ行でも同じで、区切りの後のノードは行の始まりです。
-`S[x]%% c;`、U+2028、` T` は、コメント、区切り、項目としての `T` を印字し、
-コメントの中の `;` は `T` を行につなぎません。
+図のコメントは、改行と同じく U+2028 か U+2029 で終わります。
+同じ行で文字の後ろにテキストがあるときは、
+その文字を改行として書くので（詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照）、コメントはその行に残り、後ろのノードは自分の行になります。
+`S[x]%% c`、U+2028、`   A` は、`S[x] %% c` と、項目としての `A` を印字します。
+`;` を持つ行でも同じで、`S[x]%% c;`、U+2028、` T` は、`S[x] %% c;` と、
+項目としての `T` を印字します。
 コメント行（`%% c\u2029   A`）は、改行までのテキストと一緒に取り除かれるので、
 その `A` はコメントの一部です。
 印字はコメント行を揃え、テキストは残します。
@@ -1744,17 +1745,11 @@ U+2028 か U+2029 の後ろから始まるコメント行は次の行に印字�
 
 mermaid.js は、区切りの後ろのコメント行を、
 その前の空白とディレクティブごと取り除きます。
-ノードの行はその後ろから続くので（`common.md` のコメント）、ノードの字下げは、
-区切りと、コメント行の後ろの空白です。
+ノードの行はその後ろから続きます（`common.md` のコメント）。
+印字は区切りを改行として書くので、コメント行は自分の行に立ち、ノードの行は、
+役割に応じた字下げで印字します。
 コメント行の後ろのディレクティブは、
 [ディレクティブ](#ディレクティブ)と同じくノードの行を始めます。
-印字は、区切りとコメント行とその前のものを書かれたまま残し、ノードの行には、
-役割に応じた字下げから区切りの分を引いて印字します。
-ただし、
-ノードに接するコメントの前には空白を 1
-つ置きます（[コメント](#コメント)を参照）。
-節では、ディレクティブの後ろの空白が収まらなければ縮め、
-`useTabs` では空白がなくなります（`%%{x}%%C`）。
 区切りの行にディレクティブとコメントが続き、ノードが次の行にあるときも、
 それはそのようなコメント行です。
 

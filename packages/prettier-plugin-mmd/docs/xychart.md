@@ -895,9 +895,9 @@ space, as [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) prints one
 space before a comment after something on its line. A U+2028 or a U+2029 does
 not end a line of the text, so one between parts of the text stays as written,
 with the spaces and tabs between it and the text before it on its line. A line
-of text that a comment line after U+2028 or U+2029 joins to the line before it
-keeps the spaces, tabs, and form feeds at its end, except where only whitespace
-follows up to a `}` on a line of its own (see
+of text that a comment line after a kept U+2028 or U+2029 joins to the line
+before it keeps the spaces, tabs, and form feeds at its end, except where only
+whitespace follows up to a `}` on a line of its own (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 [Whitespace at the end of a line of a description block](./compatibility.md#whitespace-at-the-end-of-a-line-of-a-description-block)
 says when one at the start or the end of the text is dropped. The spaces and
@@ -1099,9 +1099,11 @@ same decision applies to a `;` in another statement on its final line (see
 multi-line-statements/semicolon-inside-joined] [fixture:
 multi-line-statements/semicolon-on-the-last-line-joined]
 
-Comment regions that join physical lines also keep their original layout. Where
-such a region follows a U+2028 in a title, the pinned mermaid.js rejects a space
-or a line break in place of the U+2028.
+Comment regions that join physical lines also keep their original layout where
+the U+2028 or U+2029 before the comment line stays (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
+Where such a region follows a U+2028 in a title, the pinned mermaid.js rejects a
+space or a line break in place of the U+2028.
 
 [test: xychart/multi-line-statements/bare-title-comment-region-kept] [test:
 xychart/multi-line-statements/header-comment-region-ls] [test:
@@ -1433,7 +1435,7 @@ one space, and stays as written where a space would change which `;` the line
 rule ignores or where it holds a directive. A line that is printed as written
 keeps its gaps too: `title "style:#x;"` followed by U+2028 and `bar [1]` stays
 as it is. A comment line after U+2028 or U+2029 can join its line to the next,
-and those lines are kept as written (see
+and where the character stays, those lines are kept as written (see
 [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 
 [test: xychart: U+2028 between statements on lines of their own] [test: xychart:

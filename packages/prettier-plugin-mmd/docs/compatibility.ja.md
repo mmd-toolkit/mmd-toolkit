@@ -458,7 +458,6 @@ railroad、swimlane、agentflow、use case。
 | [flowchart](./compatibility.ja.md#テキストの引用符)                                                                      | `subgraph "1end"`                                                                                                                                                                                                                                                                                                                | `subgraph 1end`                                                                    | [3](./printed-form.ja.md#3-綴り)                                             | 対象にするどの版 (10.9.8、11.7.0、11.17.2、12.0.0、12.3.0) でも、変更後の形は別の図になる                                                                              | [fixture: flowchart/quotes/subgraph-names-with-a-keyword-unit-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | [flowchart](./compatibility.ja.md#テキストの引用符)                                                                      | `subgraph "1call"`                                                                                                                                                                                                                                                                                                               | `subgraph 1call`                                                                   | [3](./printed-form.ja.md#3-綴り)                                             | 対象にするどの版 (10.9.8、11.7.0、11.17.2、12.0.0、12.3.0) でも、変更後の形を拒否する                                                                                  | [fixture: flowchart/quotes/subgraph-names-with-a-keyword-unit-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
 | [flowchart](./compatibility.ja.md#テキストの引用符)                                                                      | `TB --> C` の前の `subgraph "xdirection"`                                                                                                                                                                                                                                                                                        | 引用符のない名前                                                                   | [3](./printed-form.ja.md#3-綴り)                                             | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否する                                                                                           | [fixture: flowchart/quotes/subgraph-names-next-to-a-direction-line]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       |
-| [flowchart](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)                                                       | `subgraph S;`、U+2028 か U+2029、コメント行                                                                                                                                                                                                                                                                                      | `;` のない `subgraph S`                                                            | [4](./printed-form.ja.md#規則-4-で決めた形)                                  | 対象の全版: 10.9.8 がもう一方の形を拒否する。11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を違って描く                                                                | [test: U+2028 after the semicolon of a subgraph line without a title, then a comment, in a flowchart] [test: U+2029 after the semicolon of a subgraph line without a title, then a comment, in a flowchart]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                               |
 | [flowchart](./compatibility.ja.md#方向のテキストを含む行)                                                                | `tabWidth: 0` での ` accTitle: t;direction TB`                                                                                                                                                                                                                                                                                   | 1 桁目に置いた同じ行                                                               | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形で違う読み上げの文字を作る                                                                           | [fixture: flowchart/indentation/zero-direction-title]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                     |
 | [flowchart](./flowchart.ja.md#セミコロン)                                                                                | 文のある行の前の `style A fill:red %%{wrap foo;` と `classDef c fill:red %%{wrap foo;`（`fill:#f00` の形も）                                                                                                                                                                                                                     | `;` を除き、次の行が文に乗る形                                                     | [4](./printed-form.ja.md#規則-4-で決めた形)                                  | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を違って描く                                                                                         | [fixture: flowchart/semicolons/unclosed-directive-argument-style-before-line-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | [flowchart](./flowchart.ja.md#セミコロン)                                                                                | 文のある行の前の、`accTitle: t %%{wrap foo;` と `subgraph S %%{wrap foo;`、subgraph の中の `direction LR %%{wrap foo;`                                                                                                                                                                                                           | `;` を除き、次の行が文に乗る形                                                     | [4](./printed-form.ja.md#規則-4-で決めた形)                                  | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を違って描く                                                                                         | [fixture: flowchart/semicolons/unclosed-directive-argument-title-subgraph-direction-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
@@ -701,8 +700,6 @@ railroad、swimlane、agentflow、use case。
 | [requirement](./compatibility.ja.md#場所や空白で決まる-requirement-の行)                                                 | 最後の行に後ろの文の `;` がある複数行の文                                                                                                                                                                                                                                                                                        | 文を 1 行にする                                                                    | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 11.7.0、11.17.2、12.0.0、12.3.0 が、別の図を描く                                                                                                                       | [fixture: requirement/multi-line-statements/relationship-last-line-semicolon-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                        |
 | [requirement](./requirement.ja.md#関係文の空白)                                                                          | 結合すると図が変わる関係文の途中の `\n`                                                                                                                                                                                                                                                                                          | 関係文を 1 行にした形                                                              | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 11.7.0、11.17.2、12.0.0、12.3.0 が、違って描く                                                                                                                         | [fixture: multi-line-statements/relationship-last-line-semicolon-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    |
 | [requirement](./requirement.ja.md#アクセシビリティの文)                                                                  | 1 桁目の `accTitle: direction LR`                                                                                                                                                                                                                                                                                                | `  accTitle: direction LR`                                                         | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 11.7.0、11.17.2、12.0.0、12.3.0 が、違うアクセシビリティのテキストを描く                                                                                               | [fixture: accessibility-statements/first-column-kept] [fixture: accessibility-statements/first-column-text-brought-to-the-colon-from-indentation]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                         |
-| [requirement](./requirement.ja.md#行区切り文字)                                                                          | U+2028 か U+2029 の後のコメント行が続く `style`、`classDef`、`class` の後の文字列と `\n`                                                                                                                                                                                                                                         | 文字列を独立した行にした形                                                         | [2](./printed-form.ja.md#2-prettier-にない種類の隙間)                        | 11.7.0、11.17.2、12.0.0、12.3.0 が、ほかの形を拒否する                                                                                                                 | [test: requirement: U+2028, a directive, a comment, and an empty line after the string and the class of a style statement]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                |
-| [requirement](./requirement.ja.md#行区切り文字)                                                                          | `id: "1"`、U+2028、`%% c`、コメントの後の文                                                                                                                                                                                                                                                                                      | `id: 1`                                                                            | [3](./printed-form.ja.md#3-綴り)                                             | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否する                                                                                           | [test: U+2028 and a comment after a value in quotes, with a statement after the comment]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                  |
 | [requirement](./compatibility.ja.md#テキストの引用符)                                                                    | `text: "risk high"`                                                                                                                                                                                                                                                                                                              | `text: risk high`                                                                  | [3](./printed-form.ja.md#3-綴り)                                             | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形を拒否する                                                                                           | [fixture: requirement/fields/plain-values-without-quotes]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                 |
 | [requirement](./compatibility.ja.md#場所や空白で決まる-requirement-の行)                                                 | 第 1 列の `accDescr: direction TB` か `accDescr: direction RL`                                                                                                                                                                                                                                                                   | その行を空白 2 つ字下げした形                                                      | [1](./printed-form.ja.md#1-記号の横の空白)                                   | 11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形で違う読み上げの文字を作る                                                                                               | [fixture: requirement/accessibility-statements/first-column-description-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                             |
 | [sequence](./sequence.ja.md#コメント)                                                                                    | `accDescr {style:#x;} A->>B: x #a;`                                                                                                                                                                                                                                                                                              | `accDescr {style:#x;}` の後、メッセージを自分の行に置いた形                        | [4](./printed-form.ja.md#規則-4-で決めた形)                                  | 対象の全版: 10.9.8、11.7.0、11.17.2、12.0.0、12.3.0 がもう一方の形では違う説明を描く                                                                                   | [fixture: sequence/statements-one-per-line/comment-entity-after-a-block-with-its-own-semicolon-kept]                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                      |
@@ -6052,7 +6049,7 @@ mermaid.js がそれらの空白をすべて値から取り除くので、
 Db はそれらを持たないからです。
 ただし、C4 では、`;` を持つブロックの一部が、
 書かれたまま残ります（[説明ブロック](./c4.ja.md#説明ブロック)を参照）。
-U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
+印字に残る U+2028 か U+2029 の後のコメント行が前の行につなげる本文の行は、
 それらを残します。
 ただし、独立した行の `}` まで空白しか続かないところは除きます。
 詳しくは [U+2028 か U+2029 の後のコメント行](#u2028-か-u2029-の後のコメント行)
@@ -6064,8 +6061,8 @@ flowchart と swimlane はそこでブロック全体を書かれたまま残す
 その前の空白が落ちるので、本文の行をほかの行につなげません。
 方向を持つ timeline の、見出しの行か、
 そうしたブロックが終わる行で始まるブロックは、
-そうしたコメント行がこれらの行の文をつなぐときは、
-行末の空白とともに書かれたまま残ります。
+そうしたコメント行の前の U+2028 か U+2029 が、どの本文にも含まれずに残り、
+これらの行の文をつなぐときは、行末の空白とともに書かれたまま残ります。
 詳しくは [ヘッダーと方向](./timeline.ja.md#ヘッダーと方向) を参照してください。
 次の図種ごとのテキスト（`accDescr {`、改行、`x` と空白 2 つ、改行、
 空白 2 つだけの行、改行、`y` と空白 2 つ、改行、`}`）を、
@@ -15802,18 +15799,16 @@ mermaid.js は、トークンの異なる綴りの一部を同じトークンと
 書かれたまま印字する行も、これらの綴りは 1 つの形にします。
 `NOTE OVER A:%%{init: {}}%%  ;ACTOR B` は `Note over A:%%{init: {}}%%  ;actor B`
 と印字し、空白と `;` とディレクティブはそのままです。
-ただし、mermaid.js が次の行と合わせて読む行では、
+ただし、コメント行の前の U+2028 か U+2029 で次の行とつながる行では、
 テキストの引用符を書かれたまま残します。
-テキストの後のコメントが、その行の改行を取り除く行です。
-テキストとコメントの間に U+2028 か U+2029 があると、
+テキストの後のコメントが、その行の改行を取り除くからです。
+テキストとコメントの間にこの文字があると、
 その間に入る引用符がコメントをテキストの一部にするか、
-引用符のない名前がその文字を越えて続くからです。
+引用符のない名前がその文字を越えて続きます。
 
 [test: usecase: U+2028, a space, and a comment after a label text]
 [test: usecase: U+2028, a directive, and a comment after a label text]
 [test: usecase: U+2028, a space, and a comment after a note text that holds a percent mark]
-[test: U+2028 and a comment after the target in quotes of a relationship, with a statement after the comment]
-[test: U+2028 and a comment after a value in quotes, with a statement after the comment]
 [fixture: sequence/keyword-case/kept-line-in-one-form]
 [fixture: gantt/keyword-case/kept-line-in-one-form]
 
@@ -21383,18 +21378,14 @@ treeview/description-blocks/block-before-name-with-semicolon-and-directive-kept]
 mermaid.js が、行を読む前にディレクティブを取り除くためです。
 行にほかの `;` もあるときや、U+2028 か U+2029 があるときは、
 閉じたディレクティブの中の `;` のために、文と `;` が行に残ることがあります。
-`style A fill:#f00; %%{a;}%%`、
-block 図の `a %%{a;}%% classDef k fill:#f00; %%{b}%%`、
-flowchart 図で `accDescr {x} A[b] %%{a;}%%`、U+2028、
-`%% c` がある行の後ろに空行と文が続く場合がそうです。
+block 図の `style A fill:#f00; %%{a;}%%` と
+`a %%{a;}%% classDef k fill:#f00; %%{b}%%` がそうです。
 
 [fixture: xychart/statements-one-per-line/semicolon-inside-a-directive-split]
 [fixture: flowchart/semicolons/ignored-semicolon-before-a-directive-with-a-semicolon-kept]
 [fixture: state/composite-states/closing-brace-before-ignored-semicolon-kept-beside-a-directive-with-a-semicolon]
 [fixture: treemap/semicolons/ignored-semicolon-after-a-directive-with-a-semicolon-kept]
 [fixture: block/semicolons-at-the-end-of-a-style-statement/directive-semicolon-before-a-class-definition-kept]
-[test: flowchart: two statements before a comment line that an empty line follows stay on their line]
-[test: flowchart: two statements before a U+2029 and a comment line that an empty line follows stay on their line]
 [test: flowchart: a description block and a style statement that a directive holding U+2028 ends stay on their line]
 
 行の規則が無視する `;` の後ろに、行末まで何があっても、
@@ -23552,11 +23543,8 @@ mermaid.js は、`%%` の後に何かが続く場合に限り、
 [test: eventmodeling: U+2028 before a blank comment]
 [test: er: U+2028 before a blank comment]
 [test: venn: U+2028 before a blank comment]
-[test: ishikawa: U+2028 before a blank comment]
 [test: timeline: U+2028 before a blank comment]
 [test: treeview: U+2028 before a blank comment]
-[test: state: a semicolon keeps U+2028 before a blank comment]
-[test: mindmap: U+2028 and a directive before a blank comment]
 [fixture: sequence/comments/percent-line-spaces-kept-after-inline-semicolon]
 
 行にある `;` のために、まとまったまま、
@@ -25603,7 +25591,254 @@ quadrant 図では、`classDef` のクラスの名前が同じように続きま
 [corpus fixture: quadrant/lex-classdef-name-line-separator-comment-line]
 [corpus fixture: quadrant/db-classdef-name-starts-with-line-separator-comment-line]
 
+エディターは U+2028 や U+2029 を、何も表示しないか改行として表示するので、
+文の行でその後に書かれたコメントは、読み手がコメントを探さない所に置かれます。
+自分の行に置けば、コメント行として読めます。
+そこで整形は、この文字がコメント行の前にあるときと、
+後ろに文字の続くコメントを終えるときは、改行として書きます。
+コメント行とその後の各行は、普通の行と同じ置き方になります。
+flowchart の `A`、U+2028、`%% c`、行 `--> B` は、`A`、`%% c`、
+`--> B` の 3 行に印字します。
+その行でこの文字の後ろに空白、タブ、この種の文字しか続かないときと、
+前に空白とタブしかないときは、空行が増えないように、この文字を除きます。
+空白、タブ、この種の文字だけを挟んで前にある文字も同じです。
+ishikawa 図、kanban ボード、mindmap は、行の字下げでノードの深さが決まります。
+そこではこの文字が、除く文字も含めて、
+コメント行を越えて後ろに続くものの字下げの 1 文字に数えられるので、
+代わりに空白を 1 つ置きます。
+この形は、そのような行を書かれたまま残す形を直したものです。
+AGENTS.md の 4 は、同じに描かれるほかの形より読みにくい形を与える規則を、
+直すものと述べています。
+
+[test: a comment beside a separator: a kanban line that ends with the character keeps the depth of the node after the comment line]
+[test: a comment beside a separator: a mindmap line that ends with the character keeps the depth of the node after the comment line]
+[test: ishikawa: ls-comment-line-after-separator-next-line]
+[test: a comment beside a separator: one at the start of its line is left out]
+[test: class: a block closed on the line that the comment region joins]
+[test: class: a closing brace right after the comment region]
+[test: U+2028 before a comment line and a directive]
+[test: U+2028 after a comment on the header line]
+[test: ishikawa: joining-region-does-not-count-indentation]
+[test: ishikawa: ls-comment-line-after-separator]
+[test: block/shapes/comment-region-in-the-directions-of-a-block-arrow]
+[test: er/accessibility-statements/comment-region-before-the-text]
+[test: block/indentation/comment-region-between-statements]
+[test: block/indentation/comment-region-between-statements-in-a-composite]
+[test: class/member-bodies/comment-region-indents-the-member-after-a-joined-line]
+[test: class/empty-description-blocks/comment-region-before-a-member]
+[test: flowchart/indentation/comment-region-indents-the-statement-after-a-joined-line]
+[test: flowchart/subgraph-header/comment-region-in-a-title]
+[test: swimlane/indentation/comment-region-indents-the-statement-after-a-joined-line]
+[test: gantt/indentation/comment-region-indents-the-statement-after-a-joined-line]
+[test: ishikawa/root-on-header-line/comment-region-after-the-header]
+[test: ishikawa/root-indentation/comment-region-before-the-root]
+[test: journey/indentation/comment-region-indents-the-statement-after-a-joined-line]
+[test: mindmap/indentation/comment-region-before-the-root]
+[test: mindmap/root-on-header-line/comment-region-after-the-header]
+[test: requirement/indentation/comment-region-indents-the-statement-after-a-joined-line]
+[test: requirement/accessibility-statements/comment-region-before-the-text]
+[test: sequence/indentation/comment-region-indents-the-statement-after-a-joined-line-in-a-block]
+[test: state/indentation/comment-region-indents-the-statement-after-a-joined-line-in-a-composite]
+[test: state/composite-states/comment-region-in-an-opening-line]
+[test: timeline/indentation/comment-region-after-the-header]
+[test: xychart/indentation/comment-region-indents-the-statement-after-a-joined-line]
+[test: a mindmap puts a comment line after U+2028 that ends a comment of the header on a line of its own]
+[test: a mindmap puts a comment line after U+2029 that ends a comment of the header on a line of its own]
+[test: a mindmap puts each comment line after U+2028 that ends a comment of the header on a line of its own]
+[test: a mindmap puts a comment line after U+2028 that ends a comment after a node on a line of its own]
+[test: a mindmap puts a comment line after U+2029 that ends a comment after a node on a line of its own]
+[test: kanban: a section with a `;` in its text, U+2028, a comment, and an empty line]
+[test: kanban: a section with a `;` in its text, U+2028, and a comment at the end of the text]
+[test: kanban: a card with a `;` in its text, U+2028, and a comment of `%%` and a space at the end of the text]
+[test: kanban: a section with a `;` in its text, U+2029, and a comment of `%%` and a tab at the end of the text]
+[test: kanban: a section with a `;` in its text, U+2028, a comment of `%%` and a space, and an empty line]
+[test: kanban: a section with a `;` in its text, U+2028, a comment of `%%` and a space, and a comment line]
+[test: flowchart: a node, U+2028, a comment line, and a directive line at the end of the text: the U+2028 is dropped]
+[test: flowchart: a node, U+2028, two comment lines, and a directive line at the end of the text: the U+2028 is dropped]
+[test: class: a node, U+2028, a comment line, and a directive line at the end of the text: the U+2028 is dropped]
+[test: class: a node, U+2028, two comment lines, and a directive line at the end of the text: the U+2028 is dropped]
+[test: flowchart: a node, U+2028, a comment line, and a line of a space and a tab before a node: the U+2028 is dropped]
+[test: flowchart: a node, U+2028, a comment line, and an empty line before a node: the U+2028 is dropped]
+[test: class: a class statement, U+2028, a comment line, and an empty line before a class statement: the U+2028 is dropped]
+[test: block: a node, U+2028, a comment line, and an empty line before a node: the U+2028 is dropped]
+[test: block: a node, U+2028, a comment line, a directive line, and an empty line before a node: the U+2028 is dropped]
+[test: flowchart: a comment line after U+2028, a directive with a `;`, and a line of a semicolon: the `;` is dropped]
+[test: flowchart: a comment line after U+2029, a directive with a `;`, and a line of a semicolon: the `;` is dropped]
+[test: flowchart: a comment line after U+2028, two directives, and a line of a semicolon: the `;` is dropped]
+[test: flowchart: a comment line after U+2028, a directive with a `;` over two lines, and a line of a semicolon: the `;` is dropped]
+[test: swimlane: a comment line after U+2028, a directive with a `;`, and a line of a semicolon: the `;` is dropped]
+[test: flowchart: a comment line after U+2028, then a directive with a `;` and a semicolon on one line]
+[test: flowchart: a statement, U+2028, a comment, and a line of a semicolon right after it]
+[test: flowchart: a comment line after U+2028, a directive with a `;` over two lines, and a `;` after its close: the `;` is dropped]
+
+改行にすると mermaid.js の読み方が変わる所では、この文字は残ります。
+
+- 名前や値がこの文字を持つ所。
+  名前がコメント行を越えて続くときや、値がこの文字で終わるときがこれで、
+  改行は名前や値の一部になります。
+  ここでは、名前や値を書かれたままにして、文を整形できます。
+  `class   B`、U+2028、`%% keep`、行 `  C` は、`class B`、U+2028、`%% keep`、
+  `  C` と印字します。
+  state 図はそのような文を書かれたまま残します。
+  `accDescr` のブロックは例外で、ここでも整形できます（詳しくは、
+  [行区切り文字](./state.ja.md#行区切り文字)を参照）。
+  journey の `title` は、ここでは書かれたまま残します。
+  題の末尾の空白とタブは取り除くもので、
+  ここではそれだけで 1 つの行になることがあるためです。
+- 固定した版がこの文字を読むのとは違うように、対象にする版が改行を読む所。
+  後に本文も `wrap:` も `nowrap:` もない、sequence のメッセージ、note、`link`、
+  `links`、`properties`、`details` の文の `:` の後では、
+  10.9.8 が改行を拒否します。
+  ER の subgraph の `end` の後では、subgraph のない 11.7.0 が、
+  この文字ごと 1 つの名前と読みます。
+  方向を持つ timeline のヘッダーの行は、10.9.8 と 11.7.0 が期間と読みます。
+  その行から始まる説明ブロックを閉じる行も、同じです。
+  ishikawa 図と、根がヘッダーの行に残る mindmap のヘッダーの行で、
+  キーワードの後のディレクティブより後では、
+  改行は拒否されます (mindmap の根が別の行へ移るときは、
+  ディレクティブがキーワードに接し、この文字は改行として印字されます。
+  [ヘッダーの行の根](./mindmap.ja.md#ヘッダーの行の根)を参照)。
+  agentflow、block、class、flowchart の図の `style`、`classDef`、
+  `linkStyle` の文で、
+  この文字より前で `;` が終わらせていないものより後の同じ行と、
+  class 図の閉じていないバッククォートの後は、
+  mermaid.js がこの文字を越えて読みます。
+  block 図は、style の行に `;` がなく、後に文が続かないとき、
+  この文字を除きます（[行区切り文字](./block.ja.md#行区切り文字)を参照）。
+- 区画か日付書式のキーワードに続く空白 1 文字と、この文字の間に、
+  ディレクティブしかないとき（`section`、空白 1 つ、U+2028 など）。
+  除くと mermaid.js が文を拒否します。
+  そこに 2 つ目の空白かタブがあれば、除きます。
+- コメント行ではない図のコメントが、コメント行を越えて、
+  それだけではコメントを始めないテキストへ続く所。
+  state 図の `# c`、U+2028、`%% d`、行 `x` がその例です。
+  state 図の、状態の波括弧の外の行で、方向を持つものは、コメントを始めません。
+- この文字の前にあるものが、後に続くものを取り込む所。
+  class、ER、flowchart、requirement、state の図の `direction` の文は、
+  行の残りを取り込みます。
+  state 図の `state` で始まる文の後は、`{` か `<<fork>>` のような記号まで、
+  mermaid.js が状態の名前と読みます。
+  state 図の `classDef` や `style` の文で始まったスタイルの並びと、
+  block や state の図の `class` の文で、クラス名の前にある対象もこれです。
+  本文が後の行から始まる、sequence のメッセージ、note、`link`、`links`、
+  `properties`、`details` の文の `:` と、
+  その後の `wrap:` と `nowrap:` も同じで、
+  mermaid.js は後の行をその本文として読みます。
+- 本文が後の行から始まる sequence の `title:` の `:` の後。
+  mermaid.js は `:` の後の空白 1 文字を取り、残りを、
+  後の行の字下げも含めて題として読みます。
+- 本文が後の行から始まる quadrant 図の `title` の後。
+  `title`、U+2028、`%% c`、行 `x-axis L --> R` がその例です。
+  mermaid.js はその行を題として読みます。
+  改行にすると題は空になり、その行は別の文になります。
+- flowchart のヘッダーのキーワードと、その行の方向の間。
+  方向は、行を分けるとノードになります。
+- flowchart の subgraph の `;` の前。
+  `;` は、行の先頭では subgraph のノード `;` になります。
+
+テキストの中のこの文字のうちほかのものは、すべて改行として書くか、
+どれも書かないかです。
+1 つでも改行にするとテキストが拒否されるときは、どれも残します。
+`classDef`、U+2028、`%% c`、`c fill:red` が、
+ER 図の 1 つの文である場合がそうです。
+class 図で、関係のラベルが、関係の後のコメント行より後にある場合もそうです。
+`A --> B`、U+2028、`%% c`、行 `: x` は U+2028 を残し、
+そのテキストのほかのこの文字もすべて残します。
+ブロックコメントは記号で終わり、この文字で終わることはないので、その後の文字は、
+ほかの空白と同じです。
+
+[test: a comment beside a separator: a quadrant title whose text is on a later line keeps it]
+[test: a comment beside a separator: a comment that goes on with a statement keeps it, of a state diagram]
+[test: a comment beside a separator: a comment that goes on with a direction keeps it, of a state diagram]
+[test: a comment beside a separator: the line of a direction keeps it, of a flowchart]
+[test: a comment beside a separator: the line of a direction keeps it, of a state diagram]
+[test: a comment beside a separator: the line of a direction keeps it, of a class diagram]
+[test: a comment beside a separator: the line of a direction keeps it, of an ER diagram]
+[test: a comment beside a separator: the names of states go on past a comment line]
+[test: a comment beside a separator: a fork mark ends the names of states]
+[test: a comment beside a separator: the targets of a class statement of a state diagram keep one before the class name]
+[test: a comment beside a separator: a composite head with a region after its colon, before a class statement that keeps one, of a block diagram]
+[test: a comment beside a separator: a `;` after the comment line in a subgraph keeps it]
+[test: a comment line after U+2028 in a flowchart header]
+[test: a comment beside a separator: a journey title that goes on over the comment line stays as written]
+[test: a comment beside a separator: a journey accessibility title that goes on over the comment line is formatted up to its text]
+[test: a comment beside a separator: a journey accessibility description that goes on over the comment line is formatted up to its text]
+[test: a comment beside a separator: a class name that goes on over the comment line keeps it]
+[test: a comment beside a separator: a mindmap header after a directive on an earlier line]
+[test: a comment beside a separator: an ishikawa header after a directive on an earlier line]
+[test: a comment beside a separator: a mindmap header after a directive before its keyword]
+[test: a comment beside a separator: a state style whose value goes on over the comment line stays as written]
+[test: a comment beside a separator: a state accessibility description block whose value goes on over the comment line is formatted around it]
+[test: a comment beside a separator: a title that holds one does not keep the accessibility title after it]
+[test: a comment beside a separator: a message with an empty text keeps it]
+[test: a comment beside a separator: the end of an ER subgraph keeps it]
+[test: a comment beside a separator: the header line of a timeline with a direction keeps it]
+[test: a comment beside a separator: a mindmap header with a directive over two lines keeps it]
+[test: a comment beside a separator: an ishikawa header with a directive over two lines keeps it]
+[test: a comment beside a separator: the header line of a timeline with a directive over two lines keeps it]
+[test: a comment beside a separator: a title on the line that closes a block of a timeline header line keeps it]
+[test: a comment beside a separator: a section on the line that closes a block of a timeline header line keeps it]
+[test: a comment beside a separator: the end of an ER subgraph before an ignored `;` keeps it]
+[test: a comment beside a separator: the end of an ER subgraph before a space and an ignored `;` keeps it]
+[test: a comment beside a separator: a message with an empty text before an ignored `;` keeps it]
+[test: a comment beside a separator: the header line of a timeline before an ignored `;` keeps it]
+[test: mindmap: a directive spaced from the header keyword before U+2028, a comment line, and a root with a node below it]
+[test: a comment beside a separator: an ishikawa header with a directive keeps it]
+[test: mindmap: a directive on the header line before U+2028, a comment line, and the root]
+[test: a comment beside a separator: a line with a backtick that nothing closes keeps it]
+[test: flowchart: a style, U+2028, a comment line, and a line of U+00A0 before a node: the U+2028 stays]
+[test: flowchart: a style, U+2028, a comment line, and a line of U+2028 before a node: the U+2028 stays]
+[test: class: a style, U+2028, a comment line, and a line of U+00A0 before a class statement: the U+2028 stays]
+[test: flowchart: a style, U+2028, a comment line, and a line of a space before a node: the U+2028 stays]
+[test: flowchart: a class definition, U+2028, a comment line, and a line of a space before a node: the U+2028 stays]
+[test: flowchart: a link style, U+2028, a comment line, and a line of a space before a node: the U+2028 stays]
+[test: class: a style, U+2028, a comment line, and a line of a space before a class statement: the U+2028 stays]
+[test: class: a class definition, U+2028, a comment line, and a line of a space before a class statement: the U+2028 stays]
+[test: flowchart: a style, U+2028, a comment line, and a line of a tab before a node: the U+2028 stays]
+[test: flowchart: a class definition, U+2028, a comment line, and a line of a tab before a node: the U+2028 stays]
+[test: flowchart: a link style, U+2028, a comment line, and a line of a tab before a node: the U+2028 stays]
+[test: class: a style, U+2028, a comment line, and a line of a tab before a class statement: the U+2028 stays]
+[test: class: a class definition, U+2028, a comment line, and a line of a tab before a class statement: the U+2028 stays]
+[test: flowchart: a subgraph header, U+2028, a comment line, and an empty line before its node: the U+2028 stays]
+[test: does not count a quote in a comment line after U+2028]
+[test: a comment beside a separator: one that would be rejected keeps them all, of an er diagram]
+[test: a comment beside a separator: a relation whose label would be rejected keeps them all, of a class diagram]
+[test: U+2028 after a comment inside a type tag, before its next part, of an eventmodeling diagram]
+[test: U+2029 after a comment inside a type tag, before its next part, of an eventmodeling diagram]
+
+[test: a comment beside a separator: the line of a direction keeps it, of a requirement diagram]
+[test: a comment beside a separator: a note with an empty text keeps it]
+[test: a comment beside a separator: a message with an empty text at the end of the text keeps it]
+[test: a comment beside a separator: a link statement with an empty text keeps it]
+[test: a comment beside a separator: a links statement with an empty text keeps it]
+[test: a comment beside a separator: a properties statement with an empty text keeps it]
+[test: a comment beside a separator: a details statement with an empty text keeps it]
+[test: a comment beside a separator: a message with a wrap mark and no text keeps none]
+[test: a comment beside a separator: a message whose text follows a wrap mark on a later line keeps it]
+[test: a comment beside a separator: a message whose text follows a nowrap mark on a later line keeps it]
+[test: a comment beside a separator: a note whose text is on a later line keeps it]
+[test: a comment beside a separator: a link statement whose text is on a later line keeps it]
+[test: a comment beside a separator: a links statement whose text is on a later line keeps it]
+[test: a comment beside a separator: a properties statement whose text is on a later line keeps it]
+[test: a comment beside a separator: a details statement whose text is on a later line keeps it]
+[test: a comment beside a separator: a message with a nowrap mark and no text keeps none]
+[test: a comment beside a separator: a title whose text is on a later line keeps it]
+[test: a comment beside a separator: a message whose text ends with `:` keeps none]
+[test: a comment beside a separator: an accessibility title with an empty text keeps none]
+[test: a comment beside a separator: an accessibility description with an empty text keeps none]
+[test: a comment beside a separator: an alias that ends with `:` keeps none]
+[test: a comment beside a separator: a loop line that ends with `:` keeps none]
+[test: a comment beside a separator: a style that a `;` ends keeps none]
+[test: a comment beside a separator: a class definition that a `;` ends keeps none]
+[test: a comment beside a separator: a link style that a `;` ends keeps none]
+[test: a comment beside a separator: a default link style that a `;` ends keeps none]
+[test: a comment beside a separator: a statement after a style that a `;` ends keeps none]
+[test: a comment beside a separator: a second style on the line of one that a `;` ends keeps it]
+[test: a comment beside a separator: a style with a `;` that the line rule ignores keeps it]
+[test: a comment beside a separator: a style of a block diagram reads a `;` and keeps it]
+
 mermaid.js がこう読む行は、ソースの何行にもまたがります。
+コメント行の前の U+2028 か U+2029 が残り、名前も値もその文字を持たず、
 その行のコメントの範囲の後ろに、空白とディレクティブではないものが続くとき、
 整形は、その行の空白と改行を、最初の行から終わりまで、その上にある文ごと、
 書かれたまま残します。
@@ -25613,14 +25848,14 @@ mermaid.js は、そこの空白を 2 つの文の間の空白として読むか
 ただし、ER 図、ishikawa 図、kanban ボード、mindmap、timeline、treemap、
 treeView では、mermaid.js がその空白を別のものとして読むので、字下げしません。
 コメント行の後のほかの行は字下げしません。
-ブロックを閉じる行も、コメント行で前の行か後の行とつながるときは、
-ブロックを中の文ごと書かれたまま残します。
+ブロックを閉じる行を前の行か後の行とつなぐコメント行の前でも、
+U+2028 か U+2029 が残るときは、ブロックを中の文ごと書かれたまま残します。
 次の行を字下げするときは、整形するコメント行と同じく、
 コメント行の末尾の空白とタブを落とします。
 sequence 図で、コメント行をテキストの中に持つメッセージと note は、
 テキストの前までを整形します。
 ただし、同じ行に、そのようなテキストの中にないコメント行があるときは、
-整形しません（詳しくは、[行区切り](./sequence.ja.md#行区切り) を参照）。
+整形しません（[行区切り](./sequence.ja.md#行区切り)を参照）。
 ただし、状態図の `#` コメントで後ろのものを離して印字できるときは例外で、
 行を分けて印字します（[行区切り文字](./state.ja.md#行区切り文字)
 を参照してください）。
@@ -25650,8 +25885,8 @@ mindmap では対象にする版の一部が、kanban では対象の全版が�
 entity の `{` がコメントの範囲の前にあり、ブロックの `}` が、
 mermaid.js が別の行として読む後の行にあるときは、行の `{` までの部分を、
 ブロックの開始行と同じに整形します。
-`class   A {`、U+2028、`%% c`、改行、`   +x`、改行、
-`}` は `class A {` と印字し、行の残りは、
+`class   A {`、U+2028、`%% c`、改行、`   +x`、改行、`}` が、`note`、U+2028、
+`%% c`、`"x"` の前にあるときは、`class A {` と印字し、行の残りは、
 コメント行の次の行で始まる文の字下げを除いて、書かれたままにします。
 ER 図では、そうした行の entity のブロックの `{` の前の隙間は、
 コメントの範囲がその行の entity より前にあるときも、
@@ -25753,8 +25988,10 @@ C4 図の見出しの行では、次の行に書いた場合と同じく、そ�
 [test: indents such a subgraph after U+2029]
 [test: indents such a subgraph of a swimlane diagram]
 [test: indents the body of a subgraph whose closing line holds a statement]
-[test: keeps a block whose closing line a comment line joins]
-[test: keeps a block whose closing line a comment line joins to the next]
+[test: formats a block whose closing line a comment line joins]
+[test: formats a block whose closing line a comment line joins to the next]
+[test: keeps a block whose closing line a comment line joins to the line before, where the characters stay]
+[test: keeps a block whose closing line a comment line joins to the next, where the characters stay]
 [test: keeps the line that also holds a comment line outside a text]
 [test: c4: ls-comment-in-empty-block-before-inline-child]
 [test: c4: ps-comment-in-second-empty-block-before-inline-child]
@@ -25769,17 +26006,13 @@ C4 図の見出しの行では、次の行に書いた場合と同じく、そ�
 [test: c4: ls-empty-block-after-call-end-directive]
 [test: c4: ls-empty-block-after-call-end-comment]
 [test: c4: ls-empty-block-before-body-opener-comment]
-[test: class: a block opening before a comment region]
-[test: class: a namespace opening before a comment region]
-[test: state: a composite state opening before a comment region]
-[test: er: an entity opening before a comment region]
-[test: class: a block closed on the line that the comment region joins]
-[test: class: a closing brace right after the comment region]
 [test: accessibility blocks: quadrant line joined by a comment line before the brace]
 [test: accessibility blocks: flowchart line joined by a comment line before the brace]
 [test: accessibility blocks: a timeline block on the header line that a comment line joins before the brace]
-[test: ishikawa: joining-region-does-not-count-indentation]
-[test: ishikawa: ls-comment-line-after-separator]
+[test: a comment beside a separator: a class opening line kept beside another that stays]
+[test: a comment beside a separator: a namespace opening line kept beside another that stays]
+[test: a comment beside a separator: a composite state opening line kept beside another that stays]
+[test: a comment beside a separator: an entity opening line kept beside another that stays]
 
 agentflow 図をふつうの配置で印字するときは、図は既定の大きさより小さく、
 mermaid.js がコメントを残すので、そこで行は結ばれません。
@@ -25799,19 +26032,11 @@ eventmodeling 図をふつうの配置で印字するときは、
 コメント行の後の行は、前の文の続きなら、文の後続の行と同じく 1 段深く置き、
 文を始めるなら、文の段に置きます。
 詳しくは [Long lines](./eventmodeling.ja.md#long-lines) を参照してください。
-mindmap では、U+2028 か U+2029 が、
-ノードかヘッダーの後の図のコメントを終えるとき、その後のコメント行と、
-それに続くコメント行を、それぞれ自分の行に置き、ノードの行はその後に続きます。
-詳しくは [行区切り文字](./mindmap.ja.md#行区切り文字) を参照してください。
-それ以外では、`%%` がノードのテキストの文字であるときも含め、
-mindmap もこの規則に従います。
 ishikawa 図では、そのような行の行末の空白とタブは、どの行末とも同じく除きます。
 詳しくは [Trailing whitespace](./ishikawa.ja.md#trailing-whitespace)
 を参照してください。
 そのようなコメント行が途中で切る図のコメントも、
 書かれたまま印字します（[行区切り](./sequence.ja.md#行区切り)を参照）。
-領域が名前の中にあるときも同じです。
-ER 図と quadrant 図が、これにあたります。
 ER 図では、そのような行にある実体のブロックだけは、
 空白を最後まで書かれたままにはしません。
 `{` までの行は、`{` の前の隙間を除いて書かれたまま残り、空でないブロックでは、
@@ -25835,69 +26060,40 @@ U+2028 か U+2029 とコメント行の間に空白を 1 つ置きます。
 [test: eventmodeling/long-lines/comment-region-continuation-one-level-deeper]
 [test: eventmodeling/statements-one-per-line/comment-region-joined-statement-at-the-statement-level]
 [test: U+2028 before a `%%` comment after the text of the title of the header line of an eventmodeling diagram stays as written]
-[test: U+2028 before a comment line and a directive]
-[test: U+2028 after a comment on the header line]
 [test: usecase: U+2028 with two spaces after it in the stereotype of an actor, before a comment line]
 [test: usecase: a comment region in a list of actors, spaces around it]
 
-[test: block/shapes/comment-region-keeps-the-directions-of-a-block-arrow]
-[test: er/accessibility-statements/comment-region-keeps-the-text-line]
-[test: block/indentation/comment-region-indents-the-statement-after-a-joined-line]
-[test: block/indentation/comment-region-indents-the-statement-after-a-joined-line-in-a-composite]
 [test: er/indentation/comment-region-keeps-a-joined-statement-line]
 [test: er/indentation/comment-region-keeps-a-joined-line-in-a-subgraph]
 [test: c4/indentation/comment-region-indents-the-statement-after-a-joined-line]
 [test: class/indentation/comment-region-indents-the-statement-after-a-joined-line]
-[test: class/member-bodies/comment-region-indents-the-member-after-a-joined-line]
 [test: class/whitespace-between-tokens/comment-region-indents-the-name-after-a-joined-line]
-[test: class/empty-description-blocks/comment-region-keeps-a-joined-member-line]
-[test: flowchart/indentation/comment-region-indents-the-statement-after-a-joined-line]
 [test: flowchart/direction/comment-region-keeps-a-joined-direction-statement]
-[test: flowchart/subgraph-header/comment-region-keeps-a-joined-header-line]
-[test: swimlane/indentation/comment-region-indents-the-statement-after-a-joined-line]
-[test: gantt/indentation/comment-region-indents-the-statement-after-a-joined-line]
 [test: gantt/accessibility-statements/comment-region-keeps-a-joined-line]
 [test: ishikawa/indentation/comment-region-keeps-a-joined-line]
-[test: ishikawa/root-on-header-line/comment-region-keeps-a-joined-line]
-[test: ishikawa/root-indentation/comment-region-keeps-a-joined-line]
-[test: journey/indentation/comment-region-indents-the-statement-after-a-joined-line]
 [test: journey/accessibility-statements/comment-region-keeps-a-joined-line]
 [test: kanban/indentation/comment-region-keeps-a-joined-line]
 [test: kanban/header/comment-region-keeps-a-joined-line]
 [test: kanban/nodes-one-per-line/comment-region-keeps-a-joined-line]
-[test: mindmap/indentation/comment-region-keeps-a-joined-line]
-[test: mindmap/root-on-header-line/comment-region-keeps-a-joined-line]
 [test: quadrant/titles-and-accessibility-statements/comment-region-keeps-a-joined-description-line]
 [test: quadrant/empty-description-blocks/comment-region-keeps-a-joined-closing-line]
-[test: requirement/indentation/comment-region-indents-the-statement-after-a-joined-line]
 [test: requirement/bodies/comment-region-keeps-a-joined-opening-line]
 [test: requirement/empty-description-blocks/comment-region-keeps-a-joined-closing-line]
-[test: requirement/accessibility-statements/comment-region-keeps-a-joined-text-line]
-[test: sequence/indentation/comment-region-indents-the-statement-after-a-joined-line-in-a-block]
-[test: state/indentation/comment-region-indents-the-statement-after-a-joined-line-in-a-composite]
-[test: state/composite-states/comment-region-keeps-a-joined-opening-line]
-[test: timeline/indentation/comment-region-keeps-a-joined-statement-line]
 [test: timeline/periods-and-events/comment-region-keeps-a-joined-event-line]
 [test: timeline/event-statements/comment-region-keeps-a-joined-peer-event-line]
 [test: timeline/header-and-direction/comment-region-keeps-a-joined-event-line-after-the-header]
 [test: timeline/accessibility-statements/comment-region-keeps-a-joined-description-line]
 [test: treeview/indentation/comment-region-keeps-a-joined-node-line]
 [test: treeview/carried-indentation/comment-region-keeps-a-joined-node-line]
-[test: xychart/indentation/comment-region-indents-the-statement-after-a-joined-line]
 [test: xychart/accessibility-statements/comment-region-keeps-a-joined-description-line]
 [test: xychart/empty-description-blocks/comment-region-keeps-a-joined-closing-line]
 [test: an agentflow diagram below the default size puts the line after a comment line after U+2028 at its ordinary depth]
 [test: an agentflow diagram keeps U+2028 before a comment line in the body of a description block]
 [test: an eventmodeling diagram keeps U+2028 before a comment line in the value of accTitle on the header line]
 [test: an eventmodeling diagram keeps U+2028 before a comment line in the value of accDescr on the header line]
-[test: a mindmap puts a comment line after U+2028 that ends a comment of the header on a line of its own]
 [test: an agentflow diagram keeps U+2029 before a comment line in the body of a description block]
 [test: an eventmodeling diagram keeps U+2029 before a comment line in the value of accTitle on the header line]
 [test: an eventmodeling diagram keeps U+2029 before a comment line in the value of accDescr on the header line]
-[test: a mindmap puts a comment line after U+2029 that ends a comment of the header on a line of its own]
-[test: a mindmap puts each comment line after U+2028 that ends a comment of the header on a line of its own]
-[test: a mindmap puts a comment line after U+2028 that ends a comment after a node on a line of its own]
-[test: a mindmap puts a comment line after U+2029 that ends a comment after a node on a line of its own]
 [test: a mindmap keeps a line that a comment line after U+2029 joins where the separator ends no diagram comment]
 [test: a mindmap keeps a line that a comment line after U+2028 joins after a node text that holds %%]
 
@@ -25957,79 +26153,19 @@ treemap と treeView は、コメント行の後に、
 [test: a title or an accessibility line before a comment line that no text follows: a comment that ends in a `;`]
 [test: a title or an accessibility line before a comment line that no text follows: a treeView keeps the line before two directives with whitespace between them]
 
-`;` がテキストの文字として行を一緒に残す行は、
-たとえば kanban の section のテキスト `S[x;]` で、
-U+2028 か U+2029 の後のコメント行ごと、書かれたまま印字します。
-コメント行の後に続くものが、文の行でも、空行でも、テキストの終わりでも同じです。
-ここでは、コメント行は自分の行に置かれません。
-`;` が行を残さず、上の title やアクセシビリティの行でもない行では、
-コメント行は、後ろに空行が続くとき、またはテキストの終わりまでコメント行、
-ディレクティブの行、空白だけの行しか続かないときに自分の行に置かれ、
-間に空行を挟まずに文が続くときは、
-書かれたまま残ります（[Title](./treemap.ja.md#title)を参照）。
-ヘッダー、ブロックを開く行、コメント行の後も続く文は、
-コメント行の後に空行があるときも U+2028 か U+2029 を残します。
-`block:G`、U+2028、`%% c`、空行、`b`、`end` の複合ブロックの頭がその例です。
 flowchart と swimlane の文の矢印の直前と直後は、文が次の行に続けられる場所です。
-そこでは、コメント行は自分の行に置かれ、文はその先に続きます。
+そこでは、文がどこまで続いても、コメント行は自分の行に置かれます。
 `A`、U+2028、`%% c`、`--> B` は、`A`、`%% c`、`--> B` の 3 行に印字します。
 その文字の代わりに改行を置いたときと同じです（詳しくは、
 [printed-form の 4 節](./printed-form.ja.md#4-どの決まりも形を決めない所)
 を参照）。
 数える版のすべてが、この 2 つを同じに描きます。
-ほかの決まりで書かれたまま残る行は分けず、文字が残ります。
-たとえば、[`;` を含む行](#-を含む行) の決まりで文ごと 1 行に残す
-`;` がある行
-（`A`、U+2028、`%% c`、`--> B["#65;"]`）や、
-矢印の直前でも直後でもない所にもう 1 つコメント行がある行です。
-後者は、`A`、U+2028、`%% c`、`--> B`、U+2028、`%% d` の後に
-`e2@--> C` か `& C` が続く形と、
-`A[x`、U+2028、`%% d`、`y]`、U+2028、`%% c`、`--> B` です。
-`useTabs` のときは、データブロックを複数行で書いた文も同じように残ります
-（`A@{`、`label: A`、`}`、U+2028、`%% c`、`--> B`）。
-整形は止まりません。
-ここでの空行は、空白とタブだけの行です。
-U+00A0 などの別の文字の行は、空行ではありません。
-`style` のスタイルのような、テキストとして書かれる値で終わる行の後では、
-何も文字がない行だけが空行です。
-mermaid.js は、次の行の文字を、空白とタブも含めて、
-値の一部として読むことがあります。
+[`;` を含む行](#-を含む行) の決まりで 1 行に残す文は、そこでも 1 行に残ります。
+`A`、U+2028、`%% c`、`--> B["#65;"];C` は、`A`、`%% c`、
+`--> B["#65;"];C` の 3 行に印字します。
+リンクの id や `&` の前の改行は拒否されるので、`A`、U+2028、`%% c`、`--> B`、
+U+2028、`%% d` の後に `e2@--> C` か `& C` が続く形では、どの文字も残します。
 
-[test: kanban: a section with a `;` in its text, U+2028, a comment, and an empty line]
-[test: kanban: a section with a `;` in its text, U+2028, and a comment at the end of the text]
-[test: kanban: a card with a `;` in its text, U+2028, and a comment of `%%` and a space at the end of the text]
-[test: kanban: a section with a `;` in its text, U+2029, and a comment of `%%` and a tab at the end of the text]
-[test: kanban: a section with a `;` in its text, U+2028, a comment of `%%` and a space, and an empty line]
-[test: kanban: a section with a `;` in its text, U+2028, a comment of `%%` and a space, and a comment line]
-[test: kanban: a section name that holds a `;`, U+2028, and a comment of `%%` and a space]
-[test: a radar chart: a title, U+2028 or U+2029, a comment, an empty line, and a statement]
-[test: a radar chart: a title, U+2028 or U+2029, a comment, and a statement with no empty line between]
-[test: a radar chart: a title that ends with a `;`, U+2028 or U+2029, a comment, and a statement with no empty line between]
-
-[test: flowchart: a node, U+2028, a comment line, and a directive line at the end of the text: the U+2028 is dropped]
-[test: flowchart: a node, U+2028, two comment lines, and a directive line at the end of the text: the U+2028 is dropped]
-[test: class: a node, U+2028, a comment line, and a directive line at the end of the text: the U+2028 is dropped]
-[test: class: a node, U+2028, two comment lines, and a directive line at the end of the text: the U+2028 is dropped]
-
-[test: flowchart: a style, U+2028, a comment line, and a line of U+00A0 before a node: the U+2028 stays]
-[test: flowchart: a style, U+2028, a comment line, and a line of U+2028 before a node: the U+2028 stays]
-[test: class: a style, U+2028, a comment line, and a line of U+00A0 before a class statement: the U+2028 stays]
-[test: flowchart: a style, U+2028, a comment line, and a line of a space before a node: the U+2028 stays]
-[test: flowchart: a class definition, U+2028, a comment line, and a line of a space before a node: the U+2028 stays]
-[test: flowchart: a link style, U+2028, a comment line, and a line of a space before a node: the U+2028 stays]
-[test: class: a style, U+2028, a comment line, and a line of a space before a class statement: the U+2028 stays]
-[test: class: a class definition, U+2028, a comment line, and a line of a space before a class statement: the U+2028 stays]
-[test: flowchart: a style, U+2028, a comment line, and a line of a tab before a node: the U+2028 stays]
-[test: flowchart: a class definition, U+2028, a comment line, and a line of a tab before a node: the U+2028 stays]
-[test: flowchart: a link style, U+2028, a comment line, and a line of a tab before a node: the U+2028 stays]
-[test: class: a style, U+2028, a comment line, and a line of a tab before a class statement: the U+2028 stays]
-[test: class: a class definition, U+2028, a comment line, and a line of a tab before a class statement: the U+2028 stays]
-[test: flowchart: a node, U+2028, a comment line, and a line of a space and a tab before a node: the U+2028 is dropped]
-[test: flowchart: a node, U+2028, a comment line, and an empty line before a node: the U+2028 is dropped]
-[test: class: a class statement, U+2028, a comment line, and an empty line before a class statement: the U+2028 is dropped]
-[test: block: a node, U+2028, a comment line, and an empty line before a node: the U+2028 is dropped]
-[test: block: a node, U+2028, a comment line, a directive line, and an empty line before a node: the U+2028 is dropped]
-[test: flowchart: a subgraph header, U+2028, a comment line, and an empty line before its node: the U+2028 stays]
 [test: flowchart: a node, U+2028, a comment line, an empty line, and the arrow that goes on the statement: the U+2028 is dropped]
 [test: flowchart: a comment line after the label after an arrow]
 [test: flowchart: a comment line before the id of a link]
@@ -26037,12 +26173,12 @@ mermaid.js は、次の行の文字を、空白とタブも含めて、
 [test: flowchart: a comment line before the id of a link with a text]
 [test: swimlane: a comment line after the label after an arrow]
 [test: flowchart: a comment line before an arrow on a line that holds a `;` in a label]
+[test: flowchart: a comment line before an arrow, the statements that a `;` keeps on one line]
 [test: flowchart: a comment line before an arrow and another before the id of a link]
 [test: flowchart: a comment line before an arrow and another before `&`]
 [test: flowchart: a comment line in a label and another before an arrow]
 [test: flowchart: a comment line before an arrow after a data block over lines, with tabs]
 [test: swimlane link before U+2028 and a comment line]
-[test: does not count a quote in a comment line after U+2028]
 [test: a directive line after a comment line after U+2028, and the rest of an edge on the next line, in a flowchart]
 [test: flowchart: a comment line between the id of a link and its arrow]
 [test: flowchart: a comment line between an arrow and the label after it]
@@ -26050,38 +26186,10 @@ mermaid.js は、次の行の文字を、空白とタブも含めて、
 [test: flowchart: a comment line between the opening arrow of a link and its text]
 [test: flowchart: a comment line between the text of a link and its closing arrow]
 [test: swimlane: a comment line after an arrow and U+2029]
+[test: does not count a quote in a comment line after U+2028]
 
-flowchart と swimlane の図では、コメント行のすぐ次の行より後の行にあって、
-テキストの終わりにある `;` は、行を残しません。
-整形はその `;` を落とし、`;` のないテキストと同じようにコメント行を置きます。
-コメント行のすぐ次の行で、ディレクティブの外にある `;` は、
-コメント行ごと書かれたまま残します。
-ここで言う行は書かれたままの行で、ディレクティブの中の改行でも終わります。
-
-[test: flowchart: a comment line after U+2028, a directive with a `;`, and a line of a semicolon: the `;` is dropped]
-[test: flowchart: a comment line after U+2029, a directive with a `;`, and a line of a semicolon: the `;` is dropped]
-[test: flowchart: a comment line after U+2028, two directives, and a line of a semicolon: the `;` is dropped]
-[test: flowchart: a comment line after U+2028, a directive with a `;` over two lines, and a line of a semicolon: the `;` is dropped]
-[test: swimlane: a comment line after U+2028, a directive with a `;`, and a line of a semicolon: the `;` is dropped]
-[test: flowchart: a comment line after U+2028, then a directive with a `;` and a semicolon on one line: the line stays]
-[test: flowchart: a statement, U+2028, a comment, and a line of a semicolon right after it]
-[test: flowchart: a comment line after U+2028, a directive with a `;` over two lines, and a `;` after its close: the `;` is dropped]
-
-コメント行を自分の行に置くときは、その前の U+2028 か U+2029 を除き、
-コメント行とその後の各行を、普通の行と同じように置きます。
-block 図の終わりの `style a fill:#F00`、U+2028、`%% c` は、
-`style a fill: #f00` と、次の行の `%% c` に印字します。
-区画か日付書式のキーワードに続く空白 1 文字と、U+2028 か U+2029 の間に、
-ディレクティブしかないとき (`section`、空白 1 つ、U+2028 など) は、
-除くと mermaid.js が文を拒否するので、その文字を残します。
-そこに 2 つ目の空白かタブがあれば、除きます。
-エディターは U+2028 や U+2029 を、何も表示しないか改行として表示するので、
-その後のコメントは、文の行の上の、
-読み手がコメントを探さない所に置かれることになります。
-自分の行に置けば、コメント行として読めます。
-この形は、AGENTS.md の 4 が、
-同じに描かれるほかの形より読みにくい形を与える規則として、直すものと述べる、
-そのような行を書かれたまま残す形を直したものです。
+名前や値の中には、U+2028 か U+2029 で終わるものがあります。
+そこに残す理由は次のとおりです。
 Gantt と Venn 図のタイトルの終わり、
 Gantt の `axisFormat` と `todayMarker` の値の終わりの U+2028 と U+2029 は、
 改行か空白に替えると対象にするどの版も描画が変わるため、残します。
@@ -26358,6 +26466,9 @@ class 図の `classDef` と、
 スタイルに 2 つ目の `:` がない state 図の `style` です。
 class 図の `classDef k fill:#FFF,stroke:#ABC` と、
 state 図の `style A fill:#F00,x` は、色を書かれたまま残します。
+block 図で、そのような行の文について、
+スタイルの色のように普通の行と別に印字するものは、
+[block](./block.ja.md#行区切り文字)が述べています。
 
 [test: a color before a comma in a style statement that a comment line after U+2028 joins in a flowchart is printed in lower case]
 [test: a color before a comma after a space in a style statement that a comment line after U+2028 joins in a flowchart is printed in lower case]
@@ -26406,20 +26517,10 @@ state 図の `style A fill:#F00,x` は、色を書かれたまま残します。
 
 kanban、treemap、treeView、pie、info、gitgraph、packet、architecture、radar、
 wardley、railroad、cynefin の印字側は、行を自分で組みます。
-U+2028 や U+2029 の後のコメント行の前の隙間は、行が印字側の残す `;` を持つとき、
-文の終わりからコメントの終わりまで、書かれたまま印字します。
-その `;` は、テキストの中の `;` か、
-コメントを終わらせる `;` です（[`;` を含む行](#-を含む行)を参照）。
-U+2028 と U+2029 の 1 つか 2 つ、その周りの空白、その前、間、
-後ろのディレクティブも、書かれたまま残ります。
-`title T`、U+2028、空白 3 つ、`%% d;` は、空白 3 つのまま印字されます。
-行がそのような `;` を持たないときは、図種の組み方が決めます。
-その行の隙間の前にディレクティブがあり、コメントが `;` で終わらないときも、
-図種の組み方が決めます。
-architecture、radar、wardley の title は、
-最後のディレクティブとコメントの間の空白を、
-それぞれの規則のとおりに印字します（詳しくは、
-[Accessibility lines](./radar.ja.md#accessibility-lines) を参照）。
+名前や値が、コメント行の前の U+2028 か U+2029 で終わるとき、これらは、
+その後ろをコメントの終わりまで書かれたまま印字します。
+kanban ボードの `title T`、U+2028、空白 3 つ、`%% d;` は、
+空白 3 つのまま印字します。
 
 [test: kanban title: two separators before a comment that ends in a semicolon]
 [test: kanban title: a U+2028 before a comment that ends in a semicolon]
@@ -26440,161 +26541,16 @@ architecture、radar、wardley の title は、
 [test: kanban title: a directive after the separators and before the comment]
 [test: kanban title: a semicolon in the text and a comment without a semicolon]
 [test: kanban title: a comment without a semicolon after two separators]
-[test: treemap title: two separators before a comment that ends in a semicolon]
-[test: treemap title: a U+2028 before a comment that ends in a semicolon]
-[test: treemap title: a U+2029 before a comment that ends in a semicolon]
-[test: treemap title: a U+2029 and a U+2028 before a comment that ends in a semicolon]
-[test: treemap title: three spaces between a U+2028 and a comment that ends in a semicolon]
-[test: treemap title: a tab between a U+2028 and a comment that ends in a semicolon]
-[test: treemap title: a comment that ends in a semicolon touches the U+2028]
-[test: treemap title: spaces after a comment that ends in a semicolon]
-[test: treemap title: a space between the two separators before a comment that ends in a semicolon]
-[test: treemap title: a comment line after the comment]
-[test: treemap title: a directive line after the comment]
 [test: treemap title: a statement after the comment]
-[test: treemap title: the end of the text with no line break after the comment]
-[test: treemap title: two semicolons that end the comment]
-[test: treemap title: a directive before the separators]
-[test: treemap title: a directive between the separators]
-[test: treemap title: a directive after the separators and before the comment]
-[test: treemap title: a semicolon in the text and a comment without a semicolon]
-[test: treemap title: a comment without a semicolon after two separators]
-[test: treeview title: two separators before a comment that ends in a semicolon]
-[test: treeview title: a U+2028 before a comment that ends in a semicolon]
-[test: treeview title: a U+2029 before a comment that ends in a semicolon]
-[test: treeview title: a U+2029 and a U+2028 before a comment that ends in a semicolon]
-[test: treeview title: three spaces between a U+2028 and a comment that ends in a semicolon]
-[test: treeview title: a tab between a U+2028 and a comment that ends in a semicolon]
-[test: treeview title: a comment that ends in a semicolon touches the U+2028]
-[test: treeview title: spaces after a comment that ends in a semicolon]
-[test: treeview title: a space between the two separators before a comment that ends in a semicolon]
-[test: treeview title: a comment line after the comment]
-[test: treeview title: a directive line after the comment]
 [test: treeview title: a statement after the comment]
-[test: treeview title: the end of the text with no line break after the comment]
-[test: treeview title: two semicolons that end the comment]
-[test: treeview title: a directive before the separators]
-[test: treeview title: a directive between the separators]
-[test: treeview title: a directive after the separators and before the comment]
-[test: treeview title: a semicolon in the text and a comment without a semicolon]
-[test: treeview title: a comment without a semicolon after two separators]
-[test: pie title: two separators before a comment that ends in a semicolon]
-[test: pie title: a U+2028 before a comment that ends in a semicolon]
-[test: pie title: a U+2029 before a comment that ends in a semicolon]
-[test: pie title: a U+2029 and a U+2028 before a comment that ends in a semicolon]
-[test: pie title: three spaces between a U+2028 and a comment that ends in a semicolon]
-[test: pie title: a tab between a U+2028 and a comment that ends in a semicolon]
-[test: pie title: a comment that ends in a semicolon touches the U+2028]
-[test: pie title: spaces after a comment that ends in a semicolon]
-[test: pie title: a space between the two separators before a comment that ends in a semicolon]
-[test: pie title: a comment line after the comment]
-[test: pie title: a directive line after the comment]
 [test: pie title: a statement after the comment]
-[test: pie title: the end of the text with no line break after the comment]
-[test: pie title: two semicolons that end the comment]
-[test: pie title: a directive before the separators]
-[test: pie title: a directive between the separators]
-[test: pie title: a directive after the separators and before the comment]
-[test: pie title: a semicolon in the text and a comment without a semicolon]
-[test: pie title: a comment without a semicolon after two separators]
 [test: kanban column: two separators before a comment that ends in a semicolon]
-[test: kanban card: a U+2028 before a comment that ends in a semicolon]
-[test: kanban card: three spaces between a U+2028 and a comment that ends in a semicolon]
 [test: treemap classDef: two separators before a comment that ends in a semicolon]
 [test: treemap classDef: three spaces between a U+2028 and a comment that ends in a semicolon]
 [test: treemap classDef: a tab between a U+2028 and a comment that ends in a semicolon]
 [test: treemap classDef two styles: two separators before a comment that ends in a semicolon]
-[test: treemap classDef without a style: two separators before a comment that ends in a semicolon]
 [test: treemap classDef: a statement after the comment]
 [test: treemap classDef: a directive before the separators]
-[test: pie accTitle: two separators before a comment that ends in a semicolon]
-[test: pie title: a directive, a U+2028, two spaces, and a comment that ends in a semicolon]
-[test: architecture title: two separators before a comment that ends in a semicolon]
-[test: cynefin title: two separators before a comment that ends in a semicolon]
-[test: gitgraph title: two separators before a comment that ends in a semicolon]
-[test: radar title: two separators before a comment that ends in a semicolon]
-[test: info title: two separators before a comment that ends in a semicolon]
-[test: packet title: two separators before a comment that ends in a semicolon]
-[test: wardley title: two separators before a comment that ends in a semicolon]
-[test: railroad title: two separators before a comment that ends in a semicolon]
-[test: a `;` before the U+2028 between two directives, a comment follows the last directive after two spaces, the text ends, in a title of a radar chart]
-
-ブロック図には、上の規則の例外が 2 つあります。
-composite ブロックの開始行は、コロンの行に名前があるときは、
-コロンの後の隙間を普通の開始行と同じに印字し、
-コメント領域がコロンにすぐ続くときは、書かれたまま残します。
-[複数行の文](./block.ja.md#複数行の文)を参照してください。
-`block:`、空白 3 つ、U+2028、`%% keep`、次の行の `G:2` では、その隙間を除くと、
-mermaid.js は別の図を描きます。
-composite の id を `G` でなく `%%`、幅を 2 でなく 1 と読み、
-`A` の前に `keep` と `G` を子として読みます。
-この隙間は、描かれる図を保つために残します。
-
-[test: block: composite colon followed by a U+2028 comment region and a name at column one]
-
-どの文でも、文が続かず、空白でない最後の行がコメントを含むとき、
-コメント行の前の U+2028 や U+2029 は落とし（前の行に `;` があるときは別です。
-その節が文ごとに述べます）、コメント行は自分の行に置きます。
-[行区切り文字](./block.ja.md#行区切り文字)を参照してください。
-ブロック図では、そのような行の文について、
-スタイルの色のように普通の行と別に印字するものも、そこに書いてあります。
-
-[test: a directive line and then a comment line, to the end of the text, after a style statement and a U+2028]
-[test: a comment line, a directive line, and a comment line, to the end of the text, after a style statement and a U+2028: the U+2028 is dropped]
-[test: an empty line, a directive line, and a comment line, to the end of the text, after a style statement and a U+2028: the U+2028 is dropped]
-[test: a directive line, an empty line, and a comment line, to the end of the text, after a style statement and a U+2028: the U+2028 is dropped]
-[test: two directive lines and a comment line, to the end of the text, after a style statement and a U+2028: the U+2028 is dropped]
-[test: a node and no semicolon, to the end of the text, after a U+2028: the U+2028 is dropped]
-[test: a node with a label and no semicolon, to the end of the text, after a U+2028: the U+2028 is dropped]
-[test: an edge and no semicolon, to the end of the text, after a U+2028: the U+2028 is dropped]
-[test: a width and no semicolon, to the end of the text, after a U+2028: the U+2028 is dropped]
-[test: a node and a semicolon, to the end of the text, after a U+2028: the U+2028 stays]
-[test: a node with a semicolon in its label, to the end of the text, after a U+2028: the U+2028 stays]
-[test: an edge and a semicolon, to the end of the text, after a U+2028: the U+2028 stays]
-[test: a width and a semicolon, to the end of the text, after a U+2028: the U+2028 stays]
-[test: a node and a semicolon, to the end of the text, after a U+2029: the U+2029 stays]
-[test: the end of a composite block and a semicolon, to the end of the text, after a U+2028: the whole composite stays as written]
-[test: the end of a composite block and a semicolon, to the end of the text, after a U+2029: the whole composite stays as written]
-[test: the end of a composite block, a statement follows the comment line, after a U+2028: the whole composite stays as written]
-[test: the end of a composite block and no semicolon, to the end of the text, after a U+2028: the U+2028 is dropped and the composite is formatted]
-[test: a node and no semicolon, to the end of the text, after a U+2029: the U+2029 is dropped]
-[test: a node and no semicolon, a statement follows the comment line, after a U+2028: the U+2028 stays]
-[test: a node and a semicolon, a statement follows the comment line, after a U+2029: the U+2029 stays]
-[test: a node and a semicolon in a comment, to the end of the text, after a U+2028: the U+2028 stays]
-[test: a node and a comment that a space separates from it, to the end of the text, after a U+2028: the U+2028 is dropped]
-[test: an edge and a comment that a space separates from it, a statement follows the comment line, after a U+2029: the U+2029 stays]
-[test: a node and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped]
-[test: the end of a composite block and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped and the composite is formatted]
-[test: the end of a composite block and a comment after a space, to the end of the text, after a U+2028: the U+2028 is dropped and the composite is formatted]
-[test: the end of a composite block and a directive and a comment after a space, to the end of the text, after a U+2028: the U+2028 is dropped and the composite is formatted]
-[test: the end of a composite block and a directive that touches it, to the end of the text, after a U+2028: the U+2028 is dropped and the composite is formatted]
-[test: the end of a composite block and a directive after a space, to the end of the text, after a U+2028: the U+2028 is dropped and the composite is formatted]
-[test: a width and a comment after a space, to the end of the text, after a U+2028: the U+2028 is dropped]
-[test: a width and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped]
-[test: a width and a directive, to the end of the text, after a U+2028: the U+2028 is dropped]
-[test: an empty block and a comment after a space, to the end of the text, after a U+2028: the U+2028 is dropped]
-[test: an empty block and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped]
-[test: a block arrow and a comment after a space, to the end of the text, after a U+2028: the U+2028 is dropped]
-[test: a block arrow and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped]
-[test: a node with a label and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped]
-[test: an edge and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped]
-[test: a node and a directive after a space, to the end of the text, after a U+2028: the U+2028 is dropped]
-[test: an edge and a directive after a space, to the end of the text, after a U+2028: the U+2028 is dropped]
-[test: a node, a directive, and a comment after a space, to the end of the text, after a U+2028: the U+2028 is dropped]
-[test: a node, a directive after a space and a comment that touches the directive, to the end of the text, after a U+2028: the U+2028 is dropped]
-[test: an edge, a directive after a space and a comment that touches the directive, to the end of the text, after a U+2028: the U+2028 is dropped]
-[test: an edge and a directive that touches it, to the end of the text, after a U+2028: the U+2028 is dropped]
-[test: a node with a width and a comment after a space, to the end of the text, after a U+2028: the U+2028 is dropped]
-[test: a node with a width and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped]
-[test: a node with a width and a directive that touches it, to the end of the text, after a U+2028: the U+2028 is dropped]
-[test: an edge with a width and a comment that touches it, to the end of the text, after a U+2028: the U+2028 is dropped]
-[test: a node and a tab before the comment, to the end of the text, after a U+2028: the U+2028 is dropped]
-[test: a node and a run of spaces before the comment, to the end of the text, after a U+2028: the U+2028 is dropped]
-[test: a node and a no-break space before the comment, to the end of the text, after a U+2028: the U+2028 is dropped]
-[test: a node and U+3000 before the comment, to the end of the text, after a U+2028: the U+2028 is dropped]
-[test: a node and a vertical tab before the comment, to the end of the text, after a U+2028: the U+2028 is dropped]
-[test: a node and a form feed before the comment, to the end of the text, after a U+2028: the U+2028 is dropped]
-[test: a node and U+FEFF before the comment, to the end of the text, after a U+2028: the U+2028 is dropped]
 
 行に載るものと行の終わりは、mermaid.js が取り除くものから決まります。
 図種ごとの文書には、その図種のことを書きます。
@@ -26608,23 +26564,17 @@ composite の id を `G` でなく `%%`、幅を 2 でなく 1 と読み、
   コメント行の後の行にあるものは、その行の一部です。
   最初の行で領域の前にある文と、最後の行でテキストの後にある文、
   テキストの後の 2 つ目のコメント行も、その行の一部です。
-  タイトルのない `subgraph` 行のその位置の `;` を取り除くと、
-  対象にするどの版も違って描くか拒否するテキストになるので、
-  `;` はその場所に残ります。
-  詳しくは
-  [対象にする版の mermaid.js のために残す形](#対象にする版の-mermaidjs-のために残す形)
-  を参照してください。
   そのような行の CRLF の改行は、
   ほかの所と同じく LF で印字します（[行末](#行末)を参照）。
 
-[test: U+2028 after the semicolon of a subgraph line without a title, then a comment, in a flowchart]
-[test: U+2029 after the semicolon of a subgraph line without a title, then a comment, in a flowchart]
-[test: a statement on the line after a comment line after U+2028 inside the name of an ER entity]
-[test: a statement before a name on its line, with a comment line after U+2028 inside the name of an ER entity]
-[test: two comment lines with text between them after U+2028 inside the name of an ER entity]
-[test: two comment lines with text between them after U+2028 inside the name of a class]
-[test: a comment line after U+2028 inside the name of an ER entity, with CRLF line breaks]
-[test: a comment line after U+2028 inside the name of a class, with CRLF line breaks]
+  [test: a statement on the line after a comment line after U+2028 inside the
+  name of an ER entity] [test: a statement before a name on its line, with a
+  comment line after U+2028 inside the name of an ER entity] [test: two comment
+  lines with text between them after U+2028 inside the name of an ER entity]
+  [test: two comment lines with text between them after U+2028 inside the name
+  of a class] [test: a comment line after U+2028 inside the name of an ER
+  entity, with CRLF line breaks] [test: a comment line after U+2028 inside the
+  name of a class, with CRLF line breaks]
 
 - 空行、空白だけの行、単独の行にあるディレクティブは、
   その後にコメント行が続くとき、領域に入ります。
@@ -26986,13 +26936,14 @@ YAML 整形は、保護条件付きのフロントマターだけです。
 無視するセミコロンも含め、`;` は文の区切りとは扱わずに残します。
 例外は、[`;` を含む行](#-を含む行)が消すと述べる `}` の後ろのものです。
 削除やインラインコメントの移動で、最後に選ばれるセミコロンが変わり得るためです。
-Unicode の区間境界とコメントの終わりは文字として残し、
+Unicode の区間境界は文字として残し、
+コメントを終える U+2028 か U+2029 は改行として書きます（詳しくは、
+[U+2028 か U+2029 の後のコメント行](#u2028-か-u2029-の後のコメント行) を参照）。
 CR・LF の変換は他図種と共通の設定に従います。
 
 [fixture: kanban/line-rule-and-kept-lines/line-rule-comment-to-own-line]
 [fixture: kanban/line-rule-and-kept-lines/line-rule-classdef-and-style]
 [fixture: kanban/semicolons/values] [test: kanban: line-rule-ls-segment]
-[test: kanban: comment-ls-split-count]
 [test: a kanban diagram with other line endings]
 
 ## C4 の引数の単位と物理行

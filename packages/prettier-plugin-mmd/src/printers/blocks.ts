@@ -25,11 +25,13 @@ import {
   readGap,
   readGapElement,
   beforeLineBreak,
+  keepsSpaceAfterSemicolons,
 } from "./gap.ts"
 import { separatorEndsTildeWord } from "./er-kept-lines.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import {
   holdsJoiningRegion,
+  joinsStatement,
   findCommentBeforeStatement,
   findJoiningRegionEndInLine,
   findValueLineEnd,
@@ -2425,12 +2427,26 @@ export function printBlock<Statement extends Positioned>(
           last !== undefined &&
           (rules.endsWithPrintedSpace?.(last) === true ||
             endsWithSpaceOrTab(source.text.slice(last.range[0], position)))) ||
+        endsAfterSemicolonSpace(stretch.end) ||
         (rules.keepsTrailingWhitespaceInKeptTrivia === true &&
           source.trivia.some(
             (item) =>
               item.range[1] === stretch.end && keepsEndWhitespace(source, item),
           )),
     }
+  }
+
+  /**
+   * Whether the text up to `end` ends with a comment whose whitespace stays
+   * (`keepsSpaceAfterSemicolons`).
+   */
+  function endsAfterSemicolonSpace(end: number): boolean {
+    const { comments } = source.root
+    const comment =
+      comments[findFirstIndex(comments, ({ range }) => range[1] >= end)]
+    return (
+      comment?.range[1] === end && keepsSpaceAfterSemicolons(source, comment)
+    )
   }
 
   /**
@@ -3534,8 +3550,9 @@ function printsAsWritten<Statement extends Positioned>(
           start,
           end,
           (region) =>
-            rules.joiningRegionsPrintedAsWritten !== true ||
-            rules.joiningRegionPrintedByLayout?.(region) === false,
+            joinsStatement(region) &&
+            (rules.joiningRegionsPrintedAsWritten !== true ||
+              rules.joiningRegionPrintedByLayout?.(region) === false),
         ),
       ))
   )

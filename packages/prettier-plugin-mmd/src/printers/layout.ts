@@ -50,6 +50,7 @@ import {
   findDirectiveRangeAt,
   findDirectiveRangesBetween,
   findFirstIndex,
+  findRangeAround,
   findStructuralToken,
   findTokenEndingBefore,
   findTokenStartingAt,
@@ -120,7 +121,44 @@ export function collectAtoms(
   kept: readonly Atom[],
 ): Atom[] {
   const covered: Atom[] = [...kept]
-  for (const value of values) {
+  // A name or a value that goes on over a comment line is one piece, where no
+  // kept stretch holds a part of it already.
+  const texts: Range[] = []
+  const { joiningRegions } = source
+  for (
+    let at = findFirstIndex(joiningRegions, (it) => it.start > start);
+    at < joiningRegions.length && joiningRegions[at].start < end;
+    at++
+  ) {
+    const range = joiningRegions[at].insideText
+    // Two regions can stand in one text, which is one node of the tree.
+    if (range === undefined || range === texts.at(-1)) continue
+    if (
+      start <= range[0] &&
+      range[1] <= end &&
+      !kept.some(
+        (stretch) => stretch.start < range[1] && range[0] < stretch.end,
+      )
+    )
+      texts.push(range)
+  }
+  // Such a piece starts where the value that is given starts, where the printer
+  // cuts off what the printed line has of its own at its start, as the
+  // indentation of a title on a later line than its keyword.
+  const cuts = new Map(
+    texts.length === 0 ? [] : values.map(({ range }) => [range[1], range]),
+  )
+  const pieces = texts.map((text) => {
+    const cut = cuts.get(text[1])
+    return cut !== undefined && text[0] < cut[0] ? cut : text
+  })
+  for (const value of [
+    ...pieces.map((range) => ({ type: "text", range })),
+    ...values.filter((node) => {
+      const text = findRangeAround(pieces, node.range[0])
+      return text === undefined || text[1] < node.range[1]
+    }),
+  ]) {
     if (kept.some((stretch) => overlapsPartly(stretch, value.range))) {
       throw new Error(
         `prettier-plugin-mmd: a kept stretch cuts the ${value.type} at offset ${value.range[0]}`,

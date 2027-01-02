@@ -23,6 +23,7 @@ import {
   gapKeepsLineBreak,
   holdsJoiningRegion,
   isIgnoredByLineRule,
+  joinsStatement,
   spansKeptBreaks,
 } from "./kept-lines.ts"
 import {
@@ -320,10 +321,21 @@ export function layoutJourneyStatement(
       ![...statement.value.value].every(isSpaceOrTab) &&
       !isReachedByWhiteSpace(source, ...statement.value.range))
   // Trivia prevents joining, but ordinary structural gaps still use atoms.
-  // Value columns, semicolon lines and removed-line regions stay written.
+  // Value columns, semicolon lines and removed-line regions stay written. A
+  // title stays written also where the region stands inside its text: the
+  // spaces and tabs at the end of a title are removed, and there they can make
+  // up a line of their own.
   if (
     keepsLineBreaks &&
-    (!formatsTriviaLines || holdsJoiningRegion(source, start, end))
+    (!formatsTriviaLines ||
+      holdsJoiningRegion(
+        source,
+        start,
+        end,
+        statement.type === "JourneyTitleStatement"
+          ? () => true
+          : joinsStatement,
+      ))
   ) {
     return keptAsWritten(start, end)
   }

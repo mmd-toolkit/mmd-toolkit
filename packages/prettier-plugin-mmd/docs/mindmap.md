@@ -206,45 +206,57 @@ root-on-header-line/unclosed-directive-before-a-word] [fixture:
 root-on-header-line/unclosed-directive-joining-two-lines] [test: mindmap: U+2028
 after an ignored semicolon of a root on the header line]
 
-A `%%` comment line right after a U+2028 or a U+2029 joins the line of the
-header to the line after it, and a line joined this way is kept as written (see
-[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)),
-also with a `;` or a directive on it. A root on such a line stays there where no
-node stands below it, or where the whitespace between the keyword and the root,
-as mermaid.js reads it with the comment line removed, is already as wide as the
-indentation of the root in the output. Elsewhere it moves to a line of its own
-like any root on the line of the header: where it stayed, the nodes below it
-would not keep their steps beyond it, so that formatting again would indent them
-differently or make a text that mermaid.js rejects. A directive that then stays
-on the line of the header touches the keyword: mermaid.js rejects a header line
-that ends with whitespace once its directives are left out.
+A `%%` comment line right after a U+2028 or a U+2029 that follows the header
+keyword is written on a line of its own, and the root after it as any root (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
 
 [test: mindmap: a root that a comment line joins to the header line, with no
 node below it] [test: mindmap: a root that a comment line joins to the header
 line, at the indentation of the root, with a node below it] [test: mindmap: a
 root that a comment line joins to the header line, at another indentation, with
 a node below it] [test: mindmap: U+2029 and a comment line before a root with a
-`;`] [test: mindmap: a directive on the header line before U+2028, a comment
-line, and the root] [test: mindmap: U+2028 and a comment line inside the text of
-a root on the header line] [test: mindmap: U+2028 and a comment line inside the
-text of a root on the header line, with a node below it] [test: mindmap: a root
-that a comment line joins to the header line, with an icon] [test: mindmap: a
-root that a comment line joins to the header line, at the indentation that a
-line with a directive gives it] [test: mindmap: a directive spaced from the
-header keyword before U+2028, a comment line, and a root with a node below it]
-[test: mindmap: a directive touching the header keyword before U+2028, a comment
-line, and a root with a node below it] [test: mindmap: two spaced directives on
-the header line before U+2028, a comment line, and a root with a node below it]
-[test: mindmap: a directive after U+00A0 on the header line before U+2028, a
-comment line, and a root with a node below it] [test: mindmap: a joined root
-with no indentation and a node below it] [test: mindmap: U+2029 and a comment
-line before a root with a node below it] [test: mindmap: two comment lines
-before a joined root with a node below it] [test: mindmap: a joined root with a
-`;` and a node below it] [test: mindmap: a comment line after a joined root with
-a node below it] [test: mindmap: an unclosed directive in a joined root with a
-node below it] [test: mindmap: an unclosed directive in a joined root with no
-node below it] [test: mindmap: a joined root that starts with a `;`, with no
-node below it]
+`;`] [test: mindmap: a root that a comment line joins to the header line, with
+an icon] [test: mindmap: a root that a comment line joins to the header line, at
+the indentation that a line with a directive gives it] [test: mindmap: a joined
+root with no indentation and a node below it]
+
+Where the text of a root on the header line holds the character, the root moves
+to a line of its own in the same way, with its text as written.
+
+[test: mindmap: U+2028 and a comment line inside the text of a root on the
+header line] [test: mindmap: U+2028 and a comment line inside the text of a root
+on the header line, with a node below it] [test: a comment beside a separator: a
+mindmap header after a directive on an earlier line] [test: a comment beside a
+separator: a mindmap header after a directive before its keyword]
+
+Where a directive stands on the line of the header between the keyword and the
+character, the character stays, and the joined line is kept as written, also
+with a `;`. A root on such a line stays there where no node stands below it, or
+where the whitespace between the keyword and the root, as mermaid.js reads it
+with the comment line removed, is already as wide as the indentation of the root
+in the output. Elsewhere it moves to a line of its own like any root on the line
+of the header: where it stayed, the nodes below it would not keep their steps
+beyond it, so that formatting again would indent them differently or make a text
+that mermaid.js rejects. A directive that then stays on the line of the header
+touches the keyword: mermaid.js rejects a header line that ends with whitespace
+once its directives are left out.
+
+[test: mindmap: a directive on the header line before U+2028, a comment line,
+and the root] [test: a comment beside a separator: a directive on the header
+line keeps a root with a `;`, of a mindmap] [test: mindmap: a directive spaced
+from the header keyword before U+2028, a comment line, and a root with a node
+below it] [test: mindmap: a directive touching the header keyword before U+2028,
+a comment line, and a root with a node below it] [test: mindmap: two spaced
+directives on the header line before U+2028, a comment line, and a root with a
+node below it] [test: mindmap: a directive after U+00A0 on the header line
+before U+2028, a comment line, and a root with a node below it] [test: mindmap:
+U+2029 and a comment line before a root with a node below it] [test: mindmap:
+two comment lines before a joined root with a node below it] [test: mindmap: a
+joined root with a `;` and a node below it] [test: mindmap: a comment line after
+a joined root with a node below it] [test: mindmap: an unclosed directive in a
+joined root with a node below it] [test: mindmap: an unclosed directive in a
+joined root with no node below it] [test: mindmap: a joined root that starts
+with a `;`, with no node below it]
 
 A `%%` after the text of the root is part of the text, not a comment.
 

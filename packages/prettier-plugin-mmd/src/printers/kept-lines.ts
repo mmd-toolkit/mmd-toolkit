@@ -4000,7 +4000,7 @@ function lineBreaksOf(source: Source): LineBreaks {
 
 /** Whether the region keeps the statement that holds it as written. */
 export function joinsStatement(region: JoiningRegion): boolean {
-  return region.continuesStatement !== true
+  return region.continuesStatement !== true && region.insideText === undefined
 }
 
 /**
@@ -4014,14 +4014,19 @@ export function holdsJoiningRegion(
   source: Source,
   start: number,
   end: number,
-  only: (region: JoiningRegion) => boolean = () => true,
+  only: (region: JoiningRegion) => boolean = joinsStatement,
 ): boolean {
-  return source.joiningRegions.some(
-    (region) =>
-      start <= region.comment.range[0] &&
-      region.comment.range[0] < end &&
-      only(region),
+  const { joiningRegions } = source
+  for (
+    let at = findFirstIndex(
+      joiningRegions,
+      ({ comment }) => comment.range[0] >= start,
+    );
+    at < joiningRegions.length && joiningRegions[at].comment.range[0] < end;
+    at++
   )
+    if (only(joiningRegions[at])) return true
+  return false
 }
 
 /**
@@ -4292,11 +4297,19 @@ export function findCommentBeforeStatement(
  * The line feeds that mermaid.js removes and that keep their lines as
  * written: those of a comment region, and those of a directive that is not
  * closed, except in a class and a state diagram, which format the lines that
- * a directive joins as any other.
+ * a directive joins as any other. A region inside a text joins none: the layout
+ * prints the text with it.
  */
 function findJoiningLineFeeds(source: Source): number[] {
   const { type } = source.root.body
-  const lineFeeds = [...source.removedLineFeeds]
+  const { joiningRegions } = source
+  const lineFeeds = [...source.removedLineFeeds].filter((lineFeed) => {
+    const region =
+      joiningRegions[
+        findFirstIndex(joiningRegions, (it) => it.start > lineFeed) - 1
+      ]
+    return region?.insideText === undefined || region.end <= lineFeed
+  })
   if (type !== "ClassDiagram" && type !== "StateDiagram") return lineFeeds
   return lineFeeds.filter((lineFeed) =>
     source.joiningRegions.some(

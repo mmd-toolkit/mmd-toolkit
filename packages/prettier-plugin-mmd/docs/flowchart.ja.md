@@ -196,7 +196,7 @@ direction 行はそれより前へは届きません。
 [fixture: indentation/split-direction-after-description]
 [fixture: indentation/empty-description-before-direction-control]
 [fixture: indentation/whitespace-description-before-direction-control]
-[test: flowchart direction after a U+2028 and a joined comment line]
+[test: flowchart: a description block, U+2028, and a direction line stay together]
 
 無視される `;` が別の `;` と隣り合い、行を書かれたまま残す場合も同じです。
 `accDescr {style:#x} direction LR;;A` は、subgraph の中や swimlane 図でも、
@@ -2393,7 +2393,6 @@ subgraph の `end` の後の U+2028 と `B["style:#x;a;"]` は、
 [test: U+2028 before a statement with `style:#` at the end of a text without a final line break]
 [test: U+2028 before a statement that holds both `classDef` and `style:#` before two `;`]
 [test: U+2028 after the word `style` before a statement that holds `style:#` itself, after an indented `end`]
-[test: U+2028 before a comment line, before a statement that holds `style:#` itself]
 [test: U+2028 before a `style` statement whose `;` printing drops before the next U+2028]
 [test: U+2028 before a label that holds U+2029 between two `;` after `style:#`]
 [test: U+2028 after a label whose `;` the line rule ignores, before a second label with `style:#`]
@@ -2474,7 +2473,6 @@ mermaid.js の向きの指定の行は、この文字をさかのぼって読み
 [test: U+2028 after a `;` before `direction` with a directive before its value, in a flowchart]
 [test: U+2028 after a `;` before `direction` with a comment line before its value, in a flowchart]
 [test: U+2028 after a `;` before `direction` with an empty line before its value, in a flowchart]
-[test: U+2028 after a `;` before a comment line and a direction line, in a flowchart]
 [test: U+2028 and U+2029 after a `;` before a direction line, in a flowchart]
 [test: U+2028 after a `;` before a description block with an ignored `;` and a direction line, in a flowchart]
 
@@ -6795,15 +6793,16 @@ flowchart、agentflow 図、sequence 図、quadrant 図、XY 図では、
 agentflow 図、sequence 図、quadrant 図、XY 図では、
 flowchart 図と swimlane 図を前例として、
 [規則 2](./printed-form.ja.md#2-prettier-にない種類の隙間)がこの形を与えます。
-U+2028 か U+2029 の後のコメント行が次の行をその行につなぐのは、
+そのコメント行の前の文字を改行として書く所では（詳しくは
+[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
+を参照）、コメント行の後の `;` は、どのコメント行の後とも同じです。
+`B --> C`、U+2028、`%% c`、改行、`;` は、`B --> C` と `%% c` を印字します。
+文字が残る所で、それが次の行をその行につなぐのは、
 字句解析器がコメント行の後にそれらの `;` 以外のものを読むときです。
 文があるとき、またはコメント行のすぐ後の行に `;` があるときです。
 後者の `;` は、コメント行がつなぐ行に残り、書かれたまま印字します。
-`B --> C`、U+2028、`%% c`、改行、`;` は、そのまま印字します。
-コメント行の後に空行があるときは、そうせずに、コメント行を自分の行に置きます。
-詳しくは
-[U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
-を参照してください。
+`style B fill:#f00`、U+2028、`%% c`、改行、`;` は、そのまま印字します。
+コメント行の後に空行があるときは、そこの `;` は印字しません。
 ディレクティブを後に続くものに数えるのは、`;` を含む行か、
 `style` のスタイルのような、書かれたままの値で終わる行の後だけです。
 `B --> C`、U+2028、`%% c` の後が `%%{x}%%` の行だけなら、
@@ -6820,9 +6819,9 @@ agentflow、sequence、quadrant、XY の図には、
 その flowchart と swimlane 図の形を先例として同じ形を与えます。
 そのほかの図の種類では、`;` はテキストか、それだけで 1 つの文で、
 コメント行の後のどこにあってもテキストとして数えます。
-文、U+2028、`%% c`、空行、`;` の行は、state 図と treeView では、
-そのまま印字します。
-block 図は、そこでコメント行を自分の行に置きます。
+文、U+2028、`%% c`、空行、`;` の行では、
+state 図と block 図はコメント行を自分の行に置き、`;` を残します。
+U+2028 がノードの名前になる treeView は、そのまま印字します。
 
 [test: flowchart: a statement with two semicolons, U+2028, a directive, a comment, an empty line, and a line of a semicolon]
 [test: flowchart: a statement with two semicolons, U+2028, a directive, a comment, an empty line, and a line of a semicolon, in a header without a semicolon]
@@ -6832,7 +6831,6 @@ block 図は、そこでコメント行を自分の行に置きます。
 [test: flowchart: a statement with two semicolons, U+2028, a directive, a comment, an empty line, and a semicolon at the first column]
 [test: flowchart: a statement with two semicolons, U+2028, a directive, a comment, an empty line, and a statement]
 [test: flowchart: a statement with two semicolons, U+2028, a directive, a comment, and an empty line at the end of the text]
-[test: flowchart: a statement, U+2028, a comment, and a line of a semicolon right after it]
 [test: flowchart: a statement, U+2028, a comment, an empty line, a line of a semicolon, and a comment line]
 [test: flowchart: a statement with two semicolons, U+2028, a directive, a comment, an empty line, a line of a semicolon, and a comment line]
 [test: flowchart: a statement, U+2028, a comment, an empty line, a line of a semicolon, an empty line, and a comment line]
@@ -6840,14 +6838,16 @@ block 図は、そこでコメント行を自分の行に置きます。
 [test: flowchart: a statement, U+2029, a comment, an empty line, and a line of a semicolon]
 [test: flowchart: a statement, U+2028, a comment, an empty line, a line of a semicolon, and a statement]
 [test: agentflow: a statement, U+2028, a comment, an empty line, and a line of a semicolon]
-[test: sequence: a statement, U+2028, a comment, and a line of a semicolon right after it]
 [test: sequence: a statement, U+2028, a comment, an empty line, and a line of a semicolon]
 [test: sequence: a statement with two semicolons, U+2028, a directive, a comment, an empty line, and a line of a semicolon]
 [test: quadrant: a statement, U+2028, a comment, an empty line, and a line of a semicolon]
 [test: xychart: a statement, U+2028, a comment, an empty line, and a line of a semicolon]
-[test: state: a statement, U+2028, a comment, an empty line, and a line of a semicolon]
 [test: block: a statement, U+2028, a comment, an empty line, and a line of a semicolon]
 [test: treeview: a title, U+2028, a comment, an empty line, and a line of a semicolon]
+[test: flowchart: a style, U+2028, a comment, and a line of a semicolon right after it]
+[test: flowchart: a statement, U+2028, a comment, and a line of a semicolon right after it]
+[test: sequence: a statement, U+2028, a comment, and a line of a semicolon right after it]
+[test: state: a statement, U+2028, a comment, an empty line, and a line of a semicolon]
 
 ### ディレクティブ
 

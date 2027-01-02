@@ -183,8 +183,8 @@ indentation/joined-direction-separators-and-trivia] [fixture:
 indentation/unclosed-directive-before-direction] [fixture:
 indentation/split-direction-after-description] [fixture:
 indentation/empty-description-before-direction-control] [fixture:
-indentation/whitespace-description-before-direction-control] [test: flowchart
-direction after a U+2028 and a joined comment line]
+indentation/whitespace-description-before-direction-control] [test: flowchart: a
+description block, U+2028, and a direction line stay together]
 
 This includes a line that stays as written because an ignored `;` stands next to
 another `;`: `accDescr {style:#x} direction LR;;A` stays at the first column,
@@ -2399,8 +2399,7 @@ before a statement with `style:#`] [test: U+2028 before a statement with
 `style:#` at the end of a text without a final line break] [test: U+2028 before
 a statement that holds both `classDef` and `style:#` before two `;`] [test:
 U+2028 after the word `style` before a statement that holds `style:#` itself,
-after an indented `end`] [test: U+2028 before a comment line, before a statement
-that holds `style:#` itself] [test: U+2028 before a `style` statement whose `;`
+after an indented `end`] [test: U+2028 before a `style` statement whose `;`
 printing drops before the next U+2028] [test: U+2028 before a label that holds
 U+2029 between two `;` after `style:#`] [test: U+2028 after a label whose `;`
 the line rule ignores, before a second label with `style:#`] [test: U+2028 after
@@ -2496,10 +2495,9 @@ with its value after a U+2029, in a flowchart] [test: U+2028 after a `;` before
 `direction` with a directive before its value, in a flowchart] [test: U+2028
 after a `;` before `direction` with a comment line before its value, in a
 flowchart] [test: U+2028 after a `;` before `direction` with an empty line
-before its value, in a flowchart] [test: U+2028 after a `;` before a comment
-line and a direction line, in a flowchart] [test: U+2028 and U+2029 after a `;`
-before a direction line, in a flowchart] [test: U+2028 after a `;` before a
-description block with an ignored `;` and a direction line, in a flowchart]
+before its value, in a flowchart] [test: U+2028 and U+2029 after a `;` before a
+direction line, in a flowchart] [test: U+2028 after a `;` before a description
+block with an ignored `;` and a direction line, in a flowchart]
 
 Inside a `direction` statement of a subgraph, a U+2028 or U+2029 also stays
 where the value of that statement is taken and the text after it, read in the
@@ -6586,32 +6584,35 @@ form is decided under
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)); in
 an agentflow diagram, a sequence diagram, a quadrant chart, and an XY chart,
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
-this form with the flowchart and the swimlane diagram as its precedent. A
-comment line after a U+2028 or U+2029 joins the next line to its line where the
-lexer reads something after the comment line besides those `;`: a statement, or
-a `;` on the line right after the comment line, which stays with the line that
-the comment line joins, as written: `B --> C`, U+2028, `%% c`, a line feed, and
-`;` are printed as they are. Where an empty line follows the comment line, the
-comment line goes to a line of its own instead (see
-[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)).
-A directive on a later line counts only where the line before the comment line
-holds a `;` or ends with a value that is written as text, such as the styles of
-a `style`: where only a line of `%%{x}%%` follows `B --> C`, U+2028, and `%% c`,
-the comment line goes to a line of its own. Where only `;`, whitespace, and
-comment lines follow, and no `;` stands on the line right after the comment
-line, the `;` and the comment lines after it are no text: what stands before the
-comment line is printed as it is without them, and a second formatting finds the
-same; omitting those standalone top-level `;` is, in a flowchart and a swimlane
-diagram, a form decided under
+this form with the flowchart and the swimlane diagram as its precedent. Where
+the character before such a comment line is written as a line break (see
+[A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)),
+the `;` after the comment line are as after any comment line: `B --> C`, U+2028,
+`%% c`, a line feed, and `;` print `B --> C` and `%% c`. Where the character
+stays, it joins the next line to its line where the lexer reads something after
+the comment line besides those `;`: a statement, or a `;` on the line right
+after the comment line, which stays with the line that the comment line joins,
+as written: `style B fill:#f00`, U+2028, `%% c`, a line feed, and `;` are
+printed as they are. Where an empty line follows the comment line, the `;` there
+is not printed. A directive on a later line counts only where the line before
+the comment line holds a `;` or ends with a value that is written as text, such
+as the styles of a `style`: where only a line of `%%{x}%%` follows `B --> C`,
+U+2028, and `%% c`, the comment line goes to a line of its own. Where only `;`,
+whitespace, and comment lines follow, and no `;` stands on the line right after
+the comment line, the `;` and the comment lines after it are no text: what
+stands before the comment line is printed as it is without them, and a second
+formatting finds the same; omitting those standalone top-level `;` is, in a
+flowchart and a swimlane diagram, a form decided under
 [rule 4](./printed-form.md#4-where-none-of-these-rules-gives-a-form) (see
 [Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)), and
 [rule 2](./printed-form.md#2-a-gap-of-a-kind-that-prettier-does-not-have) gives
 the same form to agentflow, sequence, quadrant, and XY diagrams from that
 flowchart and swimlane precedent. In every other diagram type a `;` is text or a
 statement of its own, and it counts as text after the comment line wherever it
-stands: a statement, U+2028, `%% c`, an empty line, and a line of `;` are
-printed as they are in a state diagram and a treeView; a block diagram gives the
-comment line a line of its own there.
+stands: after a statement, U+2028, `%% c`, an empty line, and a line of `;`, a
+state and a block diagram give the comment line a line of its own and keep the
+`;`, and a treeView, where the U+2028 is the name of a node, is printed as
+written.
 
 [test: flowchart: a statement with two semicolons, U+2028, a directive, a
 comment, an empty line, and a line of a semicolon] [test: flowchart: a statement
@@ -6626,27 +6627,28 @@ empty line, and a semicolon at the first column] [test: flowchart: a statement
 with two semicolons, U+2028, a directive, a comment, an empty line, and a
 statement] [test: flowchart: a statement with two semicolons, U+2028, a
 directive, a comment, and an empty line at the end of the text] [test:
+flowchart: a statement, U+2028, a comment, an empty line, a line of a semicolon,
+and a comment line] [test: flowchart: a statement with two semicolons, U+2028, a
+directive, a comment, an empty line, a line of a semicolon, and a comment line]
+[test: flowchart: a statement, U+2028, a comment, an empty line, a line of a
+semicolon, an empty line, and a comment line] [test: flowchart: a statement,
+U+2028, a comment, an empty line, and two lines of semicolons] [test: flowchart:
+a statement, U+2029, a comment, an empty line, and a line of a semicolon] [test:
+flowchart: a statement, U+2028, a comment, an empty line, a line of a semicolon,
+and a statement] [test: agentflow: a statement, U+2028, a comment, an empty
+line, and a line of a semicolon] [test: sequence: a statement, U+2028, a
+comment, an empty line, and a line of a semicolon] [test: sequence: a statement
+with two semicolons, U+2028, a directive, a comment, an empty line, and a line
+of a semicolon] [test: quadrant: a statement, U+2028, a comment, an empty line,
+and a line of a semicolon] [test: xychart: a statement, U+2028, a comment, an
+empty line, and a line of a semicolon] [test: block: a statement, U+2028, a
+comment, an empty line, and a line of a semicolon] [test: treeview: a title,
+U+2028, a comment, an empty line, and a line of a semicolon] [test: flowchart: a
+style, U+2028, a comment, and a line of a semicolon right after it] [test:
 flowchart: a statement, U+2028, a comment, and a line of a semicolon right after
-it] [test: flowchart: a statement, U+2028, a comment, an empty line, a line of a
-semicolon, and a comment line] [test: flowchart: a statement with two
-semicolons, U+2028, a directive, a comment, an empty line, a line of a
-semicolon, and a comment line] [test: flowchart: a statement, U+2028, a comment,
-an empty line, a line of a semicolon, an empty line, and a comment line] [test:
-flowchart: a statement, U+2028, a comment, an empty line, and two lines of
-semicolons] [test: flowchart: a statement, U+2029, a comment, an empty line, and
-a line of a semicolon] [test: flowchart: a statement, U+2028, a comment, an
-empty line, a line of a semicolon, and a statement] [test: agentflow: a
-statement, U+2028, a comment, an empty line, and a line of a semicolon] [test:
-sequence: a statement, U+2028, a comment, and a line of a semicolon right after
-it] [test: sequence: a statement, U+2028, a comment, an empty line, and a line
-of a semicolon] [test: sequence: a statement with two semicolons, U+2028, a
-directive, a comment, an empty line, and a line of a semicolon] [test: quadrant:
-a statement, U+2028, a comment, an empty line, and a line of a semicolon] [test:
-xychart: a statement, U+2028, a comment, an empty line, and a line of a
-semicolon] [test: state: a statement, U+2028, a comment, an empty line, and a
-line of a semicolon] [test: block: a statement, U+2028, a comment, an empty
-line, and a line of a semicolon] [test: treeview: a title, U+2028, a comment, an
-empty line, and a line of a semicolon]
+it] [test: sequence: a statement, U+2028, a comment, and a line of a semicolon
+right after it] [test: state: a statement, U+2028, a comment, an empty line, and
+a line of a semicolon]
 
 ### Directives
 
