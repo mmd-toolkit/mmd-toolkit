@@ -278,6 +278,22 @@ export function sharesLinesWithSemicolonOrPercents(
 }
 
 /**
+ * Whether the statement is a block whose braces go on lines of their own: its
+ * first printed line is `accDescr {` alone, which holds no direction, and the
+ * lines after it are text of the block.
+ */
+export function startsWithBraceAlone(source: Source, statement: Node): boolean {
+  return (
+    (statement.type === "ErAccDescrBlockStatement" ||
+      statement.type === "RequirementAccDescrBlockStatement") &&
+    // A block of these types that the parser accepts is closed. An ER `end`
+    // after its `}` stays on a line that holds a `;` (`keptClosingJoin`). The
+    // kept lines are being found here, so they are not asked for.
+    putsBracesOnOwnLines(source, { ...statement, closed: true }, () => false)
+  )
+}
+
+/**
  * The `}` between `start`, the start of a line, and `end` that closes a
  * description block of an earlier line and goes to a line of its own, if there
  * is one.

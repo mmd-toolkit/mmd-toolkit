@@ -13,6 +13,7 @@ import {
   holdsDirectionOnlyWhenJoined,
   holdsStatementAfter,
   sharesLinesWithSemicolonOrPercents,
+  startsWithBraceAlone,
 } from "./accessibility-lines.ts"
 import type { KeptLines } from "./kept-lines.ts"
 import {
@@ -435,6 +436,7 @@ function findAccessibilityLines(
   for (const statement of statements) {
     if (
       isAccessibilityStatement(statement) &&
+      !startsWithBraceAlone(source, statement) &&
       holdsDirection(source, directionStatementOf(source, statement)) &&
       // A statement that the printer brings to its `:` at the first column
       // of a line of its own needs no line kept as written.

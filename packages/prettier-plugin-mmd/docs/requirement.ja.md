@@ -2305,6 +2305,21 @@ Prettier がブロックを閉じる行を、そのブロックを開く行と�
 [fixture: accessibility-statements/first-column-kept]
 [fixture: accessibility-statements/first-column-description-kept]
 
+ブロックの波括弧は、それぞれの行に置くことがあります。
+詳しくは
+[規則 4 で決めた形](./printed-form.ja.md#規則-4-で決めた形)を参照してください。
+その場合、印字する最初の行は `accDescr {` で、方向を持たないので、
+ブロックを字下げします。
+`accDescr { direction LR`、改行、`b }` は、`accDescr {`、`direction LR`、`b`、
+`}` の 4 行として印字します。
+閉じていないディレクティブの横のように、波括弧が書かれたまま残る場合は、
+その行が方向を持つので、ブロックは 1 桁目を保ちます。
+
+[fixture: accessibility-statements/direction-text-of-a-block-over-lines-indented]
+[fixture: accessibility-statements/direction-text-of-a-block-over-lines-after-a-directive-indented]
+[fixture: accessibility-statements/direction-text-of-a-block-over-lines-with-a-semicolon-indented]
+[fixture: accessibility-statements/direction-text-of-a-block-over-lines-with-an-unclosed-directive-kept]
+
 後の行に書かれたテキストは `:` の後ろに寄せるので、`accTitle:`、改行、
 `direction LR` は、`accTitle:` が字下げの後に書かれていた場合も、
 1 桁目の `accTitle: direction LR` として印字します。

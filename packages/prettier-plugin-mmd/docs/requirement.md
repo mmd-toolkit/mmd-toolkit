@@ -2221,6 +2221,23 @@ lines.
 [fixture: accessibility-statements/first-column-kept] [fixture:
 accessibility-statements/first-column-description-kept]
 
+Where the braces of a block go to lines of their own (see
+[Forms decided under rule 4](./printed-form.md#forms-decided-under-rule-4)), the
+first printed line is `accDescr {`, which holds no direction, so the block is
+indented: `accDescr { direction LR`, a line break, and `b }` are printed as the
+four lines `accDescr {`, `direction LR`, `b`, and `}`. Where the braces stay as
+written, as beside a directive that is not closed, the line holds the direction,
+and the block keeps the first column.
+
+[fixture:
+accessibility-statements/direction-text-of-a-block-over-lines-indented]
+[fixture:
+accessibility-statements/direction-text-of-a-block-over-lines-after-a-directive-indented]
+[fixture:
+accessibility-statements/direction-text-of-a-block-over-lines-with-a-semicolon-indented]
+[fixture:
+accessibility-statements/direction-text-of-a-block-over-lines-with-an-unclosed-directive-kept]
+
 A text written on a later line is brought to the `:`, so `accTitle:`, a line
 break, and `direction LR` are printed `accTitle: direction LR` at the first
 column, also where `accTitle:` was written after an indentation: indenting
