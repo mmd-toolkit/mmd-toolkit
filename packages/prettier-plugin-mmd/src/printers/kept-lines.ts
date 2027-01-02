@@ -160,7 +160,7 @@ import {
 import { styleListEdits } from "./statement-rules.ts"
 import { collapseRuns, isTextLine } from "./text-runs.ts"
 import { findUsecaseKeptLines } from "./usecase-kept-lines.ts"
-import { findVennKeptLines } from "./venn-kept-lines.ts"
+import { findVennKeptLines, findVennLineCuts } from "./venn-kept-lines.ts"
 import { findXychartKeptLines } from "./xychart-kept-lines.ts"
 import { xychartBlockStatements } from "./xychart-layout.ts"
 import { treeviewBoxCharacters } from "./treeview-characters.ts"
@@ -3779,20 +3779,33 @@ function isFollowedByTriviaInGap(source: Source, offset: number): boolean {
 }
 
 /**
- * Whether the `;` at `offset` stays in a treemap because an earlier one of its
- * line stays: the line rule ignores it, as `reading` records, and without it
- * would ignore that earlier one instead (docs/treemap.md, Semicolons).
+ * Whether the `;` at `offset`, which the line rule ignores, as `reading`
+ * records, stays because of an earlier one of its line. In a treemap it stays
+ * where an earlier one stays (docs/treemap.md, Semicolons). In a venn diagram
+ * it stays where the rule would ignore an earlier one of its printed line
+ * without it (docs/venn.md, Semicolons at the end of a style statement).
  */
 export function staysForEarlierSemicolon(
   source: Source,
   offset: number,
   reading: LineReading = printedReadingOf(source),
 ): boolean {
-  return (
-    source.root.body.type === "TreemapDiagram" &&
-    reading.ignored.has(offset) &&
-    holdsKeptSemicolon(source, reading.startOf(offset), offset)
+  if (!reading.ignored.has(offset)) return false
+  const { type } = source.root.body
+  if (type === "TreemapDiagram")
+    return holdsKeptSemicolon(source, reading.startOf(offset), offset)
+  if (type !== "VennDiagram") return false
+  const line = lineStartOf(source, offset)
+  const breaks = source.printedBreaks
+  const written = new Set(
+    findSemicolonsIgnoredAfterEdits(source, line, [], breaks),
   )
+  return findSemicolonsIgnoredAfterEdits(
+    source,
+    line,
+    [{ range: [offset, offset + 1], replacement: "" }],
+    breaks,
+  ).some((at) => !written.has(at))
 }
 
 /**
@@ -5541,6 +5554,7 @@ function readPrintedLineCuts(source: Source): readonly number[] {
       for (const start of starts) lines.add(lineStartOf(source, start))
     const cuts = [...lines].flatMap((line) => splitBreaksOf(source, line) ?? [])
     appendItems(cuts, findMovedClosingStarts(source))
+    if (body.type === "VennDiagram") appendItems(cuts, findVennLineCuts(source))
     return cuts.sort((a, b) => a - b)
   }
   const kept = withHiddenFormLines(
@@ -6351,6 +6365,12 @@ function findMovedStartsOfLine(
  * graph-kept-lines.ts).
  */
 function findStartsToMove(source: Source, line: number): readonly number[] {
+  // A venn diagram has no closing to move: its lines are broken before the
+  // statements that go to lines of their own (see `findVennLineCuts`).
+  if (source.root.body.type === "VennDiagram") {
+    const end = lineEndOf(source, line)
+    return (source.printedBreaks ?? []).filter((at) => line < at && at < end)
+  }
   let asWritten = linesEndedBySource.get(source)
   if (asWritten === undefined) {
     asWritten = findLinesEndedBySemicolon(source)

@@ -4,8 +4,8 @@ import {
   findIndentationStart,
   findLinesEndedBySemicolon,
   findLinesWithOwnSemicolons,
+  findSemicolonsToLeaveOutOnSplit,
   lineEndOf,
-  lastKeptSemicolonBefore,
   lineStartOf,
 } from "./kept-lines.ts"
 import type { Source } from "./source.ts"
@@ -15,16 +15,81 @@ import {
   isCommentLine,
   isStructural,
 } from "./source.ts"
+import { groupVennUnits } from "./venn-layout.ts"
 
 /**
- * Venn has no separating semicolons. A swallowed header fragment also
- * stays on its header line (docs/venn.md, Comments and Line rule and kept lines).
+ * Venn has no separating semicolons. A line that holds a `;` keeps its
+ * statements together only where a line break between them would change which
+ * `;` the line rule ignores; the other kept lines are those of
+ * `findVennQuoteKeptLines` (docs/venn.md, Comments and Line rule and kept
+ * lines).
  */
 export function findVennKeptLines(source: Source): KeptLines {
   const diagram = source.root.body
   if (diagram.type !== "VennDiagram")
     throw new Error("prettier-plugin-mmd: kept lines of a non-venn diagram")
-  const joined = new Set(findLinesWithOwnSemicolons(source))
+  const { joined: other, verbatim } = findVennQuoteKeptLines(source)
+  const joined = new Set(other)
+  const unitStarts = findVennUnitStarts(source)
+  for (const line of findLinesWithOwnSemicolons(source)) {
+    const breaks = breaksOf(source, unitStarts, line)
+    if (findSemicolonsToLeaveOutOnSplit(source, line, [], breaks)?.length !== 0)
+      joined.add(line)
+  }
+  return {
+    joined,
+    verbatim,
+    ownIndentation: new Set([...joined, ...verbatim]),
+  }
+}
+
+/**
+ * Where the printer puts line breaks inside the lines that hold a `;`. The line
+ * rule reads each printed line by itself, so what may stand in a stretch of it
+ * is judged on these lines (see `findPrintedLineCuts`).
+ */
+export function findVennLineCuts(source: Source): readonly number[] {
+  const { joined, verbatim } = findVennKeptLines(source)
+  const unitStarts = findVennUnitStarts(source)
+  return [...findLinesWithOwnSemicolons(source)]
+    .filter((line) => !joined.has(line) && !verbatim.has(line))
+    .flatMap((line) => breaksOf(source, unitStarts, line))
+}
+
+/** Where each unit of statements of a venn diagram starts. */
+function findVennUnitStarts(source: Source): readonly number[] {
+  const diagram = source.root.body
+  if (diagram.type !== "VennDiagram")
+    throw new Error("prettier-plugin-mmd: units of a non-venn diagram")
+  return groupVennUnits(source, diagram.body).map((unit) => unit.range[0])
+}
+
+/** The units that text comes before on the line from `line`. */
+function breaksOf(
+  source: Source,
+  unitStarts: readonly number[],
+  line: number,
+): readonly number[] {
+  const end = lineEndOf(source, line)
+  return unitStarts.filter(
+    (start) =>
+      line < start &&
+      start < end &&
+      source.text.slice(line, start).trim() !== "",
+  )
+}
+
+/**
+ * The kept lines that also keep the quotes of their texts as written. A line
+ * that holds a `;` is none: quotes around a label or a name of it change no
+ * `;` that the line rule ignores. A swallowed header fragment stays on its
+ * header line.
+ */
+export function findVennQuoteKeptLines(source: Source): KeptLines {
+  const diagram = source.root.body
+  if (diagram.type !== "VennDiagram")
+    throw new Error("prettier-plugin-mmd: kept lines of a non-venn diagram")
+  const joined = new Set<number>()
   // A directive touching a following statement cannot move to another line
   // without losing that relation. Keep its authored line when another
   // statement or the header precedes it (docs/venn.md, Directives).
@@ -60,11 +125,7 @@ export function findVennKeptLines(source: Source): KeptLines {
       ),
     ),
   )
-  return {
-    joined,
-    verbatim,
-    ownIndentation: new Set([...joined, ...verbatim]),
-  }
+  return { joined, verbatim, ownIndentation: new Set([...joined, ...verbatim]) }
 }
 
 /**
@@ -98,13 +159,6 @@ export function vennDiagramLineEnd(source: Source, offset: number): number {
   )
     end--
   return end
-}
-
-/** The protected semicolon prefix includes inline gaps between statements. */
-export function vennKeptPrefixEnd(source: Source, offset: number): number {
-  const end = vennDiagramLineEnd(source, offset)
-  const last = lastKeptSemicolonBefore(source, end)
-  return last >= offset ? last + 1 : offset
 }
 
 /**

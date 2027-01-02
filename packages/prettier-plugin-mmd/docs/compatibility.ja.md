@@ -18938,6 +18938,8 @@ mermaid.js はそのような値の語を空白 1 つでつなぐので、
 `"red  blue"` は引用符を外すと同じではなく、`"1a"` は数と名前として読まれます。
 ラベルは、括弧の間のテキストを引用符で囲み、括弧に接する空白、タブ、
 ノーブレークスペースを除いて印字します。
+それらを行の規則が読むかもしれないときは、
+ラベルを書かれたまま残します（[ラベル](./venn.ja.md#labels) を参照）。
 空白だけのラベルは、角括弧の間に空白を残します。
 [規則 1](./printed-form.ja.md#1-記号の横の空白)が与える形は `set A[]` ですが、
 対象にするすべての版がこの形を拒否するためです（詳しくは
@@ -18960,7 +18962,8 @@ mermaid.js はそのような値の語を空白 1 つでつなぐので、
 [fixture: venn/labels/labels-empty-form-differs]
 [fixture: venn/quotes/explicit-text-as-written]
 [fixture: venn/quotes/names-before-a-comment-as-written]
-[fixture: venn/quotes/texts-on-a-kept-line-as-written]
+[fixture: venn/quotes/texts-before-a-touching-directive-kept]
+[fixture: venn/quotes/texts-on-a-semicolon-line]
 
 use case 図では、単独で引用符に囲まれた名前が ASCII の英字、数字、`_` からなり、
 字句解析器が独立した単位として読む以下の語のいずれでもない場合に、
@@ -20829,7 +20832,7 @@ mermaid.js は、`style`、続いて空白をはさまずに `#` が後に続く
 規則がどの `;` を無視するかです。
 そのため 2 つの行はつなぎません。
 残る `;` のある行のテキストが別の行に移るのは、下で述べるとおり、
-ヘッダーの語の下、説明ブロックの所で行を分けるとき、
+ヘッダーの語の下、説明ブロックの所で行を分けるとき、Venn の行の文の間、
 文の間で行を分ける図種のとき、
 [ER](./er.ja.md#1-行に-1-文) と [state](./state.ja.md#1-行に-1-文)
 の図で閉じの所で行を分けるとき、それと flowchart、swimlane、agentflow の図で、
@@ -20852,8 +20855,8 @@ mermaid.js が分けた行を同じに読むときの区切りの `;` の所だ�
 下で消すと述べる `;` 以外の `;` を含む行は、
 規則が当てはまるかどうかにかかわらず、`;` をその位置に残します。
 次の段落の図以外では、文も行に残します。
-ただし flowchart、swimlane、agentflow の行は、
-mermaid.js が分けた行を同じに読むとき、区切りの `;` で分けます。
+ただし flowchart、swimlane、agentflow の行は区切りの `;` で、
+Venn の行は文の間で、mermaid.js が分けた行を同じに読むときに分けます。
 規則はほかのトークンの間の空白を読まないので、そこは通常どおり整形します。
 セミコロンの行の規則は、リンクの両側の隙間を読まないので、
 セミコロンの位置を保ったまま、リンクの両側に空白 1 つを置き、
@@ -22325,9 +22328,15 @@ sequence 図は、そのような行の文を整形します。
 書かれたまま残します。
 行の終わりでは、その文字を隣の `;` と一緒に外します。
 詳しくは[行区切り](./sequence.ja.md#行区切り)を参照してください。
+Venn 図は、そのような行の文を、ほかの行の文と同じに印字します。
+1 行にある `set   A[style:#x];` と `set   B["a`、U+2028、`b"]` は、
+2 行になります。
+詳しくは [Statements one per line](./venn.ja.md#statements-one-per-line)
+を参照してください。
 
 [test: a state line with a line separator after an ignored semicolon stays as written]
 [corpus fixture: sequence/ignored-semicolon-then-separator-line-1902f8c5]
+[test: a venn line with a line separator after an ignored semicolon goes to lines of its own]
 
 ER 図では、そのような行にある、複数行の属性ブロックを持つ実体は、
 ブロックとして印字し、行の単位の間の空白は通常どおり整形します。

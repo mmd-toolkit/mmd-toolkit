@@ -38226,12 +38226,12 @@ const vennExamples: readonly (readonly [string, string, string])[] = [
   [
     "U+2028 inside the brackets of a venn label with a semicolon",
     "venn-beta\nset A[ a;b \u2028]\n",
-    "venn-beta\n  set A[a;b \u2028]\n",
+    'venn-beta\n  set A["a;b \u2028"]\n',
   ],
   [
     "U+2029 inside the brackets of a venn label with a semicolon",
     "venn-beta\nset A[ a;b \u2029]\n",
-    "venn-beta\n  set A[a;b \u2029]\n",
+    'venn-beta\n  set A["a;b \u2029"]\n',
   ],
   [
     "U+2028 inside the brackets of a venn label",
@@ -38266,17 +38266,17 @@ const vennExamples: readonly (readonly [string, string, string])[] = [
   [
     "venn: ls-comment-kept",
     "venn-beta\n set A[style:#x;y]%% c;\u2028set B\nset C",
-    "venn-beta\n  set A[style:#x;y] %% c;\u2028set B\n  set C\n",
+    'venn-beta\n  set A["style:#x;y"] %% c;\u2028set B\n  set C\n',
   ],
   [
     "venn: ps-comment-kept",
     "venn-beta\n set A[style:#x;y]%% c;\u2029set B\nset C",
-    "venn-beta\n  set A[style:#x;y] %% c;\u2029set B\n  set C\n",
+    'venn-beta\n  set A["style:#x;y"] %% c;\u2029set B\n  set C\n',
   ],
   [
     "venn: ps-comment-eof",
     "venn-beta\nset A[style:#x;y]%% c;\u2029 x",
-    "venn-beta\n  set A[style:#x;y] %% c;\u2029 x\n",
+    'venn-beta\n  set A["style:#x;y"] %% c;\u2029 x\n',
   ],
   [
     "venn: ls-title-directive-comment-kept",
@@ -38296,12 +38296,12 @@ const vennExamples: readonly (readonly [string, string, string])[] = [
   [
     "venn: ps-kept-comment-whitespace-line",
     "venn-beta\n set A[style:#x;y]%% c;\u2029   \nset B",
-    "venn-beta\n  set A[style:#x;y] %% c;\u2029\n  set B\n",
+    'venn-beta\n  set A["style:#x;y"] %% c;\u2029\n  set B\n',
   ],
   [
     "venn: ls-kept-comment-last-character",
     "venn-beta\n set A[style:#x;y]%% c;\u2028x",
-    "venn-beta\n  set A[style:#x;y] %% c;\u2028x\n",
+    'venn-beta\n  set A["style:#x;y"] %% c;\u2028x\n',
   ],
   [
     "venn: nbsp-leading-header",
@@ -38342,22 +38342,22 @@ const vennExamples: readonly (readonly [string, string, string])[] = [
   [
     "venn: ls-kept-comment-whitespace-line",
     "venn-beta\n set A[style:#x;y]%% c;\u2028   \nset B",
-    "venn-beta\n  set A[style:#x;y] %% c;\u2028\n  set B\n",
+    'venn-beta\n  set A["style:#x;y"] %% c;\u2028\n  set B\n',
   ],
   [
     "venn: ps-kept-comment-last-character",
     "venn-beta\n set A[style:#x;y]%% c;\u2029x",
-    "venn-beta\n  set A[style:#x;y] %% c;\u2029x\n",
+    'venn-beta\n  set A["style:#x;y"] %% c;\u2029x\n',
   ],
   [
     "venn: ls-kept-directive",
     "venn-beta\nset A[style:#x;y] %%{init:\u2028 {}}%%",
-    "venn-beta\n  set A[style:#x;y] %%{init:\u2028 {}}%%\n",
+    'venn-beta\n  set A["style:#x;y"] %%{init:\u2028 {}}%%\n',
   ],
   [
     "venn: ps-kept-directive",
     "venn-beta\nset A[style:#x;y] %%{init:\u2029 {}}%%",
-    "venn-beta\n  set A[style:#x;y] %%{init:\u2029 {}}%%\n",
+    'venn-beta\n  set A["style:#x;y"] %%{init:\u2029 {}}%%\n',
   ],
   [
     "venn: unicode-role-whitespace",
@@ -38367,12 +38367,12 @@ const vennExamples: readonly (readonly [string, string, string])[] = [
   [
     "venn: ls-kept-overlapping-value",
     "venn-beta\n set A[style:#x;\u2028rest] : 2",
-    "venn-beta\n  set A[style:#x;\u2028rest] : 2\n",
+    'venn-beta\n  set A["style:#x;\u2028rest"] : 2\n',
   ],
   [
     "venn: ps-kept-overlapping-value",
     "venn-beta\n set A[style:#x;\u2029rest] : 2",
-    "venn-beta\n  set A[style:#x;\u2029rest] : 2\n",
+    'venn-beta\n  set A["style:#x;\u2029rest"] : 2\n',
   ],
   [
     "venn: bom-frontmatter",
@@ -38382,12 +38382,12 @@ const vennExamples: readonly (readonly [string, string, string])[] = [
   [
     "venn: ls-comment-competing-semicolon",
     "venn-beta\nset A[style:#x;y]%% c\u2028tail;",
-    "venn-beta\n  set A[style:#x;y]%% c\u2028tail;\n",
+    'venn-beta\n  set A["style:#x;y"] %% c\u2028tail;\n',
   ],
   [
     "venn: ps-comment-competing-semicolon",
     "venn-beta\nset A[style:#x;y]%% c\u2029tail;",
-    "venn-beta\n  set A[style:#x;y]%% c\u2029tail;\n",
+    'venn-beta\n  set A["style:#x;y"] %% c\u2029tail;\n',
   ],
   [
     "venn: title-line-separator-spaces",
@@ -61568,5 +61568,16 @@ it("a state line with a line separator after an ignored semicolon stays as writt
   await expectKept(
     "stateDiagram-v2\nA   -->   B: style:#x;\u2028;C   -->   D\n",
     "stateDiagram-v2\n  A   -->   B: style:#x;\u2028;C   -->   D\n",
+  )
+})
+
+/**
+ * A Venn diagram splits a line whose ignored `;` stands before a line separator
+ * (docs/compatibility.md, A line that a `;` ends).
+ */
+it("a venn line with a line separator after an ignored semicolon goes to lines of its own", async () => {
+  await expectKept(
+    'venn-beta\nset   A[style:#x]; set   B["a\u2028b"]\n',
+    'venn-beta\n  set A["style:#x"];\n  set B["a\u2028b"]\n',
   )
 })
