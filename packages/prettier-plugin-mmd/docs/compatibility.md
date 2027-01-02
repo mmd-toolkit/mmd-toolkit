@@ -6205,8 +6205,11 @@ before an ignored semicolon that text follows] [test: accessibility blocks: pie
 runs before an ignored semicolon in a text of two lines] [test: accessibility
 blocks: pie runs before an ignored semicolon that only a directive follows]
 [fixture: pie/description-blocks/block-run-before-ignored-semicolon] [test:
-accessibility blocks: pie line-separator-before-an-ignored-semicolon-converted]
-[test: accessibility blocks: pie
+accessibility blocks: flowchart
+line-separator-kept-after-a-separator-with-an-ignored-semicolon] [test:
+accessibility blocks: pie
+line-separator-before-a-text-with-an-ignored-semicolon-dropped] [test:
+accessibility blocks: pie
 line-separator-that-a-space-would-make-the-line-rule-read-kept] [test:
 accessibility blocks: c4
 line-separator-after-the-brace-of-a-block-with-a-semicolon] [test: accessibility
@@ -17184,13 +17187,14 @@ one per line of [sequence](./sequence.md#statements-one-per-line) and of
 that it takes on a line of its own: `sequenceDiagram accDescr {style:#x;}` is
 printed as `sequenceDiagram` and `accDescr: style:#x` on the next line. In
 `sequenceDiagram; accDescr {style:#x;b}` the `;` stays before the block, which
-keeps its braces, as a block does that follows an `xychart` written a second
-time on its line. Where no diagram type is named, the examples of this paragraph
-and of the next two are of a pie chart. A directive after that `;` is placed as
-one after the text is: `accDescr { a   b style:#x  ;  %%{x}%%  %%{y}%%  }` is
-printed `accDescr: a b style:#x %%{x}%% %%{y}%%`,
-`accDescr { a style:#x ;%%{x}%% }` is printed `accDescr: a style:#x %%{x}%%`,
-and `accDescr {  %%{x}%%  a   b style:#x  ;  %%{y}%% }` is printed
+keeps its braces. A block that follows an `xychart` written a second time on its
+line, with no `;` between them, takes the form with the colon. Where no diagram
+type is named, the examples of this paragraph and of the next two are of a pie
+chart. A directive after that `;` is placed as one after the text is:
+`accDescr { a   b style:#x  ;  %%{x}%%  %%{y}%%  }` is printed
+`accDescr: a b style:#x %%{x}%% %%{y}%%`, `accDescr { a style:#x ;%%{x}%% }` is
+printed `accDescr: a style:#x %%{x}%%`, and
+`accDescr {  %%{x}%%  a   b style:#x  ;  %%{y}%% }` is printed
 `accDescr: %%{x}%% a b style:#x %%{y}%%`. A directive that holds a line break or
 a `;` is placed the same way: `accDescr { a   b style:#x  ; %%{x`, a line break,
 and `}%% }` is printed `accDescr: a b style:#x %%{x`, a line break, and `}%%`,
@@ -17212,10 +17216,10 @@ directives between them: `accDescr { a   b style:#x  ;  ; }` is printed
 `accDescr: a b style:#x ;;`, and `accDescr { a   b style:#x  ;  %%{x}%%  ; }` is
 printed `accDescr: a b style:#x ; %%{x}%%;`. The whitespace of this sentence is
 a space, a tab, a no-break space, U+3000, a vertical tab, a form feed, or
-U+FEFF; a line feed, a carriage return, U+2028, and U+2029 are none of it. A
-block whose text holds another `;` that the line rule ignores, before the one
-that ends it, keeps its braces, and the one that ends it is left out:
-`accDescr {classDef:#x;style:#y;}` is printed `accDescr {classDef:#x;style:#y}`.
+U+FEFF; a line feed, a carriage return, U+2028, and U+2029 are none of it. Where
+the text holds another `;` that the line rule ignores, before the one that ends
+it, the one that ends it is left out too: `accDescr {classDef:#x;style:#y;}` is
+printed `accDescr: classDef:#x;style:#y`.
 
 Where a U+2028 or a U+2029 follows a `;` at the end of a line of the text, and
 text of the block or a comment follows that character, the `;` stays, and the
@@ -17368,7 +17372,7 @@ xychart/accessibility-statements/block-ending-semicolon-on-header-line-moved]
 [fixture:
 sequence/multi-line-values/block-ignored-semicolon-after-a-header-semicolon-kept]
 [fixture:
-xychart/accessibility-statements/block-ignored-semicolon-after-a-second-header-kept]
+xychart/accessibility-statements/block-ignored-semicolon-after-a-second-header-converted]
 [fixture:
 quadrant/titles-and-accessibility-statements/block-ignored-semicolon-after-a-header-semicolon-kept]
 [fixture:
@@ -17383,7 +17387,8 @@ er/accessibility-statements/block-ignored-semicolon-after-a-statement-converted]
 er/accessibility-statements/block-semicolon-before-a-style-statement-kept]
 [fixture:
 flowchart/accessibility-lines/block-ignored-semicolon-after-semicolon-and-hash-converted]
-[fixture: pie/description-blocks/block-two-ignored-semicolons-one-line-kept]
+[fixture:
+pie/description-blocks/block-two-ignored-semicolons-one-line-converted]
 [fixture: c4/description-blocks/semicolon-in-a-directive-after-the-brace-padded]
 
 A block also stays a block where the form with the colon would drop a U+2028 or
@@ -18595,8 +18600,6 @@ xychart/empty-description-blocks/empty-block-directive-braces]
   [fixture:
   er/accessibility-statements/block-text-semicolon-after-style-text-no-following-statement]
   [fixture:
-  er/accessibility-statements/block-text-semicolon-after-style-text-on-opening-line]
-  [fixture:
   er/accessibility-statements/block-text-semicolon-after-style-text-on-closing-line]
   [fixture:
   flowchart/accessibility-lines/block-text-semicolon-after-style-text-kept]
@@ -18614,18 +18617,43 @@ xychart/empty-description-blocks/empty-block-directive-braces]
   `;` to separate statements, so the `;` inside `d;e` looks like another
   statement separator. This form corrects the form of
   [rule 3](./printed-form.md#3-a-spelling), as AGENTS.md (item 4) says of a rule
-  whose form reads worse than another form that draws the same.
+  whose form reads worse than another form that draws the same. The braces stay
+  in this way wherever the line rule ignores a `;` of the text, other than one
+  that the block leaves out (see
+  [A `;` at the end of a line of a description block](#a--at-the-end-of-a-line-of-a-description-block)),
+  and a `;` that separates statements stands before the block on its printed
+  line, as in `A; accDescr {style:#x;y}`. Where the printer ends the line before
+  the block, as for `A; accDescr {`, `style:#x;y`, and `}` on three lines of a
+  flowchart, the block is printed with the colon. With no such separator,
+  `accDescr {style:#x;y}` is printed `accDescr: style:#x;y`, from which the rule
+  ignores the same `;`. A `;` inside a string separates nothing, so the block of
+  the ER diagram `A["a;b"] accDescr {style:#x;y}` is printed with the colon too.
 
   [fixture:
   flowchart/accessibility-lines/block-text-semicolon-after-plain-text-converted]
   [fixture:
   flowchart/accessibility-lines/block-semicolon-after-statement-separator-extent-kept]
   [fixture:
+  flowchart/accessibility-lines/block-semicolon-after-statement-separator-left-out-converted]
+  [fixture:
   er/accessibility-statements/block-text-semicolon-after-style-text-on-separate-printed-line-statement-after-brace]
   [fixture:
   er/accessibility-statements/block-text-semicolon-after-style-text-on-separate-printed-line-no-following-statement]
   [fixture:
   er/accessibility-statements/block-text-semicolon-after-style-text-on-separate-printed-line-on-closing-line]
+  [fixture:
+  er/accessibility-statements/block-text-semicolon-after-style-text-on-opening-line]
+  [test: accessibility blocks: pie ignored semicolon inside the text of one
+  line] [test: accessibility blocks: flowchart ignored semicolon in the text
+  after a separator keeps the braces] [test: accessibility blocks: er ignored
+  semicolon in the text after a semicolon in a string] [test: accessibility
+  blocks: pie ignored semicolon in a text with a directive] [test: accessibility
+  blocks: pie ignored semicolon in a text at the end of the diagram text] [test:
+  accessibility blocks: flowchart ignored semicolon in a block over lines whose
+  separator ends the line before] [test: accessibility blocks: sequence ignored
+  semicolon in a block over lines whose separator ends the line before] [test:
+  accessibility blocks: flowchart ignored semicolon in a text with a directive
+  after a separator]
 
 - The text holds a `%%`, or a U+2028 or U+2029, in an architecture, cynefin,
   gitGraph, info, packet, pie, radar, railroad, treemap, treeView, or wardley
