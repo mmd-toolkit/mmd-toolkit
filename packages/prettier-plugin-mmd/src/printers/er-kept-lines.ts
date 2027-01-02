@@ -1008,7 +1008,8 @@ export function holdsAttributeTildeBefore(
     attributeTildesBySource.set(source, tildes)
   }
   const line = lineStartOf(source, offset)
-  return tildes.some((tilde) => line <= tilde && tilde < offset)
+  const tilde = tildes.at(findFirstIndex(tildes, (at) => at >= line))
+  return tilde !== undefined && tilde < offset
 }
 
 /** The offset of the first `~` that mermaid.js reads in each attribute item. */
@@ -1016,19 +1017,20 @@ function findAttributeTildes(
   source: Source,
   statements: readonly ErStatement[],
 ): number[] {
-  const tildes: number[] = []
+  const found: number[] = []
+  const tildes = findTildes(source)
   for (const statement of statements) {
     if (statement.type === "ErSubgraphStatement") {
-      appendItems(tildes, findAttributeTildes(source, statement.body))
+      appendItems(found, findAttributeTildes(source, statement.body))
     }
     if (statement.type !== "ErEntityStatement" || statement.attributes === null)
       continue
-    for (const item of statement.attributes) {
-      const tilde = indexOfTilde(source, item.range[0], item.range[1])
-      if (tilde !== -1) tildes.push(tilde)
+    for (const { range } of statement.attributes) {
+      const tilde = tildes.at(findFirstIndex(tildes, (at) => at >= range[0]))
+      if (tilde !== undefined && tilde < range[1]) found.push(tilde)
     }
   }
-  return tildes
+  return found
 }
 
 /** The body of the ER diagram of a source. */
@@ -1315,6 +1317,7 @@ function findAttributeLinesWithTildes(
   statements: readonly ErStatement[],
 ): number[] {
   const lines: number[] = []
+  const tildes = findTildes(source)
   for (const statement of statements) {
     if (statement.type === "ErSubgraphStatement") {
       appendItems(lines, findAttributeLinesWithTildes(source, statement.body))
@@ -1333,13 +1336,11 @@ function findAttributeLinesWithTildes(
       // line with another shares it with a neighbor.
       if (lineStarts[index - 1] !== line && lineStarts[index + 1] !== line)
         continue
-      const lineEnd = lineEndOf(source, attribute.range[0])
-      const first = indexOfTilde(source, attribute.range[0], lineEnd)
-      const second =
-        first === -1 ? -1 : indexOfTilde(source, first + 1, lineEnd)
+      const first = findFirstIndex(tildes, (at) => at >= attribute.range[0])
+      const second = tildes.at(first + 1)
       if (
-        second !== -1 &&
-        second < lineEnd &&
+        second !== undefined &&
+        second < lineEndOf(source, attribute.range[0]) &&
         second >= attribute.dataType.range[1]
       ) {
         lines.push(line)
@@ -1349,19 +1350,29 @@ function findAttributeLinesWithTildes(
   return lines
 }
 
+const tildesBySource = new WeakMap<Source, readonly number[]>()
+
 /**
- * The offset of the first `~` from `from` to the end of the line at `to` that
- * mermaid.js reads, or -1: removed characters do not supply a tilde.
+ * The offsets of the `~` that mermaid.js reads, found once for a source: an
+ * attribute that searches its line for one reads on to the end of the line
+ * where there is none, which for each attribute of a line takes time in the
+ * square of their number.
  */
-function indexOfTilde(source: Source, from: number, to: number): number {
-  let position = from
-  while (position < to) {
-    position = skipRemoved(source, position)
-    if (position >= to) break
-    if (source.text[position] === "~") return position
-    position++
+function findTildes(source: Source): readonly number[] {
+  let found = tildesBySource.get(source)
+  if (found === undefined) {
+    const offsets: number[] = []
+    for (
+      let at = source.text.indexOf("~");
+      at !== -1;
+      at = source.text.indexOf("~", at + 1)
+    )
+      // Removed characters do not supply a tilde.
+      if (findCoveringRange(source.removed, at) === undefined) offsets.push(at)
+    found = offsets
+    tildesBySource.set(source, found)
   }
-  return -1
+  return found
 }
 
 /**
