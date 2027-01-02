@@ -1358,7 +1358,7 @@ is in the tooltip.
 
 With `;;` after `B["style:#x"]`, ending the line after `a` leaves the first `;`
 as the separator. At the top level the formatter prints
-`A-->click;B["style:#x"];;accDescr %%{x}%%: a` and `accDescr: d` on separate
+`A --> click;B["style:#x"];;accDescr %%{x}%%: a` and `accDescr: d` on separate
 lines.
 
 [fixture: statements-one-per-line/two-descriptions-after-double-semicolon]
@@ -1941,6 +1941,9 @@ Moving it to a line of its own changes the drawing in every version that counts,
 so the line keeps its tokens as written, and the statement does not move to a
 line of its own (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
+On a line that also holds an ignored `;` next to another `;`, the gaps that
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) names are still
+printed.
 
 [fixture: statements-one-per-line/glued-percent-after-label-kept] [fixture:
 statements-one-per-line/percent-token-after-whitespace-kept] [fixture:
@@ -4911,7 +4914,7 @@ link-label-form/swimlane-directive-after-arrow-in-line-rule-kept] [fixture:
 link-label-form/swimlane-directive-after-arrow-in-line-rule-to-pipes] [fixture:
 link-label-form/swimlane-two-spaces-before-directive-in-line-rule-to-pipes]
 
-On a line printed as written, no run becomes one space. The link keeps its
+In a statement printed as written, no run becomes one space. The link keeps its
 written form if mermaid.js reads more than one whitespace character between the
 closing arrow and the node. Directives, the whitespace an unclosed directive
 takes after it, and the `;` that the line rule ignores do not count.

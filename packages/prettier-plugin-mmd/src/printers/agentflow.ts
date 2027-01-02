@@ -286,6 +286,12 @@ function agentflowBlockRules(
 ): BlockRules<AgentflowStatement> {
   return {
     kept: agentflowLayouts.blockKeptLines(source),
+    layoutOf: (statement) => {
+      const classified = classifyAgentflowStatement(statement)
+      return classified === null || classified.kind === "container"
+        ? keptAsWritten(...statement.range)
+        : agentflowLayouts.layout(source, classified.statement)
+    },
     lineEndStatementOf: (statement) => statement,
     editsBefore: agentflowLayouts.editsBefore,
     ...agentflowStretchRules(source),

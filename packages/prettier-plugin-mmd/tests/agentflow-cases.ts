@@ -2431,7 +2431,7 @@ export const agentflowCases: readonly AgentflowCase[] = [
     input:
       'agentflow-beta TB\nflow F\n;\nend\nglobal\nA-->click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;accDescr {d};\nA-->click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;;accDescr {d}\nend\nflow ";"\nend\n',
     output:
-      'agentflow-beta TB\n  flow F\n    ;\n  end\n  global\n    A --> click;classDef k fill: #f00, stroke: red;style A fill: red;B:[#z];;accDescr: d;\n    A-->click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;;accDescr {d}\n  end\n  flow ";"\n  end\n',
+      'agentflow-beta TB\n  flow F\n    ;\n  end\n  global\n    A --> click;classDef k fill: #f00, stroke: red;style A fill: red;B:[#z];;accDescr: d;\n    A --> click;classDef k fill:#f00,stroke:red;style A fill:red;B:[ #z];;;accDescr {d}\n  end\n  flow ";"\n  end\n',
   },
   {
     name: "agentflow: a global drops the empty statement before a line that keeps its own spacing",

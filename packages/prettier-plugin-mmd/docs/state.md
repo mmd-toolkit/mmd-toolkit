@@ -1271,9 +1271,10 @@ option changes the drawing.
 [fixture: whitespace-between-tokens/class-ids-line-break-and-directive]
 
 A directive in the gap after the `,` is placed as under
-[Directives](#directives), and a `;` that the line rule ignores keeps its line
-as written. `style A fill:#f00;;` stays, since some of the versions of
-mermaid.js that count draw different structure and style for
+[Directives](#directives). The gap is printed so on a line that holds a `;` that
+the line rule ignores next to another `;` too: `class A,B   style:#x;;` is
+printed `class A, B style:#x;;`. `style A fill:#f00;;` stays, since some of the
+versions of mermaid.js that count draw different structure and style for
 `style A fill: #f00;;` (see
 [Forms kept for versions of mermaid.js that count](./compatibility.md#forms-kept-for-versions-of-mermaidjs-that-count)).
 
@@ -3932,7 +3933,10 @@ formatting that read the line without it would read it as any other line.
 A line that dropping a `;` would change the end of, or the `;` that the line
 rule ignores in, is printed as written: a `;` after a directive that is not
 closed, an ignored `;` next to another `;`, and one before a U+2028 or U+2029
-(see [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)).
+(see [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)). On a
+line with an ignored `;` next to another `;`, the gaps that
+[Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) names are still
+printed.
 
 [test: a semicolon after a directive that is not closed] [test: an ignored
 semicolon next to another semicolon] [test: an ignored semicolon and a semicolon
@@ -3984,7 +3988,9 @@ diagram or the input would be rejected:
 - a statement protected by a semicolon line or a joining comment region, apart
   from the part of a block's opening line that
   [A comment line after U+2028 or U+2029](./compatibility.md#a-comment-line-after-u2028-or-u2029)
-  formats;
+  formats and from the gaps that
+  [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) prints on a
+  line with two `;` next to each other;
 
   [fixture:
   statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]

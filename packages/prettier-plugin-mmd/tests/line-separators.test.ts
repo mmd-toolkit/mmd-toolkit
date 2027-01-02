@@ -997,12 +997,17 @@ const semicolonExamples: readonly (readonly [string, string, string])[] = [
   [
     "an ignored semicolon next to another semicolon",
     "stateDiagram-v2\nA   -->   B   style:#f00;;\nC   -->   D\n",
-    "stateDiagram-v2\n  A   -->   B   style:#f00;;\n  C --> D\n",
+    "stateDiagram-v2\n  A --> B style:#f00;;\n  C --> D\n",
   ],
   [
     "an ignored semicolon and a semicolon after whitespace",
     "stateDiagram-v2\nA   -->   B   style:#f00; ;\nC   -->   D\n",
-    "stateDiagram-v2\n  A   -->   B   style:#f00; ;\n  C --> D\n",
+    "stateDiagram-v2\n  A --> B style:#f00; ;\n  C --> D\n",
+  ],
+  [
+    "an ignored semicolon next to another semicolon on a line with U+2028",
+    "stateDiagram-v2\nA   -->   B : a\u2028style:#x;;\n",
+    "stateDiagram-v2\n  A --> B : a\u2028style:#x;;\n",
   ],
   [
     "an ignored semicolon before U+2028",

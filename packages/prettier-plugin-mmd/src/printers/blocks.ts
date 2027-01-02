@@ -10,7 +10,8 @@ import {
   printDescriptionBeforeSemicolon,
 } from "./accessibility-form.ts"
 import { findStatementAfter } from "./accessibility-lines.ts"
-import type { GapRule } from "./atoms.ts"
+import { findGapReplacements } from "./atoms.ts"
+import type { AtomLayout, GapRule } from "./atoms.ts"
 import {
   endsWithSpaceOrTab,
   endsWithTitleWord,
@@ -39,6 +40,7 @@ import {
   keepsTrailingLineSeparators,
   lineEndOf,
   lineStartOf,
+  findLinesWithIgnoredSemicolonNextToSemicolon,
   takesDirectivesOnOwnLine,
   splitsClosing,
   printedIgnoredSemicolonsOf,
@@ -419,6 +421,11 @@ export interface BlockRules<Statement extends Positioned> {
    * the whitespace after it that belongs to it.
    */
   readonly printedEnd: (statement: Statement) => number
+  /**
+   * The layout of a statement that holds no other, whose rules also print the
+   * gaps of some lines kept as written (see `findGapReplacements`).
+   */
+  readonly layoutOf?: (statement: Statement) => AtomLayout
   /**
    * Whether a statement holds statements of its own, such as a subgraph.
    * On a kept line, such a statement is printed as written with the line,
@@ -1713,6 +1720,85 @@ export function printBlock<Statement extends Positioned>(
   }
 
   /**
+   * Whether the gaps of what stands at `[start, end)` on a line printed as
+   * written are still printed: the range is on one line, which holds an ignored
+   * `;` next to another, whatever else the line is printed as written for, and
+   * no `;` decides where that line ends.
+   */
+  function printsGapsWithin(start: number, end: number): boolean {
+    const line = lineStartOf(source, start)
+    return (
+      lineStartOf(source, end - 1) === line &&
+      findLinesWithIgnoredSemicolonNextToSemicolon(source).has(line) &&
+      !findLinesWithEndDecidedBySemicolon(source).has(line)
+    )
+  }
+
+  /**
+   * `findGapReplacements` of a statement that holds no other statement, where
+   * its gaps are printed (see `printsGapsWithin`).
+   */
+  function findGapsOfKeptStatement(statement: Statement) {
+    if (
+      rules.layoutOf === undefined ||
+      rules.holdsStatements(statement) ||
+      !printsGapsWithin(...statement.range)
+    )
+      return []
+    return findGapReplacements(source, rules.layoutOf(statement))
+  }
+
+  /**
+   * The gaps between the statements of a stretch printed as written, as they
+   * are printed between statements of any other line, where the gaps of the
+   * line are printed (see `printsGapsWithin`). A gap that the layout of a
+   * stretch keeps as written stays, as does the one after a style.
+   */
+  function findGapsBetweenKeptStatements(
+    covered: readonly Statement[],
+  ): ReadonlyMap<Statement, { range: Range; text: string }> {
+    const found = new Map<Statement, { range: Range; text: string }>()
+    if (rules.layoutOf === undefined) return found
+    for (const [index, statement] of covered.entries()) {
+      const previous = covered[index - 1]
+      if (previous === undefined) continue
+      const from = rules.printedEnd(previous)
+      const to = printedStartOf(statement)
+      if (
+        from >= to ||
+        !printsGapsWithin(from, to) ||
+        // A gap that holds a comment, a directive, or other whitespace stays.
+        ![...source.text.slice(from, to)].every(
+          (character) => character === ";" || isSpaceOrTab(character),
+        ) ||
+        // The whitespace before the `;` after a style is part of its value.
+        isStyleOrClassDef(previous) ||
+        rules.writtenGapBefore?.(statement) === true ||
+        rules.textGapBefore?.(statement) === true
+      )
+        continue
+      const text = textOfParts(
+        printInlineGap(
+          source,
+          from,
+          to,
+          {
+            atLineStart: false,
+            atLineEnd: false,
+            splitClosings: kept.splitClosings,
+          },
+          keptInlineGapEnd,
+          rules.inlineGapBefore?.(statement),
+          rules.omittedRanges,
+        ),
+      )
+      if (text !== undefined && text !== source.text.slice(from, to))
+        found.set(statement, { range: [from, to], text })
+    }
+    return found
+  }
+
+  /**
    * The stretch that ends before the statement at `after`, which follows a
    * closing that goes to a line of its own, unless the stretch is printed as
    * written (see `followsSplitClosing`), or undefined.
@@ -2058,11 +2144,30 @@ export function printBlock<Statement extends Positioned>(
         last === undefined ? stretch.end : rules.printedEnd(last)
       let written = ""
       let position = stretch.start
+      const between = findGapsBetweenKeptStatements(covered)
       for (const statement of covered) {
-        for (const replacement of [
+        const before = between.get(statement)
+        if (before !== undefined) {
+          written +=
+            writtenWithRespellings(source, position, before.range[0]) +
+            before.text
+          position = before.range[1]
+        }
+        const replacements = [
           ...(rules.writtenReplacements?.(statement, stretch.start) ?? []),
           ...findDroppedDescriptionLineEnd(source, statement),
-        ]) {
+        ]
+        for (const gap of findGapsOfKeptStatement(statement)) {
+          if (
+            replacements.every(
+              ({ range }) =>
+                range[1] <= gap.range[0] || gap.range[1] <= range[0],
+            )
+          )
+            replacements.push(gap)
+        }
+        replacements.sort((a, b) => a.range[0] - b.range[0])
+        for (const replacement of replacements) {
           const [start, end] = replacement.range
           if (
             start < printedStartOf(statement) ||
@@ -3031,6 +3136,14 @@ interface InlinePlace {
    * what stands after that text.
    */
   readonly followsTextLine?: boolean
+}
+
+/** The text of a document that is only strings and lists of them. */
+function textOfParts(doc: Doc): string | undefined {
+  if (typeof doc === "string") return doc
+  if (!Array.isArray(doc)) return undefined
+  const texts = doc.map(textOfParts)
+  return texts.includes(undefined) ? undefined : texts.join("")
 }
 
 /**

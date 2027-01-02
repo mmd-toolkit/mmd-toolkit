@@ -1400,7 +1400,8 @@ mermaid.js の文書は、この文の例 2 件を `,` の後ろに空白を置�
 
 `,` の後ろの隙間のディレクティブは、
 [ディレクティブ](#ディレクティブ)のとおりに置きます。
-行の規則が無視する `;` のある行は、書かれたまま残します。
+行の規則が無視する `;` が別の `;` に接する行でも、隙間は同じに印字します。
+`class A,B   style:#x;;` は `class A, B style:#x;;` と印字します。
 `style A fill:#f00;;` は残します。
 `style A fill: #f00;;` では、対象にする版の mermaid.js のうちいくつかが、
 構造とスタイルの違う図を描くからです。
@@ -4190,6 +4191,8 @@ U+2028 か U+2029 で始まる行は、最初の文の前の空白も含めて�
 閉じていないディレクティブの後の `;`、別の `;` に接する無視される `;`、
 U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは、
 [`;` が終わらせる行](./compatibility.ja.md#-が終わらせる行)を参照）。
+別の `;` に接する無視される `;` がある行でも、
+[`;` を含む行](./compatibility.ja.md#-を含む行) が挙げる隙間は印字します。
 
 [test: a semicolon after a directive that is not closed]
 [test: an ignored semicolon next to another semicolon]
@@ -4244,7 +4247,9 @@ U+2028 か U+2029 の前の無視される `;` がある行です（詳しくは
   ただし、
   ブロックの開始行のうち
   [U+2028 か U+2029 の後のコメント行](./compatibility.ja.md#u2028-か-u2029-の後のコメント行)
-  が整形する部分は除きます。
+  が整形する部分と、
+  隣り合う 2 つの `;` がある行で
+  [`;` を含む行](./compatibility.ja.md#-を含む行)が印字する隙間は除きます。
 
   [fixture: statements-one-per-line/compat-ignored-semicolon-next-to-semicolon-kept]
 

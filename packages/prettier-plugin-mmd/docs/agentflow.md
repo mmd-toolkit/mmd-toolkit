@@ -3620,8 +3620,8 @@ printed `flow F[x;]; A --> click;B;` and `end %%{x}%%`. A `;` before a directive
 that is not closed stays, and so does one before a comment that holds a `;` of
 its own, since the line of the `end` then holds a `;` that the line keeps. A
 statement after the `;` keeps the `end` on the line, and the `;` with it. A `;`
-that the line rule ignores next to another `;` keeps the line as written where a
-statement or a directive follows, as in `flow F[style:#x;]; A --> B; end ;;C`
+that the line rule ignores next to another `;` keeps the `end` on the line where
+a statement or a directive follows, as in `flow F[style:#x;]; A --> B; end ;;C`
 (see [Semicolons](./flowchart.md#semicolons)). Where only `;`s and whitespace
 other than U+2028 and U+2029 follow to the end of the line, they are dropped
 together, and `flow F[style:#x;]; A --> B; end ;;` is printed with `end` on a

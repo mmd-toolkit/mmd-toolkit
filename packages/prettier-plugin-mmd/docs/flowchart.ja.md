@@ -1378,7 +1378,7 @@ id が `;` の subgraph がある図では、サブグラフの本文でも、
 `B["style:#x"]` の後が `;;` なら、
 `a` の後で行を分けても最初の `;` が区切りとして残ります。
 最上位では、
-`A-->click;B["style:#x"];;accDescr %%{x}%%: a` と `accDescr: d`
+`A --> click;B["style:#x"];;accDescr %%{x}%%: a` と `accDescr: d`
 を別々の行に印字します。
 
 [fixture: statements-one-per-line/two-descriptions-after-double-semicolon]
@@ -1918,6 +1918,8 @@ mermaid.js ではコメントを始めません。
 詳しくは
 [対象にする版の mermaid.js のために残す形](./compatibility.ja.md#対象にする版の-mermaidjs-のために残す形)
 を参照してください。
+別の `;` に接する無視される `;` もある行では、
+[`;` を含む行](./compatibility.ja.md#-を含む行) が挙げる隙間は印字します。
 
 [fixture: statements-one-per-line/glued-percent-after-label-kept]
 [fixture: statements-one-per-line/percent-token-after-whitespace-kept]
@@ -5022,7 +5024,7 @@ mermaid.js の行の規則が空白を読みうる位置（[セミコロン](#�
 [fixture: link-label-form/swimlane-directive-after-arrow-in-line-rule-to-pipes]
 [fixture: link-label-form/swimlane-two-spaces-before-directive-in-line-rule-to-pipes]
 
-書かれたまま印字する行では、空白の連なりは 1 つになりません。
+書かれたまま印字する文では、空白の連なりは 1 つになりません。
 閉じ矢印とノードの間で mermaid.js が読む空白が 2 文字以上あれば、
 リンクは書かれた形のままです。
 ディレクティブと、閉じていないディレクティブが後ろに取り込む空白と、

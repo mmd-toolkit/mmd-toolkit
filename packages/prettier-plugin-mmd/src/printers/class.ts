@@ -1,4 +1,5 @@
 import type { AstPath, Doc, ParserOptions } from "prettier"
+import { keptAsWritten } from "./layout.ts"
 import { builders } from "prettier/doc"
 import type {
   ClassDeclaration,
@@ -311,6 +312,16 @@ function classBlockRules(source: Source): BlockRules<ClassStatement> {
   return {
     ...classStatementLines(source),
     printedEnd: (statement) => findClassPrintedEnd(source, statement),
+    layoutOf: (statement) => {
+      const classified = classifyClassStatement(statement)
+      return classified === null || classified.kind === "namespace"
+        ? keptAsWritten(...statement.range)
+        : layoutClassStatement(
+            source,
+            classified.statement,
+            findClassPrintedEnd(source, classified.statement),
+          )
+    },
     lineEndStatementOf: (statement) => statement,
     isDroppedAtTopLevel: () => false,
     keepsWhitespaceLineAfterComment: true,
