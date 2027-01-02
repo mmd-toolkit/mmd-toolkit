@@ -5963,9 +5963,6 @@ const movedStartsBySource = new WeakMap<
   Map<number, readonly number[]>
 >()
 
-/** The lines that a `;` keeps as written, of each source. */
-const linesEndedBySource = new WeakMap<Source, ReadonlySet<number>>()
-
 /**
  * The starts of the closings and dividers of the line of `offset` that go to
  * lines of their own, in source order. They are decided once per line, from the
@@ -5997,12 +5994,7 @@ function findMovedStartsOfLine(
  * graph-kept-lines.ts).
  */
 function findStartsToMove(source: Source, line: number): readonly number[] {
-  let asWritten = linesEndedBySource.get(source)
-  if (asWritten === undefined) {
-    asWritten = findLinesEndedBySemicolon(source)
-    linesEndedBySource.set(source, asWritten)
-  }
-  const candidates = asWritten.has(line)
+  const candidates = findLinesEndedBySemicolon(source).has(line)
     ? []
     : (findLineBreakCandidates(source).get(line) ?? [])
   const starts: number[] = []
