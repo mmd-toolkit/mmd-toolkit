@@ -96,6 +96,7 @@ export function breakC4DescriptionLines(
   }
   const indents = options === undefined || indentationOf(options, 1) !== ""
   const breaks: number[] = []
+  const spaces: number[] = []
   const rules = blockRules(source, indents)
   const kept = keptLinesOfBlock(source, rules)
 
@@ -164,15 +165,17 @@ export function breakC4DescriptionLines(
   }
 
   /**
-   * The U+2028 or U+2029 between the statement that ends at `end` and a comment
-   * line, where directives follow that line before the next statement, the `}`
-   * of a boundary, or the end of the text, and the gap is the ordinary one: it
-   * is printed as a line break, so the statement is judged on its own line
-   * (docs/c4.md, Comments).
+   * Reads each U+2028 or U+2029 of the gap after the statement that ends at
+   * `end` as the gap prints it, a line break or a space, where the character
+   * puts a comment line on the line of that statement: the statement, and the
+   * directives between two of the characters, are then judged on the lines that
+   * they are printed on (docs/c4.md, Comments). Only the ordinary gap with
+   * directives after that comment line, before the next statement, the `}` of a
+   * boundary, or the end of the text, prints them so.
    */
-  function separatorBeforeDirectiveGap(end: number): number | undefined {
-    const segmentEnd = semicolonSegmentEnd(source, end - 1)
-    const next = findStructuralToken(source, segmentEnd)
+  function readDirectiveGap(end: number): void {
+    const start = semicolonSegmentEnd(source, end - 1)
+    const next = findStructuralToken(source, start)
     // The directives at the start of the line of the next statement go with it.
     const nextStart =
       next === undefined
@@ -181,26 +184,39 @@ export function breakC4DescriptionLines(
           ? findContentStart(source, next.range[0])
           : next.range[0]
     const region = regions[findFirstIndex(regions, (item) => item.start > end)]
-    if (region === undefined || region.comment.range[0] >= nextStart)
-      return undefined
-    const offset = region.start - 1
-    const before = source.text.slice(segmentEnd, offset)
-    return isLineSeparator(source.text[offset]) &&
-      isCommentLine(source.text, source.root, region.comment) &&
-      before.trim() === "" &&
-      !before.includes("\n") &&
-      findTriviaBetween(source, region.comment.range[1], nextStart).some(
+    if (
+      region === undefined ||
+      region.comment.range[0] >= nextStart ||
+      !isCommentLine(source.text, source.root, region.comment) ||
+      !findTriviaBetween(source, region.comment.range[1], nextStart).some(
         (item) => item.type === "Directive",
-      ) &&
-      c4KeptGapEnd(
-        source,
-        segmentEnd,
-        nextStart,
-        next !== undefined,
-        indents,
-      ) === undefined
-      ? offset
-      : undefined
+      ) ||
+      c4KeptGapEnd(source, start, nextStart, next !== undefined, indents) !==
+        undefined
+    )
+      return
+    let sharesLine = false
+    // Several characters in a row are one line break.
+    let startsLine = false
+    let offset = start
+    while (offset < nextStart) {
+      const { element, end: after } = readGapElement(source, offset)
+      if (element.kind === "lineTerminator") {
+        if (!sharesLine) return
+        startsLine = true
+      } else if (isLineSeparator(source.text[offset])) {
+        sharesLine = true
+        if (
+          element.kind === "whitespace" &&
+          element.breaksLine &&
+          !startsLine
+        ) {
+          breaks.push(offset)
+          startsLine = true
+        } else spaces.push(offset)
+      } else if (element.kind === "item") startsLine = false
+      offset = after
+    }
   }
 
   /** Visit the same units and boundary headers that the C4 printer lays out. */
@@ -220,10 +236,7 @@ export function breakC4DescriptionLines(
       const last = unit.statements.at(-1)
       const next = units[index + 1]
       if (last?.type !== "C4AccDescrBlockStatement" || last.value === null) {
-        if (last !== undefined) {
-          const separator = separatorBeforeDirectiveGap(last.range[1])
-          if (separator !== undefined) breaks.push(separator)
-        }
+        if (last !== undefined) readDirectiveGap(last.range[1])
         continue
       }
       if (next !== undefined) {
@@ -280,7 +293,6 @@ export function breakC4DescriptionLines(
   // Where the next unit after a `{` is an empty block on a later line, the
   // comment stays on the line of the `{`, as it does without the character
   // before it (docs/c4.md, Boundary bodies).
-  const spaces: number[] = []
   for (const { comment } of regions) {
     const brace = findStructuralTokenEndingBefore(source, comment.range[0])
     if (

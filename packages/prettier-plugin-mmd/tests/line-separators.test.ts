@@ -29516,6 +29516,36 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
     'C4Context\n  Person(a, "A")\n  %% style:#x; c\u2028\n%% d\nPerson(b,"B")\n',
   ],
   [
+    "c4: ls-inside-call-after-ignored-semicolon",
+    'C4Context\nPerson(a,"style:#x";\u2028\n,"d")\nPerson(b,"B")\n',
+    'C4Context\n  Person(a, "style:#x";\u2028\n, "d")\n  Person(b, "B")\n',
+  ],
+  [
+    "c4: ls-directive-ls-comment-and-indented-directive-after-call",
+    'C4Context\nPerson(a,"A")\u2028%%{init: {}}%%\u2028%% c\n  %%{wrap}%%\nPerson(b,"B")\n',
+    'C4Context\n  Person(a, "A")\n  %%{init: {}}%%\n  %% c\n  %%{wrap}%%\n  Person(b, "B")\n',
+  ],
+  [
+    "c4: ls-directive-two-ls-comment-and-indented-directive-after-call",
+    'C4Context\nPerson(a,"A")\u2028%%{init: {}}%%\u2028\u2028%% c\n  %%{wrap}%%\nPerson(b,"B")\n',
+    'C4Context\n  Person(a, "A")\n  %%{init: {}}%%\n  %% c\n  %%{wrap}%%\n  Person(b, "B")\n',
+  ],
+  [
+    "c4: ls-directive-ls-comment-and-indented-directive-after-acc-title",
+    'C4Context\naccTitle: T\u2028%%{init: {}}%%\u2028%% c\n  %%{wrap}%%\nPerson(b,"B")\n',
+    'C4Context\n  accTitle: T\n  %%{init: {}}%%\n  %% c\n  %%{wrap}%%\n  Person(b, "B")\n',
+  ],
+  [
+    "c4: ls-directive-line-and-comment-and-indented-directive-after-call",
+    'C4Context\nPerson(a,"A")\u2028%%{init: {}}%%\n%% c\n  %%{wrap}%%\nPerson(b,"B")\n',
+    'C4Context\n  Person(a, "A") %%{init: {}}%%\n  %% c\n  %%{wrap}%%\n  Person(b, "B")\n',
+  ],
+  [
+    "c4: ls-comment-and-directive-ls-comment-and-indented-directive-after-call",
+    'C4Context\nPerson(a,"A")\u2028%% b\n%%{init: {}}%%\u2028%% c\n  %%{wrap}%%\nPerson(b,"B")\n',
+    'C4Context\n  Person(a, "A")\n  %% b\n  %%{init: {}}%%\n  %% c\n  %%{wrap}%%\n  Person(b, "B")\n',
+  ],
+  [
     "c4: two-ls-closing-brace-after-call-ignored-semicolon",
     'C4Context\nSystem_Boundary(b,"B"){\nPerson(a,"style:#x");\u2028\u2028}\n',
     'C4Context\n  System_Boundary(b,"B"){\nPerson(a,"style:#x");\u2028\u2028}\n',

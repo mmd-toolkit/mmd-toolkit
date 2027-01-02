@@ -1578,9 +1578,10 @@ function findLinesWithSeparatorAfterIgnoredSemicolon(
 }
 
 /**
- * Whether the diagram is a C4, whose printer leaves out the whitespace at the
- * end of every line but a comment line, a U+2028 or U+2029 included, or prints
- * one space for it before a directive.
+ * Whether the diagram is a C4. At the end of a line there, its printer leaves
+ * out a U+2028 or U+2029 after a statement, or prints one space for it before a
+ * directive, and prints one inside a statement as written: the `;` before it
+ * ends the same line either way.
  */
 function isC4Source({ root }: Source): boolean {
   return root.body.type === "C4Diagram"
@@ -1847,11 +1848,11 @@ function holdsSeparatorsOnlyAtItsEnd(
  *
  * `trimmedLines` are the lines whose printer leaves out the whitespace at the
  * end of the line, a U+2028 or U+2029 included, as the printer of a use case
- * `accTitle:` or `accDescr:` does; every line of a C4 but a comment line is
- * one. A U+2028 or U+2029 that stands, with whitespace and directives, at the
- * end of such a line after the `;` is no character that keeps the line, since
- * the line without it is read as the line up to it (docs/compatibility.md,
- * Lines that hold a `;`).
+ * `accTitle:` or `accDescr:` does. A U+2028 or U+2029 that stands, with
+ * whitespace and directives, at the end of such a line after the `;` is no
+ * character that keeps the line, since the line without it is read as the line
+ * up to it (docs/compatibility.md, Lines that hold a `;`). Nor is it in a C4
+ * (see `isC4Source`).
  *
  * On an `unjoined` line the printer replaces the separator with a line break,
  * or keeps the gap that holds it as written, so the `;` still ends the same

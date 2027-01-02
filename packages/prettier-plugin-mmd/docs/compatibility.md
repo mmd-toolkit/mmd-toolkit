@@ -21338,10 +21338,13 @@ the one that ends it without the character. The `title`, `accTitle:`, and
 `accDescr:` lines print the text before the `;` as they do where nothing follows
 it, and they leave the character out at the end of the line where they leave it
 out without the `;`: a pie title `a   b style:#x  ;` followed by U+2028 is
-printed `title a b style:#x`. So does any line of a C4 diagram, other than a
-comment line, where only whitespace and directives follow the character: it is
-left out, or one space is printed for it before a directive:
-`Person(a,"style:#x");` followed by U+2028 is printed `Person(a, "style:#x");`.
+printed `title a b style:#x`. In a C4 diagram, one after the end of a statement
+and its `;` is left out where only whitespace and directives follow it on the
+line, or one space is printed for it before a directive: `Person(a,"style:#x");`
+followed by U+2028 is printed `Person(a, "style:#x");`. Where the line ends
+inside a statement, the character stays as written: `Person(a,"style:#x";`
+followed by U+2028 and a line `,"d")` is printed `Person(a, "style:#x";` with
+the character.
 
 [test: c4: ls-directive-after-block-ignored-semicolon] [test: c4:
 ls-directive-after-call-ignored-semicolon] [test: c4:
@@ -21351,7 +21354,8 @@ ls-directive-at-end-after-call-ignored-semicolon] [test: c4:
 ls-directive-after-multiline-block-ignored-semicolon] [test: c4:
 ls-line-feed-after-multiline-block-ignored-semicolon] [test: c4:
 ls-at-end-after-multiline-block-ignored-semicolon] [test: c4:
-ls-after-multiline-block-in-boundary-ignored-semicolon]
+ls-after-multiline-block-in-boundary-ignored-semicolon] [test: c4:
+ls-inside-call-after-ignored-semicolon]
 
 The `title` of a timeline and a Gantt chart keeps the character, and the line
 stays as written. Any other line that keeps the character without the `;` stays
