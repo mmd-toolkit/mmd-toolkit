@@ -6761,11 +6761,11 @@ export function joiningChangesIgnoredSemicolon(
  * between two of them once joined, and the segments of a line as the line rule
  * then reads them. They are joined with nothing and with one space, whichever a
  * layout prints between them, but for one space where two words meet (see
- * `jointBetween`), which the last way below leaves out. A flowchart, a swimlane, or an agentflow diagram
- * is also read with no whitespace, as one segment: the printer adds and removes
- * whitespace there, so what the rule could ignore however the text is spaced is
- * what it ignores then (docs/flowchart.md, Multi-line statements). The last way
- * holds every match of the others.
+ * `jointBetween`), which the last way below leaves out. A flowchart, a swimlane,
+ * or an agentflow diagram is also read with no whitespace, as one segment: the
+ * printer adds and removes whitespace there, so what the rule could ignore
+ * however the text is spaced is what it ignores then (docs/flowchart.md,
+ * Multi-line statements). The last way holds every match of the others.
  */
 function readingsOfJoinedLines(source: Source): readonly {
   readonly joint: "" | " "
