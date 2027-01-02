@@ -22633,7 +22633,7 @@ mermaid.js は、改行を含む空白のあとに単語が続く `%%{` を、
   `section` の行の前の `excludes weekends %%{,` は書かれたまま印字し、
   `excludes %%{,,monday` は `excludes %%{, monday` になります。
 
-`%%{` がコメント行の中にないときは、
+10.9.8 にある図種では、`%%{` がコメント行の中にないときは、
 `%%{` と単語の間にディレクティブやコメント行があっても、同じです。
 閉じていないディレクティブでも変わりません。
 mermaid.js 10.9.8 は、それらを除いたあとで `%%{` のディレクティブを読みます。
@@ -22657,10 +22657,24 @@ mermaid.js 10.9.8 は、それらを除いたあとで `%%{` のディレクテ�
 そのディレクティブがテキストの残りを取り込むので単語が残らず、
 `accDescr {a %%{}` は `accDescr: a %%{` になります。
 
-閉じていないディレクティブを、mermaid.js が後ろの空白ごと取り除いた所にも、
-`%%{` ができます。
-`%%%{z:x`、U+2028、`%{` では、前の `%` と後の `%{` がつながります。
-これはテキストの `%%{` と同じに読むので、それを止める `;` は残ります。
+mermaid.js がディレクティブを取り除いた所にも、`%%{` ができます。
+`%%%%{z}%%{` では閉じたディレクティブの前の `%%` と後の `{` が、`%%%{z:x`、
+U+2028、`%{` では前の `%` と後の `%{` がつながります。
+これを読むのは、ディレクティブを 2 回目に取り除くときだけです。
+テキストでは、ほかの `%%{` と同じに読むので、それを止める `;` は残ります。
+コメント行はその前に取り除かれるので、
+コメント行の中にできる `%%{` は何も開きません。
+`%% c %%%%{z}%%{` の後の `;` だけの行は省きます。
+
+対象にする版のうち、
+ディレクティブとコメント行を 2 回目にも取り除くのは mermaid.js 10.9.8 だけです。
+10.9.8 にある図種は、
+[対象にする mermaid.js の版](#対象にする-mermaidjs-の版)にあります。
+そこで、agentflow のように 10.9.8 にない図種では、
+コメント行の中にない `%%{` でも、単語へつながるのは空白と `;` だけで、
+ディレクティブを取り除いてできる `%%{` は何も開きません。
+その図種では、`accDescr {a %%{ %%{z}%%}` は `accDescr: a %%{ %%{z}%%` になり、
+`%%{` で終わるコメントの前の `;` は 1 つも残しません。
 
 コメント行の `%%{` は、mermaid.js が行ごと取り除きます。
 そのため、後ろのディレクティブや別のコメント行が、`%%{` と単語を完全に分けます。
@@ -22676,24 +22690,26 @@ mermaid.js がディレクティブを読むテキストに残るので、
 `A->>B: a %%{;` と `%% c %%{` の行の後の `;` だけの行は、
 コメントの `%%{` を止めるので残します。
 
-`;` で文を区切る図種では、行で前に空白、`;`、
-閉じたディレクティブしかないコメントのうち、
-`%%` で始まって `%%{` では始まらないものは、
-`;` がある間はコメント行ではありません。
-それが、後ろの閉じたディレクティブを除いて `%%{` で終わるときは、
-`;` を省きます。
+`;` で文を区切る図種では、
+`;` があるためにコメント行でなくなるコメントがあります。
+ディレクティブを除くと `%%` で始まって `{` 以外が続き、行で前に空白、`;`、
+閉じたディレクティブしかなく、`;` との間に U+2028 や U+2029 がないコメントです。
+U+2028 と U+2029 は、コメント行を取り除くときに行を始めます。
+そのコメントが、ディレクティブを除いて `%%{` で終わるときは、`;` を省きます。
 コメントは独立した行になり、その `%%{` ごと取り除かれます。
 メッセージの前の `; %% c %%{` と `; %% e` の行は、
 `;` を 2 つとも省いて印字します。
-`%%{` の後にディレクティブかコメント行があり、そのあとに単語が来るときは、
+10.9.8 にある図種では、
+`%%{` の後にディレクティブかコメント行があってそのあとに単語が来るときと、
+`%%{` がディレクティブを取り除いてできて単語が続くときは、
 行の最初の `;` を 1 つ残します。
-メッセージの前の `; ; %% c %%{` と `%%{z}%%` の行は、
-`; %% c %%{` とその行になります。
+メッセージの前の `; ; %% c %%{` と `%%{z}%%` の行は `; %% c %%{`
+とその行になり、`; %% c %%%%{z}%%{` は書かれたままです。
 mermaid.js 10.9.8 は、ディレクティブを取り除いてからコメント行を取り除く組を、
 2 回通します。
 `;` があれば 2 回目にその `%%{` のディレクティブが読まれ、
 なければコメントはその前に取り除かれます。
-`%%{` と単語の間が空白だけのときは、
+書かれた `%%{` と単語の間が空白だけのときは、
 `;` があってもなくても 1 回目にディレクティブが読まれるので、`;` を省きます。
 前の `%%{` は、この `;` を残す理由になりません。
 `A->>B: a %%{` の後の `; %% c %%{` と `; %% e` の行では、後ろの `;` だけが残り、
@@ -22822,6 +22838,29 @@ quadrant/quotes/point-name-after-a-percent-brace-and-a-semicolon-of-an-accessibi
 quadrant/quotes/point-name-after-a-percent-brace-and-a-semicolon-in-a-comment-line-kept]
 [fixture:
 quadrant/quotes/point-name-after-a-percent-brace-and-a-semicolon-on-a-line-of-its-own-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-before-a-comment-after-a-closed-directive-splits-its-percent-brace-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-before-a-comment-ending-in-a-percent-brace-formed-by-removal-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-before-a-comment-read-with-one-percent-sign-dropped]
+[fixture:
+sequence/statements-one-per-line/semicolon-after-a-percent-brace-formed-around-a-closed-directive-kept]
+[fixture:
+sequence/statements-one-per-line/semicolon-after-a-percent-brace-formed-in-a-comment-line-dropped]
+[test: U+2028 that ends a directive inside a percent brace of a comment line,
+before a line of only a semicolon] [test: U+2028 that ends a directive inside a
+percent brace of a comment line, before a name in quotes] [test: U+2028 that
+ends a directive inside a percent brace at the end of a comment, after a
+semicolon] [test: U+2028 between a semicolon and a comment that holds a percent
+brace] [fixture:
+agentflow/accessibility/accdescr-block-percent-brace-before-a-closed-directive-converted]
+[fixture:
+agentflow/semicolons/semicolon-before-a-comment-ending-in-a-percent-brace-before-a-directive-line-dropped]
+[fixture:
+agentflow/semicolons/semicolon-before-a-comment-ending-in-a-percent-brace-before-a-comment-line-dropped]
+[fixture:
+agentflow/semicolons/semicolon-before-a-comment-ending-in-a-percent-brace-formed-by-removal-dropped]
 
 ## 閉じていないディレクティブがつなぐ行
 

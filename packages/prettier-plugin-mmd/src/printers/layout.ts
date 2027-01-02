@@ -1,4 +1,4 @@
-import type { Node, Range, Token } from "@mmd-toolkit/ast"
+import type { Comment, DiagramType, Node, Range, Token } from "@mmd-toolkit/ast"
 import { traverseNodes, visitorKeys } from "@mmd-toolkit/parser"
 import type { Doc } from "prettier"
 import { keepsSeparatorGap } from "./atoms.ts"
@@ -50,7 +50,10 @@ import type { Source, Trivia } from "./source.ts"
 import {
   findClosedDirectiveRangeEndingAt,
   findClosedDirectiveRangeStartingAt,
+  commentWithoutDirectives,
+  findDirectiveRangeEndingAt,
   findDirectiveStartingAt,
+  isCommentLine,
   isInlineWhitespace,
   isLineSeparator,
   findCoveringRange,
@@ -1563,6 +1566,69 @@ function findDirectiveMarks(source: Source): readonly DirectiveMark[] {
   return marks
 }
 
+/**
+ * Whether 10.9.8 counts for the diagram type. It takes out the directives and
+ * then the comment lines twice, the other versions that count once
+ * (docs/compatibility.md, A `%%{` that would open a directive). So only in
+ * these diagram types can a `%%{` take a word that a directive or a comment
+ * line parts from it, and only in these is a `%%{` that forms where a directive
+ * is taken out read at all.
+ */
+const isReadTwice = {
+  "flowchart-v2": true,
+  "flowchart-elk": true,
+  sequence: true,
+  classDiagram: true,
+  stateDiagram: true,
+  er: true,
+  gantt: true,
+  pie: true,
+  gitGraph: true,
+  journey: true,
+  mindmap: true,
+  timeline: true,
+  requirement: true,
+  c4: true,
+  sankey: true,
+  xychart: true,
+  quadrantChart: true,
+  block: true,
+  info: true,
+  packet: false,
+  architecture: false,
+  kanban: false,
+  radar: false,
+  treemap: false,
+  ishikawa: false,
+  venn: false,
+  wardley: false,
+  treeView: false,
+  eventmodeling: false,
+  cynefin: false,
+  railroad: false,
+  railroadEbnf: false,
+  railroadAbnf: false,
+  railroadPeg: false,
+  swimlane: false,
+  agentflow: false,
+  usecase: false,
+  error: false,
+} satisfies Record<DiagramType, boolean>
+
+/**
+ * Whether the `%%{` that ends at `offset` is whole only once directives are
+ * taken out, so that the first reading of the directives does not see it: its
+ * three characters are not written together, or a closed directive ends at one
+ * of the `%`, as in `%%%%{z}%%{`.
+ */
+function formsByRemoval(source: Source, offset: number): boolean {
+  return (
+    !source.text.startsWith("%%{", offset - 2) ||
+    findClosedDirectiveRangeEndingAt(source, offset) !== undefined ||
+    findClosedDirectiveRangeEndingAt(source, offset - 1) !== undefined
+  )
+}
+
 /** A `%%{` of the text, as a word after it would make a directive of it. */
 interface Opening {
   /**
@@ -1600,13 +1666,15 @@ const openingsBySource = new WeakMap<Source, Openings>()
 
 /**
  * For each `%%{` of the text, what a word would have to follow to make a
- * directive of it. In a comment line, which mermaid.js removes, only whitespace
- * and `;` can stand between them: a directive or a comment line there parts
- * them for good. A `%%{` of a comment line is one of its own also where the
- * range of an earlier one of the text passes over that line. Elsewhere one
- * inside an earlier range is none, and neither is one that a directive that is
- * not closed holds as its text. A comment that does without the `;` before it
- * (`findCommentSemicolons`) is printed as a comment line, and read as one.
+ * directive of it. In a comment line, which mermaid.js removes, and in a
+ * diagram type that is not read twice (`isReadTwice`), only whitespace and `;`
+ * can stand between them: a directive or a comment line there parts them for
+ * good, and a `%%{` that forms by removal (`formsByRemoval`) is none. A `%%{`
+ * of a comment line is one of its own also where the range of an earlier one of
+ * the text passes over that line. Elsewhere one inside an earlier range is
+ * none, and neither is one that a directive that is not closed holds as its
+ * text. A comment that does without the `;` before it (`findCommentSemicolons`)
+ * is printed as a comment line, and read as one.
  */
 function findOpenings(source: Source): Openings {
   let openings = openingsBySource.get(source)
@@ -1621,6 +1689,7 @@ function findOpenings(source: Source): Openings {
       return first === undefined || first >= lineEndOf(source, offset)
     }
 
+    const readTwice = isReadTwice[source.root.diagramType]
     const inText: Opening[] = []
     const inCommentLines: Opening[] = []
     for (const { offset, opens } of findDirectiveMarks(source)) {
@@ -1634,13 +1703,15 @@ function findOpenings(source: Source): Openings {
       const isInCommentLine =
         findCoveringRange(source.commentRegions, offset) !== undefined ||
         stays === false
+      const isReadOnce = isInCommentLine || !readTwice
+      if (isReadOnce && formsByRemoval(source, offset)) continue
       const found = isInCommentLine ? inCommentLines : inText
       const earlier = found.at(-1)
       const isInEarlier = earlier !== undefined && from <= earlier.range[1]
       // A `%%{` of a comment that keeps its `;` needs a `;` of its own, also
       // inside the range of an earlier one, which ends where its range does.
       if (isInEarlier && stays !== true) continue
-      const skip = isInCommentLine ? skipGaps : skipLeftOut
+      const skip = isReadOnce ? skipGaps : skipLeftOut
       // The walk stops at the first `;` there, so that a run of such comments
       // is not walked once for each of them.
       const { end, semicolon } = isInEarlier
@@ -1662,8 +1733,8 @@ function findOpenings(source: Source): Openings {
 }
 
 /**
- * The `%%` comments that end in a `%%{` and that only `;` keep from a line of
- * their own, which mermaid.js removes, with those `;`.
+ * The comments that end in a `%%{` and that only `;` keep from being comment
+ * lines, which mermaid.js removes, with those `;`.
  */
 interface CommentSemicolons {
   /** Whether a `;` of each stays, by where the comment starts. */
@@ -1689,12 +1760,19 @@ function findCommentSemicolons(source: Source): CommentSemicolons {
     const comments = new Map<number, boolean>()
     const kept = new Set<number>()
     const doneWithout = new Set<number>()
+    const readTwice = isReadTwice[source.root.diagramType]
     for (const comment of source.root.comments) {
       const opening = findOpeningAtEnd(source, comment)
       if (opening === undefined) continue
       const semicolons = semicolonsBeforeComment(source, comment)
       if (semicolons.length === 0) continue
-      const stays = takesWordInSecondReading(source, opening + 1)
+      const stays =
+        readTwice &&
+        takesWordInSecondReading(
+          source,
+          opening + 1,
+          formsByRemoval(source, opening),
+        )
       comments.set(comment.range[0], stays)
       // One keeps the comment from a line of its own: the first of the line,
       // which the walk back from the comment finds last.
@@ -1708,23 +1786,22 @@ function findCommentSemicolons(source: Source): CommentSemicolons {
 }
 
 /**
- * The `;` before a `%%` comment that only they keep from a line of its own:
- * whitespace, `;`, and closed directives alone stand before it on its line, and
- * the `;` of the diagram type separate statements, so that they can be left
- * out. Those before a U+2028 or U+2029, which starts a line for the removal of
- * comment lines, are none of them.
+ * The `;` before a comment that only they keep from being a comment line
+ * (`isCommentLine`, which reads it without its directives): whitespace, `;`,
+ * and closed directives alone stand before it on its line, and the `;` of the
+ * diagram type separate statements, so that they can be left out. Those before
+ * a U+2028 or U+2029, which starts a line for the removal of comment lines, are
+ * none of them.
  */
 function semicolonsBeforeComment(
   source: Source,
-  comment: Trivia,
+  comment: Comment,
 ): readonly number[] {
   const { text } = source
   const [start] = comment.range
   if (
     semicolonRulesOf(source).kind !== "separators" ||
-    // A comment that starts with `%%{` or `#` is no comment line by itself.
-    !text.startsWith("%%", start) ||
-    text.startsWith("%%{", start) ||
+    !isCommentLine(text, source.root, comment) ||
     findCoveringRange(source.commentRegions, start) !== undefined
   )
     return []
@@ -1748,15 +1825,20 @@ function semicolonsBeforeComment(
 
 /**
  * Whether the `%%{` that ends right before `offset`, in a comment after a `;`,
- * takes a word only because of that `;`: a directive or a comment line stands
- * between them, and mermaid.js 10.9.8 removes the directives and then the
- * comment lines, twice. Where only whitespace does, the first reading takes the
- * word, before the comment would be removed. A `;` stops it.
+ * takes a word only because of that `;`: the first reading of the directives
+ * does not take it, since a directive or a comment line stands between them or
+ * the `%%{` forms by removal (`formed`), and the second one does. Where only
+ * whitespace stands between a written `%%{` and the word, the first reading
+ * takes the word, before the comment would be removed. A `;` stops it.
  */
-function takesWordInSecondReading(source: Source, offset: number): boolean {
+function takesWordInSecondReading(
+  source: Source,
+  offset: number,
+  formed: boolean,
+): boolean {
   const { text } = source
   let end = offset
-  let removed = false
+  let removed = formed
   while (end < text.length) {
     const directive = findDirectiveStartingAt(source, end)
     const trivia = findTriviaAt(source, end)
@@ -1802,32 +1884,32 @@ function skipGaps(source: Source, offset: number): LeftOut {
 }
 
 /**
- * The offset of the `{` of the `%%{` that the comment ends in, which the text
- * after it can follow. The closed directives at its end do not count:
- * mermaid.js 10.9.8 removes them and then reads the `%%{` again.
+ * The offset of the `{` of the `%%{` that the comment ends in as mermaid.js
+ * reads it, without its directives, which the text after it can follow.
  */
 function findOpeningAtEnd(source: Source, comment: Trivia): number | undefined {
-  const [start, end] = comment.range
-  let position = end
+  const read = commentWithoutDirectives(source.text, source.root, comment)
+  if (!read.trimEnd().endsWith("%%{")) return undefined
+  const [start] = comment.range
+  let position = comment.range[1]
   while (position > start) {
-    const directive = findClosedDirectiveRangeEndingAt(source, position)
+    const directive = findDirectiveRangeEndingAt(source, position)
     if (directive !== undefined) position = directive[0]
     else if (source.text[position - 1].trim() === "") position--
     else break
   }
-  return source.text.slice(start, position).endsWith("%%{")
-    ? position - 1
-    : undefined
+  return position - 1
 }
 
 /**
  * What is left out of the whitespace, `;`, directives, and comments that start
- * at `offset`, up to the first `;` where `stopsAtSemicolon` is set. A directive
- * that is not closed is passed over as far as it extends, like a closed one:
- * mermaid.js 10.9.8 removes each before it reads a `%%{` with the word that
- * then follows. So it does a comment line, and one that only `;` keep from a
- * line of its own (`findCommentSemicolons`) is one, or can be read as what
- * stands before one. Another comment that ends in a `%%{` is not passed over.
+ * at `offset`, up to the first `;` where `stopsAtSemicolon` is set, in a
+ * diagram type that is read twice (`isReadTwice`). A directive that is not
+ * closed is passed over as far as it extends, like a closed one: mermaid.js
+ * 10.9.8 removes each before it reads a `%%{` with the word that then follows.
+ * So it does a comment line, and one that only `;` keep from a line of its own
+ * (`findCommentSemicolons`) is one, or can be read as what stands before one.
+ * Another comment that ends in a `%%{` is not passed over.
  */
 function skipLeftOut(
   source: Source,

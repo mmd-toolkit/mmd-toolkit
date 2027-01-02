@@ -1761,6 +1761,16 @@ const sequenceExamples: readonly (readonly [string, string, string])[] = [
     "sequenceDiagram\n%%{z:x\u2028; %% c %%{\n%% d\n; %% e\nA->>B: x\n",
     "sequenceDiagram\n  %%{z:x\u2028; %% c %%{\n  %% d\n  ; %% e\n  A ->> B: x\n",
   ],
+  [
+    "U+2028 that ends a directive inside a percent brace of a comment line, before a line of only a semicolon",
+    "sequenceDiagram\n%% c %%%{z:x\u2028%{\n;\nA->>B: x\n",
+    "sequenceDiagram\n  %% c %%%{z:x\u2028%{\n  A ->> B: x\n",
+  ],
+  [
+    "U+2028 that ends a directive inside a percent brace at the end of a comment, after a semicolon",
+    "sequenceDiagram\n; %% c %%%{z:x\u2028%{\nA->>B: x\n",
+    "sequenceDiagram\n  ; %% c %%%{z:x\u2028%{\n  A ->> B: x\n",
+  ],
 ]
 
 /**
@@ -10465,6 +10475,11 @@ const quadrantLineSeparatorExamples: readonly (readonly [
     "U+2028 after a directive that is not closed and holds another opening, before a name in quotes",
     'quadrantChart\n%%{z %%{\u2028"P": [0.1, 0.2]\n',
     "quadrantChart\n  %%{z %%{\u2028P: [0.1, 0.2]\n",
+  ],
+  [
+    "U+2028 that ends a directive inside a percent brace of a comment line, before a name in quotes",
+    'quadrantChart\n%% c %%%{z:x\u2028%{\n"P": [0.1, 0.2]\n',
+    "quadrantChart\n  %% c %%%{z:x\u2028%{\n  P: [0.1, 0.2]\n",
   ],
   [
     "U+00A0 after the strings of an axis",
