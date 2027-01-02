@@ -124,7 +124,7 @@ such a line stay on it, with the whitespace between them formatted as anywhere
 else, except the whitespace between a `:` and a later `#`, which keeps whether
 it is there (see [Semicolons](./flowchart.md#semicolons)), and the `;` stays as
 written (see [A line that a `;` ends](./compatibility.md#a-line-that-a--ends)).
-What follows a description block on such a line is the exception, as
+A description block on such a line, with what follows it, is the exception, as
 [Lines that hold a `;`](./compatibility.md#lines-that-hold-a-) says. The gap
 between `x-axis` and its value is that of a keyword before what it takes, for
 which [rule 1](./printed-form.md#1-the-whitespace-beside-a-mark) gives one space

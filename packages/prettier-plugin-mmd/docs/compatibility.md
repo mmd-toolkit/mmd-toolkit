@@ -20857,7 +20857,7 @@ sequence/statements-one-per-line/description-block-after-a-block-over-lines-with
 sequence/statements-one-per-line/description-blocks-kept-where-the-break-would-drop-a-separator]
 [fixture: journey/statements-one-per-line/ignored-semicolon-line-kept] [fixture:
 gantt/statements-one-per-line/ignored-semicolon-line-kept] [fixture:
-er/statements-one-per-line/semicolon-line-subgraph-end-after-description-block-kept]
+er/statements-one-per-line/semicolon-line-subgraph-end-after-description-block-split]
 [fixture: railroad/description-blocks/ir-opening-gap-hidden-directive-semicolon]
 [fixture:
 requirement/direction/percent-value-before-one-tried-first-on-a-semicolon-line-kept]
@@ -20869,6 +20869,113 @@ treeview/statements-one-per-line/box-character-after-description-block-semicolon
 [fixture: journey/statements-one-per-line/ignored-semicolon-twice-kept]
 [fixture:
 timeline/statements-one-per-line/header-line-description-block-semicolon-kept]
+
+An empty description block can leave a line on which the statements otherwise
+stay, in every diagram type but eventmodeling: mermaid.js reads nothing of it,
+and it takes no `:`, while it reads an eventmodeling block, with the whitespace
+before it, as a part of a description. Written on one line or over lines, it
+goes to a line of its own, apart from the statements before it and after it:
+`accDescr {} A->>B: style:#x;;` of a sequence diagram is printed as
+`accDescr {}` and `A ->> B: style:#x;;`. A directive between it and one of those
+statements goes to a line of its own too, except one between the block and a
+treemap row after it, which stays on the line of the block, since the spaces
+beside it indent the row. The block stays where a break would follow a `;` that
+the rule ignores, as in `A-->B;C[style:#x]; accDescr {}` of a flowchart; where
+the breaks would change which `;` the rule ignores, as in the requirement
+diagram above; where a break would go after a `%%{` that no `}%%` closes; on the
+header line of a timeline diagram with a direction, and before a character of a
+box drawing in a treeView, as above; and on a line whose statements a flowchart,
+a swimlane diagram, or an agentflow diagram keeps together for another reason
+than a `;` that stays, as
+[Statements one per line](./flowchart.md#statements-one-per-line) says. Those
+three also keep it on the line of what precedes it wherever the rules of
+[Statements one per line](./flowchart.md#statements-one-per-line),
+[Subgraph header](./flowchart.md#subgraph-header), and agentflow
+[Semicolons](./agentflow.md#semicolons) keep it there for the `;` after it, also
+on a line that stays for another `;`: in a subgraph of a flowchart with the id
+`;`, `E accDescr {};C[style:#x;];D[y;]` stays on one line, since with the block
+on a line of its own the `;` would be a new member. Without that id the `;` is
+dropped there, as
+[Semicolons inside a subgraph or a flow](#semicolons-inside-a-subgraph-or-a-flow)
+says, and the block goes to a line of its own. A diagram type that keeps the
+block on the line of a statement where the line has no `;` keeps it there here
+too, as in `accDescr {} class A["style:#x;;"]` of a class diagram.
+
+[fixture:
+sequence/statements-one-per-line/empty-description-block-leaves-a-semicolon-line]
+[fixture:
+sequence/statements-one-per-line/empty-description-block-between-statements-leaves-a-semicolon-line]
+[fixture:
+sequence/statements-one-per-line/empty-description-blocks-together-leave-a-semicolon-line]
+[fixture:
+sequence/statements-one-per-line/empty-description-block-at-the-end-leaves-a-semicolon-line]
+[fixture:
+sequence/statements-one-per-line/empty-description-block-with-semicolons-after-it-leaves-a-semicolon-line]
+[fixture:
+sequence/statements-one-per-line/empty-description-block-before-a-directive-leaves-a-semicolon-line]
+[fixture:
+sequence/statements-one-per-line/empty-description-block-before-a-comment-leaves-a-semicolon-line]
+[fixture:
+sequence/statements-one-per-line/empty-description-block-before-an-unclosed-directive-leaves-a-semicolon-line]
+[fixture: block/empty-description-blocks/leaves-a-semicolon-line] [fixture:
+block/empty-description-blocks/written-over-lines-leaves-a-semicolon-line]
+[fixture:
+er/statements-one-per-line/semicolon-line-subgraph-end-after-description-block-split]
+[fixture: er/subgraphs/header-description-block-on-a-semicolon-line] [fixture:
+quadrant/statements-one-per-line/description-block-before-a-line-rule-line-goes-below-the-header]
+[fixture:
+flowchart/statements-one-per-line/empty-description-block-after-an-ignored-semicolon-kept]
+[fixture:
+flowchart/statements-one-per-line/empty-description-before-new-member-semicolon-on-semicolon-line-kept]
+[fixture:
+flowchart/statements-one-per-line/empty-description-before-semicolon-on-semicolon-line-split]
+[fixture:
+flowchart/statements-one-per-line/empty-description-and-directive-before-new-member-semicolon-on-semicolon-line-kept]
+[fixture:
+flowchart/statements-one-per-line/empty-descriptions-around-a-member-semicolon-on-semicolon-lines]
+[fixture:
+flowchart/statements-one-per-line/empty-description-before-has-own-property-on-semicolon-line-split]
+[fixture:
+flowchart/subgraph-header/block-before-later-member-semicolon-beside-its-id-on-one-line-kept]
+[fixture:
+agentflow/semicolons/flow-block-new-member-semicolon-on-semicolon-line-kept]
+[fixture: agentflow/semicolons/flow-block-semicolon-on-semicolon-line-split]
+[fixture: requirement/statements-one-per-line/semicolon-line-kept] [fixture:
+sequence/statements-one-per-line/empty-description-block-over-lines-before-a-statement-leaves-a-semicolon-line]
+[fixture:
+sequence/statements-one-per-line/empty-description-block-over-lines-with-a-semicolon-after-it-leaves-a-semicolon-line]
+[fixture:
+sequence/statements-one-per-line/empty-description-block-after-an-unclosed-directive-kept]
+[fixture:
+timeline/statements-one-per-line/header-line-empty-description-block-semicolon-kept]
+[fixture:
+treeview/statements-one-per-line/box-character-after-empty-description-block-semicolon-kept]
+[fixture:
+flowchart/statements-one-per-line/empty-style-description-semicolon-dropped]
+[fixture:
+sequence/statements-one-per-line/empty-description-block-after-a-directive-leaves-a-semicolon-line]
+[fixture:
+sequence/statements-one-per-line/empty-description-block-written-over-lines-leaves-a-semicolon-line]
+[fixture:
+treeview/statements-one-per-line/empty-description-block-before-a-name-that-starts-with-a-semicolon-leaves-a-semicolon-line]
+[fixture:
+er/multi-line-statements/tilde-word-empty-accdescr-block-before-a-split-line-joined]
+[fixture: agentflow/semicolons/header-line-block-semicolon-after-directive]
+[fixture:
+class/empty-description-blocks/before-a-statement-on-a-semicolon-line-kept]
+[fixture:
+c4/empty-description-blocks/before-a-statement-on-a-semicolon-line-kept]
+[fixture:
+treemap/statements-one-per-line/empty-description-block-leaves-a-semicolon-line]
+[fixture:
+treemap/statements-one-per-line/directive-between-an-empty-description-block-and-a-row-kept]
+[fixture:
+eventmodeling/semicolons/empty-description-block-before-a-comment-with-a-semicolon-kept]
+[fixture:
+er/statements-one-per-line/empty-description-block-after-the-closing-line-of-another-leaves-a-semicolon-line]
+[test: U+2028 between an empty description block and a statement on a line that
+keeps its `;`] [test: U+2029 between an empty description block and a statement
+on a line that keeps its `;`]
 
 The header word holds nothing that the rule reads, so the line of the header is
 an exception. A `;` changes nothing in how the line of the header of an
@@ -23927,10 +24034,9 @@ Prettier prints the closing line at the level of the line that opens a block:
 mermaid.js reads nothing of the whitespace between the braces.
 
 [fixture: flowchart/multi-line-values/empty-block-closer-on-a-written-line]
-[fixture: sequence/comments/empty-block-closer-on-a-written-line] [fixture:
-block/empty-description-blocks/empty-block-closer-on-a-written-line] [fixture:
-flowchart/multi-line-values/empty-block-closer-on-the-header-line] [fixture:
-flowchart/multi-line-values/empty-block-closer-below-a-written-line] [fixture:
+[fixture: flowchart/multi-line-values/empty-block-closer-on-the-header-line]
+[fixture: flowchart/multi-line-values/empty-block-closer-below-a-written-line]
+[fixture:
 flowchart/multi-line-values/empty-block-closers-beside-a-percent-vertex]
 [fixture:
 flowchart/multi-line-values/empty-block-closer-after-a-string-over-lines]

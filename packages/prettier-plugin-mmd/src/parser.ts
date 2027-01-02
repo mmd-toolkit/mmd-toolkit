@@ -209,7 +209,7 @@ function withBlockIndentation(
  * line can then be split (docs/flowchart.md, Statements one per line). It is
  * read again as well while the part of a line that a block written over lines
  * moves to a line of its own is left to judge there. Each round that goes on
- * turns a block into its `:` form, so the rounds end.
+ * turns a block into its `:` form or breaks a line, so the rounds end.
  */
 function splitDescriptionLines(document: FormattedDocument): FormattedDocument {
   let current = document

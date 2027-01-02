@@ -2627,6 +2627,7 @@ treeView-beta
 [fixture: treeview/modes/block-interior-active]
 [fixture: treeview/description-blocks/box-redraw-remove-opener-prefixes]
 [fixture: treeview/description-blocks/block-after-directive]
+[fixture: treeview/description-blocks/brace-on-a-box-drawing-line]
 
 罫線の文字の判定は、ディレクティブを取り除いたテキストで行うので、
 ディレクティブ内の罫線の文字を理由に波括弧を残すことはありません。

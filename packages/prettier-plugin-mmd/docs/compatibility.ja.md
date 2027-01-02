@@ -21052,7 +21052,7 @@ sequence/statements-one-per-line/description-block-after-a-block-over-lines-with
 sequence/statements-one-per-line/description-blocks-kept-where-the-break-would-drop-a-separator]
 [fixture: journey/statements-one-per-line/ignored-semicolon-line-kept] [fixture:
 gantt/statements-one-per-line/ignored-semicolon-line-kept] [fixture:
-er/statements-one-per-line/semicolon-line-subgraph-end-after-description-block-kept]
+er/statements-one-per-line/semicolon-line-subgraph-end-after-description-block-split]
 [fixture: railroad/description-blocks/ir-opening-gap-hidden-directive-semicolon]
 [fixture:
 requirement/direction/percent-value-before-one-tried-first-on-a-semicolon-line-kept]
@@ -21064,6 +21064,94 @@ treeview/statements-one-per-line/box-character-after-description-block-semicolon
 [fixture: journey/statements-one-per-line/ignored-semicolon-twice-kept]
 [fixture:
 timeline/statements-one-per-line/header-line-description-block-semicolon-kept]
+
+空の説明ブロックは、eventmodeling を除くどの図種でも、
+文がほかの点では行に残る所で、行から出られます。
+mermaid.js はこのブロックの何も読まず、ブロックは `:` の形にもならないからです。
+eventmodeling のブロックは、前の空白ごと説明の一部として読みます。
+1 行に書いたブロックも、複数の行に書いたブロックも、
+前の文とも後ろの文とも離して、自分の行に置きます。
+sequence 図の `accDescr {} A->>B: style:#x;;` は、
+`accDescr {}` と `A ->> B: style:#x;;` に印字します。
+ブロックとそれらの文の間のディレクティブも、自分の行に置きます。
+ブロックと、その後ろの treemap の行の間のものは例外で、ブロックの行に残します。
+その両側の空白が、行の字下げになるからです。
+ブロックは、次の所では行に残ります。
+改行が、規則が無視する `;` の後ろになる所です。
+flowchart の `A-->B;C[style:#x]; accDescr {}` がそうです。
+改行すると、規則が無視する `;` が変わる所です。
+上の requirement 図の例がそうです。
+改行が、`}%%` で閉じない `%%{` より後ろに入る所です。
+上に述べた、向きを持つ timeline 図のヘッダーの行と、
+treeView で後ろに罫線の文字がある所です。
+flowchart、swimlane、agentflow の図で、
+残る `;` のほかの理由で行の文をまとめておく所もそうです。
+その理由は [1 行に 1 文](./flowchart.ja.md#1-行に-1-文)が述べます。
+この 3 つの図では、次の規則が後ろの `;` のためにブロックを残す所でも、
+前の文かヘッダーの行に残します。
+その規則は、[1 行に 1 文](./flowchart.ja.md#1-行に-1-文)、
+[subgraph のヘッダー](./flowchart.ja.md#subgraph-のヘッダー)、
+agentflow の [Semicolons](./agentflow.ja.md#semicolons) にあります。
+ほかの `;` で残る行でも同じです。
+`;` という id のある flowchart の subgraph の中の
+`E accDescr {};C[style:#x;];D[y;]` は、1 行のままです。
+ブロックを自分の行に置くと、`;` が新しいメンバーになるからです。
+その id がなければ、
+[subgraph か flow の中のセミコロン](#subgraph-か-flow-の中のセミコロン)
+のとおり、その `;` は落ち、ブロックは自分の行に移ります。
+`;` のない行でブロックを文と同じ行に残す図種では、ここでも行に残ります。
+class 図の `accDescr {} class A["style:#x;;"]` がそうです。
+
+[fixture: sequence/statements-one-per-line/empty-description-block-leaves-a-semicolon-line]
+[fixture: sequence/statements-one-per-line/empty-description-block-between-statements-leaves-a-semicolon-line]
+[fixture: sequence/statements-one-per-line/empty-description-blocks-together-leave-a-semicolon-line]
+[fixture: sequence/statements-one-per-line/empty-description-block-at-the-end-leaves-a-semicolon-line]
+[fixture: sequence/statements-one-per-line/empty-description-block-with-semicolons-after-it-leaves-a-semicolon-line]
+[fixture: sequence/statements-one-per-line/empty-description-block-before-a-directive-leaves-a-semicolon-line]
+[fixture: sequence/statements-one-per-line/empty-description-block-before-a-comment-leaves-a-semicolon-line]
+[fixture: sequence/statements-one-per-line/empty-description-block-before-an-unclosed-directive-leaves-a-semicolon-line]
+[fixture: block/empty-description-blocks/leaves-a-semicolon-line]
+[fixture: block/empty-description-blocks/written-over-lines-leaves-a-semicolon-line]
+[fixture: er/statements-one-per-line/semicolon-line-subgraph-end-after-description-block-split]
+[fixture: er/subgraphs/header-description-block-on-a-semicolon-line]
+[fixture: quadrant/statements-one-per-line/description-block-before-a-line-rule-line-goes-below-the-header]
+[fixture: flowchart/statements-one-per-line/empty-description-block-after-an-ignored-semicolon-kept]
+[fixture:
+flowchart/statements-one-per-line/empty-description-before-new-member-semicolon-on-semicolon-line-kept]
+[fixture:
+flowchart/statements-one-per-line/empty-description-before-semicolon-on-semicolon-line-split]
+[fixture:
+flowchart/statements-one-per-line/empty-description-and-directive-before-new-member-semicolon-on-semicolon-line-kept]
+[fixture:
+flowchart/statements-one-per-line/empty-descriptions-around-a-member-semicolon-on-semicolon-lines]
+[fixture:
+flowchart/statements-one-per-line/empty-description-before-has-own-property-on-semicolon-line-split]
+[fixture:
+flowchart/subgraph-header/block-before-later-member-semicolon-beside-its-id-on-one-line-kept]
+[fixture:
+agentflow/semicolons/flow-block-new-member-semicolon-on-semicolon-line-kept]
+[fixture:
+agentflow/semicolons/flow-block-semicolon-on-semicolon-line-split]
+[fixture: requirement/statements-one-per-line/semicolon-line-kept]
+[fixture: sequence/statements-one-per-line/empty-description-block-over-lines-before-a-statement-leaves-a-semicolon-line]
+[fixture: sequence/statements-one-per-line/empty-description-block-over-lines-with-a-semicolon-after-it-leaves-a-semicolon-line]
+[fixture: sequence/statements-one-per-line/empty-description-block-after-an-unclosed-directive-kept]
+[fixture: timeline/statements-one-per-line/header-line-empty-description-block-semicolon-kept]
+[fixture: treeview/statements-one-per-line/box-character-after-empty-description-block-semicolon-kept]
+[fixture: flowchart/statements-one-per-line/empty-style-description-semicolon-dropped]
+[fixture: sequence/statements-one-per-line/empty-description-block-after-a-directive-leaves-a-semicolon-line]
+[fixture: sequence/statements-one-per-line/empty-description-block-written-over-lines-leaves-a-semicolon-line]
+[fixture: treeview/statements-one-per-line/empty-description-block-before-a-name-that-starts-with-a-semicolon-leaves-a-semicolon-line]
+[fixture: er/multi-line-statements/tilde-word-empty-accdescr-block-before-a-split-line-joined]
+[fixture: agentflow/semicolons/header-line-block-semicolon-after-directive]
+[fixture: class/empty-description-blocks/before-a-statement-on-a-semicolon-line-kept]
+[fixture: c4/empty-description-blocks/before-a-statement-on-a-semicolon-line-kept]
+[fixture: treemap/statements-one-per-line/empty-description-block-leaves-a-semicolon-line]
+[fixture: treemap/statements-one-per-line/directive-between-an-empty-description-block-and-a-row-kept]
+[fixture: eventmodeling/semicolons/empty-description-block-before-a-comment-with-a-semicolon-kept]
+[fixture: er/statements-one-per-line/empty-description-block-after-the-closing-line-of-another-leaves-a-semicolon-line]
+[test: U+2028 between an empty description block and a statement on a line that keeps its `;`]
+[test: U+2029 between an empty description block and a statement on a line that keeps its `;`]
 
 ヘッダーの語には規則が読むものがないため、ヘッダーの行は例外です。
 architecture、cynefin、eventmodeling、gitGraph、info、packet、pie、radar、
@@ -23920,8 +24008,6 @@ Prettier は、閉じる行をブロックを開く行の段に置くからで�
 mermaid.js は、括弧の間の空白を何も読みません。
 
 [fixture: flowchart/multi-line-values/empty-block-closer-on-a-written-line]
-[fixture: sequence/comments/empty-block-closer-on-a-written-line]
-[fixture: block/empty-description-blocks/empty-block-closer-on-a-written-line]
 [fixture: flowchart/multi-line-values/empty-block-closer-on-the-header-line]
 [fixture: flowchart/multi-line-values/empty-block-closer-below-a-written-line]
 [fixture: flowchart/multi-line-values/empty-block-closers-beside-a-percent-vertex]

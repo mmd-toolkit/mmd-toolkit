@@ -89,6 +89,7 @@ import {
 import type { TextEdit } from "./layout.ts"
 import {
   childrenOf,
+  expectToken,
   toAsciiLowerCase,
   spansLinesThatCannotJoin,
   walk,
@@ -211,6 +212,12 @@ export interface KeptLines {
    * a diagram that has none.
    */
   readonly unjoined?: ReadonlySet<number>
+  /**
+   * Of a graph, the lines whose statements stay together for its empty
+   * description blocks, also the ones that are joined for another reason (see
+   * `joinBlocksBeforeMemberSemicolons`).
+   */
+  readonly blockLines?: ReadonlySet<number>
   /**
    * The starts of graph closings printed on lines of their own, in source
    * order. Gaps and descriptions need these before the block prints.
@@ -514,9 +521,9 @@ function followsIgnoredSemicolon(
   tokens: readonly Token[],
   offset: number,
 ): boolean {
-  const before = tokens.findLast(
-    ({ type, range }) => type !== "Directive" && range[1] <= offset,
-  )
+  let at = findFirstIndex(tokens, ({ range }) => range[1] > offset) - 1
+  while (tokens[at]?.type === "Directive") at--
+  const before = tokens[at]
   return before !== undefined && source.ignoredSemicolons.has(before.range[0])
 }
 
@@ -636,6 +643,139 @@ function findSplitBreaks(
     findSemicolonsReadOtherwise(source, line, drops, breaks, []).ignored
       .length === 0
   return splits ? breaks : undefined
+}
+
+/**
+ * The offset after the `}` of `block`, a closed description block. Its node can
+ * end later, since it also holds hidden YAML that follows the `}`. No text of a
+ * block holds a `}`, so the first one closes it.
+ */
+export function findBlockClosingEnd(source: Source, block: Node): number {
+  const closing = findTokensBetween(source, ...block.range).find(
+    (token) => isStructural(source, token) && token.value === "}",
+  )
+  return expectToken(closing, "the description closer").range[1]
+}
+
+/** Whether `token` is a `;` of its own, not the start of another token. */
+function isPunctuatorSemicolon(token: Token | undefined): boolean {
+  return token?.type === "Punctuator" && token.value === ";"
+}
+
+/** Whether the text from `start` to `end` is read as more than `;`. */
+function holdsText(source: Source, start: number, end: number): boolean {
+  return [...textRead(source, start, end)].some(
+    (unit) => unit !== ";" && !isWhitespace(unit),
+  )
+}
+
+/**
+ * Where the directives that stand right before `offset` on the line that
+ * starts at `line` start, or undefined where none does.
+ */
+function findDirectiveRunBefore(
+  source: Source,
+  line: number,
+  offset: number,
+): number | undefined {
+  let found = offset
+  for (const [from, to] of findDirectiveRangesBetween(
+    source,
+    line,
+    offset,
+  ).toReversed()) {
+    if (![...source.text.slice(to, found)].every(isWhitespace)) break
+    found = from
+  }
+  return found === offset ? undefined : found
+}
+
+/**
+ * The line breaks of the line that starts at `line`, whose statements stay
+ * together, so that `blocks`, the empty description blocks that start on it in
+ * the order of the text, of which mermaid.js reads nothing, stand on lines of
+ * their own: before a block that follows a statement, and before the statement
+ * that follows a block on the line where it ends. The directives beside a block
+ * are broken off too, save one between a block and the row of a treemap after
+ * it, where the spaces and tabs on both sides of it indent the row. A break of
+ * a treemap before anything but a row takes the place of the spaces and tabs
+ * there, since at the end of a line they would indent the next line, which
+ * rejects where that line is no row (diagrams/treemap.md, Headers and
+ * indentation). None on a line of a graph that its statements keep, or one
+ * with a box drawing after a block, which `splitBreaksOf` leaves whole too;
+ * where a break would follow a `;` that the line rule ignores, or go into a
+ * directive that is not closed; or where `findSemicolonsToLeaveOutOnSplit`
+ * does not split each line so with every `;` where it is
+ * (docs/compatibility.md, Lines that hold a `;`).
+ */
+export function findBreaksAroundEmptyBlocks(
+  source: Source,
+  line: number,
+  blocks: readonly Node[],
+): readonly TextEdit[] {
+  const { starts, rowStarts, graphLines } = statementsByLineOf(source)
+  const breaks = new Set<number>()
+  const beforeRows = new Set<number>()
+  let end = lineEndOf(source, line)
+  for (const [index, block] of blocks.entries()) {
+    const [from] = block.range
+    const to = findBlockClosingEnd(source, block)
+    // Only the first block can be the first thing on the line.
+    if (index > 0 || holdsText(source, line, from)) {
+      breaks.add(from)
+      const directive = findDirectiveRunBefore(source, line, from)
+      if (directive !== undefined && holdsText(source, line, directive))
+        breaks.add(directive)
+    }
+    end = lineEndOf(source, to - 1)
+    // A `;` right after the block that ends a statement stays with it. A name
+    // of a treeView can start with `;`, and is broken off.
+    let next = findFirstIndex(starts, (start) => start >= to)
+    while (isPunctuatorSemicolon(findTokenStartingAt(source, starts[next])))
+      next++
+    const row = rowStarts[findFirstIndex(rowStarts, (start) => start >= to)]
+    const following = Math.min(starts[next] ?? Infinity, row ?? Infinity)
+    if (following < end) {
+      breaks.add(following)
+      const [directive] = findDirectiveRangesBetween(source, to, following)
+      if (following === row) beforeRows.add(row)
+      else if (directive !== undefined) breaks.add(directive[0])
+    }
+  }
+  const found = [...breaks].sort((a, b) => a - b)
+  const byLine = new Map<number, number[]>()
+  for (const at of found) {
+    const start = lineStartOf(source, at)
+    const onLine = byLine.get(start)
+    if (onLine === undefined) byLine.set(start, [at])
+    else onLine.push(at)
+  }
+  if (
+    [line, ...byLine.keys()].some(
+      (start) => graphLines.has(start) || holdsBoxTextAfterBlock(source, start),
+    )
+  )
+    return []
+  const tokens = findTokensBetween(source, line, end)
+  // A break inside a directive that is not closed can change where it ends.
+  const open = findOpenDirectiveOpening(source)
+  const splits =
+    !found.some(
+      (at) => at > open || followsIgnoredSemicolon(source, tokens, at),
+    ) &&
+    [...byLine].every(
+      ([start, onLine]) =>
+        findSemicolonsToLeaveOutOnSplit(source, start, [], onLine)?.length ===
+        0,
+    )
+  if (!splits) return []
+  const treemap = source.root.body.type === "TreemapDiagram"
+  return found.map((at): TextEdit => {
+    let from = at
+    if (treemap && !beforeRows.has(at))
+      while (isSpaceOrTab(source.text[from - 1])) from--
+    return { range: [from, at], replacement: "\n" }
+  })
 }
 
 /**
@@ -838,14 +978,20 @@ interface StatementsByLine {
    * keywords, in the order of the text.
    */
   readonly starts: readonly number[]
+  /**
+   * Of a treemap, where the rows are written, in the order of the text: the
+   * range of a row starts at the statements before it.
+   */
+  readonly rowStarts: readonly number[]
   /** By line start: the ends of the description blocks that end there. */
   readonly blockEnds: ReadonlyMap<number, readonly number[]>
   /**
-   * The lines that no line break is put into: those of
-   * `findLinesWithIgnoredSemicolonNextToSemicolon` and, of a graph, those of
-   * `findGraphLinesKeptByStatements`.
+   * The lines that are not split so: those of
+   * `findLinesWithIgnoredSemicolonNextToSemicolon` and the `graphLines`.
    */
   readonly unsplitLines: ReadonlySet<number>
+  /** Of a graph, the lines of `findGraphLinesKeptByStatements`. */
+  readonly graphLines: ReadonlySet<number>
 }
 
 const statementsByLineBySource = new WeakMap<Source, StatementsByLine>()
@@ -855,10 +1001,13 @@ function statementsByLineOf(source: Source): StatementsByLine {
   let found = statementsByLineBySource.get(source)
   if (found !== undefined) return found
   const starts = new Set<number>()
+  const rowStarts: number[] = []
   const blockEnds = new Map<number, number[]>()
   forEachNode(source.root.body, (node) => {
     for (const element of elementsPrintedOnLines(node))
       starts.add(element.range[0])
+    if (node.type === "TreemapSection" || node.type === "TreemapLeaf")
+      rowStarts.push(node.name.range[0])
     if (!node.type.endsWith("Statement")) return
     const [start, end] = node.range
     starts.add(start)
@@ -871,13 +1020,16 @@ function statementsByLineOf(source: Source): StatementsByLine {
   for (const token of source.root.tokens)
     if (token.type === "Keyword" && token.value === "end")
       starts.add(token.range[0])
+  const graphLines = new Set(findGraphLinesKeptByStatements(source))
   found = {
     starts: [...starts].sort((a, b) => a - b),
+    rowStarts: rowStarts.sort((a, b) => a - b),
     blockEnds,
     unsplitLines: new Set([
       ...findLinesWithIgnoredSemicolonNextToSemicolon(source),
-      ...findGraphLinesKeptByStatements(source),
+      ...graphLines,
     ]),
+    graphLines,
   }
   statementsByLineBySource.set(source, found)
   return found

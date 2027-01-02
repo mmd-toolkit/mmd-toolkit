@@ -750,6 +750,22 @@ function writtenMembersOf(source: Source): WrittenMembers {
 /** The effect of a line that changes no member. */
 const noEffect: MemberEffect = { lost: [], gained: [] }
 
+/** Whether no member may follow those that the statement gives its block. */
+function closesMembers({ members }: GivenMembers): boolean {
+  return members.some((member) => member.trim() === "hasOwnProperty")
+}
+
+/**
+ * The start of the first statement of `container` after which a `;` that it
+ * gains rejects the diagram (see `writeMemberLists`), or `Infinity`.
+ */
+export function findMembersClosing(source: Source, container: Node): number {
+  // `addGlobal` puts a string in a set and refuses nothing.
+  if (container.type === "AgentflowGlobalStatement") return Infinity
+  const given = writtenMembersOf(source).given.get(container as MemberBlock)
+  return given?.find(closesMembers)?.start ?? Infinity
+}
+
 /**
  * Whether the subgraphs or the flows are drawn with other members once the `;`
  * of all `effects` are lost and gained together: mermaid.js lists other members
@@ -853,9 +869,7 @@ function writeMemberLists(
         block.type !== "AgentflowGlobalStatement" &&
         isClosed &&
         gained.has(item.start)
-      isClosed ||= item.members.some(
-        (member) => member.trim() === "hasOwnProperty",
-      )
+      isClosed ||= closesMembers(item)
       appendItems(members, item.members)
     }
     givesSemicolon ||= members.includes(";")

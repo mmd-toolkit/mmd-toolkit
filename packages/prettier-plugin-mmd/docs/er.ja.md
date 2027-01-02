@@ -1477,7 +1477,6 @@ statements-one-per-line/split-at-closing-brace-before-the-tildes-of-the-next-lin
 [fixture: statements-one-per-line/semicolon-line-subgraph-end-after-class-kept]
 [fixture: statements-one-per-line/semicolon-line-subgraph-end-after-empty-block-kept]
 [fixture: statements-one-per-line/semicolon-line-subgraph-end-after-end-kept]
-[fixture: statements-one-per-line/semicolon-line-subgraph-end-after-description-block-kept]
 [fixture: statements-one-per-line/semicolon-line-subgraph-end-after-directive-kept]
 [fixture: statements-one-per-line/semicolon-line-end-after-block-closing]
 [fixture: statements-one-per-line/semicolon-line-end-after-end-after-block-closing]
@@ -1487,11 +1486,16 @@ statements-one-per-line/split-at-closing-brace-before-the-tildes-of-the-next-lin
 [fixture: statements-one-per-line/semicolon-line-end-after-block-closing-ignored-semicolon-dropped]
 [fixture: statements-one-per-line/semicolon-line-end-after-block-closing-and-semicolon-kept]
 [fixture: statements-one-per-line/semicolon-line-end-after-block-closing-before-statement-kept]
-[fixture: statements-one-per-line/semicolon-line-end-after-block-closing-and-description-block-kept]
 [fixture: statements-one-per-line/semicolon-line-end-after-closing-brace-that-starts-its-line-kept]
 [fixture: statements-one-per-line/semicolon-line-end-after-end-that-starts-its-line-kept]
 [test: the end of an ER subgraph after a closing brace that moves to its own line, that U+2028 follows]
 [test: the end of an ER subgraph after a closing brace that moves to its own line, that U+2029 follows]
+
+空の説明ブロックが自分の行に移るところでも、
+`end` は単独の行に移ります（[`;` を含む行](./compatibility.ja.md#-を含む行)）。
+
+[fixture: statements-one-per-line/semicolon-line-subgraph-end-after-description-block-split]
+[fixture: statements-one-per-line/semicolon-line-end-after-block-closing-and-description-block-split]
 
 入力
 ([statements-one-per-line/entities-input.mmd](../tests/fixtures/er/statements-one-per-line/entities-input.mmd)):
@@ -4812,8 +4816,7 @@ U+2028、U+2029 です（[行区切り文字](#行区切り文字)を参照）�
 そのような語は、数行にわたって書かれた空でない属性ブロックや、
 数行にわたって書かれた本文のある `accDescr` ブロックを越えません。
 それらの改行の 1 つが残るか、後ろに続くものが別の行に行くためです。
-`{}` にすると語が伸びる所では、
-空の `accDescr` ブロックと空の属性ブロックは波括弧を 2 行に分けたまま残し、
+`{}` にすると語が伸びる所では、空の属性ブロックは波括弧を 2 行に分けたまま残し、
 `:` の形にすると伸びる所では、`accDescr` ブロックはブロックのままにします。
 
 [fixture: multi-line-statements/tilde-word-break-in-attribute-kept]
@@ -4825,7 +4828,7 @@ U+2028、U+2029 です（[行区切り文字](#行区切り文字)を参照）�
 [fixture: multi-line-statements/tilde-word-acctitle-value-kept]
 [fixture: multi-line-statements/tilde-word-accdescr-value-kept]
 [fixture: multi-line-statements/tilde-word-break-before-the-colon-kept]
-[fixture: multi-line-statements/tilde-word-empty-accdescr-block-kept]
+[fixture: multi-line-statements/tilde-word-empty-accdescr-block-joined]
 [fixture: multi-line-statements/tilde-word-empty-accdescr-block-before-a-split-line-joined]
 [fixture: multi-line-statements/tilde-word-block-over-lines-before-the-tilde-line-joined]
 [fixture: multi-line-statements/tilde-word-block-on-one-line-before-the-tilde-line-kept]
@@ -4835,8 +4838,8 @@ U+2028、U+2029 です（[行区切り文字](#行区切り文字)を参照）�
 [fixture: multi-line-statements/tilde-word-direction-after-an-attribute-kept]
 [fixture: multi-line-statements/tilde-word-empty-attribute-block-before-a-tilde-on-its-closing-line-kept]
 [fixture: multi-line-statements/tilde-word-attribute-block-of-a-directive-before-a-tilde-on-its-closing-line-kept]
-[fixture: multi-line-statements/tilde-word-break-before-the-braces-of-an-empty-accdescr-block-kept]
-[fixture: multi-line-statements/tilde-word-directive-in-an-empty-accdescr-block-kept]
+[fixture: multi-line-statements/tilde-word-break-before-the-braces-of-an-empty-accdescr-block-joined]
+[fixture: multi-line-statements/tilde-word-directive-in-an-empty-accdescr-block-joined]
 [fixture: multi-line-statements/tilde-word-braces-on-lines-of-their-own-before-the-description-kept]
 [fixture: multi-line-statements/tilde-word-braces-of-the-later-of-two-empty-blocks-kept]
 [fixture: multi-line-statements/tilde-word-accdescr-block-after-an-empty-block-kept]

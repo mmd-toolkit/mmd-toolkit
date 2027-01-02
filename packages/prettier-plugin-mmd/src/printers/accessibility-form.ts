@@ -35,6 +35,8 @@ import {
   directionValueGap,
   isDirectionPrintedOverLines,
   findKeptSemicolonsReadAfterEdits,
+  findBlockClosingEnd,
+  findBreaksAroundEmptyBlocks,
 } from "./kept-lines.ts"
 import {
   findErPercentDirectionLines,
@@ -1537,8 +1539,12 @@ export function prepareDescriptionBlocksAndCynefinLines(
    */
   const movedParts = new Map<number, number>()
   let deferred = false
+  // Whether a line that a `;` keeps stays unbroken for its empty blocks.
+  let keptByBlocks = false
   // Where the lines are broken whose `;` may have to be left out.
   const splitsToRead: number[] = []
+  // By line: the empty blocks that start on it, which take no `:`.
+  const emptyBlocks = new Map<number, Node[]>()
 
   /** Whether `offset` is in such a part, which is then left as it is. */
   function isDeferred(offset: number): boolean {
@@ -1566,6 +1572,16 @@ export function prepareDescriptionBlocksAndCynefinLines(
     if (checkCynefinGaps && addsCynefinSpaceBefore(source, node)) {
       const line = lineStartOf(source, start)
       changesOn(line).spacing.push({ range: [start, start], replacement: " " })
+    }
+    if (isEmptyBlock(source, node) && !isDeferred(start)) {
+      const line = lineStartOf(source, start)
+      // Here, so that the entries stay in the order of the lines: a break can
+      // go on the line where the block starts and on the one where it ends.
+      changesOn(line)
+      changesOn(lineStartOf(source, findBlockClosingEnd(source, node) - 1))
+      const blocks = emptyBlocks.get(line)
+      if (blocks === undefined) emptyBlocks.set(line, [node])
+      else blocks.push(node)
     }
     if (!isDescriptionBlock(node)) return
     if (isDeferred(start)) return
@@ -1616,6 +1632,47 @@ export function prepareDescriptionBlocksAndCynefinLines(
     if (graph !== undefined && splitLine !== line)
       movedParts.set(splitLine, changes.start)
   })
+  // An empty block leaves a line that keeps its statements together, however
+  // it is written: whether it is printed on one line is left to the layouts.
+  if (emptyBlocks.size > 0) {
+    const joined = kept?.joined ?? findLinesWithOwnSemicolons(source)
+    const ended = findLinesEndedBySemicolon(source)
+    const blockLines = kept?.blockLines
+    // By where they stand, for the whole diagram, since the blocks of two
+    // lines can ask for one break.
+    const breaks = new Map<number, TextEdit>()
+    // The lines that a block which leaves its line ends on. The break after it
+    // parts such a line, and what follows can be a line that keeps its
+    // statements together, so the blocks that start there leave it too.
+    const parted = new Set<number>()
+    for (const [line, blocks] of emptyBlocks) {
+      // Only the last block of a line can end on a later one, which can be the
+      // line with the `;`.
+      const closing = findBlockClosingEnd(source, blocks.at(-1)!)
+      const last = lineStartOf(source, closing - 1)
+      if (
+        !parted.has(line) &&
+        ![line, last].some((at) => joined.has(at) || ended.has(at))
+      )
+        continue
+      if ([line, last].some((at) => blockLines?.has(at))) {
+        // A break of another line can write a `;` that the members are then
+        // judged with, so the text is read again.
+        keptByBlocks = true
+        continue
+      }
+      const edits = findBreaksAroundEmptyBlocks(source, line, blocks)
+      for (const edit of edits) breaks.set(edit.range[1], edit)
+      if (edits.length > 0) parted.add(last)
+    }
+    const broken = new Set<TextEdit[]>()
+    for (const [at, edit] of breaks) {
+      const { rewrites } = changesOn(lineStartOf(source, at))
+      rewrites.push(edit)
+      broken.add(rewrites)
+    }
+    for (const rewrites of broken) rewrites.sort(compareEdits)
+  }
   for (const [line, changes] of lines) {
     const splitLine = lineStartOf(source, changes.start)
     if (movedParts.get(splitLine) !== changes.start) {
@@ -1891,8 +1948,7 @@ export function prepareDescriptionBlocksAndCynefinLines(
   for (const at of breaks) {
     if (isDeferred(at)) continue
     const changes = changesOn(lineStartOf(source, at))
-    if (changes.rewrites.some(({ range }) => range[0] <= at && at <= range[1]))
-      continue
+    if (changes.rewrites.some((edit) => breaksAt(source, edit, at))) continue
     changes.rewrites.push({ range: [at, at], replacement: "\n" })
     changes.rewrites.sort(compareEdits)
   }
@@ -1915,11 +1971,40 @@ export function prepareDescriptionBlocksAndCynefinLines(
   return {
     text: from === 0 ? undefined : text + source.text.slice(from),
     verbatim,
-    keptByMembers: [...(members?.values() ?? [])].some(
-      ({ blocked }) => blocked,
-    ),
+    keptByMembers:
+      keptByBlocks ||
+      [...(members?.values() ?? [])].some(({ blocked }) => blocked),
     deferred,
   }
+}
+
+/**
+ * Whether `edit` already writes at `at`, or breaks the line after it with only
+ * whitespace between, as before an empty block.
+ */
+function breaksAt(source: Source, edit: TextEdit, at: number): boolean {
+  const [from, to] = edit.range
+  if (from <= at) return at <= to
+  return (
+    edit.replacement === "\n" &&
+    [...source.text.slice(at, from)].every(isWhitespace)
+  )
+}
+
+/**
+ * Whether `node` is a closed description block without a text, of which
+ * mermaid.js reads nothing. It reads an eventmodeling block, with the
+ * whitespace before it, as a part of a description.
+ */
+function isEmptyBlock(source: Source, node: Node): boolean {
+  // A block diagram has no `value`: its blocks are all empty.
+  return (
+    node.type.endsWith("AccDescrBlockStatement") &&
+    node.type !== "EventmodelingAccDescrBlockStatement" &&
+    (!("value" in node) || node.value === null) &&
+    !("closed" in node && node.closed === false) &&
+    !staysOnTimelineHeaderLine(source, node)
+  )
 }
 
 /**

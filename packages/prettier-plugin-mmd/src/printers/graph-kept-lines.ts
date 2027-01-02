@@ -72,7 +72,11 @@ import {
 } from "./agentflow-layout.ts"
 import { findLineStartBetween } from "./data-blocks.ts"
 import { includesLineSeparator, printsSeparator } from "./gap.ts"
-import { changesMemberLists } from "./flowchart-clusters.ts"
+import {
+  changesMemberLists,
+  drawsSemicolonMembers,
+  findMembersClosing,
+} from "./flowchart-clusters.ts"
 import type { MemberEffect } from "./flowchart-clusters.ts"
 import {
   flowchartStatements,
@@ -372,22 +376,33 @@ export function findBlockRunsBeforeSemicolon(
  * lines. A line that one decision keeps can hold the `;` of another, which the
  * printer then keeps there, so all are made again until none adds a line,
  * which ends since lines are only added. Returns the runs which move and leave
- * their `;` as empty statements.
+ * their `;` as empty statements, and the lines that the blocks keep together
+ * (see `KeptLines.blockLines`). The decision is the same for a run on a line
+ * that is joined for another reason, where the printer can still break the
+ * line around its blocks.
  */
 export function joinBlocksBeforeMemberSemicolons(
   source: Source,
   kept: KeptLines,
   joined: Set<number>,
   joinOthers?: (lines: KeptLines, join: (line: number) => void) => void,
-): MovedRun[] {
+): { movedRuns: MovedRun[]; blockLines: ReadonlySet<number> } {
   const globalRuns: BlockRun[] = []
   const otherRuns: BlockRun[] = []
+  // The runs of the container of each run whose `;`, added to it, rejects
+  // nothing (see `findMembersClosing`).
+  const openRuns = new Map<BlockRun, readonly BlockRun[]>()
   for (const container of findNodes(source.root.body, holdsStatements)) {
+    const runs = findBlockRunsBeforeSemicolon(source, container.body)
+    const closing = findMembersClosing(source, container)
+    const open = runs.filter(({ semicolon }) => semicolon < closing)
+    for (const run of open) openRuns.set(run, open)
     appendItems(
       container.type === "AgentflowGlobalStatement" ? globalRuns : otherRuns,
-      findBlockRunsBeforeSemicolon(source, container.body),
+      runs,
     )
   }
+  const drawsMembers = drawsSemicolonMembers(source)
   globalRuns.sort((a, b) => b.semicolon - a.semicolon)
   otherRuns.sort((a, b) => b.semicolon - a.semicolon)
 
@@ -398,9 +413,13 @@ export function joinBlocksBeforeMemberSemicolons(
   /** The lines that stay only for the blocks that are kept on them. */
   const heldForBlocks = new Set<number>()
 
+  /** The lines of `KeptLines.blockLines`. */
+  const blockLines = new Set<number>()
+
   /** Keeps the line that starts at `line`. */
   function join(line: number): void {
     if (!isKept(line)) heldForBlocks.add(line)
+    blockLines.add(line)
     joined.add(line)
     decided.add(line)
   }
@@ -411,15 +430,33 @@ export function joinBlocksBeforeMemberSemicolons(
     return decided.has(line) || lines.verbatim.has(line)
   }
 
-  /** Whether the blocks of the run move away and leave the `;` after them. */
-  function leavesStatement({ blocks, semicolon }: BlockRun): boolean {
+  /**
+   * Whether the `;` after the run is printed once its blocks move away. Where a
+   * line that stays is broken around them, the `;` ends the line of the last
+   * block, and is dropped there unless a `;` member draws
+   * (docs/flowchart.md, Statements one per line).
+   */
+  function printsRunTerminator(run: BlockRun): boolean {
+    const { blocks, semicolon } = run
     return (
-      !blocks.every((block) => isKept(block.range[0])) &&
+      (drawsMembers ||
+        isSplit(run) ||
+        lines.verbatim.has(lineStartOf(source, semicolon))) &&
       printsTerminator(source, blocks[blocks.length - 1], semicolon, {
         joined: decided,
         verbatim: lines.verbatim,
       })
     )
+  }
+
+  /** Whether the lines of the run are not kept yet. */
+  function isSplit({ blocks }: BlockRun): boolean {
+    return !blocks.every((block) => isKept(block.range[0]))
+  }
+
+  /** Whether the blocks of the run move away and leave the `;` after them. */
+  function leavesStatement(run: BlockRun): boolean {
+    return isSplit(run) && printsRunTerminator(run)
   }
 
   /**
@@ -432,8 +469,33 @@ export function joinBlocksBeforeMemberSemicolons(
     runs: readonly BlockRun[],
     taking: readonly number[],
   ): void {
+    // By the open runs of a container: the `;` of the first of them that does
+    // not change the members, or `Infinity`.
+    const unchangedFrom = new Map<readonly BlockRun[], number>()
+
+    /**
+     * Whether the `;` of the run changes the members. An earlier `;` of a
+     * container is listed before more of its members, so the runs that change
+     * them come first, and are found by bisection: each question makes the
+     * lists of the whole diagram.
+     */
+    function changesMembers(run: BlockRun): boolean {
+      const open = openRuns.get(run)
+      if (open === undefined) return true
+      let from = unchangedFrom.get(open)
+      if (from === undefined) {
+        const first = findFirstIndex(open, ({ semicolon }) => {
+          const gained = [...taking, semicolon]
+          return !changesMemberLists(source, [{ lost: [], gained }])
+        })
+        from = open[first]?.semicolon ?? Infinity
+        unchangedFrom.set(open, from)
+      }
+      return run.semicolon < from
+    }
+
     for (const run of runs) {
-      if (!leavesStatement(run)) continue
+      if (!printsRunTerminator(run)) continue
       // On a line that is split, the printed `;` is a statement, which the next
       // formatting puts on a line of its own, so the blocks stay whatever the
       // members are.
@@ -444,19 +506,21 @@ export function joinBlocksBeforeMemberSemicolons(
       const printedForOtherBlocks =
         runs === globalRuns &&
         heldForBlocks.has(lineStartOf(source, run.semicolon))
-      const gained = [...taking, run.semicolon]
       if (
         isKept(run.semicolon) &&
         !printedForOtherBlocks &&
-        !changesMemberLists(source, [{ lost: [], gained }])
+        !changesMembers(run)
       )
         continue
+      const split = isSplit(run)
       for (
         let line = lineStartOf(source, run.blocks[0].range[0]);
         line <= run.semicolon;
         line = lineEndOf(source, line) + 1
-      )
-        join(line)
+      ) {
+        if (split) join(line)
+        else blockLines.add(line)
+      }
     }
   }
 
@@ -474,12 +538,13 @@ export function joinBlocksBeforeMemberSemicolons(
     joinOthers?.({ ...lines, joined: decided }, join)
   } while (joined.size > size)
 
-  return [...globalRuns, ...otherRuns]
+  const movedRuns = [...globalRuns, ...otherRuns]
     .filter(leavesStatement)
     .map(({ blocks, semicolon }) => ({
       semicolon,
       break: findBreakBeforeBlock(source, blocks[0]),
     }))
+  return { movedRuns, blockLines }
 }
 
 /**

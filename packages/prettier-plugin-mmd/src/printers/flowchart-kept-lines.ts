@@ -128,7 +128,7 @@ export function findFlowchartKeptLines(source: Source): FlowchartKeptLines {
     root.body,
     (node) => node.type === "FlowchartSubgraphStatement",
   ).reverse()
-  const movedRuns = joinBlocksBeforeMemberSemicolons(
+  const { movedRuns, blockLines } = joinBlocksBeforeMemberSemicolons(
     source,
     kept,
     joined,
@@ -163,7 +163,7 @@ export function findFlowchartKeptLines(source: Source): FlowchartKeptLines {
     ...completeGraphKeptLines(
       source,
       statements,
-      kept,
+      { ...kept, blockLines },
       separators,
       wordsReadWithLineBreaks,
       movedRuns,
