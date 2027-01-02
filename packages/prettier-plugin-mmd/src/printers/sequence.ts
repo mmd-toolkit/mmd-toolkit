@@ -29,7 +29,7 @@ import {
   findSequenceKeptLines,
   findStatementsAfterIgnoredCharacters,
   printedEndAfterSemicolons,
-  standsOnLineReadAsMessage,
+  isReadInMessage,
 } from "./sequence-kept-lines.ts"
 import type {
   SequenceBodyBlockStatement,
@@ -96,6 +96,16 @@ export function printSequence(
       )
     case "simple": {
       const { statement } = classified
+      if (
+        statement.type !== "SequenceMessageStatement" &&
+        isReadInMessage(source, statement.range[0])
+      )
+        return replaceEndOfLine(
+          source.text.slice(
+            statement.range[0],
+            findSequencePrintedEnd(source, statement),
+          ),
+        )
       const depth = depthOf(path)
       return printAtoms(
         source,
@@ -269,11 +279,11 @@ function openBlock(
     { statements, start: headerEnd, end: opening.end, isTopLevel: false },
     sequenceBlockRules(source, options, statements, depth + 1),
   )
-  // On a line that some versions read as a message, the keyword and the
-  // whitespace after it are part of that message (docs/sequence.md, Statements
-  // one per line).
+  // In what some versions read as a message, the keyword and the whitespace
+  // after it are part of that message (docs/sequence.md, Statements one per
+  // line).
   const header = openingLine(
-    standsOnLineReadAsMessage(source, opening.start)
+    isReadInMessage(source, opening.start)
       ? replaceEndOfLine(source.text.slice(opening.start, headerEnd))
       : printAtoms(
           source,

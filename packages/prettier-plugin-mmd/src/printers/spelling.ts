@@ -32,7 +32,7 @@ import {
   lineStartOf,
   omittedEbnfColonsOf,
 } from "./kept-lines.ts"
-import { standsOnLineReadAsMessage } from "./sequence-kept-lines.ts"
+import { isReadInMessage } from "./sequence-kept-lines.ts"
 import {
   erClassKeywordSpellings,
   erStyleKeywordSpellings,
@@ -1403,10 +1403,10 @@ function findTokenRespellings(
       respelled = absent === undefined ? name : `${name ?? text} ${absent}`
     } else if (
       token.type === "Keyword" &&
-      // A keyword on a line that some versions read as a message is part of
-      // that message, and keeps its case (docs/sequence.md, Statements one per
+      // A keyword in what some versions read as a message is part of that
+      // message, and keeps its case (docs/sequence.md, Statements one per
       // line).
-      !standsOnLineReadAsMessage(source, token.range[0])
+      !isReadInMessage(source, token.range[0])
     ) {
       respelled =
         index === directionIndex

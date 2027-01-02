@@ -178,22 +178,27 @@ or `;`, and the directives are left out. So it is before a `title`, as in
 `(title a->>B: x`, before `else`, `and`, or `option`, as in `(else a->>B: x`,
 before `end`, as in `(end C->>D: y`, and before a description block, as in
 `(accDescr{}a->>B: x`. Those versions read the case of a keyword, the
-whitespace, and the form of a block as part of a name or a text. So the line is
-printed as written where a `title` or a description block follows the character.
-On the other lines, what stands from the character to the end of the text of the
-block, or to the message after `end`, is printed as written, and the rest is
-formatted: `(end C->>D: y` is printed as `(end C ->> D: y`. Either line keeps
-its `;`. The line of a section or of an `end` stands at the indentation of the
-statements before it, where its first statement stands, as every line does;
-those versions leave the whitespace before a name out of it. A line that they do
-not read so, such as `(else z` or `(title a,b->>C: x`, is not kept for this.
+whitespace, and the form of a block as part of a name or a text. So what they
+read as the message, from the character to the next `;` or the end of the line,
+is printed as written, up to a message of the diagram at its end, which is
+formatted as any message: `(end C->>D: y` is printed as `(end C ->> D: y`, and
+`(accDescr{}a->>B: x` as `(accDescr{}a ->> B: x`. Where a description block goes
+on over later lines and those versions read the line that it ends on as a
+message too, the same holds for that line. The rest of such a line stays on it,
+formatted, with the `;` before it, as in `(else a->>B: x; else z`. The line of a
+section or of an `end` stands at the indentation of the statements before it,
+where its first statement stands, as every line does; those versions leave the
+whitespace before a name out of it. A line that they do not read so, such as
+`(else z` or `(title a,b->>C: x`, is not kept for this.
 
 [fixture:
 statements-one-per-line/ignored-character-kept-with-title-holding-arrow]
 [fixture: statements-one-per-line/ignored-character-before-section-keyword-kept]
 [fixture:
 statements-one-per-line/ignored-character-before-accessibility-block-kept]
-[fixture: statements-one-per-line/ignored-character-before-end-kept] [test: a
+[fixture: statements-one-per-line/ignored-character-before-end-kept] [fixture:
+statements-one-per-line/ignored-character-before-end-with-title-kept] [fixture:
+statements-one-per-line/statement-after-text-read-as-message-formatted] [test: a
 U+2028 between a character that mermaid.js does not read and a section keyword]
 [test: a U+2029 between a character that mermaid.js does not read and a section
 keyword]
@@ -1019,8 +1024,8 @@ are printed in the case shown there: `ACTOR`, `AUTONUMBER`, `ACTIVATE`,
 `DEACTIVATE`, `BOX`, `CREATE`, `DESTROY`, `LINK`, `LINKS`, `OVER`, `LEFT`,
 `RIGHT`, `AS`, and `OF` in the statements, and `ALT`, `ELSE`, `OPT`, `PAR`,
 `AND`, `CRITICAL`, `OPTION`, `BREAK`, `RECT`, `LOOP`, and `END` in the blocks
-are printed in lower case, and `NOTE` is printed `Note`. A line that some
-versions read as a message keeps the case of its keywords (see
+are printed in lower case, and `NOTE` is printed `Note`. A keyword that some
+versions read as part of a message keeps its case (see
 [Statements one per line](#statements-one-per-line)).
 
 [fixture: keyword-case/statements-one-form] [fixture:

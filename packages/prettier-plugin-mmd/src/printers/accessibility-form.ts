@@ -42,6 +42,7 @@ import {
 } from "./er-kept-lines.ts"
 import { findRequirementPercentDirectionLines } from "./requirement-kept-lines.ts"
 import type { Positioned } from "./blocks.ts"
+import { isReadInMessage } from "./sequence-kept-lines.ts"
 import { findStatePercentDirectionLines } from "./state-kept-lines.ts"
 import { findFlowchartPercentDirectionLines } from "./flowchart-kept-lines.ts"
 import { appendItems, findNodes, readOnce } from "./collections.ts"
@@ -214,13 +215,14 @@ interface DescriptionBlockParts {
  * the drawing of a box; where a line terminator separates the text from the
  * keyword or from the `}` and a diagram type of `bodiesReadingDirectionLines`
  * holds `direction` in it (also split by a directive); and where the block is
- * not closed or has no text, and where the oldest version that counts reads
- * the block as the value of the empty `accTitle:` or `accDescr:` before it
+ * not closed or has no text, and where the oldest version that counts reads the
+ * block as the value of the empty `accTitle:` or `accDescr:` before it
  * (docs/compatibility.md, Accessibility lines that the oldest version reads to
- * the end), and where what follows the block starts with a U+2028 or a U+2029
- * that a comment line follows (see `precedesSeparatorOfCommentLine`). The
- * characters in the `omitted` ranges are not printed (the drawing of a box in a
- * treeView), and count as whitespace.
+ * the end), where what follows the block starts with a U+2028 or a U+2029 that
+ * a comment line follows (see `precedesSeparatorOfCommentLine`), and where some
+ * versions that count read the block as part of a message of a sequence diagram
+ * (see `isReadInMessage`). The characters in the `omitted` ranges are not
+ * printed (the drawing of a box in a treeView), and count as whitespace.
  *
  * In an ER diagram it also stays where a `~` word would run on over what the
  * form with the `:` takes away (docs/er.md, Multi-line statements and Line
@@ -244,7 +246,8 @@ export function readDescriptionBlock(
       lineStartOf(source, statement.range[0]),
     ) ||
     isReadAsAccValueByOlderVersions(source, statement) ||
-    precedesSeparatorOfCommentLine(source, statement.range[1])
+    precedesSeparatorOfCommentLine(source, statement.range[1]) ||
+    isReadInMessage(source, statement.range[0])
   ) {
     return undefined
   }

@@ -1,8 +1,9 @@
 sequenceDiagram
-  (accDescr{}a->>B: x
+  (accDescr{}a ->> B: x
   (accDescr { a->>B: x }
+  (accDescr %%{a: 1}%% { a->>B: x }
   loop y
-    ((accDescr {t}a->>B: x
+    ((accDescr {t}a ->> B: x
   end
   (accDescr{a->>B: x
 c->>D: y}

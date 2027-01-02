@@ -183,11 +183,16 @@ mermaid.js が読まない文字 `(`、`)`、`/`、`\`、`<` は、
 `(accDescr{}a->>B: x` のような説明ブロックの前がこれに当たります。
 それらの版は、キーワードの大文字と小文字、空白、ブロックの書き方を、
 名前やテキストの一部として読みます。
-そのため、`title` や説明ブロックが文字の後ろに続く行は、書かれたまま印字します。
-ほかの行では、文字からブロックのテキストの終わりまでか、
-`end` の後ろのメッセージの前までを書かれたまま印字し、残りは整形します。
-`(end C->>D: y` は `(end C ->> D: y` と印字します。
-どちらの行も `;` を残します。
+そのため、それらの版がメッセージと読む所、つまり文字から次の `;` か行末までは、
+書かれたまま印字します。
+ただし、その終わりに図のメッセージがあれば、
+そのメッセージはほかのメッセージと同じく整形します。
+`(end C->>D: y` は `(end C ->> D: y` と、
+`(accDescr{}a->>B: x` は `(accDescr{}a ->> B: x` と印字します。
+説明ブロックが後の行まで続き、
+ブロックが終わる行もそれらの版がメッセージと読むときは、その行も同じです。
+そのような行の残りは、`(else a->>B: x; else z` のように、
+前の `;` と一緒に同じ行に残し、整形します。
 区分や `end` の行は、どの行もそうであるように最初の文の位置に置くので、
 前の文と同じ字下げになります。
 それらの版は、名前の前の空白を名前に含めません。
@@ -198,6 +203,8 @@ mermaid.js が読まない文字 `(`、`)`、`/`、`\`、`<` は、
 [fixture: statements-one-per-line/ignored-character-before-section-keyword-kept]
 [fixture: statements-one-per-line/ignored-character-before-accessibility-block-kept]
 [fixture: statements-one-per-line/ignored-character-before-end-kept]
+[fixture: statements-one-per-line/ignored-character-before-end-with-title-kept]
+[fixture: statements-one-per-line/statement-after-text-read-as-message-formatted]
 [test: a U+2028 between a character that mermaid.js does not read and a section keyword]
 [test: a U+2029 between a character that mermaid.js does not read and a section keyword]
 
@@ -1040,8 +1047,8 @@ Prettier は、`for (let i = 0 ;i < 3 ;i++) {}` の `;` の前を詰め、
 `DESTROY`、`LINK`、`LINKS`、`OVER`、`LEFT`、`RIGHT`、`AS`、`OF` と、
 ブロックの `ALT`、`ELSE`、`OPT`、`PAR`、`AND`、`CRITICAL`、`OPTION`、`BREAK`、
 `RECT`、`LOOP`、`END` は小文字で印字し、`NOTE` は `Note` と印字します。
-ただし、一部の版がメッセージと読む行は、
-キーワードの大文字と小文字を保ちます（[1 行に 1 文](#1-行に-1-文)）。
+ただし、一部の版がメッセージの一部と読むキーワードは、
+大文字と小文字を保ちます（[1 行に 1 文](#1-行に-1-文)）。
 
 [fixture: keyword-case/statements-one-form]
 [fixture: keyword-case/statements-one-form-2]
