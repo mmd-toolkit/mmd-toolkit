@@ -29541,6 +29541,11 @@ const c4Examples: readonly (readonly [string, string, string])[] = [
     'C4Context\n  Person(a, "A") %%{init: {}}%%\n  %% c\n  %%{wrap}%%\n  Person(b, "B")\n',
   ],
   [
+    "c4: ls-directive-line-and-comment-and-directive-without-indentation-after-call",
+    'C4Context\nPerson(a,"A")\u2028%%{init: {}}%%\n%% c\n%%{wrap}%%\nPerson(b,"B")\n',
+    'C4Context\n  Person(a, "A") %%{init: {}}%%\n  %% c\n  %%{wrap}%%\n  Person(b, "B")\n',
+  ],
+  [
     "c4: ls-comment-and-directive-ls-comment-and-indented-directive-after-call",
     'C4Context\nPerson(a,"A")\u2028%% b\n%%{init: {}}%%\u2028%% c\n  %%{wrap}%%\nPerson(b,"B")\n',
     'C4Context\n  Person(a, "A")\n  %% b\n  %%{init: {}}%%\n  %% c\n  %%{wrap}%%\n  Person(b, "B")\n',

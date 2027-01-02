@@ -21355,7 +21355,7 @@ ls-after-multiline-block-in-boundary-ignored-semicolon]
 
 The `title` of a timeline and a Gantt chart keeps the character, and the line
 stays as written. Any other line that keeps the character without the `;` stays
-as written too, as a line of a C4 diagram that ends inside a statement does:
+as written too, as a line of a C4 diagram that ends inside a call does:
 `Person(a,"style:#x";` followed by U+2028 and a line `,"d")`.
 
 [test: c4: ls-inside-call-after-ignored-semicolon] [test: c4:

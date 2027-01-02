@@ -1843,7 +1843,7 @@ function holdsSeparatorsOnlyAtItsEnd(
  * whitespace and directives, at the end of such a line after the `;` is no
  * character that keeps the line, since the line without it is read as the line
  * up to it (docs/compatibility.md, Lines that hold a `;`). Nor is it on a line
- * of a C4 that ends outside a statement (see `endsC4StatementLine`).
+ * of a C4 that ends inside no call and no text (see `endsC4StatementLine`).
  *
  * On an `unjoined` line the printer replaces the separator with a line break,
  * or keeps the gap that holds it as written, so the `;` still ends the same
